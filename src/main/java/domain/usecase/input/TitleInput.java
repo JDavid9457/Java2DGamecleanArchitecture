@@ -5,13 +5,13 @@ import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 
-/** Title screen: New Game / Load Game / Graphics / Quit. */
+/** Title screen: New Game / Load Game / Options / Quit. */
 public class TitleInput extends StateInput {
 
     // Options of the main menu
     public static final int NEW_GAME = 0;
     public static final int LOAD_GAME = 1;
-    public static final int GRAPHICS = 2;
+    public static final int OPTIONS = 2;
     public static final int QUIT = 3;
 
     // Options of the class selection
@@ -47,8 +47,8 @@ public class TitleInput extends StateInput {
                 case LOAD_GAME:
                     // Not implemented yet
                     break;
-                case GRAPHICS:
-                    GraphicsInput.open(game.ui, GameState.TITLE);
+                case OPTIONS:
+                    OptionsInput.open(game.ui, GameState.TITLE);
                     break;
                 case QUIT:
                     System.exit(0);

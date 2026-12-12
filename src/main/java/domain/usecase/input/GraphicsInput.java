@@ -1,5 +1,7 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.usecase.GameContext;
@@ -7,8 +9,7 @@ import domain.usecase.GameState;
 
 /**
  * Graphics page: full screen on/off and the window size (LEFT/RIGHT).
- * It opens from the title screen and from the options window, and "Back"
- * (or ESC) returns to where it was opened from.
+ * It opens from the options window, and "Back" (or ESC) returns to it.
  */
 public class GraphicsInput extends StateInput {
 
@@ -24,15 +25,11 @@ public class GraphicsInput extends StateInput {
     /**
      * Opens the Graphics page.
      *
-     * @param ui   the UI state to change, not null
-     * @param from the state "Back" returns to: TITLE or OPTIONS
-     * @throws IllegalArgumentException if from is another state
+     * @param ui the UI state to change, not null
+     * @throws NullPointerException if ui is null
      */
-    public static void open(UiState ui, GameState from) {
-        if (from != GameState.TITLE && from != GameState.OPTIONS) {
-            throw new IllegalArgumentException("Graphics opens only from TITLE or OPTIONS, not " + from);
-        }
-        ui.graphicsReturnState = from;
+    public static void open(UiState ui) {
+        Objects.requireNonNull(ui, "ui");
         ui.gameState = GameState.GRAPHICS;
         ui.selectedOption = FULL_SCREEN_ROW;
     }
@@ -80,10 +77,9 @@ public class GraphicsInput extends StateInput {
         }
     }
 
-    // The cursor goes back to the "Graphics" option of the menu it came from
+    // The cursor goes back to the "Graphics" option of the options window
     private void back() {
-        GameState returnState = game.ui.graphicsReturnState;
-        game.ui.gameState = returnState;
-        game.ui.selectedOption = returnState == GameState.TITLE ? TitleInput.GRAPHICS : OptionsInput.GRAPHICS_ROW;
+        game.ui.gameState = GameState.OPTIONS;
+        game.ui.selectedOption = OptionsInput.GRAPHICS_ROW;
     }
 }

@@ -25,7 +25,7 @@ public class PlayInput extends StateInput {
                 game.ui.gameState = GameState.CHARACTER;
                 break;
             case MENU:
-                game.ui.gameState = GameState.OPTIONS;
+                OptionsInput.open(game.ui, GameState.PLAY);
                 break;
             case CONFIRM:
                 // Talk, attack or interact; consumed by Player/EventHandler

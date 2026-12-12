@@ -1,13 +1,15 @@
 package domain.model.gateways;
 
 import domain.model.game.SoundId;
+import domain.model.game.Volume;
 
 /**
  * Contract for playing sound. The game only knows this interface; how the
  * sound is produced (Java Sound clips, a library, silence in tests) is an
  * infrastructure detail.
  *
- * Volumes go from 0 (muted) to GameSettings.MAX_VOLUME.
+ * The audio only plays at the volumes it is given: the rules to change them
+ * (limits, saving) belong to the game, not to this port.
  */
 public interface AudioPort {
 
@@ -30,34 +32,21 @@ public interface AudioPort {
      */
     void playSoundEffect(SoundId effect);
 
-    /** @return current music volume, 0..MAX_VOLUME */
-    int getMusicVolume();
-
-    /** @return current sound effect volume, 0..MAX_VOLUME */
-    int getSoundEffectVolume();
+    /**
+     * Sets how loud the music plays, also the song playing now.
+     * {@link Volume#isMuted() Muted} means nothing is heard.
+     *
+     * @param volume the new volume, not null
+     * @throws NullPointerException if volume is null
+     */
+    void setMusicVolume(Volume volume);
 
     /**
-     * Raises or lowers the music volume, staying inside 0..MAX_VOLUME.
+     * Sets how loud the sound effects play from now on.
+     * {@link Volume#isMuted() Muted} means nothing is heard.
      *
-     * @param delta how much to change it (usually +1 or -1)
-     * @return true if the volume changed, false if it was already at the limit
+     * @param volume the new volume, not null
+     * @throws NullPointerException if volume is null
      */
-    boolean changeMusicVolume(int delta);
-
-    /**
-     * Raises or lowers the sound effect volume, staying inside 0..MAX_VOLUME.
-     *
-     * @param delta how much to change it (usually +1 or -1)
-     * @return true if the volume changed, false if it was already at the limit
-     */
-    boolean changeSoundEffectVolume(int delta);
-
-    /**
-     * Sets both volumes at once (used when loading the saved settings).
-     *
-     * @param musicVolume       0..MAX_VOLUME
-     * @param soundEffectVolume 0..MAX_VOLUME
-     * @throws IllegalArgumentException if a volume is out of range
-     */
-    void setVolumes(int musicVolume, int soundEffectVolume);
+    void setSoundEffectVolume(Volume volume);
 }

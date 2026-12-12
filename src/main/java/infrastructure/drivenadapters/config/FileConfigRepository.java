@@ -11,6 +11,7 @@ import java.util.Objects;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameSettings;
+import domain.model.game.Volume;
 import domain.model.game.WindowSize;
 import domain.model.gateways.ConfigRepository;
 
@@ -18,8 +19,8 @@ import domain.model.gateways.ConfigRepository;
  * Keeps the settings in a small text file, one per line:
  * <pre>
  * On        (full screen: On / Off)
- * 3         (music volume)
- * 3         (sound effect volume)
+ * 6         (music volume, 0..10)
+ * 6         (sound effect volume, 0..10)
  * 960x576   (window size)
  * </pre>
  * Files from older versions have no window size line; they get the default size.
@@ -71,8 +72,8 @@ public class FileConfigRepository implements ConfigRepository {
     // Throws IllegalArgumentException / IndexOutOfBoundsException if the content is not valid
     private static GameSettings parse(List<String> lines) {
         boolean fullScreen = FULL_SCREEN_ON.equals(lines.get(FULL_SCREEN_LINE).trim());
-        int musicVolume = Integer.parseInt(lines.get(MUSIC_VOLUME_LINE).trim());
-        int soundEffectVolume = Integer.parseInt(lines.get(SOUND_EFFECT_VOLUME_LINE).trim());
+        Volume musicVolume = new Volume(Integer.parseInt(lines.get(MUSIC_VOLUME_LINE).trim()));
+        Volume soundEffectVolume = new Volume(Integer.parseInt(lines.get(SOUND_EFFECT_VOLUME_LINE).trim()));
         WindowSize windowSize = lines.size() > WINDOW_SIZE_LINE
                 ? WindowSize.parse(lines.get(WINDOW_SIZE_LINE))
                 : WindowSize.DEFAULT;
@@ -84,8 +85,8 @@ public class FileConfigRepository implements ConfigRepository {
         Objects.requireNonNull(settings, "settings");
         List<String> lines = List.of(
                 settings.fullScreen() ? FULL_SCREEN_ON : FULL_SCREEN_OFF,
-                String.valueOf(settings.musicVolume()),
-                String.valueOf(settings.soundEffectVolume()),
+                String.valueOf(settings.musicVolume().level()),
+                String.valueOf(settings.soundEffectVolume().level()),
                 settings.windowSize().code());
         try {
             write(lines);

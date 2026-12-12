@@ -29,8 +29,8 @@ public class UiState {
     public int merchantSlotCol = 0;
     public int merchantSlotRow = 0;
     public Entity merchant;              // Merchant the player is trading with
-    // Where "Back" leaves the Graphics page: the title screen or the options window
-    public GameState graphicsReturnState = GameState.OPTIONS;
+    // Where leaving the options window goes back to: the title screen or the game
+    public GameState optionsReturnState = GameState.PLAY;
 
     private final List<Message> messages = new ArrayList<>();
 
@@ -44,13 +44,17 @@ public class UiState {
     }
 
     /**
-     * @return false on the title screen, also while its Graphics page is open:
-     *         there is no world to draw behind them
+     * @return false on the title screen, also while the options (or its
+     *         Graphics page) are open from it: there is no world to draw behind them
      */
     public boolean showsWorld() {
-        boolean onTitle = gameState == GameState.TITLE
-                || (gameState == GameState.GRAPHICS && graphicsReturnState == GameState.TITLE);
-        return !onTitle;
+        return gameState != GameState.TITLE && !optionsOverTitle();
+    }
+
+    /** @return true if the options window, or its Graphics page, was opened from the title screen */
+    public boolean optionsOverTitle() {
+        boolean inOptions = gameState == GameState.OPTIONS || gameState == GameState.GRAPHICS;
+        return inOptions && optionsReturnState == GameState.TITLE;
     }
 
     /** Index in the inventory list of the item at this grid position. */

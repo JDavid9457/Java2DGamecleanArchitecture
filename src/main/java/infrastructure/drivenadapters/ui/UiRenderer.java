@@ -61,6 +61,13 @@ public class UiRenderer {
         g2.setFont(maruMonica);
         g2.setColor(Color.white);
 
+        // Menus opened from the title screen have no world behind them: start from black
+        if (game.ui.optionsOverTitle()) {
+            g2.setColor(Color.black);
+            g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+            g2.setColor(Color.white);
+        }
+
         Screen screen = screens.get(game.ui.gameState);
         if (screen != null) {
             screen.draw(g2);

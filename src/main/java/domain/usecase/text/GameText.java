@@ -19,7 +19,7 @@ public final class GameText {
     public static final String GAME_TITLE = "Blue Boy Adventure";
     public static final String NEW_GAME = "NEW GAME";
     public static final String LOAD_GAME = "LOAD GAME";
-    public static final String TITLE_GRAPHICS = "GRAPHICS";
+    public static final String TITLE_OPTIONS = "OPTIONS";
     public static final String TITLE_QUIT = "QUIT";
     public static final String SELECT_CLASS = "Select your class!";
     public static final String FIGHTER = "Fighter";
@@ -47,6 +47,10 @@ public final class GameText {
     public static final String WINDOW_SIZE_IN_FULL_SCREEN = "(used when not \nin full screen)";
     public static final String MUSIC = "Music";
     public static final String SOUND_EFFECTS = "SE";
+    /** %d volume in percent, next to the volume bar. */
+    public static final String VOLUME_PERCENT = "%d%%";
+    /** Shown instead of the percent when a volume is at 0. */
+    public static final String VOLUME_OFF = "Off";
     public static final String CONTROL = "Control";
     public static final String END_GAME = "End Game";
     public static final String END_GAME_QUESTION = "Quit the game and \nreturn to the title screen?";
