@@ -45,8 +45,9 @@ public final class GameText {
     /** Window size between arrows: LEFT / RIGHT change it. */
     public static final String WINDOW_SIZE_VALUE = "<  %s  >";
     public static final String WINDOW_SIZE_IN_FULL_SCREEN = "(used when not \nin full screen)";
+    public static final String SOUND = "Sound";
     public static final String MUSIC = "Music";
-    public static final String SOUND_EFFECTS = "SE";
+    public static final String SOUND_EFFECTS = "Effects";
     /** %d volume in percent, next to the volume bar. */
     public static final String VOLUME_PERCENT = "%d%%";
     /** Shown instead of the percent when a volume is at 0. */

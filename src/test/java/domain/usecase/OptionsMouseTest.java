@@ -13,10 +13,11 @@ import domain.usecase.input.GraphicsInput;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.MenuArea;
 import domain.usecase.input.OptionsInput;
+import domain.usecase.input.SoundInput;
 import domain.usecase.input.UiState;
 import org.junit.jupiter.api.Test;
 
-/** The options window and its Graphics page used with the mouse, as a player would. */
+/** The options window and its Sound and Graphics pages used with the mouse, as a player would. */
 class OptionsMouseTest {
 
     // Music bar: 100 px wide at x = 400, one part of 10 px per volume step
@@ -35,10 +36,17 @@ class OptionsMouseTest {
     private void openOptions() {
         OptionsInput.open(game.ui, GameState.PLAY);
         game.ui.addOptionArea(OptionsInput.GRAPHICS_ROW, new Box(250, 150, 100, 40));
-        game.ui.addOptionArea(OptionsInput.MUSIC_ROW, new Box(250, 200, 100, 40));
-        game.ui.addMenuArea(MenuArea.slider(OptionsInput.MUSIC_ROW, MUSIC_BAR));
-        game.ui.addMenuArea(MenuArea.slider(OptionsInput.SOUND_EFFECT_ROW, SE_BAR));
+        game.ui.addOptionArea(OptionsInput.SOUND_ROW, new Box(250, 200, 100, 40));
         game.ui.addOptionArea(OptionsInput.BACK_ROW, new Box(250, 450, 100, 40));
+    }
+
+    private void openSound() {
+        OptionsInput.open(game.ui, GameState.PLAY);
+        SoundInput.open(game.ui);
+        game.ui.addOptionArea(SoundInput.MUSIC_ROW, new Box(250, 200, 100, 40));
+        game.ui.addMenuArea(MenuArea.slider(SoundInput.MUSIC_ROW, MUSIC_BAR));
+        game.ui.addMenuArea(MenuArea.slider(SoundInput.SOUND_EFFECT_ROW, SE_BAR));
+        game.ui.addOptionArea(SoundInput.BACK_ROW, new Box(250, 450, 100, 40));
     }
 
     private void mouse(PointerEvent.Type type, int x, int y) {
@@ -48,18 +56,18 @@ class OptionsMouseTest {
 
     @Test
     void clickingTheMusicBarSetsTheVolumeThereAndSavesIt() {
-        openOptions();
+        openSound();
 
         mouse(PointerEvent.Type.CLICK, 435, 210); // 4th part
 
         assertEquals(new Volume(4), game.settings.musicVolume());
         assertEquals(new Volume(4), saved.saved.musicVolume());
-        assertEquals(OptionsInput.MUSIC_ROW, game.ui.selectedOption);
+        assertEquals(SoundInput.MUSIC_ROW, game.ui.selectedOption);
     }
 
     @Test
     void draggingTheBarFollowsThePointerEvenOutsideIt() {
-        openOptions();
+        openSound();
 
         mouse(PointerEvent.Type.CLICK, 455, 258);
         mouse(PointerEvent.Type.DRAG, 480, 300);
@@ -71,7 +79,7 @@ class OptionsMouseTest {
 
     @Test
     void afterLettingGoDraggingDoesNothing() {
-        openOptions();
+        openSound();
         mouse(PointerEvent.Type.CLICK, 455, 210);
         mouse(PointerEvent.Type.RELEASE, 455, 210);
 
@@ -87,6 +95,20 @@ class OptionsMouseTest {
         mouse(PointerEvent.Type.CLICK, 260, 160);
 
         assertEquals(GameState.GRAPHICS, game.ui.gameState);
+    }
+
+    @Test
+    void clickingSoundOpensItsPageAndBackReturnsToTheOptions() {
+        openOptions();
+        mouse(PointerEvent.Type.CLICK, 260, 210);
+        assertEquals(GameState.SOUND, game.ui.gameState);
+
+        game.ui.clearMenuAreas();
+        game.ui.addOptionArea(SoundInput.BACK_ROW, new Box(250, 450, 100, 40));
+        mouse(PointerEvent.Type.CLICK, 260, 460);
+
+        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(OptionsInput.SOUND_ROW, game.ui.selectedOption);
     }
 
     @Test
