@@ -11,8 +11,8 @@ import domain.usecase.input.GraphicsInput;
 import domain.usecase.text.GameText;
 
 /**
- * Graphics page: full screen check box and the window size. Over the title
- * screen it is drawn on black; during the game, over the world.
+ * Graphics page: full screen check box and the window size. Drawn over the
+ * world during the game; over the title, on the black the UiRenderer paints.
  */
 public class GraphicsScreen implements Screen {
 
@@ -22,8 +22,8 @@ public class GraphicsScreen implements Screen {
     private static final int BOX_SIZE = 24;
     private static final int BOX_STROKE = 3;
     // Window position and size, in tiles (the same as the options window)
-    private static final int FRAME_COL = 6;
-    private static final int FRAME_WIDTH = 8;
+    private static final int FRAME_COL = 5;
+    private static final int FRAME_WIDTH = 10;
     private static final int FRAME_HEIGHT = 10;
     // Rows inside the window, in tiles from its top
     private static final int FIRST_OPTION_ROW = 3;
@@ -43,10 +43,6 @@ public class GraphicsScreen implements Screen {
     @Override
     public void draw(Graphics2D g2) {
         int tile = game.dimensions.tileSize();
-        if (!game.ui.showsWorld()) {
-            g2.setColor(Color.black);
-            g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
-        }
         g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(FONT_SIZE));
 

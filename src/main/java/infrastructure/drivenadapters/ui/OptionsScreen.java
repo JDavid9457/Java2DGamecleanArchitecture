@@ -1,13 +1,11 @@
 package infrastructure.drivenadapters.ui;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.List;
 
-import domain.model.game.GameSettings;
 import domain.usecase.GameContext;
 import domain.usecase.input.OptionsInput;
 import domain.usecase.text.GameText;
@@ -18,11 +16,11 @@ public class OptionsScreen implements Screen {
     private static final MenuCursor CURSOR = new MenuCursor(25);
     private static final float FONT_SIZE = 32f;
     private static final int LINE_HEIGHT = 40;
-    private static final int BOX_SIZE = 24;
-    private static final int BOX_STROKE = 3;
-    // Window position and size, in tiles
-    private static final int FRAME_COL = 6;
-    private static final int FRAME_WIDTH = 8;
+    // Height of the volume bars: their top is this far above the text baseline
+    private static final int BAR_HEIGHT = 24;
+    // Window position and size, in tiles (wide enough for the bar and its percent)
+    private static final int FRAME_COL = 5;
+    private static final int FRAME_WIDTH = 10;
     private static final int FRAME_HEIGHT = 10;
     // Rows inside the window, in tiles from its top
     private static final int FIRST_OPTION_ROW = 3;
@@ -30,10 +28,10 @@ public class OptionsScreen implements Screen {
     private static final int BOTTOM_BACK_ROW = 9;
     private static final int CONTROLS_FIRST_ROW = 2;
     private static final int CONFIRMATION_GAP = 3;
-    private static final int SETTING_BOXES_ROW = 2;
+    private static final int SETTING_BARS_ROW = 2;
     // Columns inside the window, in tiles from its left
-    private static final double VALUE_COL = 4.5;
-    private static final int KEY_COL = 6;
+    private static final int VALUE_COL = 4;
+    private static final int KEY_COL = 7;
 
     private final GameContext game;
 
@@ -71,7 +69,7 @@ public class OptionsScreen implements Screen {
         option(g2, GameText.SOUND_EFFECTS, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
                 OptionsInput.SOUND_EFFECT_ROW);
         option(g2, GameText.CONTROL, new Point(x, y + tile * OptionsInput.CONTROLS_ROW), OptionsInput.CONTROLS_ROW);
-        option(g2, GameText.END_GAME, new Point(x, y + tile * OptionsInput.END_GAME_ROW), OptionsInput.END_GAME_ROW);
+        drawEndGameOption(g2, new Point(x, y + tile * OptionsInput.END_GAME_ROW));
         // "Back" is separated from the rest by an empty row
         int backY = y + tile * (OptionsInput.END_GAME_ROW + BACK_GAP);
         option(g2, GameText.BACK, new Point(x, backY), OptionsInput.BACK_ROW);
@@ -79,22 +77,25 @@ public class OptionsScreen implements Screen {
         drawSettingValues(g2, frame);
     }
 
-    // The two volume bars, to the right of their names
-    private void drawSettingValues(Graphics2D g2, Point frame) {
-        int tile = game.dimensions.tileSize();
-        int x = frame.x + (int) (tile * VALUE_COL);
-        // The boxes start one box below this row
-        int y = frame.y + tile * SETTING_BOXES_ROW + BOX_SIZE;
-        g2.setStroke(new BasicStroke(BOX_STROKE));
-        drawVolumeBar(g2, new Point(x, y + tile * OptionsInput.MUSIC_ROW), game.audio.getMusicVolume());
-        drawVolumeBar(g2, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
-                game.audio.getSoundEffectVolume());
+    // On the title screen there is no game to end: shown in gray, the cursor skips it
+    private void drawEndGameOption(Graphics2D g2, Point at) {
+        if (game.ui.optionsOverTitle()) {
+            g2.setColor(Color.gray);
+            g2.drawString(GameText.END_GAME, at.x, at.y);
+            g2.setColor(Color.white);
+        } else {
+            option(g2, GameText.END_GAME, at, OptionsInput.END_GAME_ROW);
+        }
     }
 
-    // One box wide per volume step
-    private void drawVolumeBar(Graphics2D g2, Point at, int volume) {
-        g2.drawRect(at.x, at.y, BOX_SIZE * GameSettings.MAX_VOLUME, BOX_SIZE);
-        g2.fillRect(at.x, at.y, BOX_SIZE * volume, BOX_SIZE);
+    // The two volume sliders, to the right of their names, resting on the same baseline
+    private void drawSettingValues(Graphics2D g2, Point frame) {
+        int tile = game.dimensions.tileSize();
+        int x = frame.x + tile * VALUE_COL;
+        int y = frame.y + tile * SETTING_BARS_ROW + BAR_HEIGHT;
+        VolumeBar.draw(g2, new Point(x, y + tile * OptionsInput.MUSIC_ROW), game.settings.musicVolume());
+        VolumeBar.draw(g2, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
+                game.settings.soundEffectVolume());
     }
 
     private void drawControls(Graphics2D g2, Point frame) {

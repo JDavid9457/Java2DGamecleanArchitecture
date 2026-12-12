@@ -3,6 +3,7 @@ package domain.usecase.settings;
 import java.util.Objects;
 
 import domain.model.game.GameSettings;
+import domain.model.game.Volume;
 import domain.model.game.WindowSize;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
@@ -11,7 +12,8 @@ import domain.usecase.SettingsPorts;
 
 /**
  * Full screen, window size and volumes: loaded at start, saved every time
- * they change. Screen changes are applied to the window right away.
+ * they change. Changes are applied right away: the screen to the window,
+ * the volumes to the audio.
  */
 public class SettingsUseCase {
 
@@ -20,6 +22,8 @@ public class SettingsUseCase {
     private final AudioPort audio;
     private boolean fullScreen;
     private WindowSize windowSize = WindowSize.DEFAULT;
+    private Volume musicVolume = Volume.DEFAULT;
+    private Volume soundEffectVolume = Volume.DEFAULT;
 
     /**
      * @throws NullPointerException if an argument is null
@@ -36,7 +40,10 @@ public class SettingsUseCase {
         GameSettings settings = repository.load();
         fullScreen = settings.fullScreen();
         windowSize = settings.windowSize();
-        audio.setVolumes(settings.musicVolume(), settings.soundEffectVolume());
+        musicVolume = settings.musicVolume();
+        soundEffectVolume = settings.soundEffectVolume();
+        audio.setMusicVolume(musicVolume);
+        audio.setSoundEffectVolume(soundEffectVolume);
     }
 
     /** Shows the window as the settings say: full screen or the chosen size. */
@@ -45,7 +52,7 @@ public class SettingsUseCase {
     }
 
     public void save() {
-        repository.save(new GameSettings(fullScreen, windowSize, audio.getMusicVolume(), audio.getSoundEffectVolume()));
+        repository.save(new GameSettings(fullScreen, windowSize, musicVolume, soundEffectVolume));
     }
 
     public boolean fullScreen() {
@@ -54,6 +61,48 @@ public class SettingsUseCase {
 
     public WindowSize windowSize() {
         return windowSize;
+    }
+
+    public Volume musicVolume() {
+        return musicVolume;
+    }
+
+    public Volume soundEffectVolume() {
+        return soundEffectVolume;
+    }
+
+    /**
+     * Makes the music some steps louder (positive) or quieter (negative),
+     * stopping at silent and full; applies it and saves it.
+     *
+     * @return true if the volume changed, false if it was already at the limit
+     */
+    public boolean changeMusicVolume(int steps) {
+        Volume newVolume = musicVolume.step(steps);
+        if (newVolume.equals(musicVolume)) {
+            return false;
+        }
+        musicVolume = newVolume;
+        audio.setMusicVolume(musicVolume);
+        save();
+        return true;
+    }
+
+    /**
+     * Makes the sound effects some steps louder (positive) or quieter
+     * (negative), stopping at silent and full; applies it and saves it.
+     *
+     * @return true if the volume changed, false if it was already at the limit
+     */
+    public boolean changeSoundEffectVolume(int steps) {
+        Volume newVolume = soundEffectVolume.step(steps);
+        if (newVolume.equals(soundEffectVolume)) {
+            return false;
+        }
+        soundEffectVolume = newVolume;
+        audio.setSoundEffectVolume(soundEffectVolume);
+        save();
+        return true;
     }
 
     /** Switches full screen on or off, applies it and saves it. */

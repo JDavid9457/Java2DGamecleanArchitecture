@@ -4,9 +4,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
 
-import domain.model.game.GameSettings;
 import domain.model.game.SoundId;
-import domain.model.game.WindowSize;
+import domain.model.game.Volume;
 import domain.model.gateways.AudioPort;
 
 /** Plays the game's .wav files with Java Sound (javax.sound.sampled). */
@@ -33,8 +32,8 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.STAIRS, "stairs");
     }
 
-    private final SoundChannel music = new SoundChannel(GameSettings.DEFAULTS.musicVolume());
-    private final SoundChannel effects = new SoundChannel(GameSettings.DEFAULTS.soundEffectVolume());
+    private final SoundChannel music = new SoundChannel(Volume.DEFAULT);
+    private final SoundChannel effects = new SoundChannel(Volume.DEFAULT);
 
     @Override
     public void playMusic(SoundId song) {
@@ -52,45 +51,22 @@ public class JavaSoundAudio implements AudioPort {
 
     @Override
     public void playSoundEffect(SoundId effect) {
-        effects.load(pathOf(effect));
+        String path = pathOf(effect);
+        if (effects.isMuted()) {
+            return; // Nothing would be heard: do not even load the file
+        }
+        effects.load(path);
         effects.play();
     }
 
     @Override
-    public int getMusicVolume() {
-        return music.getVolume();
+    public void setMusicVolume(Volume volume) {
+        music.setVolume(Objects.requireNonNull(volume, "volume"));
     }
 
     @Override
-    public int getSoundEffectVolume() {
-        return effects.getVolume();
-    }
-
-    @Override
-    public boolean changeMusicVolume(int delta) {
-        return changeVolume(music, delta);
-    }
-
-    @Override
-    public boolean changeSoundEffectVolume(int delta) {
-        return changeVolume(effects, delta);
-    }
-
-    @Override
-    public void setVolumes(int musicVolume, int soundEffectVolume) {
-        // GameSettings validates the range for us
-        GameSettings valid = new GameSettings(false, WindowSize.DEFAULT, musicVolume, soundEffectVolume);
-        music.setVolume(valid.musicVolume());
-        effects.setVolume(valid.soundEffectVolume());
-    }
-
-    private static boolean changeVolume(SoundChannel channel, int delta) {
-        int newVolume = channel.getVolume() + delta;
-        if (!GameSettings.isValidVolume(newVolume)) {
-            return false;
-        }
-        channel.setVolume(newVolume);
-        return true;
+    public void setSoundEffectVolume(Volume volume) {
+        effects.setVolume(Objects.requireNonNull(volume, "volume"));
     }
 
     private static String pathOf(SoundId sound) {

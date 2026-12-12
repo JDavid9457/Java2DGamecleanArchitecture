@@ -9,19 +9,16 @@ import org.junit.jupiter.api.Test;
 class GameSettingsTest {
 
     @Test
-    void volumesFrom0To5AreValid() {
-        assertDoesNotThrow(() -> new GameSettings(true, WindowSize.HUGE, 0, GameSettings.MAX_VOLUME));
+    void anyWindowSizeAndVolumesAreValid() {
+        assertDoesNotThrow(() -> new GameSettings(true, WindowSize.HUGE, new Volume(0), new Volume(Volume.MAX)));
     }
 
     @Test
-    void volumesOutsideTheRangeAreRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new GameSettings(false, WindowSize.DEFAULT, -1, 3));
-        assertThrows(IllegalArgumentException.class, () -> new GameSettings(false, WindowSize.DEFAULT, 3, 6));
-    }
-
-    @Test
-    void theWindowSizeIsRequired() {
-        assertThrows(NullPointerException.class, () -> new GameSettings(false, null, 3, 3));
+    void theWindowSizeAndTheVolumesAreRequired() {
+        Volume volume = Volume.DEFAULT;
+        assertThrows(NullPointerException.class, () -> new GameSettings(false, null, volume, volume));
+        assertThrows(NullPointerException.class, () -> new GameSettings(false, WindowSize.DEFAULT, null, volume));
+        assertThrows(NullPointerException.class, () -> new GameSettings(false, WindowSize.DEFAULT, volume, null));
     }
 
     @Test
