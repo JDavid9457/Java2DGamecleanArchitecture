@@ -6,6 +6,7 @@ import java.awt.Point;
 import java.util.Objects;
 
 import domain.model.game.Volume;
+import domain.model.geometry.Box;
 import domain.usecase.text.GameText;
 
 /**
@@ -30,6 +31,14 @@ public final class VolumeBar {
     /** @return width of the segments in pixels, without the percent text */
     public static int barWidth() {
         return Volume.MAX * SEGMENT_WIDTH + (Volume.MAX - 1) * SEGMENT_GAP;
+    }
+
+    /**
+     * @param at top-left corner of the slider, as given to {@link #draw}; not null
+     * @return the segments' area (without the percent text), for the mouse
+     */
+    public static Box area(Point at) {
+        return new Box(at.x, at.y, barWidth(), HEIGHT);
     }
 
     /**

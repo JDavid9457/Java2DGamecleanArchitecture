@@ -3,15 +3,20 @@ package domain.usecase.input;
 import java.util.Objects;
 
 import domain.model.game.GameAction;
-import domain.model.game.SoundId;
+import domain.model.game.PointerEvent;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 
 /**
- * Options menu: moving the cursor, changing volume and choosing options.
+ * Options menu: Graphics, Sound, Control, End Game and Back.
  * It opens from the title screen and during the game, and leaving it (ESC or
  * "Back") returns to where it was opened from. "End Game" makes no sense on
  * the title screen, so there the cursor skips it.
+ *
+ * Graphics and Sound have their own pages (and handlers); Control and the
+ * end game confirmation are pages of this window (ui.subState).
+ *
+ * With the mouse: pointing at a row selects it and clicking chooses it.
  */
 public class OptionsInput extends StateInput {
 
@@ -22,11 +27,10 @@ public class OptionsInput extends StateInput {
 
     // Rows of the top menu (ui.selectedOption)
     public static final int GRAPHICS_ROW = 0;
-    public static final int MUSIC_ROW = 1;
-    public static final int SOUND_EFFECT_ROW = 2;
-    public static final int CONTROLS_ROW = 3;
-    public static final int END_GAME_ROW = 4;
-    public static final int BACK_ROW = 5;
+    public static final int SOUND_ROW = 1;
+    public static final int CONTROLS_ROW = 2;
+    public static final int END_GAME_ROW = 3;
+    public static final int BACK_ROW = 4;
 
     // Rows of the end game confirmation
     public static final int YES = 0;
@@ -65,10 +69,6 @@ public class OptionsInput extends StateInput {
         moveMenuCursor(action, lastOption(), true);
         skipHiddenRow(action);
 
-        if (game.ui.subState == TOP_MENU && (action == GameAction.LEFT || action == GameAction.RIGHT)) {
-            changeVolume(action == GameAction.RIGHT ? 1 : -1);
-        }
-
         if (action == GameAction.CONFIRM) {
             confirm();
         }
@@ -82,6 +82,13 @@ public class OptionsInput extends StateInput {
                 return NO;
             default:
                 return 0; // Pages with only a "Back" option
+        }
+    }
+
+    @Override
+    public void handlePointer(PointerEvent event) {
+        if (pointAtOption(event, true)) {
+            handle(GameAction.CONFIRM);
         }
     }
 
@@ -99,21 +106,6 @@ public class OptionsInput extends StateInput {
         game.ui.gameState = returnState;
         game.ui.subState = TOP_MENU;
         game.ui.selectedOption = returnState == GameState.TITLE ? TitleInput.OPTIONS : 0;
-    }
-
-    private void changeVolume(int delta) {
-        boolean changed = false;
-
-        if (game.ui.selectedOption == MUSIC_ROW) {
-            changed = game.settings.changeMusicVolume(delta);
-        } else if (game.ui.selectedOption == SOUND_EFFECT_ROW) {
-            changed = game.settings.changeSoundEffectVolume(delta);
-        }
-
-        // The click is heard at the new volume, so the player knows how loud it is
-        if (changed) {
-            game.audio.playSoundEffect(SoundId.CURSOR);
-        }
     }
 
     private void confirm() {
@@ -135,6 +127,9 @@ public class OptionsInput extends StateInput {
         switch (game.ui.selectedOption) {
             case GRAPHICS_ROW:
                 GraphicsInput.open(game.ui);
+                break;
+            case SOUND_ROW:
+                SoundInput.open(game.ui);
                 break;
             case CONTROLS_ROW:
                 game.ui.subState = CONTROLS;

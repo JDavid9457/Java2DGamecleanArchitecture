@@ -58,6 +58,14 @@ public record Box(int x, int y, int width, int height) {
         return x < other.right() && other.x < right() && y < other.bottom() && other.y < bottom();
     }
 
+    /**
+     * @return true if the point is inside the box: the left and top edges are
+     *         inside, the right and bottom edges are not (like {@link #intersects})
+     */
+    public boolean contains(int pointX, int pointY) {
+        return pointX >= x && pointX < right() && pointY >= y && pointY < bottom();
+    }
+
     /** True if the box has no width or no height. */
     public boolean isEmpty() {
         return width == 0 || height == 0;

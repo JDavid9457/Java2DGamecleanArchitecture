@@ -47,6 +47,7 @@ public class UiRenderer {
         screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
         screens.put(GameState.OPTIONS, new OptionsScreen(game));
         screens.put(GameState.GRAPHICS, new GraphicsScreen(game));
+        screens.put(GameState.SOUND, new SoundScreen(game));
         screens.put(GameState.GAME_OVER, new GameOverScreen(game));
         screens.put(GameState.TRANSITION, new TransitionScreen(game));
         screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
@@ -58,6 +59,8 @@ public class UiRenderer {
     }
 
     public void draw(Graphics2D g2) {
+        // Each screen tells again where its options are; old ones must not catch the mouse
+        game.ui.clearMenuAreas();
         g2.setFont(maruMonica);
         g2.setColor(Color.white);
 

@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import domain.model.game.GameAction;
-import domain.model.gateways.InputPort;
 
 /**
  * Only records keyboard input; it does not change the game.
@@ -20,7 +19,7 @@ import domain.model.gateways.InputPort;
  * (see domain.usecase.input.InputDispatcher). That way all game state is only
  * ever changed from one thread.
  */
-public class KeyHandler implements KeyListener, InputPort {
+public class KeyHandler implements KeyListener {
 
     private static final Map<Integer, GameAction> KEY_BINDINGS = Map.of(
             KeyEvent.VK_W, GameAction.UP,
@@ -61,12 +60,12 @@ public class KeyHandler implements KeyListener, InputPort {
         }
     }
 
-    @Override
+    /** @return true while the key for this action is held down */
     public boolean isHeld(GameAction action) {
         return held.contains(action);
     }
 
-    @Override
+    /** The oldest key press not yet handled, or null if there is none. */
     public GameAction pollPressed() {
         return pressed.poll();
     }

@@ -3,7 +3,9 @@ package infrastructure.drivenadapters.window;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -38,5 +40,22 @@ class LetterboxTest {
     void badSizesAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> Letterbox.fit(-1, 100, GAME_WIDTH, GAME_HEIGHT));
         assertThrows(IllegalArgumentException.class, () -> Letterbox.fit(100, 100, 0, GAME_HEIGHT));
+    }
+
+    @Test
+    void aPointOfTheScaledPictureIsTurnedIntoGamePixels() {
+        Rectangle picture = Letterbox.fit(1920, 1080, GAME_WIDTH, GAME_HEIGHT);
+
+        assertEquals(Optional.of(new Point(0, 0)), Letterbox.toGame(new Point(60, 0), picture, GAME_WIDTH, GAME_HEIGHT));
+        assertEquals(Optional.of(new Point(480, 288)),
+                Letterbox.toGame(new Point(960, 540), picture, GAME_WIDTH, GAME_HEIGHT));
+    }
+
+    @Test
+    void aPointOnTheBlackBarsIsNotInTheGame() {
+        Rectangle picture = Letterbox.fit(1920, 1080, GAME_WIDTH, GAME_HEIGHT);
+
+        assertEquals(Optional.empty(), Letterbox.toGame(new Point(30, 500), picture, GAME_WIDTH, GAME_HEIGHT));
+        assertEquals(Optional.empty(), Letterbox.toGame(new Point(1900, 500), picture, GAME_WIDTH, GAME_HEIGHT));
     }
 }

@@ -4,13 +4,14 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import domain.model.game.GameAction;
+import domain.model.game.PointerEvent;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 
 /**
  * Runs on the game thread at the start of every frame: takes the key
- * presses that KeyHandler recorded and sends each one to the handler
- * of the current game state.
+ * presses and mouse events recorded since the last frame and sends each
+ * one to the handler of the current game state.
  */
 public class InputDispatcher {
 
@@ -27,6 +28,7 @@ public class InputDispatcher {
         handlers.put(GameState.CHARACTER, new CharacterInput(game));
         handlers.put(GameState.OPTIONS, new OptionsInput(game));
         handlers.put(GameState.GRAPHICS, new GraphicsInput(game));
+        handlers.put(GameState.SOUND, new SoundInput(game));
         handlers.put(GameState.GAME_OVER, new GameOverInput(game));
         handlers.put(GameState.TRADE, new TradeInput(game));
         // TRANSITION ignores input on purpose (the screen is fading)
@@ -39,6 +41,13 @@ public class InputDispatcher {
             StateInput handler = handlers.get(game.ui.gameState);
             if (handler != null) {
                 handler.handle(action);
+            }
+        }
+        PointerEvent event;
+        while ((event = game.input.pollPointer()) != null) {
+            StateInput handler = handlers.get(game.ui.gameState);
+            if (handler != null) {
+                handler.handlePointer(event);
             }
         }
     }

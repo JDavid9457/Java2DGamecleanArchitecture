@@ -10,27 +10,23 @@ import domain.usecase.GameContext;
 import domain.usecase.input.OptionsInput;
 import domain.usecase.text.GameText;
 
-/** Options window and its sub-pages (controls, end game). Graphics has its own screen. */
+/** Options window and its sub-pages (controls, end game). Graphics and Sound have their own screens. */
 public class OptionsScreen implements Screen {
 
-    private static final MenuCursor CURSOR = new MenuCursor(25);
+    private static final int CURSOR_OFFSET = 25;
+    private static final MenuCursor CURSOR = new MenuCursor(CURSOR_OFFSET);
     private static final float FONT_SIZE = 32f;
     private static final int LINE_HEIGHT = 40;
-    // Height of the volume bars: their top is this far above the text baseline
-    private static final int BAR_HEIGHT = 24;
-    // Window position and size, in tiles (wide enough for the bar and its percent)
+    // Window position and size, in tiles (the same as the Graphics and Sound pages)
     private static final int FRAME_COL = 5;
     private static final int FRAME_WIDTH = 10;
     private static final int FRAME_HEIGHT = 10;
     // Rows inside the window, in tiles from its top
     private static final int FIRST_OPTION_ROW = 3;
-    private static final int BACK_GAP = 2;
     private static final int BOTTOM_BACK_ROW = 9;
     private static final int CONTROLS_FIRST_ROW = 2;
     private static final int CONFIRMATION_GAP = 3;
-    private static final int SETTING_BARS_ROW = 2;
     // Columns inside the window, in tiles from its left
-    private static final int VALUE_COL = 4;
     private static final int KEY_COL = 7;
 
     private final GameContext game;
@@ -65,16 +61,11 @@ public class OptionsScreen implements Screen {
         int x = frame.x + tile;
         int y = frame.y + tile * FIRST_OPTION_ROW;
         option(g2, GameText.GRAPHICS, new Point(x, y), OptionsInput.GRAPHICS_ROW);
-        option(g2, GameText.MUSIC, new Point(x, y + tile * OptionsInput.MUSIC_ROW), OptionsInput.MUSIC_ROW);
-        option(g2, GameText.SOUND_EFFECTS, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
-                OptionsInput.SOUND_EFFECT_ROW);
+        option(g2, GameText.SOUND, new Point(x, y + tile * OptionsInput.SOUND_ROW), OptionsInput.SOUND_ROW);
         option(g2, GameText.CONTROL, new Point(x, y + tile * OptionsInput.CONTROLS_ROW), OptionsInput.CONTROLS_ROW);
         drawEndGameOption(g2, new Point(x, y + tile * OptionsInput.END_GAME_ROW));
-        // "Back" is separated from the rest by an empty row
-        int backY = y + tile * (OptionsInput.END_GAME_ROW + BACK_GAP);
-        option(g2, GameText.BACK, new Point(x, backY), OptionsInput.BACK_ROW);
-
-        drawSettingValues(g2, frame);
+        // "Back" at the bottom, in the same place as on the other pages
+        option(g2, GameText.BACK, new Point(x, frame.y + tile * BOTTOM_BACK_ROW), OptionsInput.BACK_ROW);
     }
 
     // On the title screen there is no game to end: shown in gray, the cursor skips it
@@ -86,16 +77,6 @@ public class OptionsScreen implements Screen {
         } else {
             option(g2, GameText.END_GAME, at, OptionsInput.END_GAME_ROW);
         }
-    }
-
-    // The two volume sliders, to the right of their names, resting on the same baseline
-    private void drawSettingValues(Graphics2D g2, Point frame) {
-        int tile = game.dimensions.tileSize();
-        int x = frame.x + tile * VALUE_COL;
-        int y = frame.y + tile * SETTING_BARS_ROW + BAR_HEIGHT;
-        VolumeBar.draw(g2, new Point(x, y + tile * OptionsInput.MUSIC_ROW), game.settings.musicVolume());
-        VolumeBar.draw(g2, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
-                game.settings.soundEffectVolume());
     }
 
     private void drawControls(Graphics2D g2, Point frame) {
@@ -133,7 +114,9 @@ public class OptionsScreen implements Screen {
         g2.drawString(title, UiDraw.centeredX(g2, title, game.dimensions.screenWidth()), frame.y + game.dimensions.tileSize());
     }
 
+    // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
         CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
+        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
     }
 }

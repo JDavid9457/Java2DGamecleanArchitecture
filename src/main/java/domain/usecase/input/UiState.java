@@ -2,6 +2,10 @@ package domain.usecase.input;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import domain.model.geometry.Box;
 
 import domain.usecase.GameState;
 import domain.usecase.entity.Entity;
@@ -33,6 +37,11 @@ public class UiState {
     public GameState optionsReturnState = GameState.PLAY;
 
     private final List<Message> messages = new ArrayList<>();
+    // The bar being dragged with the mouse, or null if none
+    public MenuArea grabbedSlider;
+
+    // Where the parts of the menu on screen were drawn, so the mouse can use them
+    private final List<MenuArea> menuAreas = new ArrayList<>();
 
     private static final class Message {
         private final String text;
@@ -45,16 +54,57 @@ public class UiState {
 
     /**
      * @return false on the title screen, also while the options (or its
-     *         Graphics page) are open from it: there is no world to draw behind them
+     *         Graphics or Sound page) are open from it: there is no world to draw behind them
      */
     public boolean showsWorld() {
         return gameState != GameState.TITLE && !optionsOverTitle();
     }
 
-    /** @return true if the options window, or its Graphics page, was opened from the title screen */
+    /** @return true if the options window, or one of its pages, was opened from the title screen */
     public boolean optionsOverTitle() {
-        boolean inOptions = gameState == GameState.OPTIONS || gameState == GameState.GRAPHICS;
+        boolean inOptions = gameState == GameState.OPTIONS || gameState == GameState.GRAPHICS
+                || gameState == GameState.SOUND;
         return inOptions && optionsReturnState == GameState.TITLE;
+    }
+
+    /** Forgets where the menu parts were; called before drawing each frame. */
+    public void clearMenuAreas() {
+        menuAreas.clear();
+    }
+
+    /**
+     * Remembers where a part of the menu was drawn on the game picture.
+     *
+     * @param area the part and where it is, not null
+     * @throws NullPointerException if area is null
+     */
+    public void addMenuArea(MenuArea area) {
+        menuAreas.add(Objects.requireNonNull(area, "area"));
+    }
+
+    /**
+     * Remembers where a menu option was drawn: the same as adding a
+     * {@link MenuArea#option} area.
+     *
+     * @param option the option, the same number as {@link #selectedOption}
+     * @param area   where it is, in game pixels; not null
+     * @throws NullPointerException if area is null
+     */
+    public void addOptionArea(int option, Box area) {
+        addMenuArea(MenuArea.option(option, area));
+    }
+
+    /**
+     * @return the menu part at this point of the game picture, or empty if
+     *         there is none; if two overlap, the one added last (drawn on top)
+     */
+    public Optional<MenuArea> menuAreaAt(int x, int y) {
+        for (int i = menuAreas.size() - 1; i >= 0; i--) {
+            if (menuAreas.get(i).contains(x, y)) {
+                return Optional.of(menuAreas.get(i));
+            }
+        }
+        return Optional.empty();
     }
 
     /** Index in the inventory list of the item at this grid position. */
