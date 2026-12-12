@@ -25,6 +25,7 @@ import infrastructure.drivenadapters.audio.JavaSoundAudio;
 import infrastructure.drivenadapters.config.FileConfigRepository;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.SpriteRepository;
+import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.render.TileManager;
 import infrastructure.drivenadapters.render.WorldRenderer;
 import infrastructure.drivenadapters.ui.ScreenGameEvents;
@@ -77,7 +78,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
         SpriteRepository sprites = new SpriteRepository(DIMENSIONS.tileSize());
-        TileManager tileManager = new TileManager(game);
+        TileManager tileManager = new TileManager(game, TileCatalog.definitions());
         inputDispatcher = new InputDispatcher(game);
         worldRenderer = new WorldRenderer(game, tileManager, sprites);
         uiRenderer = new UiRenderer(game, sprites);

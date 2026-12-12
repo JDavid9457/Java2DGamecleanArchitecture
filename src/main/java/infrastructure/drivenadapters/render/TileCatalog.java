@@ -1,0 +1,65 @@
+package infrastructure.drivenadapters.render;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * The tiles of the game, as numbered in the map files. Changing a number here
+ * changes the meaning of every map, so the table only grows.
+ */
+public final class TileCatalog {
+
+    private static final boolean SOLID = true;
+    private static final boolean WALKABLE = false;
+    // Series of images: water00, water01 ...
+    private static final String NUMBERED_IMAGE = "%s%02d";
+
+    // 0..10 are all grass, so that the tile numbers in the map files have two digits
+    private static final int LAST_PLACEHOLDER = 10;
+    private static final String PLACEHOLDER_IMAGE = "grass00";
+    // water00..water13 are tiles 12..25, road00..road12 are tiles 26..38
+    private static final int FIRST_WATER = 12;
+    private static final int WATER_IMAGES = 14;
+    private static final String WATER = "water";
+    private static final int FIRST_ROAD = 26;
+    private static final int ROAD_IMAGES = 13;
+    private static final String ROAD = "road";
+    private static final List<TileDefinition> SINGLE_TILES = List.of(
+            new TileDefinition(11, "grass01", WALKABLE),
+            new TileDefinition(39, "earth", WALKABLE),
+            new TileDefinition(40, "wall", SOLID),
+            new TileDefinition(41, "tree", SOLID),
+            new TileDefinition(42, "hut", WALKABLE),
+            new TileDefinition(43, "floor01", WALKABLE),
+            new TileDefinition(44, "table01", SOLID));
+
+    private static final List<TileDefinition> DEFINITIONS = build();
+
+    private TileCatalog() {
+    }
+
+    /** @return every tile of the game, ordered by number, without repeated numbers; unmodifiable */
+    public static List<TileDefinition> definitions() {
+        return DEFINITIONS;
+    }
+
+    private static List<TileDefinition> build() {
+        List<TileDefinition> tiles = new ArrayList<>();
+        for (int i = 0; i <= LAST_PLACEHOLDER; i++) {
+            tiles.add(new TileDefinition(i, PLACEHOLDER_IMAGE, WALKABLE));
+        }
+        addSeries(tiles, FIRST_WATER, WATER, WATER_IMAGES, SOLID);
+        addSeries(tiles, FIRST_ROAD, ROAD, ROAD_IMAGES, WALKABLE);
+        tiles.addAll(SINGLE_TILES);
+        tiles.sort(Comparator.comparingInt(TileDefinition::number));
+        return List.copyOf(tiles);
+    }
+
+    // Images named prefix00, prefix01, ... get consecutive numbers from firstNumber
+    private static void addSeries(List<TileDefinition> tiles, int firstNumber, String prefix, int count, boolean solid) {
+        for (int n = 0; n < count; n++) {
+            tiles.add(new TileDefinition(firstNumber + n, NUMBERED_IMAGE.formatted(prefix, n), solid));
+        }
+    }
+}

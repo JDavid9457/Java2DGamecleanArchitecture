@@ -2,92 +2,52 @@ package infrastructure.drivenadapters.render;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 import domain.model.exceptions.TechnicalException;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.GameContext;
 
-/** The tile images and the tile layout of every map; draws the visible part of the current map. */
+/**
+ * Loads the tile images, tells the tile map which tiles are solid and draws
+ * the visible part of the current map.
+ */
 public class TileManager {
 
     private static final Color PATH_COLOR = new Color(255, 0, 0, 70);
-    private static final int MAX_TILES = GameContext.TILE_KINDS;
     private static final String TILE_FOLDER = "/res/tiles/";
-    // Series of images: water00, water01 ...
-    private static final String NUMBERED_IMAGE = "%s%02d";
-    private static final boolean SOLID = true;
-    private static final boolean WALKABLE = false;
-
-    /** One kind of tile: the number used for it in the map files, its image and whether it blocks the way. */
-    private record TileDefinition(int number, String image, boolean solid) {
-    }
-
-    // 0..10 are all grass, so that the tile numbers in the map files have two digits
-    private static final int LAST_PLACEHOLDER = 10;
-    private static final String PLACEHOLDER_IMAGE = "grass00";
-    // water00..water13 are tiles 12..25, road00..road12 are tiles 26..38
-    private static final int FIRST_WATER = 12;
-    private static final int WATER_IMAGES = 14;
-    private static final String WATER = "water";
-    private static final int FIRST_ROAD = 26;
-    private static final int ROAD_IMAGES = 13;
-    private static final String ROAD = "road";
-    private static final List<TileDefinition> SINGLE_TILES = List.of(
-            new TileDefinition(11, "grass01", WALKABLE),
-            new TileDefinition(39, "earth", WALKABLE),
-            new TileDefinition(40, "wall", SOLID),
-            new TileDefinition(41, "tree", SOLID),
-            new TileDefinition(42, "hut", WALKABLE),
-            new TileDefinition(43, "floor01", WALKABLE),
-            new TileDefinition(44, "table01", SOLID));
 
     private final GameContext game;
     private final Camera camera;
-    private final ImageLoader loader = new ImageLoader();
-    private final Tile[] tiles;
+    // Index = tile number in the map files
+    private final BufferedImage[] images = new BufferedImage[GameContext.TILE_KINDS];
     // Debug aid: paints in red the last path an NPC found
     boolean drawPath = true;
 
-    public TileManager(GameContext game) {
+    /**
+     * @param game        the map to draw and the tile map to fill, not null
+     * @param definitions the tiles of the game, for example {@link TileCatalog#definitions()}; not null
+     * @throws TechnicalException        IMAGE_NOT_FOUND or IMAGE_NOT_READABLE if a tile image cannot be loaded
+     * @throws IllegalArgumentException if a tile number is not below {@link GameContext#TILE_KINDS}
+     */
+    public TileManager(GameContext game, List<TileDefinition> definitions) {
         this.game = game;
         this.camera = new Camera(game);
-        tiles = new Tile[MAX_TILES];
-
-        loadTileImages();
-    }
-
-    // The tile number used in the map files is the index in the tile array
-    private void loadTileImages() {
-        for (int i = 0; i <= LAST_PLACEHOLDER; i++) {
-            loadTile(i, PLACEHOLDER_IMAGE, WALKABLE);
-        }
-        loadTileSeries(FIRST_WATER, WATER, WATER_IMAGES, SOLID);
-        loadTileSeries(FIRST_ROAD, ROAD, ROAD_IMAGES, WALKABLE);
-        for (TileDefinition tile : SINGLE_TILES) {
-            loadTile(tile.number(), tile.image(), tile.solid());
-        }
-    }
-
-    // Images named prefix00, prefix01, ... go to consecutive indexes from firstIndex
-    private void loadTileSeries(int firstIndex, String prefix, int count, boolean collision) {
-        for (int n = 0; n < count; n++) {
-            loadTile(firstIndex + n, NUMBERED_IMAGE.formatted(prefix, n), collision);
-        }
-    }
-
-    /**
-     * @param index     tile number used in the map files, 0 &lt;= index &lt; {@link GameContext#TILE_KINDS}
-     * @param imageName image in /res/tiles/, without extension
-     * @param collision whether the tile blocks the way
-     * @throws TechnicalException IMAGE_NOT_FOUND or IMAGE_NOT_READABLE
-     */
-    public void loadTile(int index, String imageName, boolean collision) {
+        ImageLoader loader = new ImageLoader();
         int tileSize = game.dimensions.tileSize();
-        tiles[index] = new Tile();
-        tiles[index].image = loader.load(TILE_FOLDER, imageName, tileSize, tileSize);
-        tiles[index].collision = collision;
-        game.tileMap.setSolid(index, collision);
+        for (TileDefinition tile : definitions) {
+            checkFits(tile);
+            images[tile.number()] = loader.load(TILE_FOLDER, tile.image(), tileSize, tileSize);
+            game.tileMap.setSolid(tile.number(), tile.solid());
+        }
+    }
+
+    private static void checkFits(TileDefinition tile) {
+        if (tile.number() >= GameContext.TILE_KINDS) {
+            throw new IllegalArgumentException(
+                    "tile number must be < " + GameContext.TILE_KINDS + ": " + tile.number());
+        }
     }
 
     public void draw(Graphics2D g2) {
@@ -97,7 +57,7 @@ public class TileManager {
                 int worldX = col * game.dimensions.tileSize();
                 int worldY = row * game.dimensions.tileSize();
                 if (camera.isVisible(worldX, worldY)) {
-                    g2.drawImage(tiles[game.tileMap.tileAt(map, col, row)].image, camera.toScreenX(worldX), camera.toScreenY(worldY), null);
+                    g2.drawImage(images[game.tileMap.tileAt(map, col, row)], camera.toScreenX(worldX), camera.toScreenY(worldY), null);
                 }
             }
         }
