@@ -8,6 +8,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import domain.model.game.GameAction;
+import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameSettings;
 import domain.model.game.SoundId;
@@ -18,15 +19,33 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
+import domain.usecase.input.UiState;
 
-/** Test doubles of every port: the whole game runs in memory, without a window. */
-final class FakePorts {
+/**
+ * Test doubles of every port: the whole game runs in memory, without a window.
+ * Public so that the tests of the adapters can build a real {@link GameContext}.
+ * The state the doubles record is visible to the tests of this package only.
+ */
+public final class FakePorts {
 
     private FakePorts() {
     }
 
+    /** @return a fresh set of doubles: silent audio, all-zero maps, no keys, default settings */
+    public static GamePorts ports() {
+        return new GamePorts(new Audio(), new Maps(), new Input(), new SettingsPorts(new Settings(), new Display()));
+    }
+
+    /**
+     * @param dimensions sizes of the game, not null
+     * @return a new game built on {@link #ports()}, in its initial state
+     */
+    public static GameContext game(GameDimensions dimensions) {
+        return GameContext.create(dimensions, ports(), new UiState(), new Events());
+    }
+
     /** Remembers the sounds played; volumes go from 0 to 5. */
-    static final class Audio implements AudioPort {
+    public static final class Audio implements AudioPort {
         final List<SoundId> played = new ArrayList<>();
         int music = 3;
         int effects = 3;
@@ -76,7 +95,7 @@ final class FakePorts {
     }
 
     /** Every map is all tile 0. */
-    static final class Maps implements MapLoader {
+    public static final class Maps implements MapLoader {
         @Override
         public int[][] load(GameMap map, int columns, int rows) {
             return new int[columns][rows];
@@ -84,7 +103,7 @@ final class FakePorts {
     }
 
     /** Keys held and pressed are set by the test. */
-    static final class Input implements InputPort {
+    public static final class Input implements InputPort {
         final Set<GameAction> held = EnumSet.noneOf(GameAction.class);
         final Queue<GameAction> pressed = new ArrayDeque<>();
 
@@ -100,7 +119,7 @@ final class FakePorts {
     }
 
     /** Settings kept in memory. */
-    static final class Settings implements ConfigRepository {
+    public static final class Settings implements ConfigRepository {
         GameSettings saved = GameSettings.DEFAULTS;
 
         @Override
@@ -115,7 +134,7 @@ final class FakePorts {
     }
 
     /** Remembers how the window was asked to look. */
-    static final class Display implements DisplayPort {
+    public static final class Display implements DisplayPort {
         boolean fullScreen;
         WindowSize windowSize;
         int shows;
@@ -129,7 +148,7 @@ final class FakePorts {
     }
 
     /** Remembers what the world reported. */
-    static final class Events implements GameEvents {
+    public static final class Events implements GameEvents {
         final List<String> messages = new ArrayList<>();
         final List<String> dialogues = new ArrayList<>();
         boolean gameOver;
