@@ -7,7 +7,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.List;
 
-import domain.model.game.GameSettings;
+import domain.model.game.Volume;
 import domain.usecase.GameContext;
 import domain.usecase.input.OptionsInput;
 import domain.usecase.text.GameText;
@@ -19,6 +19,8 @@ public class OptionsScreen implements Screen {
     private static final float FONT_SIZE = 32f;
     private static final int LINE_HEIGHT = 40;
     private static final int BOX_SIZE = 24;
+    // The bar keeps the width of five boxes, whatever the number of volume steps
+    private static final int BAR_WIDTH = BOX_SIZE * 5;
     private static final int BOX_STROKE = 3;
     // Window position and size, in tiles
     private static final int FRAME_COL = 6;
@@ -86,15 +88,15 @@ public class OptionsScreen implements Screen {
         // The boxes start one box below this row
         int y = frame.y + tile * SETTING_BOXES_ROW + BOX_SIZE;
         g2.setStroke(new BasicStroke(BOX_STROKE));
-        drawVolumeBar(g2, new Point(x, y + tile * OptionsInput.MUSIC_ROW), game.audio.getMusicVolume());
+        drawVolumeBar(g2, new Point(x, y + tile * OptionsInput.MUSIC_ROW), game.settings.musicVolume());
         drawVolumeBar(g2, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
-                game.audio.getSoundEffectVolume());
+                game.settings.soundEffectVolume());
     }
 
-    // One box wide per volume step
-    private void drawVolumeBar(Graphics2D g2, Point at, int volume) {
-        g2.drawRect(at.x, at.y, BOX_SIZE * GameSettings.MAX_VOLUME, BOX_SIZE);
-        g2.fillRect(at.x, at.y, BOX_SIZE * volume, BOX_SIZE);
+    // Filled from the left as far as the volume goes
+    private void drawVolumeBar(Graphics2D g2, Point at, Volume volume) {
+        g2.drawRect(at.x, at.y, BAR_WIDTH, BOX_SIZE);
+        g2.fillRect(at.x, at.y, BAR_WIDTH * volume.level() / Volume.MAX, BOX_SIZE);
     }
 
     private void drawControls(Graphics2D g2, Point frame) {

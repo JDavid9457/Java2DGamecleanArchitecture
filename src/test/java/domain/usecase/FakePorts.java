@@ -12,6 +12,7 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameSettings;
 import domain.model.game.SoundId;
+import domain.model.game.Volume;
 import domain.model.game.WindowSize;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
@@ -44,11 +45,11 @@ public final class FakePorts {
         return GameContext.create(dimensions, ports(), new UiState(), new Events());
     }
 
-    /** Remembers the sounds played; volumes go from 0 to 5. */
+    /** Remembers the sounds played and the volumes it was given. */
     public static final class Audio implements AudioPort {
         final List<SoundId> played = new ArrayList<>();
-        int music = 3;
-        int effects = 3;
+        Volume music = Volume.DEFAULT;
+        Volume effects = Volume.DEFAULT;
 
         @Override
         public void playMusic(SoundId song) {
@@ -66,31 +67,13 @@ public final class FakePorts {
         }
 
         @Override
-        public int getMusicVolume() {
-            return music;
+        public void setMusicVolume(Volume volume) {
+            music = volume;
         }
 
         @Override
-        public int getSoundEffectVolume() {
-            return effects;
-        }
-
-        @Override
-        public boolean changeMusicVolume(int delta) {
-            music += delta;
-            return true;
-        }
-
-        @Override
-        public boolean changeSoundEffectVolume(int delta) {
-            effects += delta;
-            return true;
-        }
-
-        @Override
-        public void setVolumes(int musicVolume, int soundEffectVolume) {
-            music = musicVolume;
-            effects = soundEffectVolume;
+        public void setSoundEffectVolume(Volume volume) {
+            effects = volume;
         }
     }
 

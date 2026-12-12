@@ -7,6 +7,7 @@ import java.lang.System.Logger.Level;
 
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.BooleanControl;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineEvent;
@@ -15,6 +16,7 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
+import domain.model.game.Volume;
 import infrastructure.drivenadapters.resource.ClasspathResource;
 
 /**
@@ -25,24 +27,26 @@ class SoundChannel {
 
     private static final System.Logger LOG = System.getLogger(SoundChannel.class.getName());
 
-    // Gain in decibels for each volume step 0..5 (0 = practically muted)
-    private static final float[] GAIN_BY_VOLUME = { -80f, -20f, -12f, -5f, 1f, 6f };
+    // Decibels per factor of 10 in amplitude: full volume is 0 dB, half is about -6 dB
+    private static final double DECIBELS_PER_DECADE = 20.0;
     private static final ClasspathResource.Errors ERRORS = new ClasspathResource.Errors(
             TechnicalErrorMessage.SOUND_NOT_FOUND, TechnicalErrorMessage.SOUND_NOT_LOADED);
 
     private Clip clip;
     private FloatControl gain;
-    private int volume;
+    private BooleanControl mute;
+    private Volume volume;
 
-    SoundChannel(int volume) {
+    SoundChannel(Volume volume) {
         this.volume = volume;
     }
 
-    int getVolume() {
-        return volume;
+    boolean isMuted() {
+        return volume.isMuted();
     }
 
-    void setVolume(int volume) {
+    /** Changes the volume, also of the sound playing now. */
+    void setVolume(Volume volume) {
         this.volume = volume;
         applyVolume();
     }
@@ -54,9 +58,13 @@ class SoundChannel {
     void load(String resourcePath) {
         clip = null;
         gain = null;
+        mute = null;
         try {
             Clip newClip = open(resourcePath);
             gain = (FloatControl) newClip.getControl(FloatControl.Type.MASTER_GAIN);
+            mute = newClip.isControlSupported(BooleanControl.Type.MUTE)
+                    ? (BooleanControl) newClip.getControl(BooleanControl.Type.MUTE)
+                    : null;
             clip = newClip;
             applyVolume();
         } catch (TechnicalException e) {
@@ -115,8 +123,22 @@ class SoundChannel {
     }
 
     private void applyVolume() {
-        if (gain != null && clip != null && clip.isOpen()) {
-            gain.setValue(GAIN_BY_VOLUME[volume]);
+        if (gain == null || clip == null || !clip.isOpen()) {
+            return;
         }
+        if (mute != null) {
+            mute.setValue(volume.isMuted());
+        }
+        gain.setValue(decibels(volume, gain));
+    }
+
+    // Each sound card accepts its own range of decibels: stay inside it,
+    // and use the quietest one for silent (in case the card has no mute)
+    private static float decibels(Volume volume, FloatControl gain) {
+        if (volume.isMuted()) {
+            return gain.getMinimum();
+        }
+        double wanted = DECIBELS_PER_DECADE * Math.log10(volume.fraction());
+        return (float) Math.clamp(wanted, gain.getMinimum(), gain.getMaximum());
     }
 }

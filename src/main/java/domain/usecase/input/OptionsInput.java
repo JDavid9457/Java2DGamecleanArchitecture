@@ -61,14 +61,14 @@ public class OptionsInput extends StateInput {
         boolean changed = false;
 
         if (game.ui.selectedOption == MUSIC_ROW) {
-            changed = game.audio.changeMusicVolume(delta);
+            changed = game.settings.changeMusicVolume(delta);
         } else if (game.ui.selectedOption == SOUND_EFFECT_ROW) {
-            changed = game.audio.changeSoundEffectVolume(delta);
+            changed = game.settings.changeSoundEffectVolume(delta);
         }
 
+        // The click is heard at the new volume, so the player knows how loud it is
         if (changed) {
             game.audio.playSoundEffect(SoundId.CURSOR);
-            game.settings.save();
         }
     }
 

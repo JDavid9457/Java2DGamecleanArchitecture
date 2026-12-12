@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import domain.model.game.GameSettings;
+import domain.model.game.Volume;
 import domain.model.game.WindowSize;
 import domain.model.gateways.ConfigRepository;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,7 @@ class FileConfigRepositoryTest {
     @Test
     void savedSettingsAreLoadedBack() {
         ConfigRepository repository = new FileConfigRepository(folder.resolve("config.txt"));
-        GameSettings settings = new GameSettings(true, WindowSize.SMALL, 1, 5);
+        GameSettings settings = new GameSettings(true, WindowSize.SMALL, new Volume(1), new Volume(10));
 
         repository.save(settings);
 
@@ -32,7 +33,7 @@ class FileConfigRepositoryTest {
     @Test
     void writesOneSettingPerLine() throws IOException {
         Path file = folder.resolve("config.txt");
-        new FileConfigRepository(file).save(new GameSettings(false, WindowSize.LARGE, 2, 4));
+        new FileConfigRepository(file).save(new GameSettings(false, WindowSize.LARGE, new Volume(2), new Volume(4)));
 
         assertEquals(List.of("Off", "2", "4", "1120x672"), Files.readAllLines(file));
     }
@@ -42,7 +43,7 @@ class FileConfigRepositoryTest {
         Path file = folder.resolve("config.txt");
         Files.write(file, List.of("On", "2", "4"));
 
-        assertEquals(new GameSettings(true, WindowSize.DEFAULT, 2, 4), new FileConfigRepository(file).load());
+        assertEquals(new GameSettings(true, WindowSize.DEFAULT, new Volume(2), new Volume(4)), new FileConfigRepository(file).load());
     }
 
     @Test
@@ -70,7 +71,7 @@ class FileConfigRepositoryTest {
     @Test
     void outOfRangeVolumeGivesDefaults() throws IOException {
         Path file = folder.resolve("config.txt");
-        Files.write(file, List.of("On", "9", "3"));
+        Files.write(file, List.of("On", "11", "3"));
 
         assertEquals(GameSettings.DEFAULTS, new FileConfigRepository(file).load());
     }
