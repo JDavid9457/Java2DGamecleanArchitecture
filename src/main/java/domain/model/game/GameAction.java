@@ -1,0 +1,19 @@
+package domain.model.game;
+
+/**
+ * What the player wants to do, independent of which key was pressed.
+ * KeyHandler translates keyboard keys into these actions, so the game
+ * logic never needs to know about KeyEvent codes.
+ */
+public enum GameAction {
+    UP,          // W
+    DOWN,        // S
+    LEFT,        // A
+    RIGHT,       // D
+    CONFIRM,     // Enter
+    SHOOT,       // F
+    PAUSE,       // P
+    CHARACTER,   // C
+    MENU,        // Escape
+    RELOAD_MAP   // R (debug: reload the current map file)
+}

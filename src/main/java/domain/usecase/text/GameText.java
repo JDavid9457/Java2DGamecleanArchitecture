@@ -1,0 +1,165 @@
+package domain.usecase.text;
+
+import java.util.List;
+
+/**
+ * Every text the player can read, in one place, so it can be reviewed or
+ * translated without touching the game logic. Texts with %s / %d are
+ * format patterns: use {@code String.formatted(...)}.
+ */
+public final class GameText {
+
+    private GameText() {
+    }
+
+    // ------------------------------------------------------------------
+    // Window and title screen
+    // ------------------------------------------------------------------
+    public static final String WINDOW_TITLE = "2D Adventure";
+    public static final String GAME_TITLE = "Blue Boy Adventure";
+    public static final String NEW_GAME = "NEW GAME";
+    public static final String LOAD_GAME = "LOAD GAME";
+    public static final String TITLE_GRAPHICS = "GRAPHICS";
+    public static final String TITLE_QUIT = "QUIT";
+    public static final String SELECT_CLASS = "Select your class!";
+    public static final String FIGHTER = "Fighter";
+    public static final String THIEF = "Thief";
+    public static final String SORCERER = "Sorcerer";
+    public static final String BACK = "Back";
+
+    // ------------------------------------------------------------------
+    // Pause, game over
+    // ------------------------------------------------------------------
+    public static final String PAUSED = "PAUSED";
+    public static final String GAME_OVER = "Game Over";
+    public static final String RETRY = "Retry";
+    public static final String QUIT = "Quit";
+
+    // ------------------------------------------------------------------
+    // Options
+    // ------------------------------------------------------------------
+    public static final String OPTIONS = "Options";
+    public static final String GRAPHICS = "Graphics";
+    public static final String FULL_SCREEN = "Full Screen";
+    public static final String WINDOW_SIZE = "Window Size";
+    /** Window size between arrows: LEFT / RIGHT change it. */
+    public static final String WINDOW_SIZE_VALUE = "<  %s  >";
+    public static final String WINDOW_SIZE_IN_FULL_SCREEN = "(used when not \nin full screen)";
+    public static final String MUSIC = "Music";
+    public static final String SOUND_EFFECTS = "SE";
+    public static final String CONTROL = "Control";
+    public static final String END_GAME = "End Game";
+    public static final String END_GAME_QUESTION = "Quit the game and \nreturn to the title screen?";
+    public static final String YES = "Yes";
+    public static final String NO = "No";
+
+    /** Rows of the Control page: {action, key}. */
+    public static final List<List<String>> CONTROLS = List.of(
+            List.of("Move", "WASD"),
+            List.of("Confirm/Attack", "ENTER"),
+            List.of("Shoot/Cast", "F"),
+            List.of("Character Screen", "C"),
+            List.of("Pause", "P"),
+            List.of("Options", "ESC"));
+
+    // ------------------------------------------------------------------
+    // Character screen
+    // ------------------------------------------------------------------
+    public static final String LEVEL = "Level";
+    public static final String LIFE = "Life";
+    public static final String MANA = "Mana";
+    public static final String STRENGTH = "Strength";
+    public static final String DEXTERITY = "Dexterity";
+    public static final String ATTACK = "Attack";
+    public static final String DEFENSE = "Defense";
+    public static final String EXP = "Exp";
+    public static final String NEXT_LEVEL = "Next Level";
+    public static final String COIN = "Coin";
+    public static final String WEAPON = "Weapon";
+    public static final String SHIELD = "Shield";
+    /** %d current, %d maximum (life and mana). */
+    public static final String CURRENT_OF_MAX = "%d/%d";
+
+    // ------------------------------------------------------------------
+    // Trade
+    // ------------------------------------------------------------------
+    public static final String BUY = "Buy";
+    public static final String SELL = "Sell";
+    public static final String LEAVE = "Leave";
+    public static final String ESC_BACK = "[ESC] Back";
+    /** %d coins. */
+    public static final String YOUR_COIN = "Your Coin: %d";
+    public static final String COME_AGAIN = "Come again, hehe!";
+
+    // ------------------------------------------------------------------
+    // Messages while playing
+    // ------------------------------------------------------------------
+    /** %s item name. */
+    public static final String GOT_ITEM = "You got a %s!";
+    /** %d damage. */
+    public static final String DAMAGE_DEALT = "%d damage!";
+    /** %s monster name. */
+    public static final String KILLED = "Killed the %s!";
+    /** %d experience points. */
+    public static final String EXP_GAINED = "Exp + %d";
+    /** %d new level. */
+    public static final String LEVEL_UP = "You are level %d now!\nYou feel stronger!";
+    /** %d amount. */
+    public static final String COIN_GAINED = "Coin +%d";
+    /** %d amount. */
+    public static final String LIFE_GAINED = "Life +%d";
+    /** %d amount. */
+    public static final String MANA_GAINED = "Mana +%d";
+    /** %s potion name, %d life recovered. */
+    public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.";
+    public static final String FELL_INTO_PIT = "You fall into a pit!";
+    public static final String HEALING_POOL = "You drink the water. \nYour life and mana have been recovered.";
+
+    // ------------------------------------------------------------------
+    // Characters
+    // ------------------------------------------------------------------
+    public static final List<String> OLD_MAN_DIALOGUES = List.of(
+            "Hello, lad.",
+            "So, you've come to this island to find \nthe treasure?",
+            "I used to be a great wizard but now... \nI'm a bit too old for taking an adventure.",
+            "Well, good luck on you!");
+    public static final String MERCHANT_GREETING = "You found me! He he. \nI have some good stuff. \nDo you want to trade?";
+    public static final String GREEN_SLIME = "Green Slime";
+
+    // ------------------------------------------------------------------
+    // Items: name and description
+    // ------------------------------------------------------------------
+    public static final String AXE = "Woodcutter's Axe";
+    public static final String AXE_DESCRIPTION = "A bit rusty but still \ncan cut some trees.";
+    public static final String BLUE_SHIELD = "Blue Shield";
+    public static final String BLUE_SHIELD_DESCRIPTION = "A shiny blue shield.";
+    public static final String WOOD_SHIELD = "Wood Shield";
+    public static final String WOOD_SHIELD_DESCRIPTION = "Made by wood.";
+    public static final String NORMAL_SWORD = "Normal Sword";
+    public static final String NORMAL_SWORD_DESCRIPTION = "An old sword.";
+    public static final String KEY = "Key";
+    public static final String KEY_DESCRIPTION = "It opens a door.";
+    public static final String RED_POTION = "Red Potion";
+    /** %d life it heals. */
+    public static final String RED_POTION_DESCRIPTION = "Heals your life by %d.";
+    public static final String BOOTS = "Boots";
+    public static final String CHEST = "Chest";
+    public static final String DOOR = "Door";
+    public static final String BRONZE_COIN = "Bronze Coin";
+    public static final String HEART = "Heart";
+    public static final String MANA_CRYSTAL = "Mana Crystal";
+    public static final String FIREBALL = "Fireball";
+    public static final String ROCK = "Rock";
+
+    /** @return the inventory description: the name in brackets, then the text on the next line */
+    public static String itemDescription(String name, String text) {
+        return "[" + name + "]\n" + text;
+    }
+
+    // ------------------------------------------------------------------
+    // Errors shown to the player
+    // ------------------------------------------------------------------
+    public static final String ERROR_TITLE = "Game error";
+    /** %s the error. */
+    public static final String CRASH_MESSAGE = "The game crashed:\n%s\n\nSee the console for the full error.";
+}

@@ -1,0 +1,27 @@
+package domain.usecase.item;
+
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.text.GameText;
+
+/** Weapon that can also cut dry trees. */
+public class Axe extends Weapon {
+
+    private static final String AXE_IMAGE = "objects/axe";
+    private static final String SWING_IMAGES = "player/boy_axe";
+    private static final WeaponStats STATS = new WeaponStats(2, 30, 5);
+    private static final int PRICE = 65;
+
+    public Axe(GameContext game) {
+        super(game, STATS, SWING_IMAGES);
+        name = GameText.AXE;
+        down1 = Sprite.tile(AXE_IMAGE);
+        description = GameText.itemDescription(name, GameText.AXE_DESCRIPTION);
+        price = PRICE;
+    }
+
+    @Override
+    public boolean cutsTrees() {
+        return true;
+    }
+}

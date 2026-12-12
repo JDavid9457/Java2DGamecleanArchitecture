@@ -1,0 +1,73 @@
+package infrastructure.entrypoints.keyboard;
+
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import domain.model.game.GameAction;
+import domain.model.gateways.InputPort;
+
+/**
+ * Only records keyboard input; it does not change the game.
+ *
+ * Swing calls keyPressed/keyReleased on its own thread (the EDT), while the
+ * game runs on the game thread. So this class just stores what happened in
+ * thread-safe collections, and the game thread reads them once per frame
+ * (see domain.usecase.input.InputDispatcher). That way all game state is only
+ * ever changed from one thread.
+ */
+public class KeyHandler implements KeyListener, InputPort {
+
+    private static final Map<Integer, GameAction> KEY_BINDINGS = Map.of(
+            KeyEvent.VK_W, GameAction.UP,
+            KeyEvent.VK_S, GameAction.DOWN,
+            KeyEvent.VK_A, GameAction.LEFT,
+            KeyEvent.VK_D, GameAction.RIGHT,
+            KeyEvent.VK_ENTER, GameAction.CONFIRM,
+            KeyEvent.VK_F, GameAction.SHOOT,
+            KeyEvent.VK_P, GameAction.PAUSE,
+            KeyEvent.VK_C, GameAction.CHARACTER,
+            KeyEvent.VK_ESCAPE, GameAction.MENU,
+            KeyEvent.VK_R, GameAction.RELOAD_MAP);
+
+    // Keys currently held down (used for walking and shooting)
+    private final Set<GameAction> held = ConcurrentHashMap.newKeySet();
+
+    // Key presses not yet handled by the game thread (used for menus and commands)
+    private final Queue<GameAction> pressed = new ConcurrentLinkedQueue<>();
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        GameAction action = KEY_BINDINGS.get(e.getKeyCode());
+        if (action != null) {
+            held.add(action);
+            pressed.add(action);
+        }
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        GameAction action = KEY_BINDINGS.get(e.getKeyCode());
+        if (action != null) {
+            held.remove(action);
+        }
+    }
+
+    @Override
+    public boolean isHeld(GameAction action) {
+        return held.contains(action);
+    }
+
+    @Override
+    public GameAction pollPressed() {
+        return pressed.poll();
+    }
+}

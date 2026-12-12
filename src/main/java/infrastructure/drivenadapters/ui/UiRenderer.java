@@ -1,0 +1,76 @@
+package infrastructure.drivenadapters.ui;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.awt.Graphics2D;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.EnumMap;
+import java.util.Map;
+
+import domain.model.exceptions.TechnicalErrorMessage;
+import domain.model.exceptions.TechnicalException;
+import domain.usecase.GameContext;
+import domain.usecase.GameState;
+import infrastructure.drivenadapters.render.SpriteRepository;
+
+/**
+ * Draws the screen of the current game state (title, play, menus...).
+ * Only drawing: what to show is in the UI state of the game context.
+ */
+public class UiRenderer {
+
+    private static final String FONT_FILE = "/res/font/x12y16pxMaruMonica.ttf";
+
+    private final GameContext game;
+    private final Font maruMonica;
+    private final Map<GameState, Screen> screens = new EnumMap<>(GameState.class);
+
+    /**
+     * @param game    what to draw, not null
+     * @param sprites the images, not null
+     * @throws TechnicalException FONT_NOT_LOADED if the font cannot be loaded
+     */
+    public UiRenderer(GameContext game, SpriteRepository sprites) {
+        this.game = game;
+        this.maruMonica = loadFont();
+
+        PlayerStatusHud hud = new PlayerStatusHud(game, sprites);
+        InventoryPanel inventory = new InventoryPanel(game, sprites);
+        DialogueScreen dialogue = new DialogueScreen(game);
+
+        screens.put(GameState.TITLE, new TitleScreen(game, sprites));
+        screens.put(GameState.PLAY, new PlayScreen(game, hud));
+        screens.put(GameState.PAUSE, new PauseScreen(game, hud));
+        screens.put(GameState.DIALOGUE, dialogue);
+        screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
+        screens.put(GameState.OPTIONS, new OptionsScreen(game));
+        screens.put(GameState.GRAPHICS, new GraphicsScreen(game));
+        screens.put(GameState.GAME_OVER, new GameOverScreen(game));
+        screens.put(GameState.TRANSITION, new TransitionScreen(game));
+        screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
+    }
+
+    // Without its font the UI cannot be drawn: a missing font stops the game with a clear error
+    private static Font loadFont() {
+        try (InputStream fontStream = UiRenderer.class.getResourceAsStream(FONT_FILE)) {
+            if (fontStream == null) {
+                throw new TechnicalException(TechnicalErrorMessage.FONT_NOT_LOADED, FONT_FILE + " (not found)");
+            }
+            return Font.createFont(Font.TRUETYPE_FONT, fontStream);
+        } catch (FontFormatException | IOException e) {
+            throw new TechnicalException(TechnicalErrorMessage.FONT_NOT_LOADED, FONT_FILE, e);
+        }
+    }
+
+    public void draw(Graphics2D g2) {
+        g2.setFont(maruMonica);
+        g2.setColor(Color.white);
+
+        Screen screen = screens.get(game.ui.gameState);
+        if (screen != null) {
+            screen.draw(g2);
+        }
+    }
+}

@@ -1,0 +1,125 @@
+package domain.usecase.world;
+
+import java.util.Objects;
+import java.util.function.Supplier;
+
+import domain.model.game.GameDimensions;
+import domain.model.geometry.Box;
+import domain.usecase.entity.Entity;
+
+/**
+ * Answers "if this entity takes one step in the direction it faces, what does
+ * it bump into?". Every check sets entity.collisionOn when the step is blocked.
+ * No entity is modified apart from that flag.
+ */
+public class CollisionChecker {
+
+    /** Returned by the index checks when nothing was touched. */
+    public static final int NO_HIT = 999;
+
+    private final GameDimensions dimensions;
+    private final TileMap tileMap;
+    private final World world;
+    private final Supplier<? extends Entity> player;
+
+    /**
+     * @param dimensions tile size, not null
+     * @param tileMap    which tiles are solid, not null
+     * @param world      the entities of every map, not null
+     * @param player     gives the player (created after this checker), not null
+     * @throws NullPointerException if an argument is null
+     */
+    public CollisionChecker(GameDimensions dimensions, TileMap tileMap, World world, Supplier<? extends Entity> player) {
+        this.dimensions = Objects.requireNonNull(dimensions, "dimensions");
+        this.tileMap = Objects.requireNonNull(tileMap, "tileMap");
+        this.world = Objects.requireNonNull(world, "world");
+        this.player = Objects.requireNonNull(player, "player");
+    }
+
+    /** Blocks the entity if the next step would put its leading edge on a solid tile. */
+    public void checkTile(Entity entity) {
+        Box box = boxAfterStep(entity);
+        int left = box.x();
+        int right = box.right();
+        int top = box.y();
+        int bottom = box.bottom();
+
+        boolean blocked = switch (entity.direction) {
+            case UP -> isSolidAt(left, top) || isSolidAt(right, top);
+            case DOWN -> isSolidAt(left, bottom) || isSolidAt(right, bottom);
+            case LEFT -> isSolidAt(left, top) || isSolidAt(left, bottom);
+            case RIGHT -> isSolidAt(right, top) || isSolidAt(right, bottom);
+        };
+        if (blocked) {
+            entity.collisionOn = true;
+        }
+    }
+
+    // Outside the map counts as solid, so nothing can walk off the edge
+    private boolean isSolidAt(int worldX, int worldY) {
+        if (worldX < 0 || worldY < 0) {
+            return true;
+        }
+        int tile = dimensions.tileSize();
+        return tileMap.isSolid(world.currentMap, worldX / tile, worldY / tile);
+    }
+
+    /**
+     * Items on the current map. Solid items (doors, chests) block the step.
+     *
+     * @param player true if the entity is the player (only the player can pick items up)
+     * @return slot of the item touched (only for the player), or NO_HIT
+     */
+    public int checkObject(Entity entity, boolean player) {
+        Entity[] objects = world.objects[world.currentMap];
+        int index = NO_HIT;
+        for (int i = 0; i < objects.length; i++) {
+            if (objects[i] == null || !touchesAfterStep(entity, objects[i])) {
+                continue;
+            }
+            if (objects[i].collision) {
+                entity.collisionOn = true;
+            }
+            if (player) {
+                index = i;
+            }
+        }
+        return index;
+    }
+
+    /**
+     * NPCs, monsters, interactive tiles or projectiles of the current map.
+     *
+     * @param target one of the [map][slot] arrays of World, not null
+     * @return slot of the last entity touched, or NO_HIT
+     */
+    public int checkEntity(Entity entity, Entity[][] target) {
+        Entity[] others = target[world.currentMap];
+        int index = NO_HIT;
+        for (int i = 0; i < others.length; i++) {
+            if (others[i] != null && others[i] != entity && touchesAfterStep(entity, others[i])) {
+                entity.collisionOn = true;
+                index = i;
+            }
+        }
+        return index;
+    }
+
+    /** @return true (and blocks the entity) if its next step touches the player */
+    public boolean checkPlayer(Entity entity) {
+        boolean contact = touchesAfterStep(entity, player.get());
+        if (contact) {
+            entity.collisionOn = true;
+        }
+        return contact;
+    }
+
+    private static boolean touchesAfterStep(Entity entity, Entity other) {
+        return boxAfterStep(entity).intersects(other.solidBoxInWorld());
+    }
+
+    // The entity's solid area in world coordinates, moved one step forward
+    private static Box boxAfterStep(Entity entity) {
+        return entity.solidBoxInWorld().movedBy(entity.direction.dx() * entity.speed, entity.direction.dy() * entity.speed);
+    }
+}

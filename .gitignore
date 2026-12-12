@@ -1,0 +1,10 @@
+# Build output
+target/
+out/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Old VS Code build output
+bin/

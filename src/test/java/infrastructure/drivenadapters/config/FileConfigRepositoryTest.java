@@ -1,0 +1,84 @@
+package infrastructure.drivenadapters.config;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import domain.model.game.GameSettings;
+import domain.model.game.WindowSize;
+import domain.model.gateways.ConfigRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FileConfigRepositoryTest {
+
+    @TempDir
+    Path folder;
+
+    @Test
+    void savedSettingsAreLoadedBack() {
+        ConfigRepository repository = new FileConfigRepository(folder.resolve("config.txt"));
+        GameSettings settings = new GameSettings(true, WindowSize.SMALL, 1, 5);
+
+        repository.save(settings);
+
+        assertEquals(settings, repository.load());
+    }
+
+    @Test
+    void writesOneSettingPerLine() throws IOException {
+        Path file = folder.resolve("config.txt");
+        new FileConfigRepository(file).save(new GameSettings(false, WindowSize.LARGE, 2, 4));
+
+        assertEquals(List.of("Off", "2", "4", "1120x672"), Files.readAllLines(file));
+    }
+
+    @Test
+    void aFileFromTheOriginalGameGetsTheDefaultWindowSize() throws IOException {
+        Path file = folder.resolve("config.txt");
+        Files.write(file, List.of("On", "2", "4"));
+
+        assertEquals(new GameSettings(true, WindowSize.DEFAULT, 2, 4), new FileConfigRepository(file).load());
+    }
+
+    @Test
+    void anUnknownWindowSizeGivesDefaults() throws IOException {
+        Path file = folder.resolve("config.txt");
+        Files.write(file, List.of("On", "2", "4", "123x45"));
+
+        assertEquals(GameSettings.DEFAULTS, new FileConfigRepository(file).load());
+    }
+
+    @Test
+    void missingFileGivesDefaults() {
+        ConfigRepository repository = new FileConfigRepository(folder.resolve("does-not-exist.txt"));
+        assertEquals(GameSettings.DEFAULTS, repository.load());
+    }
+
+    @Test
+    void corruptFileGivesDefaults() throws IOException {
+        Path file = folder.resolve("config.txt");
+        Files.write(file, List.of("On", "loud"));
+
+        assertEquals(GameSettings.DEFAULTS, new FileConfigRepository(file).load());
+    }
+
+    @Test
+    void outOfRangeVolumeGivesDefaults() throws IOException {
+        Path file = folder.resolve("config.txt");
+        Files.write(file, List.of("On", "9", "3"));
+
+        assertEquals(GameSettings.DEFAULTS, new FileConfigRepository(file).load());
+    }
+
+    @Test
+    void contractRejectsNulls() {
+        assertThrows(NullPointerException.class, () -> new FileConfigRepository(null));
+        ConfigRepository repository = new FileConfigRepository(folder.resolve("config.txt"));
+        assertThrows(NullPointerException.class, () -> repository.save(null));
+    }
+}

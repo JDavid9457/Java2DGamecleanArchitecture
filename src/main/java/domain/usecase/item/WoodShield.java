@@ -1,0 +1,21 @@
+package domain.usecase.item;
+
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.text.GameText;
+
+/** The shield the player starts with. */
+public class WoodShield extends Shield {
+
+    private static final String SHIELD_WOOD_IMAGE = "objects/shield_wood";
+    private static final int DEFENSE_VALUE = 1;
+    private static final int PRICE = 30;
+
+    public WoodShield(GameContext game) {
+        super(game, DEFENSE_VALUE);
+        name = GameText.WOOD_SHIELD;
+        down1 = Sprite.tile(SHIELD_WOOD_IMAGE);
+        description = GameText.itemDescription(name, GameText.WOOD_SHIELD_DESCRIPTION);
+        price = PRICE;
+    }
+}

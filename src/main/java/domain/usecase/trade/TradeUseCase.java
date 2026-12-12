@@ -1,0 +1,73 @@
+package domain.usecase.trade;
+
+import java.util.Objects;
+
+import domain.model.character.Inventory;
+import domain.model.character.Wallet;
+import domain.model.exceptions.BusinessErrorMessage;
+import domain.model.exceptions.BusinessException;
+import domain.model.rules.TradeRules;
+import domain.model.trade.PurchaseResult;
+import domain.model.trade.SaleResult;
+import domain.usecase.item.Item;
+
+/**
+ * Buying from and selling to a merchant. Checks the trade rules first, so
+ * a refused trade changes nothing; a refusal is a {@link BusinessException}
+ * for the caller to show to the player.
+ */
+public class TradeUseCase {
+
+    private final TradeRules rules;
+
+    /**
+     * @param rules prices and conditions of a trade, not null
+     * @throws NullPointerException if rules is null
+     */
+    public TradeUseCase(TradeRules rules) {
+        this.rules = Objects.requireNonNull(rules, "rules");
+    }
+
+    /**
+     * The buyer pays the item's price and the item goes to the buyer's inventory.
+     *
+     * @param wallet    the buyer's coins, not null
+     * @param inventory the buyer's inventory, not null
+     * @param item      what the merchant sells, not null
+     * @throws NullPointerException if an argument is null
+     * @throws BusinessException    NOT_ENOUGH_COINS or INVENTORY_FULL; nothing changes then
+     */
+    public void buy(Wallet wallet, Inventory<Item> inventory, Item item) {
+        Objects.requireNonNull(item, "item");
+        PurchaseResult result = rules.checkPurchase(item.price(), wallet.coins(), inventory.freeSlots());
+        if (result == PurchaseResult.NOT_ENOUGH_COINS) {
+            throw new BusinessException(BusinessErrorMessage.NOT_ENOUGH_COINS);
+        }
+        if (result == PurchaseResult.INVENTORY_FULL) {
+            throw new BusinessException(BusinessErrorMessage.INVENTORY_FULL);
+        }
+        wallet.spend(item.price());
+        inventory.add(item);
+    }
+
+    /**
+     * The item leaves the seller's inventory and the seller gets the sell price.
+     *
+     * @param wallet    the seller's coins, not null
+     * @param inventory the seller's inventory, not null
+     * @param itemIndex position of the item in the inventory; must hold an item
+     * @param equipped  true if that item is in the seller's hands
+     * @throws NullPointerException      if wallet or inventory is null
+     * @throws IndexOutOfBoundsException if there is no item at itemIndex
+     * @throws BusinessException         ITEM_EQUIPPED; nothing changes then
+     */
+    public void sell(Wallet wallet, Inventory<Item> inventory, int itemIndex, boolean equipped) {
+        Objects.requireNonNull(wallet, "wallet");
+        Item item = inventory.get(itemIndex);
+        if (rules.checkSale(equipped) == SaleResult.ITEM_EQUIPPED) {
+            throw new BusinessException(BusinessErrorMessage.ITEM_EQUIPPED);
+        }
+        inventory.remove(itemIndex);
+        wallet.earn(rules.sellPrice(item.price()));
+    }
+}

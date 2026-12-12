@@ -1,0 +1,21 @@
+package domain.usecase.item;
+
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.text.GameText;
+
+/** A shield sold by the merchant. */
+public class BlueShield extends Shield {
+
+    private static final String SHIELD_BLUE_IMAGE = "objects/shield_blue";
+    private static final int DEFENSE_VALUE = 1;
+    private static final int PRICE = 250;
+
+    public BlueShield(GameContext game) {
+        super(game, DEFENSE_VALUE);
+        name = GameText.BLUE_SHIELD;
+        down1 = Sprite.tile(SHIELD_BLUE_IMAGE);
+        description = GameText.itemDescription(name, GameText.BLUE_SHIELD_DESCRIPTION);
+        price = PRICE;
+    }
+}

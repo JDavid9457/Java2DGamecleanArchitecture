@@ -1,0 +1,120 @@
+package domain.usecase.world;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+import domain.usecase.entity.Entity;
+import domain.usecase.item.Item;
+import domain.usecase.tile.InteractiveTile;
+
+/**
+ * Everything that lives on the maps: items, NPCs, monsters, interactive
+ * tiles, projectiles and particles, plus which map the player is on.
+ * Each array is indexed as [map][slot]; an empty slot is null.
+ */
+public class World {
+
+    public static final int MAX_MAPS = 10;
+    // How many of each thing fit on one map
+    public static final int MAX_OBJECTS = 20;
+    public static final int MAX_NPCS = 10;
+    public static final int MAX_MONSTERS = 20;
+    public static final int MAX_INTERACTIVE_TILES = 50;
+    public static final int MAX_PROJECTILES = 20;
+
+    public final Item[][] objects = new Item[MAX_MAPS][MAX_OBJECTS];
+    public final Entity[][] npcs = new Entity[MAX_MAPS][MAX_NPCS];
+    public final Entity[][] monsters = new Entity[MAX_MAPS][MAX_MONSTERS];
+    public final InteractiveTile[][] interactiveTiles = new InteractiveTile[MAX_MAPS][MAX_INTERACTIVE_TILES];
+    public final Entity[][] projectiles = new Entity[MAX_MAPS][MAX_PROJECTILES];
+    public final List<Entity> particles = new ArrayList<>();
+    public int currentMap = 0;
+
+    /** Updates every entity of the current map for one frame. */
+    public void update() {
+        updateEach(npcs[currentMap]);
+        updateMonsters();
+        updateProjectiles();
+        updateParticles();
+        updateEach(interactiveTiles[currentMap]);
+    }
+
+    private static void updateEach(Entity[] entities) {
+        for (Entity entity : entities) {
+            if (entity != null) {
+                entity.update();
+            }
+        }
+    }
+
+    // Dead monsters drop their item and disappear
+    private void updateMonsters() {
+        Entity[] slots = monsters[currentMap];
+        for (int i = 0; i < slots.length; i++) {
+            Entity monster = slots[i];
+            if (monster == null) {
+                continue;
+            }
+            if (monster.alive && !monster.dying) {
+                monster.update();
+            }
+            if (monster.dying) {
+                monster.updateDying();
+            }
+            if (!monster.alive) {
+                monster.dropLoot();
+                slots[i] = null;
+            }
+        }
+    }
+
+    private void updateProjectiles() {
+        Entity[] shots = projectiles[currentMap];
+        for (int i = 0; i < shots.length; i++) {
+            if (shots[i] != null && shots[i].alive) {
+                shots[i].update();
+            }
+            if (shots[i] != null && !shots[i].alive) {
+                shots[i] = null;
+            }
+        }
+    }
+
+    private void updateParticles() {
+        for (Entity particle : particles) {
+            if (particle.alive) {
+                particle.update();
+            }
+        }
+        particles.removeIf(particle -> !particle.alive);
+    }
+
+    /**
+     * Entities to draw on the current map, sorted from top to bottom so
+     * that the ones further down the screen are drawn in front.
+     *
+     * @param player the player, not null (drawn together with the others)
+     * @return a new list; interactive tiles are not included (they are drawn first)
+     */
+    public List<Entity> entitiesToDraw(Entity player) {
+        List<Entity> entities = new ArrayList<>();
+        entities.add(Objects.requireNonNull(player, "player"));
+        addPresent(entities, npcs[currentMap]);
+        addPresent(entities, objects[currentMap]);
+        addPresent(entities, monsters[currentMap]);
+        addPresent(entities, projectiles[currentMap]);
+        entities.addAll(particles);
+        entities.sort(Comparator.comparingInt(entity -> entity.worldY));
+        return entities;
+    }
+
+    private static void addPresent(List<Entity> target, Entity[] entities) {
+        for (Entity entity : entities) {
+            if (entity != null) {
+                target.add(entity);
+            }
+        }
+    }
+}

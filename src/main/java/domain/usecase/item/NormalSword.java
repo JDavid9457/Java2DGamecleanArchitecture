@@ -1,0 +1,22 @@
+package domain.usecase.item;
+
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.text.GameText;
+
+/** The weapon the player starts with. */
+public class NormalSword extends Weapon {
+
+    private static final String SWORD_NORMAL_IMAGE = "objects/sword_normal";
+    private static final String SWING_IMAGES = "player/boy_attack";
+    private static final WeaponStats STATS = new WeaponStats(1, 34, 10);
+    private static final int PRICE = 35;
+
+    public NormalSword(GameContext game) {
+        super(game, STATS, SWING_IMAGES);
+        name = GameText.NORMAL_SWORD;
+        down1 = Sprite.tile(SWORD_NORMAL_IMAGE);
+        description = GameText.itemDescription(name, GameText.NORMAL_SWORD_DESCRIPTION);
+        price = PRICE;
+    }
+}

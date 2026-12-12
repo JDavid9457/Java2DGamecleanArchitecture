@@ -1,0 +1,74 @@
+package infrastructure.drivenadapters.render;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+
+import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.EntityType;
+
+/**
+ * Default renderer: NPCs, monsters, items and projectiles. Draws the walking
+ * frame, the monster health bar, and the hit / dying effects.
+ */
+public class CharacterRenderer implements EntityRenderer {
+
+    // An entity that was just hit is drawn semi-transparent
+    static final float HIT_OPACITY = 0.4f;
+
+    private static final float VISIBLE = 1f;
+    private static final float INVISIBLE = 0f;
+    // Health bar: drawn this many pixels above the monster, with a dark border around it
+    private static final int BAR_OFFSET = 15;
+    private static final int BAR_HEIGHT = 10;
+    private static final int BAR_BORDER = 1;
+    private static final Color HP_BAR_BACKGROUND = new Color(35, 35, 35);
+    private static final Color HP_BAR_FILL = new Color(255, 0, 30);
+
+    private final GameContext game;
+    private final SpriteRepository sprites;
+    private final Camera camera;
+
+    public CharacterRenderer(GameContext game, Camera camera, SpriteRepository sprites) {
+        this.game = game;
+        this.sprites = sprites;
+        this.camera = camera;
+    }
+
+    @Override
+    public void draw(Graphics2D g2, Entity entity) {
+        if (!camera.isVisible(entity)) {
+            return;
+        }
+
+        int x = camera.toScreenX(entity.worldX);
+        int y = camera.toScreenY(entity.worldY);
+
+        if (entity.type == EntityType.MONSTER && entity.healthBarVisible) {
+            drawHealthBar(g2, entity, x, y);
+        }
+
+        Sprites.setOpacity(g2, opacity(entity));
+        g2.drawImage(sprites.image(Sprites.walkFrame(entity)), x, y, null);
+        Sprites.setOpacity(g2, VISIBLE);
+    }
+
+    private void drawHealthBar(Graphics2D g2, Entity monster, int x, int y) {
+        double pixelsPerLife = (double) game.dimensions.tileSize() / monster.life().max();
+
+        g2.setColor(HP_BAR_BACKGROUND);
+        g2.fillRect(x - BAR_BORDER, y - BAR_OFFSET - BAR_BORDER, game.dimensions.tileSize() + BAR_BORDER * 2, BAR_HEIGHT + BAR_BORDER * 2);
+
+        g2.setColor(HP_BAR_FILL);
+        g2.fillRect(x, y - BAR_OFFSET, (int) (pixelsPerLife * monster.life().current()), BAR_HEIGHT);
+    }
+
+    // Dying entities blink every few frames; entities that were just hit are see-through
+    private float opacity(Entity entity) {
+        if (entity.dying) {
+            int blink = (entity.dyingCounter - 1) / Entity.DYING_BLINK_FRAMES;
+            return blink % 2 == 0 ? INVISIBLE : VISIBLE;
+        }
+        return entity.invincible ? HIT_OPACITY : VISIBLE;
+    }
+}

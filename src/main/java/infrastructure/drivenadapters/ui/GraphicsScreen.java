@@ -1,0 +1,93 @@
+package infrastructure.drivenadapters.ui;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.Rectangle;
+
+import domain.usecase.GameContext;
+import domain.usecase.input.GraphicsInput;
+import domain.usecase.text.GameText;
+
+/**
+ * Graphics page: full screen check box and the window size. Over the title
+ * screen it is drawn on black; during the game, over the world.
+ */
+public class GraphicsScreen implements Screen {
+
+    private static final MenuCursor CURSOR = new MenuCursor(25);
+    private static final float FONT_SIZE = 32f;
+    private static final int LINE_HEIGHT = 40;
+    private static final int BOX_SIZE = 24;
+    private static final int BOX_STROKE = 3;
+    // Window position and size, in tiles (the same as the options window)
+    private static final int FRAME_COL = 6;
+    private static final int FRAME_WIDTH = 8;
+    private static final int FRAME_HEIGHT = 10;
+    // Rows inside the window, in tiles from its top
+    private static final int FIRST_OPTION_ROW = 3;
+    private static final int SIZE_VALUE_ROW = 5;
+    private static final int NOTE_ROW = 6;
+    private static final int BACK_ROW = 9;
+    // Columns inside the window, in tiles from its left
+    private static final double CHECK_BOX_COL = 4.5;
+    private static final int SIZE_VALUE_COL = 2;
+
+    private final GameContext game;
+
+    public GraphicsScreen(GameContext game) {
+        this.game = game;
+    }
+
+    @Override
+    public void draw(Graphics2D g2) {
+        int tile = game.dimensions.tileSize();
+        if (!game.ui.showsWorld()) {
+            g2.setColor(Color.black);
+            g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+        }
+        g2.setColor(Color.white);
+        g2.setFont(g2.getFont().deriveFont(FONT_SIZE));
+
+        Point frame = new Point(tile * FRAME_COL, tile);
+        UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
+        g2.drawString(GameText.GRAPHICS, UiDraw.centeredX(g2, GameText.GRAPHICS, game.dimensions.screenWidth()),
+                frame.y + tile);
+
+        int x = frame.x + tile;
+        int y = frame.y + tile * FIRST_OPTION_ROW;
+        option(g2, GameText.FULL_SCREEN, new Point(x, y), GraphicsInput.FULL_SCREEN_ROW);
+        drawCheckBox(g2, new Point(frame.x + (int) (tile * CHECK_BOX_COL), y - BOX_SIZE));
+        option(g2, GameText.WINDOW_SIZE, new Point(x, y + tile), GraphicsInput.WINDOW_SIZE_ROW);
+        drawWindowSize(g2, frame);
+        option(g2, GameText.BACK, new Point(x, frame.y + tile * BACK_ROW), GraphicsInput.BACK_ROW);
+    }
+
+    private void drawCheckBox(Graphics2D g2, Point at) {
+        g2.setStroke(new BasicStroke(BOX_STROKE));
+        g2.drawRect(at.x, at.y, BOX_SIZE, BOX_SIZE);
+        if (game.settings.fullScreen()) {
+            g2.fillRect(at.x, at.y, BOX_SIZE, BOX_SIZE);
+        }
+    }
+
+    // In full screen the size is only kept for later: it is shown in gray with a note
+    private void drawWindowSize(Graphics2D g2, Point frame) {
+        int tile = game.dimensions.tileSize();
+        String value = GameText.WINDOW_SIZE_VALUE.formatted(game.settings.windowSize().label());
+        boolean fullScreen = game.settings.fullScreen();
+
+        g2.setColor(fullScreen ? Color.gray : Color.white);
+        g2.drawString(value, frame.x + tile * SIZE_VALUE_COL, frame.y + tile * SIZE_VALUE_ROW);
+        if (fullScreen) {
+            UiDraw.lines(g2, GameText.WINDOW_SIZE_IN_FULL_SCREEN,
+                    new Point(frame.x + tile * SIZE_VALUE_COL, frame.y + tile * NOTE_ROW), LINE_HEIGHT);
+        }
+        g2.setColor(Color.white);
+    }
+
+    private void option(Graphics2D g2, String text, Point at, int optionIndex) {
+        CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
+    }
+}

@@ -1,0 +1,82 @@
+package domain.usecase.input;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import domain.usecase.GameState;
+import domain.usecase.entity.Entity;
+
+/**
+ * What the screen is showing: the current game state, the menus and the
+ * short messages. The input handlers change it and the screens draw it;
+ * neither talks to the other directly.
+ */
+public class UiState {
+
+    /** Inventory grids are 5 columns wide. */
+    public static final int INVENTORY_COLUMNS = 5;
+
+    // A pick-up message stays on screen for 3 seconds (180 frames at 60 FPS)
+    private static final int MESSAGE_DURATION_FRAMES = 180;
+
+    public GameState gameState = GameState.TITLE;
+    public String currentDialogue = "";
+    public int selectedOption = 0;       // Selected option in the current menu
+    public int titleScreenState = 0;     // TitleInput.MAIN_MENU or TitleInput.CLASS_SELECTION
+    public int subState = 0;             // Page inside Options or Trade
+    public int playerSlotCol = 0;
+    public int playerSlotRow = 0;
+    public int merchantSlotCol = 0;
+    public int merchantSlotRow = 0;
+    public Entity merchant;              // Merchant the player is trading with
+    // Where "Back" leaves the Graphics page: the title screen or the options window
+    public GameState graphicsReturnState = GameState.OPTIONS;
+
+    private final List<Message> messages = new ArrayList<>();
+
+    private static final class Message {
+        private final String text;
+        private int age = 0;
+
+        private Message(String text) {
+            this.text = text;
+        }
+    }
+
+    /**
+     * @return false on the title screen, also while its Graphics page is open:
+     *         there is no world to draw behind them
+     */
+    public boolean showsWorld() {
+        boolean onTitle = gameState == GameState.TITLE
+                || (gameState == GameState.GRAPHICS && graphicsReturnState == GameState.TITLE);
+        return !onTitle;
+    }
+
+    /** Index in the inventory list of the item at this grid position. */
+    public static int itemIndexOnSlot(int slotCol, int slotRow) {
+        return slotCol + (slotRow * INVENTORY_COLUMNS);
+    }
+
+    /** A short message that stays on screen for a few seconds. */
+    public void addMessage(String text) {
+        messages.add(new Message(text));
+    }
+
+    /** Texts of the messages currently on screen, oldest first. */
+    public List<String> getMessages() {
+        List<String> texts = new ArrayList<>();
+        for (Message message : messages) {
+            texts.add(message.text);
+        }
+        return texts;
+    }
+
+    /** Called once per frame while playing: old messages disappear. */
+    public void update() {
+        for (Message message : messages) {
+            message.age++;
+        }
+        messages.removeIf(message -> message.age > MESSAGE_DURATION_FRAMES);
+    }
+}

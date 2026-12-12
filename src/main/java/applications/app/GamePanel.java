@@ -1,0 +1,170 @@
+package applications.app;
+
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.Graphics;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.nio.file.Path;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+
+import domain.model.game.GameDimensions;
+import domain.model.game.GridSize;
+import domain.model.gateways.AudioPort;
+import domain.usecase.GameContext;
+import domain.usecase.GamePorts;
+import domain.usecase.GameState;
+import domain.usecase.SettingsPorts;
+import domain.usecase.input.InputDispatcher;
+import domain.usecase.input.UiState;
+import infrastructure.drivenadapters.audio.JavaSoundAudio;
+import infrastructure.drivenadapters.config.FileConfigRepository;
+import infrastructure.drivenadapters.map.ResourceMapLoader;
+import infrastructure.drivenadapters.render.SpriteRepository;
+import infrastructure.drivenadapters.render.TileManager;
+import infrastructure.drivenadapters.render.WorldRenderer;
+import infrastructure.drivenadapters.ui.ScreenGameEvents;
+import infrastructure.drivenadapters.ui.UiRenderer;
+import infrastructure.drivenadapters.window.Letterbox;
+import infrastructure.drivenadapters.window.SwingDisplay;
+import infrastructure.entrypoints.keyboard.KeyHandler;
+import infrastructure.entrypoints.loop.GameLoop;
+
+/**
+ * The Swing panel the game is drawn on, and the place where all the parts of
+ * the game are created and connected (composition root). It only owns the
+ * window side: the frame buffer and the game loop (full screen and the
+ * window size are applied by SwingDisplay). The game
+ * itself is the {@link GameContext}.
+ */
+public class GamePanel extends JPanel implements GameLoop.Frame {
+
+    private static final long serialVersionUID = 1L;
+
+    // SCREEN SETTINGS: 16x16 pixel art drawn 3 times bigger
+    private static final int ORIGINAL_TILE_SIZE = 16;
+    private static final int SCALE = 3;
+    private static final GameDimensions DIMENSIONS = new GameDimensions(ORIGINAL_TILE_SIZE * SCALE,
+            new GridSize(20, 12), new GridSize(50, 50));
+
+    private static final int FPS = 60;
+    // Saved settings, next to where the game is started from
+    private static final String CONFIG_FILE = "config.txt";
+
+    private final transient GameContext game;
+    private final transient KeyHandler keyHandler = new KeyHandler();
+    private final transient InputDispatcher inputDispatcher;
+    private final transient WorldRenderer worldRenderer;
+    private final transient UiRenderer uiRenderer;
+    private final transient GameLoop gameLoop = new GameLoop(this, FPS);
+
+    // The frame is drawn on frameBuffer at the game size, then scaled to the panel
+    private transient BufferedImage frameBuffer;
+    private transient Graphics2D g2;
+
+    /**
+     * @param window the window this panel goes in; its size and full screen follow the settings
+     */
+    public GamePanel(JFrame window) {
+        AudioPort audio = new JavaSoundAudio();
+        UiState ui = new UiState();
+        GamePorts ports = new GamePorts(audio, new ResourceMapLoader(), keyHandler,
+                new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
+        game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
+
+        SpriteRepository sprites = new SpriteRepository(DIMENSIONS.tileSize());
+        TileManager tileManager = new TileManager(game);
+        inputDispatcher = new InputDispatcher(game);
+        worldRenderer = new WorldRenderer(game, tileManager, sprites);
+        uiRenderer = new UiRenderer(game, sprites);
+
+        this.setPreferredSize(new Dimension(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight()));
+        this.setBackground(Color.black);
+        this.setDoubleBuffered(true);
+        this.addKeyListener(keyHandler);
+        this.setFocusable(true); // Needed to receive keyboard input
+    }
+
+    // ------------------------------------------------------------------
+    // Start up
+    // ------------------------------------------------------------------
+
+    /** Applies the saved settings: volumes, and shows the window (full screen or its size). */
+    public void loadSettings() {
+        game.settings.load();
+        game.settings.applyDisplay();
+    }
+
+    public void setupGame() {
+        game.placeAllEntities();
+        game.ui.gameState = GameState.TITLE;
+
+        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_ARGB);
+        g2 = (Graphics2D) frameBuffer.getGraphics();
+    }
+
+    public void startGameThread() {
+        gameLoop.start(this::reportCrash);
+    }
+
+    // If the game loop crashes, say so instead of leaving a frozen window
+    private void reportCrash(Thread thread, Throwable error) {
+        CrashReport.show(error);
+    }
+
+    // ------------------------------------------------------------------
+    // Game loop
+    // ------------------------------------------------------------------
+
+    @Override
+    public void update() {
+        // Apply the keys pressed since the last frame (on this thread, not Swing's)
+        inputDispatcher.processPendingInput();
+
+        if (game.ui.gameState == GameState.TRANSITION) {
+            game.eventHandler().updateTransition();
+        }
+        if (game.ui.gameState == GameState.PLAY) {
+            game.updateWorld();
+        }
+    }
+
+    @Override
+    public void render() {
+        if (game.ui.showsWorld()) {
+            worldRenderer.draw(g2);
+        }
+        uiRenderer.draw(g2);
+
+        // Copy the finished frame to the panel, scaled without stretching (black bars if the shape differs)
+        Graphics screen = getGraphics();
+        if (screen == null) {
+            return; // The window is being rebuilt (full screen on/off): skip this frame
+        }
+        Rectangle area = Letterbox.fit(getWidth(), getHeight(), DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight());
+        drawBars(screen, area);
+        ((Graphics2D) screen).setRenderingHint(RenderingHints.KEY_INTERPOLATION, scaling(area));
+        screen.drawImage(frameBuffer, area.x, area.y, area.width, area.height, null);
+        screen.dispose();
+    }
+
+    // Black on the parts of the panel the picture does not cover (empty when the shapes match)
+    private void drawBars(Graphics screen, Rectangle area) {
+        screen.setColor(Color.BLACK);
+        screen.fillRect(0, 0, getWidth(), area.y);
+        screen.fillRect(0, area.y + area.height, getWidth(), getHeight() - area.y - area.height);
+        screen.fillRect(0, area.y, area.x, area.height);
+        screen.fillRect(area.x + area.width, area.y, getWidth() - area.x - area.width, area.height);
+    }
+
+    // Smaller than the game: smooth, so thin lines do not vanish. Bigger: sharp pixels
+    private Object scaling(Rectangle area) {
+        return area.width < DIMENSIONS.screenWidth()
+                ? RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
+    }
+}
