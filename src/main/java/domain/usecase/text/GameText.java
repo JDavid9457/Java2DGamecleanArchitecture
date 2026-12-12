@@ -19,7 +19,7 @@ public final class GameText {
     public static final String GAME_TITLE = "Blue Boy Adventure";
     public static final String NEW_GAME = "NEW GAME";
     public static final String LOAD_GAME = "LOAD GAME";
-    public static final String TITLE_GRAPHICS = "GRAPHICS";
+    public static final String TITLE_OPTIONS = "OPTIONS";
     public static final String TITLE_QUIT = "QUIT";
     public static final String SELECT_CLASS = "Select your class!";
     public static final String FIGHTER = "Fighter";

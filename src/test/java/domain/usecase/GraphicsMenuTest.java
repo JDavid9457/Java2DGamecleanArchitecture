@@ -2,6 +2,7 @@ package domain.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.model.game.GameAction;
@@ -15,7 +16,7 @@ import domain.usecase.input.TitleInput;
 import domain.usecase.input.UiState;
 import org.junit.jupiter.api.Test;
 
-/** The Graphics page, used with the keys as a player would: from the title and from the options. */
+/** The options window and its Graphics page, used with the keys as a player would. */
 class GraphicsMenuTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
@@ -35,21 +36,84 @@ class GraphicsMenuTest {
     }
 
     @Test
-    void theTitleMenuOpensGraphicsAndBackReturnsToIt() {
+    void theTitleMenuOpensTheOptionsAndEscReturnsToIt() {
         press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM);
 
-        assertEquals(GameState.GRAPHICS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.gameState);
         assertFalse(game.ui.showsWorld());
 
         press(GameAction.MENU);
 
         assertEquals(GameState.TITLE, game.ui.gameState);
-        assertEquals(TitleInput.GRAPHICS, game.ui.selectedOption);
+        assertEquals(TitleInput.OPTIONS, game.ui.selectedOption);
+    }
+
+    @Test
+    void backInTheOptionsReturnsToTheTitle() {
+        OptionsInput.open(game.ui, GameState.TITLE);
+
+        press(GameAction.UP, GameAction.CONFIRM);
+
+        assertEquals(GameState.TITLE, game.ui.gameState);
+    }
+
+    @Test
+    void onTheTitleTheCursorSkipsEndGameBothWays() {
+        OptionsInput.open(game.ui, GameState.TITLE);
+        game.ui.selectedOption = OptionsInput.CONTROLS_ROW;
+
+        press(GameAction.DOWN);
+        assertEquals(OptionsInput.BACK_ROW, game.ui.selectedOption);
+
+        press(GameAction.UP);
+        assertEquals(OptionsInput.CONTROLS_ROW, game.ui.selectedOption);
+    }
+
+    @Test
+    void duringTheGameEndGameCanBeChosen() {
+        OptionsInput.open(game.ui, GameState.PLAY);
+        game.ui.selectedOption = OptionsInput.CONTROLS_ROW;
+
+        press(GameAction.DOWN);
+
+        assertEquals(OptionsInput.END_GAME_ROW, game.ui.selectedOption);
+    }
+
+    @Test
+    void escDuringTheGameOpensTheOptionsAndReturnsToTheGame() {
+        game.ui.gameState = GameState.PLAY;
+
+        press(GameAction.MENU);
+        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertTrue(game.ui.showsWorld());
+
+        press(GameAction.MENU);
+        assertEquals(GameState.PLAY, game.ui.gameState);
+    }
+
+    @Test
+    void graphicsOpenedFromTheTitleOptionsKeepsTheWorldHidden() {
+        OptionsInput.open(game.ui, GameState.TITLE);
+
+        press(GameAction.CONFIRM);
+        assertEquals(GameState.GRAPHICS, game.ui.gameState);
+        assertFalse(game.ui.showsWorld());
+
+        press(GameAction.MENU);
+        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(OptionsInput.GRAPHICS_ROW, game.ui.selectedOption);
+    }
+
+    @Test
+    void optionsOpenOnlyFromTheTitleOrTheGame() {
+        UiState ui = game.ui;
+        assertThrows(IllegalArgumentException.class, () -> OptionsInput.open(ui, GameState.TRADE));
+        assertThrows(NullPointerException.class, () -> OptionsInput.open(null, GameState.PLAY));
     }
 
     @Test
     void theOptionsWindowOpensGraphicsAndBackReturnsToIt() {
-        game.ui.gameState = GameState.OPTIONS;
+        OptionsInput.open(game.ui, GameState.PLAY);
 
         press(GameAction.CONFIRM);
         assertEquals(GameState.GRAPHICS, game.ui.gameState);
@@ -62,7 +126,7 @@ class GraphicsMenuTest {
 
     @Test
     void leftAndRightChangeTheWindowSizeRightAway() {
-        GraphicsInput.open(game.ui, GameState.TITLE);
+        GraphicsInput.open(game.ui);
 
         press(GameAction.DOWN, GameAction.LEFT, GameAction.LEFT);
 
@@ -75,7 +139,7 @@ class GraphicsMenuTest {
 
     @Test
     void enterSwitchesFullScreenRightAway() {
-        GraphicsInput.open(game.ui, GameState.OPTIONS);
+        GraphicsInput.open(game.ui);
 
         press(GameAction.CONFIRM);
 

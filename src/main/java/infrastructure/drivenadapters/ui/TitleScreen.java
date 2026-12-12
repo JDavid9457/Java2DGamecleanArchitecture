@@ -63,7 +63,7 @@ public class TitleScreen implements Screen {
         y += tile;
         drawCenteredOption(g2, GameText.LOAD_GAME, y, TitleInput.LOAD_GAME);
         y += tile;
-        drawCenteredOption(g2, GameText.TITLE_GRAPHICS, y, TitleInput.GRAPHICS);
+        drawCenteredOption(g2, GameText.TITLE_OPTIONS, y, TitleInput.OPTIONS);
         y += tile;
         drawCenteredOption(g2, GameText.TITLE_QUIT, y, TitleInput.QUIT);
     }

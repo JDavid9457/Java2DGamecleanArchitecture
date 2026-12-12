@@ -73,12 +73,23 @@ public class OptionsScreen implements Screen {
         option(g2, GameText.SOUND_EFFECTS, new Point(x, y + tile * OptionsInput.SOUND_EFFECT_ROW),
                 OptionsInput.SOUND_EFFECT_ROW);
         option(g2, GameText.CONTROL, new Point(x, y + tile * OptionsInput.CONTROLS_ROW), OptionsInput.CONTROLS_ROW);
-        option(g2, GameText.END_GAME, new Point(x, y + tile * OptionsInput.END_GAME_ROW), OptionsInput.END_GAME_ROW);
+        drawEndGameOption(g2, new Point(x, y + tile * OptionsInput.END_GAME_ROW));
         // "Back" is separated from the rest by an empty row
         int backY = y + tile * (OptionsInput.END_GAME_ROW + BACK_GAP);
         option(g2, GameText.BACK, new Point(x, backY), OptionsInput.BACK_ROW);
 
         drawSettingValues(g2, frame);
+    }
+
+    // On the title screen there is no game to end: shown in gray, the cursor skips it
+    private void drawEndGameOption(Graphics2D g2, Point at) {
+        if (game.ui.optionsOverTitle()) {
+            g2.setColor(Color.gray);
+            g2.drawString(GameText.END_GAME, at.x, at.y);
+            g2.setColor(Color.white);
+        } else {
+            option(g2, GameText.END_GAME, at, OptionsInput.END_GAME_ROW);
+        }
     }
 
     // The two volume bars, to the right of their names

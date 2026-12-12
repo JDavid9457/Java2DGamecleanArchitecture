@@ -1,11 +1,18 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 
-/** Options menu: moving the cursor, changing volume and choosing options. */
+/**
+ * Options menu: moving the cursor, changing volume and choosing options.
+ * It opens from the title screen and during the game, and leaving it (ESC or
+ * "Back") returns to where it was opened from. "End Game" makes no sense on
+ * the title screen, so there the cursor skips it.
+ */
 public class OptionsInput extends StateInput {
 
     // Pages of the options window (ui.subState)
@@ -29,13 +36,34 @@ public class OptionsInput extends StateInput {
         super(game);
     }
 
+    /**
+     * Opens the options window on its first page.
+     *
+     * @param ui   the UI state to change, not null
+     * @param from where leaving the window returns to: TITLE or PLAY
+     * @throws NullPointerException     if ui is null
+     * @throws IllegalArgumentException if from is another state
+     */
+    public static void open(UiState ui, GameState from) {
+        Objects.requireNonNull(ui, "ui");
+        if (from != GameState.TITLE && from != GameState.PLAY) {
+            throw new IllegalArgumentException("Options opens only from TITLE or PLAY, not " + from);
+        }
+        ui.optionsReturnState = from;
+        ui.gameState = GameState.OPTIONS;
+        ui.subState = TOP_MENU;
+        ui.selectedOption = GRAPHICS_ROW;
+    }
+
     @Override
     public void handle(GameAction action) {
         if (action == GameAction.MENU) {
-            game.ui.gameState = GameState.PLAY;
+            close();
+            return;
         }
 
         moveMenuCursor(action, lastOption(), true);
+        skipHiddenRow(action);
 
         if (game.ui.subState == TOP_MENU && (action == GameAction.LEFT || action == GameAction.RIGHT)) {
             changeVolume(action == GameAction.RIGHT ? 1 : -1);
@@ -55,6 +83,22 @@ public class OptionsInput extends StateInput {
             default:
                 return 0; // Pages with only a "Back" option
         }
+    }
+
+    // On the title screen there is no game to end: jump over that row
+    private void skipHiddenRow(GameAction action) {
+        boolean onHiddenRow = game.ui.subState == TOP_MENU && game.ui.selectedOption == END_GAME_ROW;
+        if (onHiddenRow && game.ui.optionsOverTitle()) {
+            game.ui.selectedOption += action == GameAction.UP ? -1 : 1;
+        }
+    }
+
+    // Back where the window was opened from; on the title, on its "Options" option
+    private void close() {
+        GameState returnState = game.ui.optionsReturnState;
+        game.ui.gameState = returnState;
+        game.ui.subState = TOP_MENU;
+        game.ui.selectedOption = returnState == GameState.TITLE ? TitleInput.OPTIONS : 0;
     }
 
     private void changeVolume(int delta) {
@@ -90,7 +134,7 @@ public class OptionsInput extends StateInput {
     private void confirmTopMenu() {
         switch (game.ui.selectedOption) {
             case GRAPHICS_ROW:
-                GraphicsInput.open(game.ui, GameState.OPTIONS);
+                GraphicsInput.open(game.ui);
                 break;
             case CONTROLS_ROW:
                 game.ui.subState = CONTROLS;
@@ -101,8 +145,7 @@ public class OptionsInput extends StateInput {
                 game.ui.selectedOption = 0;
                 break;
             case BACK_ROW:
-                game.ui.gameState = GameState.PLAY;
-                game.ui.selectedOption = 0;
+                close();
                 break;
         }
     }
