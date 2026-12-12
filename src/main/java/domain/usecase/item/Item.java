@@ -56,6 +56,17 @@ public abstract class Item extends Entity {
     }
 
     /**
+     * The player presses Enter while facing the item on the map. By default
+     * nothing happens.
+     *
+     * @param player who acts, not null
+     * @return true if the item did something (then the player does not swing the weapon)
+     */
+    public boolean interact(Player player) {
+        return false;
+    }
+
+    /**
      * The player selects the item in the inventory.
      *
      * @param player who uses it, not null

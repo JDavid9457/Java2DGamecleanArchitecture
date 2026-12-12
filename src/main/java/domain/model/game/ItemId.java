@@ -19,5 +19,6 @@ public enum ItemId {
     MANA_CRYSTAL,
     NORMAL_SWORD,
     RED_POTION,
+    SAVE_POINT,
     WOOD_SHIELD
 }

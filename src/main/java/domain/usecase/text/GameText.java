@@ -150,6 +150,10 @@ public final class GameText {
     public static final String BOOTS = "Boots";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
+    public static final String SAVE_POINT = "Old Computer";
+    public static final String SAVE_QUESTION = "An old computer with a floppy disk.\nSave your progress?";
+    public static final String GAME_SAVED = "Checkpoint saved.";
+    public static final String SAVE_FAILED = "The game could not be saved.";
     public static final String BRONZE_COIN = "Bronze Coin";
     public static final String HEART = "Heart";
     public static final String MANA_CRYSTAL = "Mana Crystal";

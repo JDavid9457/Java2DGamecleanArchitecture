@@ -36,6 +36,7 @@ public class SaveGameUseCase {
     private final SaveGameRepository repository;
     private final List<Saveable> parts;
     private final Clock clock;
+    private int currentSlot = 1;
 
     /**
      * @param repository where the games are kept, not null
@@ -58,8 +59,13 @@ public class SaveGameUseCase {
         return repository.exists(requireSlot(slot));
     }
 
+    /** @return the slot the current game was last saved to or loaded from; 1 at first */
+    public int currentSlot() {
+        return currentSlot;
+    }
+
     /**
-     * Saves the current game in the slot, replacing what it had.
+     * Saves the current game in the slot, replacing what it had; it becomes the current slot.
      *
      * @throws IllegalArgumentException if the slot is not 1..SLOTS
      * @throws domain.model.exceptions.TechnicalException SAVE_NOT_WRITTEN if it cannot be saved
@@ -74,10 +80,11 @@ public class SaveGameUseCase {
             sections.put(part.key(), section);
         }
         repository.save(slot, new SaveGame(CURRENT_VERSION, sections));
+        currentSlot = slot;
     }
 
     /**
-     * Puts the game back as it was saved in the slot.
+     * Puts the game back as it was saved in the slot; it becomes the current slot.
      *
      * @return true if it was loaded, false if the slot is free (nothing changes)
      * @throws IllegalArgumentException if the slot is not 1..SLOTS
@@ -94,6 +101,7 @@ public class SaveGameUseCase {
         for (Saveable part : parts) {
             restore(part, game.section(part.key()), slot);
         }
+        currentSlot = slot;
         return true;
     }
 

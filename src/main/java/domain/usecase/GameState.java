@@ -15,5 +15,6 @@ public enum GameState {
     SOUND,
     GAME_OVER,
     TRANSITION,
-    TRADE
+    TRADE,
+    SAVE
 }

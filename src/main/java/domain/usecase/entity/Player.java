@@ -267,6 +267,8 @@ public class Player extends Entity {
         try {
             if (item.pickUp(this)) {
                 objects[index] = null;
+            } else if (enterPressed && item.interact(this)) {
+                attackCanceled = true;
             }
         } catch (BusinessException e) {
             // The item stays on the map: the player can come back for it

@@ -21,12 +21,14 @@ import domain.usecase.GameContext;
 import domain.usecase.GamePorts;
 import domain.usecase.GameState;
 import domain.usecase.SettingsPorts;
+import domain.usecase.StoragePorts;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.UiState;
 import infrastructure.drivenadapters.audio.JavaSoundAudio;
 import infrastructure.drivenadapters.config.FileConfigRepository;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.SpriteRepository;
+import infrastructure.drivenadapters.save.FileSaveGameRepository;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.render.TileManager;
 import infrastructure.drivenadapters.render.WorldRenderer;
@@ -59,6 +61,8 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     private static final int FPS = 60;
     // Saved settings, next to where the game is started from
     private static final String CONFIG_FILE = "config.txt";
+    // Saved games, one file per slot, in a folder next to the settings
+    private static final String SAVES_FOLDER = "saves";
 
     private final transient GameContext game;
     private final transient KeyHandler keyHandler = new KeyHandler();
@@ -78,7 +82,8 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     public GamePanel(JFrame window) {
         AudioPort audio = new JavaSoundAudio();
         UiState ui = new UiState();
-        GamePorts ports = new GamePorts(audio, new ResourceMapLoader(), new PlayerInput(keyHandler, mouseHandler),
+        StoragePorts storage = new StoragePorts(new ResourceMapLoader(), new FileSaveGameRepository(Path.of(SAVES_FOLDER)));
+        GamePorts ports = new GamePorts(audio, storage, new PlayerInput(keyHandler, mouseHandler),
                 new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
