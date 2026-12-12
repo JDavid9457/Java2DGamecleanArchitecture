@@ -1,14 +1,9 @@
 package infrastructure.drivenadapters.render;
 
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.imageio.ImageIO;
-
-import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.Sprite;
 
@@ -19,10 +14,9 @@ import domain.model.game.Sprite;
 public class SpriteRepository {
 
     private static final String IMAGE_FOLDER = "/res/";
-    private static final String IMAGE_EXTENSION = ".png";
 
     private final int tileSize;
-    private final ImageScaler scaler = new ImageScaler();
+    private final ImageLoader loader = new ImageLoader();
     private final Map<Sprite, BufferedImage> images = new HashMap<>();
 
     /**
@@ -49,14 +43,6 @@ public class SpriteRepository {
     }
 
     private BufferedImage load(Sprite sprite) {
-        String path = IMAGE_FOLDER + sprite.name() + IMAGE_EXTENSION;
-        try (InputStream stream = getClass().getResourceAsStream(path)) {
-            if (stream == null) {
-                throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_FOUND, path);
-            }
-            return scaler.scale(ImageIO.read(stream), sprite.width() * tileSize, sprite.height() * tileSize);
-        } catch (IOException e) {
-            throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_READABLE, path, e);
-        }
+        return loader.load(IMAGE_FOLDER, sprite.name(), sprite.width() * tileSize, sprite.height() * tileSize);
     }
 }

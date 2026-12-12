@@ -2,13 +2,8 @@ package infrastructure.drivenadapters.render;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 
-import javax.imageio.ImageIO;
-
-import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.GameContext;
@@ -19,7 +14,6 @@ public class TileManager {
     private static final Color PATH_COLOR = new Color(255, 0, 0, 70);
     private static final int MAX_TILES = GameContext.TILE_KINDS;
     private static final String TILE_FOLDER = "/res/tiles/";
-    private static final String IMAGE_EXTENSION = ".png";
     // Series of images: water00, water01 ...
     private static final String NUMBERED_IMAGE = "%s%02d";
     private static final boolean SOLID = true;
@@ -50,6 +44,7 @@ public class TileManager {
 
     private final GameContext game;
     private final Camera camera;
+    private final ImageLoader loader = new ImageLoader();
     private final Tile[] tiles;
     // Debug aid: paints in red the last path an NPC found
     boolean drawPath = true;
@@ -81,19 +76,18 @@ public class TileManager {
         }
     }
 
+    /**
+     * @param index     tile number used in the map files, 0 &lt;= index &lt; {@link GameContext#TILE_KINDS}
+     * @param imageName image in /res/tiles/, without extension
+     * @param collision whether the tile blocks the way
+     * @throws TechnicalException IMAGE_NOT_FOUND or IMAGE_NOT_READABLE
+     */
     public void loadTile(int index, String imageName, boolean collision) {
-        String path = TILE_FOLDER + imageName + IMAGE_EXTENSION;
-        try (InputStream stream = getClass().getResourceAsStream(path)) {
-            if (stream == null) {
-                throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_FOUND, path);
-            }
-            tiles[index] = new Tile();
-            tiles[index].image = new ImageScaler().scale(ImageIO.read(stream), game.dimensions.tileSize(), game.dimensions.tileSize());
-            tiles[index].collision = collision;
-            game.tileMap.setSolid(index, collision);
-        } catch (IOException e) {
-            throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_READABLE, path, e);
-        }
+        int tileSize = game.dimensions.tileSize();
+        tiles[index] = new Tile();
+        tiles[index].image = loader.load(TILE_FOLDER, imageName, tileSize, tileSize);
+        tiles[index].collision = collision;
+        game.tileMap.setSolid(index, collision);
     }
 
     public void draw(Graphics2D g2) {
