@@ -11,6 +11,7 @@ import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameSettings;
+import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
 import domain.model.game.WindowSize;
@@ -85,10 +86,11 @@ public final class FakePorts {
         }
     }
 
-    /** Keys held and pressed are set by the test. */
+    /** Keys held and pressed, and mouse events, are set by the test. */
     public static final class Input implements InputPort {
         final Set<GameAction> held = EnumSet.noneOf(GameAction.class);
         final Queue<GameAction> pressed = new ArrayDeque<>();
+        final Queue<PointerEvent> pointer = new ArrayDeque<>();
 
         @Override
         public boolean isHeld(GameAction action) {
@@ -98,6 +100,11 @@ public final class FakePorts {
         @Override
         public GameAction pollPressed() {
             return pressed.poll();
+        }
+
+        @Override
+        public PointerEvent pollPointer() {
+            return pointer.poll();
         }
     }
 

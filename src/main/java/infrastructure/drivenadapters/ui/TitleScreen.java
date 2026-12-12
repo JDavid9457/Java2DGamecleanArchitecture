@@ -97,8 +97,10 @@ public class TitleScreen implements Screen {
         drawCenteredOption(g2, GameText.BACK, y, TitleInput.BACK);
     }
 
+    // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {
-        int x = UiDraw.centeredX(g2, text, game.dimensions.screenWidth());
-        cursor.option(g2, text, new Point(x, y), game.ui.selectedOption == optionIndex);
+        Point at = new Point(UiDraw.centeredX(g2, text, game.dimensions.screenWidth()), y);
+        cursor.option(g2, text, at, game.ui.selectedOption == optionIndex);
+        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, game.dimensions.tileSize()));
     }
 }

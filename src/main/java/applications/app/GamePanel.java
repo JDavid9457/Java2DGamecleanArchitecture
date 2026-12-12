@@ -4,10 +4,12 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Graphics;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -32,8 +34,10 @@ import infrastructure.drivenadapters.ui.ScreenGameEvents;
 import infrastructure.drivenadapters.ui.UiRenderer;
 import infrastructure.drivenadapters.window.Letterbox;
 import infrastructure.drivenadapters.window.SwingDisplay;
+import infrastructure.entrypoints.input.PlayerInput;
 import infrastructure.entrypoints.keyboard.KeyHandler;
 import infrastructure.entrypoints.loop.GameLoop;
+import infrastructure.entrypoints.mouse.MouseHandler;
 
 /**
  * The Swing panel the game is drawn on, and the place where all the parts of
@@ -58,6 +62,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
 
     private final transient GameContext game;
     private final transient KeyHandler keyHandler = new KeyHandler();
+    private final transient MouseHandler mouseHandler = new MouseHandler(this::toGamePoint);
     private final transient InputDispatcher inputDispatcher;
     private final transient WorldRenderer worldRenderer;
     private final transient UiRenderer uiRenderer;
@@ -73,7 +78,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     public GamePanel(JFrame window) {
         AudioPort audio = new JavaSoundAudio();
         UiState ui = new UiState();
-        GamePorts ports = new GamePorts(audio, new ResourceMapLoader(), keyHandler,
+        GamePorts ports = new GamePorts(audio, new ResourceMapLoader(), new PlayerInput(keyHandler, mouseHandler),
                 new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
@@ -87,6 +92,8 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         this.setBackground(Color.black);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyHandler);
+        this.addMouseListener(mouseHandler);
+        this.addMouseMotionListener(mouseHandler);
         this.setFocusable(true); // Needed to receive keyboard input
     }
 
@@ -151,6 +158,12 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         ((Graphics2D) screen).setRenderingHint(RenderingHints.KEY_INTERPOLATION, scaling(area));
         screen.drawImage(frameBuffer, area.x, area.y, area.width, area.height, null);
         screen.dispose();
+    }
+
+    // The point of the game picture under a point of this panel (empty on the black bars)
+    private Optional<Point> toGamePoint(Point panelPoint) {
+        Rectangle area = Letterbox.fit(getWidth(), getHeight(), DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight());
+        return Letterbox.toGame(panelPoint, area, DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight());
     }
 
     // Black on the parts of the panel the picture does not cover (empty when the shapes match)

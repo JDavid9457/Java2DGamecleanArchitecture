@@ -57,4 +57,15 @@ class BoxTest {
         assertThrows(IllegalArgumentException.class, () -> new Box(0, 0, -1, 5));
         assertThrows(IllegalArgumentException.class, () -> box.resized(5, -1));
     }
+
+    @Test
+    void containsIncludesTheLeftAndTopEdgesOnly() {
+        Box box = new Box(10, 20, 30, 40);
+
+        assertTrue(box.contains(10, 20));
+        assertTrue(box.contains(39, 59));
+        assertFalse(box.contains(40, 30));
+        assertFalse(box.contains(20, 60));
+        assertFalse(box.contains(9, 30));
+    }
 }
