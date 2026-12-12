@@ -1,13 +1,12 @@
 package infrastructure.drivenadapters.render;
 
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
 
 import javax.imageio.ImageIO;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
+import infrastructure.drivenadapters.resource.ClasspathResource;
 
 /**
  * Reads the PNG images packaged with the game and scales them. The one place
@@ -16,6 +15,8 @@ import domain.model.exceptions.TechnicalException;
 public class ImageLoader {
 
     private static final String IMAGE_EXTENSION = ".png";
+    private static final ClasspathResource.Errors ERRORS = new ClasspathResource.Errors(
+            TechnicalErrorMessage.IMAGE_NOT_FOUND, TechnicalErrorMessage.IMAGE_NOT_READABLE);
 
     private final ImageScaler scaler = new ImageScaler();
 
@@ -30,22 +31,11 @@ public class ImageLoader {
      */
     public BufferedImage load(String folder, String name, int width, int height) {
         String path = folder + name + IMAGE_EXTENSION;
-        try (InputStream stream = getClass().getResourceAsStream(path)) {
-            if (stream == null) {
-                throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_FOUND, path);
-            }
-            return scaler.scale(read(stream, path), width, height);
-        } catch (IOException e) {
-            throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_READABLE, path, e);
-        }
-    }
-
-    // ImageIO.read answers null, not an exception, when the bytes are not an image
-    private static BufferedImage read(InputStream stream, String path) throws IOException {
-        BufferedImage image = ImageIO.read(stream);
-        if (image == null) {
+        BufferedImage original = ClasspathResource.read(path, ERRORS, ImageIO::read);
+        // ImageIO.read answers null, not an exception, when the bytes are not an image
+        if (original == null) {
             throw new TechnicalException(TechnicalErrorMessage.IMAGE_NOT_READABLE, path);
         }
-        return image;
+        return scaler.scale(original, width, height);
     }
 }

@@ -14,7 +14,9 @@ public enum TechnicalErrorMessage {
     SOUND_NOT_LOADED("T006", "Could not load sound"),
     SETTINGS_NOT_READ("T007", "Could not read the settings, using the defaults"),
     SETTINGS_NOT_SAVED("T008", "Could not save the settings"),
-    FONT_NOT_LOADED("T009", "Could not load the font");
+    FONT_NOT_LOADED("T009", "Could not load the font"),
+    FONT_NOT_FOUND("T010", "Font not found"),
+    SOUND_NOT_FOUND("T011", "Sound not found");
 
     private final String code;
     private final String message;

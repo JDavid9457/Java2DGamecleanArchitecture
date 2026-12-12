@@ -1,8 +1,9 @@
 package infrastructure.drivenadapters.audio;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.System.Logger.Level;
-import java.net.URL;
 
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
@@ -14,6 +15,7 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
+import infrastructure.drivenadapters.resource.ClasspathResource;
 
 /**
  * Plays one audio file at a time with its own volume (one channel for the
@@ -25,6 +27,8 @@ class SoundChannel {
 
     // Gain in decibels for each volume step 0..5 (0 = practically muted)
     private static final float[] GAIN_BY_VOLUME = { -80f, -20f, -12f, -5f, 1f, 6f };
+    private static final ClasspathResource.Errors ERRORS = new ClasspathResource.Errors(
+            TechnicalErrorMessage.SOUND_NOT_FOUND, TechnicalErrorMessage.SOUND_NOT_LOADED);
 
     private Clip clip;
     private FloatControl gain;
@@ -61,13 +65,17 @@ class SoundChannel {
         }
     }
 
-    // Throws TechnicalException SOUND_NOT_LOADED if the file is missing, unsupported or no audio line is free
+    // Throws TechnicalException SOUND_NOT_FOUND if the file is missing,
+    // SOUND_NOT_LOADED if it is unsupported or no audio line is free
     private static Clip open(String resourcePath) {
-        URL url = SoundChannel.class.getResource(resourcePath);
-        if (url == null) {
-            throw new TechnicalException(TechnicalErrorMessage.SOUND_NOT_LOADED, resourcePath + " (not found)");
-        }
-        try (AudioInputStream ais = AudioSystem.getAudioInputStream(url)) {
+        return ClasspathResource.read(resourcePath, ERRORS, stream -> openClip(resourcePath, stream));
+    }
+
+    // The clip copies the whole sound into memory, so the stream can be closed afterwards
+    private static Clip openClip(String resourcePath, InputStream stream)
+            throws UnsupportedAudioFileException, LineUnavailableException, IOException {
+        // AudioSystem needs mark/reset to detect the format; a resource stream may not support it
+        try (AudioInputStream ais = AudioSystem.getAudioInputStream(new BufferedInputStream(stream))) {
             Clip newClip = AudioSystem.getClip();
             newClip.open(ais);
             if (!newClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
@@ -76,8 +84,6 @@ class SoundChannel {
             }
             closeWhenStopped(newClip);
             return newClip;
-        } catch (UnsupportedAudioFileException | LineUnavailableException | IOException e) {
-            throw new TechnicalException(TechnicalErrorMessage.SOUND_NOT_LOADED, resourcePath, e);
         }
     }
 

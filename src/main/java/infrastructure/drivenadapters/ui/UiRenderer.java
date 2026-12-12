@@ -2,10 +2,7 @@ package infrastructure.drivenadapters.ui;
 
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.FontFormatException;
 import java.awt.Graphics2D;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -14,6 +11,7 @@ import domain.model.exceptions.TechnicalException;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 import infrastructure.drivenadapters.render.SpriteRepository;
+import infrastructure.drivenadapters.resource.ClasspathResource;
 
 /**
  * Draws the screen of the current game state (title, play, menus...).
@@ -22,6 +20,8 @@ import infrastructure.drivenadapters.render.SpriteRepository;
 public class UiRenderer {
 
     private static final String FONT_FILE = "/res/font/x12y16pxMaruMonica.ttf";
+    private static final ClasspathResource.Errors FONT_ERRORS = new ClasspathResource.Errors(
+            TechnicalErrorMessage.FONT_NOT_FOUND, TechnicalErrorMessage.FONT_NOT_LOADED);
 
     private final GameContext game;
     private final Font maruMonica;
@@ -30,7 +30,7 @@ public class UiRenderer {
     /**
      * @param game    what to draw, not null
      * @param sprites the images, not null
-     * @throws TechnicalException FONT_NOT_LOADED if the font cannot be loaded
+     * @throws TechnicalException FONT_NOT_FOUND or FONT_NOT_LOADED if the font cannot be loaded
      */
     public UiRenderer(GameContext game, SpriteRepository sprites) {
         this.game = game;
@@ -54,14 +54,7 @@ public class UiRenderer {
 
     // Without its font the UI cannot be drawn: a missing font stops the game with a clear error
     private static Font loadFont() {
-        try (InputStream fontStream = UiRenderer.class.getResourceAsStream(FONT_FILE)) {
-            if (fontStream == null) {
-                throw new TechnicalException(TechnicalErrorMessage.FONT_NOT_LOADED, FONT_FILE + " (not found)");
-            }
-            return Font.createFont(Font.TRUETYPE_FONT, fontStream);
-        } catch (FontFormatException | IOException e) {
-            throw new TechnicalException(TechnicalErrorMessage.FONT_NOT_LOADED, FONT_FILE, e);
-        }
+        return ClasspathResource.read(FONT_FILE, FONT_ERRORS, stream -> Font.createFont(Font.TRUETYPE_FONT, stream));
     }
 
     public void draw(Graphics2D g2) {
