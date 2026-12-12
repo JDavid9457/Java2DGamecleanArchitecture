@@ -1,0 +1,54 @@
+package domain.usecase.item;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+
+import domain.model.game.ItemId;
+import domain.usecase.GameContext;
+
+/**
+ * Turns the stable name of an item ({@link ItemId}) back into a new item,
+ * so a saved game can rebuild the inventory and the objects of the maps.
+ * Every ItemId has exactly one entry; a new kind of item is registered here.
+ */
+public final class ItemCatalog {
+
+    private static final Map<ItemId, Function<GameContext, Item>> FACTORIES = new EnumMap<>(ItemId.class);
+
+    static {
+        FACTORIES.put(ItemId.AXE, Axe::new);
+        FACTORIES.put(ItemId.BLUE_SHIELD, BlueShield::new);
+        FACTORIES.put(ItemId.BOOTS, Boots::new);
+        FACTORIES.put(ItemId.BRONZE_COIN, BronzeCoin::new);
+        FACTORIES.put(ItemId.CHEST, Chest::new);
+        FACTORIES.put(ItemId.DOOR, Door::new);
+        FACTORIES.put(ItemId.HEART, Heart::new);
+        FACTORIES.put(ItemId.KEY, Key::new);
+        FACTORIES.put(ItemId.MANA_CRYSTAL, ManaCrystal::new);
+        FACTORIES.put(ItemId.NORMAL_SWORD, NormalSword::new);
+        FACTORIES.put(ItemId.RED_POTION, RedPotion::new);
+        FACTORIES.put(ItemId.WOOD_SHIELD, WoodShield::new);
+    }
+
+    private final GameContext game;
+
+    /**
+     * @param game the game the new items belong to, not null
+     * @throws NullPointerException if game is null
+     */
+    public ItemCatalog(GameContext game) {
+        this.game = Objects.requireNonNull(game, "game");
+    }
+
+    /**
+     * @param id which kind of item, not null
+     * @return a new item of that kind, whose {@link Item#id()} is {@code id}
+     * @throws NullPointerException if id is null
+     */
+    public Item create(ItemId id) {
+        Objects.requireNonNull(id, "id");
+        return FACTORIES.get(id).apply(game);
+    }
+}

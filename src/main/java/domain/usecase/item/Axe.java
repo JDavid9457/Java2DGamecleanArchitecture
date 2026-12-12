@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
@@ -23,5 +24,10 @@ public class Axe extends Weapon {
     @Override
     public boolean cutsTrees() {
         return true;
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.AXE;
     }
 }

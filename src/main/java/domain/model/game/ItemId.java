@@ -1,0 +1,23 @@
+package domain.model.game;
+
+/**
+ * Stable name of each kind of item, used to save and load games.
+ *
+ * The name of each constant is written in the save files: <b>never rename
+ * or remove one</b>, or old saves will not load. To add an item, add a
+ * constant at the end and register it in the ItemCatalog.
+ */
+public enum ItemId {
+    AXE,
+    BLUE_SHIELD,
+    BOOTS,
+    BRONZE_COIN,
+    CHEST,
+    DOOR,
+    HEART,
+    KEY,
+    MANA_CRYSTAL,
+    NORMAL_SWORD,
+    RED_POTION,
+    WOOD_SHIELD
+}

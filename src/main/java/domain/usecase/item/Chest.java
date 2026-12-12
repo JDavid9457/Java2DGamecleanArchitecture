@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
@@ -19,5 +20,10 @@ public class Chest extends Item {
     @Override
     public boolean pickUp(Player player) {
         return false;
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.CHEST;
     }
 }
