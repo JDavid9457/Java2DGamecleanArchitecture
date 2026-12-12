@@ -12,6 +12,7 @@ public enum GameState {
     CHARACTER,
     OPTIONS,
     GRAPHICS,
+    SOUND,
     GAME_OVER,
     TRANSITION,
     TRADE

@@ -54,15 +54,16 @@ public class UiState {
 
     /**
      * @return false on the title screen, also while the options (or its
-     *         Graphics page) are open from it: there is no world to draw behind them
+     *         Graphics or Sound page) are open from it: there is no world to draw behind them
      */
     public boolean showsWorld() {
         return gameState != GameState.TITLE && !optionsOverTitle();
     }
 
-    /** @return true if the options window, or its Graphics page, was opened from the title screen */
+    /** @return true if the options window, or one of its pages, was opened from the title screen */
     public boolean optionsOverTitle() {
-        boolean inOptions = gameState == GameState.OPTIONS || gameState == GameState.GRAPHICS;
+        boolean inOptions = gameState == GameState.OPTIONS || gameState == GameState.GRAPHICS
+                || gameState == GameState.SOUND;
         return inOptions && optionsReturnState == GameState.TITLE;
     }
 
