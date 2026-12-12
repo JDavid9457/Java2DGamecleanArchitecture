@@ -4,7 +4,10 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.FontMetrics;
 import java.awt.Rectangle;
+
+import domain.model.geometry.Box;
 
 /** Small drawing helpers shared by all screens. */
 public final class UiDraw {
@@ -54,6 +57,20 @@ public final class UiDraw {
             y += lineHeight;
         }
         return y;
+    }
+
+    /**
+     * Area a line of text covers on screen, from the top of its tallest letter
+     * to the bottom of its lowest one, widened to the left by {@code extraLeft}
+     * (for example to include a menu cursor).
+     *
+     * @param baseline where the text is drawn, as in drawString
+     */
+    public static Box textArea(Graphics2D g2, String text, Point baseline, int extraLeft) {
+        FontMetrics metrics = g2.getFontMetrics();
+        int top = baseline.y - metrics.getAscent();
+        return new Box(baseline.x - extraLeft, top, textWidth(g2, text) + extraLeft,
+                metrics.getAscent() + metrics.getDescent());
     }
 
     private static int textWidth(Graphics2D g2, String text) {

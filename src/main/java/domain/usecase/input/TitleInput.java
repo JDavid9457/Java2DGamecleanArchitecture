@@ -1,11 +1,15 @@
 package domain.usecase.input;
 
 import domain.model.game.GameAction;
+import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 
-/** Title screen: New Game / Load Game / Options / Quit. */
+/**
+ * Title screen: New Game / Load Game / Options / Quit. Works with the keys
+ * and with the mouse: pointing at an option selects it, clicking chooses it.
+ */
 public class TitleInput extends StateInput {
 
     // Options of the main menu
@@ -33,6 +37,13 @@ public class TitleInput extends StateInput {
             mainMenu(action);
         } else {
             classSelection(action);
+        }
+    }
+
+    @Override
+    public void handlePointer(PointerEvent event) {
+        if (pointAtOption(event, false)) {
+            handle(GameAction.CONFIRM);
         }
     }
 

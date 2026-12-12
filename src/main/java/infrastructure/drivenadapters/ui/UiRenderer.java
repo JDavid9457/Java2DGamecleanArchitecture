@@ -58,6 +58,8 @@ public class UiRenderer {
     }
 
     public void draw(Graphics2D g2) {
+        // Each screen tells again where its options are; old ones must not catch the mouse
+        game.ui.clearOptionAreas();
         g2.setFont(maruMonica);
         g2.setColor(Color.white);
 

@@ -1,6 +1,9 @@
 package domain.usecase.input;
 
+import java.util.OptionalInt;
+
 import domain.model.game.GameAction;
+import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 
@@ -24,6 +27,35 @@ public abstract class StateInput {
     }
 
     public abstract void handle(GameAction action);
+
+    /**
+     * What a mouse event means in this state. By default nothing: each screen
+     * that supports the mouse overrides it.
+     *
+     * @param event the mouse event, in game pixels; not null
+     */
+    public void handlePointer(PointerEvent event) {
+        // The mouse does nothing on this screen yet
+    }
+
+    /**
+     * Moves the menu cursor to the option under the pointer, if there is one.
+     *
+     * @return true if the event was a click on an option: the caller then confirms it
+     */
+    protected boolean pointAtOption(PointerEvent event, boolean playSound) {
+        OptionalInt option = game.ui.optionAt(event.x(), event.y());
+        if (option.isEmpty()) {
+            return false;
+        }
+        if (option.getAsInt() != game.ui.selectedOption) {
+            game.ui.selectedOption = option.getAsInt();
+            if (playSound) {
+                game.audio.playSoundEffect(SoundId.CURSOR);
+            }
+        }
+        return event.isClick();
+    }
 
     /**
      * Moves the menu cursor (ui.selectedOption) with UP/DOWN, wrapping around

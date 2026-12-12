@@ -1,7 +1,13 @@
 package domain.usecase.input;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.OptionalInt;
+
+import domain.model.geometry.Box;
 
 import domain.usecase.GameState;
 import domain.usecase.entity.Entity;
@@ -33,6 +39,8 @@ public class UiState {
     public GameState optionsReturnState = GameState.PLAY;
 
     private final List<Message> messages = new ArrayList<>();
+    // Where each option of the menu on screen was drawn, so the mouse can point at it
+    private final Map<Integer, Box> optionAreas = new HashMap<>();
 
     private static final class Message {
         private final String text;
@@ -55,6 +63,32 @@ public class UiState {
     public boolean optionsOverTitle() {
         boolean inOptions = gameState == GameState.OPTIONS || gameState == GameState.GRAPHICS;
         return inOptions && optionsReturnState == GameState.TITLE;
+    }
+
+    /** Forgets where the menu options were; called before drawing each frame. */
+    public void clearOptionAreas() {
+        optionAreas.clear();
+    }
+
+    /**
+     * Remembers where a menu option was drawn on the game picture.
+     *
+     * @param option the option, the same number as {@link #selectedOption}
+     * @param area   where it is, in game pixels; not null
+     * @throws NullPointerException if area is null
+     */
+    public void addOptionArea(int option, Box area) {
+        optionAreas.put(option, Objects.requireNonNull(area, "area"));
+    }
+
+    /** @return the menu option drawn at this point of the game picture, or empty if there is none */
+    public OptionalInt optionAt(int x, int y) {
+        for (Map.Entry<Integer, Box> entry : optionAreas.entrySet()) {
+            if (entry.getValue().contains(x, y)) {
+                return OptionalInt.of(entry.getKey());
+            }
+        }
+        return OptionalInt.empty();
     }
 
     /** Index in the inventory list of the item at this grid position. */
