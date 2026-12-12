@@ -424,6 +424,26 @@ public class Player extends Entity {
         return wallet;
     }
 
+    /**
+     * Replaces the coins carried (used when loading a saved game).
+     *
+     * @param coins &gt;= 0
+     * @throws IllegalArgumentException if coins is negative
+     */
+    public void setCoins(int coins) {
+        wallet = new Wallet(coins);
+    }
+
+    /**
+     * Sets level, experience, strength and dexterity (used when loading a
+     * saved game); attack and defense are worked out again.
+     */
+    public void setProgress(CharacterProgress progress) {
+        applyProgress(progress);
+        attack = calculateAttack();
+        defense = calculateDefense();
+    }
+
     @Override
     public boolean isEquipped(Item item) {
         return equipment.isEquipped(item);
