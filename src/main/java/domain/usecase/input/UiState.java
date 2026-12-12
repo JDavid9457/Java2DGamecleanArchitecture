@@ -1,11 +1,9 @@
 package domain.usecase.input;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 import domain.model.geometry.Box;
 
@@ -39,8 +37,11 @@ public class UiState {
     public GameState optionsReturnState = GameState.PLAY;
 
     private final List<Message> messages = new ArrayList<>();
-    // Where each option of the menu on screen was drawn, so the mouse can point at it
-    private final Map<Integer, Box> optionAreas = new HashMap<>();
+    // The bar being dragged with the mouse, or null if none
+    public MenuArea grabbedSlider;
+
+    // Where the parts of the menu on screen were drawn, so the mouse can use them
+    private final List<MenuArea> menuAreas = new ArrayList<>();
 
     private static final class Message {
         private final String text;
@@ -65,30 +66,44 @@ public class UiState {
         return inOptions && optionsReturnState == GameState.TITLE;
     }
 
-    /** Forgets where the menu options were; called before drawing each frame. */
-    public void clearOptionAreas() {
-        optionAreas.clear();
+    /** Forgets where the menu parts were; called before drawing each frame. */
+    public void clearMenuAreas() {
+        menuAreas.clear();
     }
 
     /**
-     * Remembers where a menu option was drawn on the game picture.
+     * Remembers where a part of the menu was drawn on the game picture.
+     *
+     * @param area the part and where it is, not null
+     * @throws NullPointerException if area is null
+     */
+    public void addMenuArea(MenuArea area) {
+        menuAreas.add(Objects.requireNonNull(area, "area"));
+    }
+
+    /**
+     * Remembers where a menu option was drawn: the same as adding a
+     * {@link MenuArea#option} area.
      *
      * @param option the option, the same number as {@link #selectedOption}
      * @param area   where it is, in game pixels; not null
      * @throws NullPointerException if area is null
      */
     public void addOptionArea(int option, Box area) {
-        optionAreas.put(option, Objects.requireNonNull(area, "area"));
+        addMenuArea(MenuArea.option(option, area));
     }
 
-    /** @return the menu option drawn at this point of the game picture, or empty if there is none */
-    public OptionalInt optionAt(int x, int y) {
-        for (Map.Entry<Integer, Box> entry : optionAreas.entrySet()) {
-            if (entry.getValue().contains(x, y)) {
-                return OptionalInt.of(entry.getKey());
+    /**
+     * @return the menu part at this point of the game picture, or empty if
+     *         there is none; if two overlap, the one added last (drawn on top)
+     */
+    public Optional<MenuArea> menuAreaAt(int x, int y) {
+        for (int i = menuAreas.size() - 1; i >= 0; i--) {
+            if (menuAreas.get(i).contains(x, y)) {
+                return Optional.of(menuAreas.get(i));
             }
         }
-        return OptionalInt.empty();
+        return Optional.empty();
     }
 
     /** Index in the inventory list of the item at this grid position. */

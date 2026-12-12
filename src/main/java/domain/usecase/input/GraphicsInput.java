@@ -1,8 +1,10 @@
 package domain.usecase.input;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import domain.model.game.GameAction;
+import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
@@ -10,6 +12,8 @@ import domain.usecase.GameState;
 /**
  * Graphics page: full screen on/off and the window size (LEFT/RIGHT).
  * It opens from the options window, and "Back" (or ESC) returns to it.
+ * With the mouse: clicking a row chooses it, and the arrows around the
+ * window size make it smaller or bigger.
  */
 public class GraphicsInput extends StateInput {
 
@@ -47,6 +51,17 @@ public class GraphicsInput extends StateInput {
         }
         if (action == GameAction.CONFIRM) {
             confirm();
+        }
+    }
+
+    @Override
+    public void handlePointer(PointerEvent event) {
+        Optional<MenuArea> arrow = clickedArea(event, MenuArea.Kind.STEP);
+        if (arrow.isPresent()) {
+            game.ui.selectedOption = arrow.get().option();
+            changeWindowSize(arrow.get().steps());
+        } else if (pointAtOption(event, true)) {
+            handle(GameAction.CONFIRM);
         }
     }
 

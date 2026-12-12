@@ -7,7 +7,9 @@ import java.awt.Point;
 import java.awt.Rectangle;
 
 import domain.usecase.GameContext;
+import domain.model.geometry.Box;
 import domain.usecase.input.GraphicsInput;
+import domain.usecase.input.MenuArea;
 import domain.usecase.text.GameText;
 
 /**
@@ -16,7 +18,12 @@ import domain.usecase.text.GameText;
  */
 public class GraphicsScreen implements Screen {
 
-    private static final MenuCursor CURSOR = new MenuCursor(25);
+    private static final int CURSOR_OFFSET = 25;
+    private static final MenuCursor CURSOR = new MenuCursor(CURSOR_OFFSET);
+    // The arrows are small: their clickable area is widened this much on each side
+    private static final int ARROW_MARGIN = 10;
+    private static final String LEFT_ARROW = "<";
+    private static final String RIGHT_ARROW = ">";
     private static final float FONT_SIZE = 32f;
     private static final int LINE_HEIGHT = 40;
     private static final int BOX_SIZE = 24;
@@ -54,7 +61,9 @@ public class GraphicsScreen implements Screen {
         int x = frame.x + tile;
         int y = frame.y + tile * FIRST_OPTION_ROW;
         option(g2, GameText.FULL_SCREEN, new Point(x, y), GraphicsInput.FULL_SCREEN_ROW);
-        drawCheckBox(g2, new Point(frame.x + (int) (tile * CHECK_BOX_COL), y - BOX_SIZE));
+        Point checkBox = new Point(frame.x + (int) (tile * CHECK_BOX_COL), y - BOX_SIZE);
+        drawCheckBox(g2, checkBox);
+        game.ui.addOptionArea(GraphicsInput.FULL_SCREEN_ROW, new Box(checkBox.x, checkBox.y, BOX_SIZE, BOX_SIZE));
         option(g2, GameText.WINDOW_SIZE, new Point(x, y + tile), GraphicsInput.WINDOW_SIZE_ROW);
         drawWindowSize(g2, frame);
         option(g2, GameText.BACK, new Point(x, frame.y + tile * BACK_ROW), GraphicsInput.BACK_ROW);
@@ -75,7 +84,9 @@ public class GraphicsScreen implements Screen {
         boolean fullScreen = game.settings.fullScreen();
 
         g2.setColor(fullScreen ? Color.gray : Color.white);
-        g2.drawString(value, frame.x + tile * SIZE_VALUE_COL, frame.y + tile * SIZE_VALUE_ROW);
+        Point at = new Point(frame.x + tile * SIZE_VALUE_COL, frame.y + tile * SIZE_VALUE_ROW);
+        g2.drawString(value, at.x, at.y);
+        addArrowAreas(g2, value, at);
         if (fullScreen) {
             UiDraw.lines(g2, GameText.WINDOW_SIZE_IN_FULL_SCREEN,
                     new Point(frame.x + tile * SIZE_VALUE_COL, frame.y + tile * NOTE_ROW), LINE_HEIGHT);
@@ -83,7 +94,23 @@ public class GraphicsScreen implements Screen {
         g2.setColor(Color.white);
     }
 
+    // "<" makes the window smaller and ">" bigger, also with the mouse
+    private void addArrowAreas(Graphics2D g2, String value, Point at) {
+        Box whole = UiDraw.textArea(g2, value, at, 0);
+        Box left = UiDraw.textArea(g2, LEFT_ARROW, at, 0);
+        Box right = UiDraw.textArea(g2, RIGHT_ARROW, new Point(whole.right(), at.y), 0)
+                .movedBy(-UiDraw.textArea(g2, RIGHT_ARROW, at, 0).width(), 0);
+        game.ui.addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, widen(left), -1));
+        game.ui.addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, widen(right), 1));
+    }
+
+    private static Box widen(Box arrow) {
+        return new Box(arrow.x() - ARROW_MARGIN, arrow.y(), arrow.width() + ARROW_MARGIN * 2, arrow.height());
+    }
+
+    // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
         CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
+        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
     }
 }

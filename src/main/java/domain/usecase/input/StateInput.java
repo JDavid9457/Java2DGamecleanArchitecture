@@ -1,6 +1,6 @@
 package domain.usecase.input;
 
-import java.util.OptionalInt;
+import java.util.Optional;
 
 import domain.model.game.GameAction;
 import domain.model.game.PointerEvent;
@@ -44,17 +44,33 @@ public abstract class StateInput {
      * @return true if the event was a click on an option: the caller then confirms it
      */
     protected boolean pointAtOption(PointerEvent event, boolean playSound) {
-        OptionalInt option = game.ui.optionAt(event.x(), event.y());
-        if (option.isEmpty()) {
+        Optional<MenuArea> area = game.ui.menuAreaAt(event.x(), event.y());
+        if (area.isEmpty() || area.get().kind() != MenuArea.Kind.OPTION) {
             return false;
         }
-        if (option.getAsInt() != game.ui.selectedOption) {
-            game.ui.selectedOption = option.getAsInt();
+        selectOption(area.get().option(), playSound);
+        return event.isClick();
+    }
+
+    /** Moves the menu cursor to an option; the click is heard only if it really moved. */
+    protected void selectOption(int option, boolean playSound) {
+        if (option != game.ui.selectedOption) {
+            game.ui.selectedOption = option;
             if (playSound) {
                 game.audio.playSoundEffect(SoundId.CURSOR);
             }
         }
-        return event.isClick();
+    }
+
+    /**
+     * @return the area of this kind under a click, or empty if the event is
+     *         not a click or there is no such area under it
+     */
+    protected Optional<MenuArea> clickedArea(PointerEvent event, MenuArea.Kind kind) {
+        if (!event.isClick()) {
+            return Optional.empty();
+        }
+        return game.ui.menuAreaAt(event.x(), event.y()).filter(area -> area.kind() == kind);
     }
 
     /**

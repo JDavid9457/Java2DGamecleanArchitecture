@@ -17,7 +17,11 @@ public record PointerEvent(Type type, int x, int y) {
         /** The pointer moved to this point. */
         MOVE,
         /** The main button was pressed at this point. */
-        CLICK
+        CLICK,
+        /** The pointer moved to this point while the main button is held down. */
+        DRAG,
+        /** The main button was let go at this point. */
+        RELEASE
     }
 
     /** @throws NullPointerException if type is null */

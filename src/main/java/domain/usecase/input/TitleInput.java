@@ -40,6 +40,7 @@ public class TitleInput extends StateInput {
         }
     }
 
+    // Pointing selects silently, like the keys on this screen
     @Override
     public void handlePointer(PointerEvent event) {
         if (pointAtOption(event, false)) {
