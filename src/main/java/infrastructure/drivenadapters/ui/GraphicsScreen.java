@@ -22,8 +22,8 @@ public class GraphicsScreen implements Screen {
     private static final int BOX_SIZE = 24;
     private static final int BOX_STROKE = 3;
     // Window position and size, in tiles (the same as the options window)
-    private static final int FRAME_COL = 6;
-    private static final int FRAME_WIDTH = 8;
+    private static final int FRAME_COL = 5;
+    private static final int FRAME_WIDTH = 10;
     private static final int FRAME_HEIGHT = 10;
     // Rows inside the window, in tiles from its top
     private static final int FIRST_OPTION_ROW = 3;
