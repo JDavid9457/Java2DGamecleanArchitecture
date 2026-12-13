@@ -89,14 +89,14 @@ class GunsTest {
     }
 
     @Test
-    void withoutBulletsItOnlySaysSo() {
+    void withoutBulletsTheGunClicksAndThePlayerSwears() {
         player.equip(new Pistol(game));
 
         pressEnter();
 
         assertEquals(0, bulletsFlying());
         assertFalse(player.attacking);
-        assertTrue(events.messages.contains(GameText.NO_BULLETS));
+        assertTrue(GameText.NO_BULLETS_LINES.contains(player.speech().line().orElse("")), "the player swears");
         assertTrue(events.sounds.contains(SoundId.DRY_FIRE));
     }
 

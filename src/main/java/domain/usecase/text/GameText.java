@@ -1,6 +1,7 @@
 package domain.usecase.text;
 
 import java.util.List;
+import java.util.random.RandomGenerator;
 
 import domain.model.game.GameMap;
 
@@ -165,7 +166,6 @@ public final class GameText {
     public static final String AMMO_BOX = "Ammo Box";
     public static final String AMMO_BOX_DESCRIPTION = "%d bullets for the \npistol or machine gun.";
     public static final String BULLETS_GAINED = "Got %d bullets!";
-    public static final String NO_BULLETS = "Out of bullets!";
     public static final String BOTTLE = "Empty Bottle";
     public static final String BOTTLES_GAINED = "Got %d empty bottles!";
     public static final String BOTTLE_GAINED = "Got an empty bottle!";
@@ -223,6 +223,36 @@ public final class GameText {
     public static final String LASER = "Laser";
 
     /** @return the inventory description: the name in brackets, then the text on the next line */
+    // ------------------------------------------------------------------
+    // Lines said out loud, in a bubble over the head
+    // ------------------------------------------------------------------
+
+    public static final List<String> SOLDIER_LINES = List.of("Halt! Hands up!", "Freeze or we shoot!",
+            "Target spotted!", "We'll catch you!", "Open fire!", "Nowhere to run!");
+    public static final List<String> ZOMBIE_LINES = List.of("Brains...", "I want to eat brains!",
+            "Hungry... human...", "Fresh meat...", "Grrraaah!", "Come here... tasty...");
+    public static final List<String> ROBOT_LINES = List.of("Hunter mode: ON. Beep.", "Target acquired. Bip bop.",
+            "Scanning human... 0101!", "Bzzt! Hunting mode.", "Resistance is futile. Beep.");
+    public static final List<String> BANDIT_LINES = List.of("Your money or your life!", "Give me your coins!",
+            "Nice wallet you got there!", "Easy money, hehe!");
+    public static final List<String> STUNNED_LINES = List.of("Ouch!", "@#$%!", "I see stars...", "My head...");
+    public static final List<String> DIZZY_LINES = List.of("Zzz...", "So sleepy...", "Hic! Zzz...", "Mommy...?");
+    public static final String BANDIT_STOLE = "Thanks for the money, sucker!";
+    public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
+    public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
+            "Click?! Seriously? No ammo!", "No bullets... I need money!");
+    public static final List<String> LAST_ONE_LINES = List.of("Damn, that was the last one!",
+            "No more of these... I need money!", "F***! I'm out of them!");
+
+    /**
+     * @param lines  what may be said, not empty
+     * @param random picks one, not null
+     * @return one of the lines, at random
+     */
+    public static String pick(List<String> lines, RandomGenerator random) {
+        return lines.get(random.nextInt(lines.size()));
+    }
+
     public static String itemDescription(String name, String text) {
         return "[" + name + "]\n" + text;
     }

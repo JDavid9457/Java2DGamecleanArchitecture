@@ -1,5 +1,6 @@
 package domain.usecase.monster;
 
+import java.util.List;
 import java.util.Objects;
 
 import domain.model.geometry.Box;
@@ -9,6 +10,7 @@ import domain.usecase.item.Item;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
+import domain.usecase.text.GameText;
 
 /**
  * Base of every monster. What it does is decided by its {@link MonsterBrain};
@@ -19,6 +21,8 @@ public abstract class Monster extends Entity {
 
     // Looking for a path is costly: it is done again only every few frames, or when it bumps into something
     private static final int PATH_REFRESH_FRAMES = 15;
+    // While after the player, a line about every 2 seconds at most (and only after some quiet)
+    private static final int SHOUT_ONE_IN = 120;
     // Closer than this it just walks straight at the player
     private static final double STRAIGHT_AT_TILES = 1.5;
 
@@ -76,6 +80,7 @@ public abstract class Monster extends Entity {
      * straight at them when they are very close.
      */
     public void chasePlayer() {
+        shout();
         if (tilesToPlayer() <= STRAIGHT_AT_TILES) {
             facePlayer();
             return;
@@ -120,6 +125,7 @@ public abstract class Monster extends Entity {
      * throws its projectile, if it has one ready.
      */
     public void aimAtPlayer() {
+        shout();
         facePlayer();
         shoot();
     }
@@ -186,6 +192,32 @@ public abstract class Monster extends Entity {
         for (Item item : table.roll(game, RANDOM)) {
             dropItem(item);
         }
+    }
+
+    /** @return what it shouts while after the player; by default nothing */
+    protected List<String> battleCries() {
+        return List.of();
+    }
+
+    // After the player it shouts now and then (never more than one line every few seconds)
+    private void shout() {
+        if (RANDOM.nextInt(SHOUT_ONE_IN) == 0) {
+            speech().remark(battleCries(), RANDOM);
+        }
+    }
+
+    // A stone knocks it out: it complains
+    @Override
+    public void stun(int frames) {
+        super.stun(frames);
+        speech().say(GameText.pick(GameText.STUNNED_LINES, RANDOM));
+    }
+
+    // A bottle makes it dizzy: half asleep
+    @Override
+    public void makeDizzy(int frames) {
+        super.makeDizzy(frames);
+        speech().say(GameText.pick(GameText.DIZZY_LINES, RANDOM));
     }
 
     /** @return true if it carries something it stole from the player (a thief then runs away) */

@@ -1,5 +1,7 @@
 package domain.usecase.monster;
 
+import java.util.List;
+
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
 import domain.usecase.item.AmmoBox;
@@ -51,14 +53,19 @@ public class Robot extends Monster {
         useWalkSprites(SPRITES);
     }
 
-    // Metal does not get dizzy
+    // Metal does not get dizzy: it only makes fun of the bottle
     @Override
     public void makeDizzy(int frames) {
-        // Nothing happens
+        speech().say(GameText.ROBOT_NOT_DIZZY);
     }
 
     @Override
     public void dropLoot() {
         dropFrom(LOOT);
+    }
+
+    @Override
+    protected List<String> battleCries() {
+        return GameText.ROBOT_LINES;
     }
 }

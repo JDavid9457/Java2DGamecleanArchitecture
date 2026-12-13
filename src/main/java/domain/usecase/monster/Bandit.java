@@ -1,5 +1,7 @@
 package domain.usecase.monster;
 
+import java.util.List;
+
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
@@ -89,6 +91,7 @@ public class Bandit extends Monster {
         stolen = take;
         events().playSound(SoundId.COIN);
         events().showMessage(GameText.MONEY_STOLEN.formatted(take));
+        speech().say(GameText.BANDIT_STOLE);
     }
 
     // Gives back what it stole, in bills and coins, and leaves what it carried
@@ -102,5 +105,10 @@ public class Bandit extends Monster {
             dropItem(new BronzeCoin(game));
         }
         dropFrom(LOOT);
+    }
+
+    @Override
+    protected List<String> battleCries() {
+        return GameText.BANDIT_LINES;
     }
 }

@@ -6,7 +6,7 @@ import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.tile.InteractiveTile;
 
-/** Draws the current map: tiles first, then interactive tiles, then the entities, the rain and the light of the hour. */
+/** Draws the current map: tiles first, then interactive tiles, then the entities, the rain, the light of the hour and what the characters say. */
 public class WorldRenderer {
 
     private final GameContext game;
@@ -14,6 +14,7 @@ public class WorldRenderer {
     private final TileManager tileManager;
     private final LightingRenderer lighting;
     private final RainRenderer rain;
+    private final SpeechBubbleRenderer bubbles;
 
     public WorldRenderer(GameContext game, TileManager tileManager, SpriteRepository sprites) {
         this.game = game;
@@ -21,6 +22,7 @@ public class WorldRenderer {
         this.renderSystem = new RenderSystem(game, sprites);
         this.lighting = new LightingRenderer(game);
         this.rain = new RainRenderer(game);
+        this.bubbles = new SpeechBubbleRenderer(game);
     }
 
     public void draw(Graphics2D g2) {
@@ -38,5 +40,6 @@ public class WorldRenderer {
 
         rain.draw(g2);
         lighting.draw(g2);
+        bubbles.draw(g2);
     }
 }
