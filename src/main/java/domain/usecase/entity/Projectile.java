@@ -54,7 +54,7 @@ public class Projectile extends Entity {
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }
-        game.player().damageMonster(monsterIndex, attack, knockBackPower);
+        game.player().combat().damageMonster(monsterIndex, new PlayerCombat.Hit(attack, knockBackPower));
         generateParticle(user.projectile, game.world.monstersHere()[monsterIndex]);
         alive = false;
     }
