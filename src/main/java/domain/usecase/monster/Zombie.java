@@ -1,0 +1,81 @@
+package domain.usecase.monster;
+
+import domain.model.game.SoundId;
+import domain.model.geometry.Box;
+import domain.usecase.GameContext;
+import domain.usecase.item.Banknote;
+import domain.usecase.item.Heart;
+import domain.usecase.text.GameText;
+
+/**
+ * Slow and tough: it smells the player from afar and never stops coming. The
+ * first time it falls it gets back up with half its life; only the second
+ * time is it gone for good.
+ */
+public class Zombie extends Monster {
+
+    private static final String SPRITES = "monster/zombie";
+    private static final int SPEED = 1;
+    private static final int MAX_LIFE = 10;
+    private static final int ATTACK = 3;
+    private static final int DEFENSE = 1;
+    private static final int EXP_REWARD = 4;
+    private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
+    // It notices the player 7 tiles away, gives up at 14, throws nothing and never runs away
+    private static final HunterSenses SENSES = new HunterSenses(7, 14, 0, 0);
+    // It has nothing to throw: the idle brain only wanders
+    private static final int NEVER = Integer.MAX_VALUE;
+    private static final int ROLL_SIDES = 100;
+    private static final int BANKNOTE_BELOW = 40;
+    private static final int HEART_BELOW = 70;
+
+    private boolean gotUp;
+
+    public Zombie(GameContext game) {
+        super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, NEVER)));
+        name = GameText.ZOMBIE;
+        defaultSpeed = SPEED;
+        speed = defaultSpeed;
+        life().resetTo(MAX_LIFE);
+        attack = ATTACK;
+        defense = DEFENSE;
+        exp = EXP_REWARD;
+        solidArea = SOLID_AREA;
+        useWalkSprites(SPRITES);
+    }
+
+    /** @return true once it has fallen and got back up (the next fall is the last) */
+    public boolean hasGotUp() {
+        return gotUp;
+    }
+
+    @Override
+    public void updateDying() {
+        super.updateDying();
+        if (!alive && !gotUp) {
+            getUp();
+        }
+    }
+
+    // Back on its feet with half its life, as angry as before
+    private void getUp() {
+        gotUp = true;
+        alive = true;
+        dying = false;
+        dyingCounter = 0;
+        life().restore(MAX_LIFE / 2);
+        brain().hurt(this);
+        events().playSound(SoundId.RECEIVE_DAMAGE);
+        events().showMessage(GameText.ZOMBIE_GETS_UP);
+    }
+
+    @Override
+    public void dropLoot() {
+        int roll = RANDOM.nextInt(ROLL_SIDES);
+        if (roll < BANKNOTE_BELOW) {
+            dropItem(new Banknote(game));
+        } else if (roll < HEART_BELOW) {
+            dropItem(new Heart(game));
+        }
+    }
+}

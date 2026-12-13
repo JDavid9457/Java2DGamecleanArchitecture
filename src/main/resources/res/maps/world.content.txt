@@ -79,3 +79,18 @@ ITEM    BANKNOTE      85  58
 ITEM    BANKNOTE      61  78
 ITEM    CASH_BUNDLE   14  11
 ITEM    CASH_BUNDLE   66  82
+
+# Zombies haunt the ruins: slow, tough, and they get up once after falling
+MONSTER ZOMBIE        13  12
+MONSTER ZOMBIE        20  13
+MONSTER ZOMBIE        13  16
+MONSTER ZOMBIE        21  18
+# Robots guard the round clearing in the south, with their lasers
+MONSTER ROBOT         45  85
+MONSTER ROBOT         55  86
+MONSTER ROBOT         50  91
+# Bandits wait by the roads to steal the player's money
+MONSTER BANDIT        36  54
+MONSTER BANDIT        33  57
+MONSTER BANDIT        39  73
+MONSTER BANDIT        59  73

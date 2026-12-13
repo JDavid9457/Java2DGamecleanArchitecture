@@ -135,6 +135,11 @@ public final class GameText {
             "Well, good luck on you!");
     public static final String MERCHANT_GREETING = "You found me! He he. \nI have some good stuff. \nDo you want to trade?";
     public static final String GREEN_SLIME = "Green Slime";
+    public static final String ZOMBIE = "Zombie";
+    public static final String ROBOT = "Robot";
+    public static final String BANDIT = "Bandit";
+    public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
+    public static final String MONEY_STOLEN = "The bandit stole $%d!";
 
     // ------------------------------------------------------------------
     // Items: name and description
@@ -204,6 +209,7 @@ public final class GameText {
     public static final String MANA_CRYSTAL = "Mana Crystal";
     public static final String FIREBALL = "Fireball";
     public static final String ROCK = "Rock";
+    public static final String LASER = "Laser";
 
     /** @return the inventory description: the name in brackets, then the text on the next line */
     public static String itemDescription(String name, String text) {

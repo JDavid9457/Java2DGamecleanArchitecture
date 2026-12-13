@@ -186,6 +186,16 @@ public class Entity {
     public void damageReaction() {
     }
 
+    /**
+     * Its touch or its projectile has just hurt the player (the shield did not
+     * stop it). Nothing more happens by default; a bandit steals.
+     *
+     * @param player the player that was hurt, not null
+     */
+    public void landedHitOn(Player player) {
+        // Only the hurt
+    }
+
     /** Item left behind when this monster dies. */
     public void dropLoot() {
     }

@@ -145,6 +145,11 @@ public abstract class Monster extends Entity {
     // What a brain can sense
     // ------------------------------------------------------------------
 
+    /** @return true if it carries something it stole from the player (a thief then runs away) */
+    public boolean carriesLoot() {
+        return false;
+    }
+
     /** @return true if its life is at or below that part of the maximum, from 0 to 100 */
     public boolean lifeAtOrBelow(int percent) {
         return life().current() * 100 <= life().max() * percent;

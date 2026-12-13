@@ -13,7 +13,10 @@ import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.OldMan;
 import domain.usecase.item.ItemCatalog;
+import domain.usecase.monster.Bandit;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.monster.Robot;
+import domain.usecase.monster.Zombie;
 import domain.usecase.tile.DryTree;
 
 /**
@@ -32,7 +35,10 @@ public class EntityCatalog {
             "OLD_MAN", OldMan::new,
             "MERCHANT", Merchant::new);
     private static final Map<String, Function<GameContext, Entity>> MONSTERS = Map.of(
-            "GREEN_SLIME", GreenSlime::new);
+            "GREEN_SLIME", GreenSlime::new,
+            "ZOMBIE", Zombie::new,
+            "ROBOT", Robot::new,
+            "BANDIT", Bandit::new);
     private static final Map<String, TileFactory> TILES = Map.of(
             "DRY_TREE", DryTree::new);
 
