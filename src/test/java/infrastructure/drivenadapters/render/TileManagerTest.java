@@ -101,6 +101,26 @@ class TileManagerTest {
         assertNotEquals(pixelOf("grass00"), pixelAtTile(screen, step.col(), step.row()));
     }
 
+    // Nothing of the last frame (a menu just closed) may stay past the edge of the map
+    @Test
+    void pastTheEdgeOfTheWorldTheSeaIsDrawnEveryFrame() {
+        int sea = 2;
+        TileManager tiles = new TileManager(game, List.of(new TileDefinition(GRASS, "grass00", false),
+                new TileDefinition(sea, "water00", true, true)));
+        game.tileMap.setLayout(MAP, new int[COLUMNS][ROWS]);
+        game.player().worldX = (COLUMNS - 1) * TILE;
+        BufferedImage screen = new BufferedImage(
+                game.dimensions.screenWidth(), game.dimensions.screenHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = screen.createGraphics();
+        g2.setColor(java.awt.Color.MAGENTA);
+        g2.fillRect(0, 0, screen.getWidth(), screen.getHeight());
+
+        tiles.draw(g2);
+        g2.dispose();
+
+        assertEquals(pixelOf("water00"), pixelAtTile(screen, COLUMNS + 3, playerRow));
+    }
+
     private int[][] grassWithWallAt(int col, int row) {
         int[][] layout = new int[COLUMNS][ROWS];
         layout[col][row] = WALL;
