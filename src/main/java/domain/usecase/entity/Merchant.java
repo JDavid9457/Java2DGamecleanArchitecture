@@ -6,6 +6,7 @@ import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.item.Axe;
+import domain.usecase.item.BluePotion;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.Key;
 import domain.usecase.item.NormalSword;
@@ -32,6 +33,7 @@ public class Merchant extends Entity {
 
     public void setItems() {
         inventory().add(new RedPotion(game));
+        inventory().add(new BluePotion(game));
         inventory().add(new Key(game));
         inventory().add(new NormalSword(game));
         inventory().add(new Axe(game));
