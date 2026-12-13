@@ -2,6 +2,7 @@ package infrastructure.drivenadapters.render;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Point;
 
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -53,7 +54,7 @@ public class CharacterRenderer implements EntityRenderer {
         g2.drawImage(sprites.image(Sprites.walkFrame(entity)), x, y, null);
         Sprites.setOpacity(g2, VISIBLE);
         if (entity.isDazed() && !entity.dying) {
-            DazeEffect.draw(g2, entity.dazeKind(), x, y, game.dimensions.tileSize());
+            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions.tileSize());
         }
     }
 
