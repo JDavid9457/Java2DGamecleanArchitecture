@@ -40,6 +40,8 @@ public class Player extends Entity {
     private static final int START_COL = 49;
     private static final int START_ROW = 55;
     private static final int SPEED = 4;
+    // Swimming is slow, whatever is carried
+    private static final int SWIM_SPEED = 2;
     private static final int START_MAX_LIFE = 6;
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
@@ -67,6 +69,7 @@ public class Player extends Entity {
     // Stones (G), bottles (B) and bullets carried
     private final Pouch pouch = new Pouch();
     // A speed tonic (blue potion) at work
+    private boolean swimming;
     private final TimedEffect haste = new TimedEffect();
     private final Stone stone;
     private final Bottle bottle;
@@ -163,9 +166,10 @@ public class Player extends Entity {
 
     @Override
     public void update() {
+        updateSwimming();
         if (attacking) {
             updateAttack();
-        } else if (game.input.isHeld(GameAction.GUARD)) {
+        } else if (game.input.isHeld(GameAction.GUARD) && !swimming) {
             holdShield();
         } else {
             guard.lower();
@@ -177,13 +181,43 @@ public class Player extends Entity {
         coolTools();
         haste.tick();
         updateSpeed();
+        if (!swimming) {
+            useRangedWeapons();
+        }
+        updateInvincibility(INVINCIBLE_FRAMES);
+        tickShotCooldown();
+        checkGameOver();
+    }
+
+    private void useRangedWeapons() {
         keepShootingIfAutomatic();
         tryShootProjectile();
         tryThrow(GameAction.THROW, stone);
         tryThrow(GameAction.THROW_BOTTLE, bottle);
-        updateInvincibility(INVINCIBLE_FRAMES);
-        tickShotCooldown();
-        checkGameOver();
+    }
+
+    @Override
+    public boolean canSwim() {
+        return true;
+    }
+
+    /** @return true while in the water: slow, and with no weapon, shield or throw */
+    public boolean isSwimming() {
+        return swimming;
+    }
+
+    // In the water when the middle of the feet is on a water tile; jumping in splashes
+    private void updateSwimming() {
+        Box feet = solidBoxInWorld();
+        int tile = game.dimensions.tileSize();
+        boolean inWater = game.tileMap.isWater(game.world.currentMap(),
+                (feet.x() + feet.width() / 2) / tile, (feet.y() + feet.height() / 2) / tile);
+        if (inWater && !swimming) {
+            events().playSound(SoundId.SPLASH);
+            events().showMessage(GameText.SWIMMING);
+            guard.lower();
+        }
+        swimming = inWater;
     }
 
     private boolean isMoveOrActionRequested() {
@@ -235,6 +269,12 @@ public class Player extends Entity {
     }
 
     private void startAttackIfRequested() {
+        if (swimming) {
+            // No weapon works in the water
+            enterPressed = false;
+            attackCanceled = false;
+            return;
+        }
         if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
             shoot(gun, true);
         } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
@@ -280,7 +320,7 @@ public class Player extends Entity {
     // Hot tools cool down, in hand or in the bag
     // Hot tools cool down; in the rain, twice as fast
     private void coolTools() {
-        int ticks = game.isRainingHere() ? 2 : 1;
+        int ticks = game.isRainingHere() || swimming ? 2 : 1;
         for (int i = 0; i < ticks; i++) {
             coolToolsOnce();
         }
@@ -510,7 +550,8 @@ public class Player extends Entity {
 
     // Heavy weapons slow the player down; a speed tonic makes them faster
     private void updateSpeed() {
-        speed = defaultSpeed - equipment.weapon().slowdown() + (haste.isActive() ? HASTE_BONUS : 0);
+        int base = swimming ? SWIM_SPEED : defaultSpeed - equipment.weapon().slowdown();
+        speed = base + (haste.isActive() ? HASTE_BONUS : 0);
     }
 
     /** @return the stones, bottles and bullets carried */

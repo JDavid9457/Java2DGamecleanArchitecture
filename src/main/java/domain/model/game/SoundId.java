@@ -25,5 +25,6 @@ public enum SoundId {
     GLASS,
     GUNSHOT,
     DRY_FIRE,
-    RAIN
+    RAIN,
+    SPLASH
 }

@@ -44,24 +44,28 @@ public class CollisionChecker {
         int top = box.y();
         int bottom = box.bottom();
 
+        boolean swims = entity.canSwim();
         boolean blocked = switch (entity.direction) {
-            case UP -> isSolidAt(left, top) || isSolidAt(right, top);
-            case DOWN -> isSolidAt(left, bottom) || isSolidAt(right, bottom);
-            case LEFT -> isSolidAt(left, top) || isSolidAt(left, bottom);
-            case RIGHT -> isSolidAt(right, top) || isSolidAt(right, bottom);
+            case UP -> blocks(left, top, swims) || blocks(right, top, swims);
+            case DOWN -> blocks(left, bottom, swims) || blocks(right, bottom, swims);
+            case LEFT -> blocks(left, top, swims) || blocks(left, bottom, swims);
+            case RIGHT -> blocks(right, top, swims) || blocks(right, bottom, swims);
         };
         if (blocked) {
             entity.collisionOn = true;
         }
     }
 
-    // Outside the map counts as solid, so nothing can walk off the edge
-    private boolean isSolidAt(int worldX, int worldY) {
+    // Outside the map counts as solid, so nothing can walk off the edge; a swimmer goes into the water
+    private boolean blocks(int worldX, int worldY, boolean swims) {
         if (worldX < 0 || worldY < 0) {
             return true;
         }
         int tile = dimensions.tileSize();
-        return tileMap.isSolid(world.currentMap(), worldX / tile, worldY / tile);
+        int col = worldX / tile;
+        int row = worldY / tile;
+        boolean swimsThrough = swims && tileMap.isWater(world.currentMap(), col, row);
+        return tileMap.isSolid(world.currentMap(), col, row) && !swimsThrough;
     }
 
     /**

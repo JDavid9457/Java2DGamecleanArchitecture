@@ -37,6 +37,7 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.GUNSHOT, "gunshot");
         FILES.put(SoundId.DRY_FIRE, "dryfire");
         FILES.put(SoundId.RAIN, "rain");
+        FILES.put(SoundId.SPLASH, "splash");
     }
 
     private final SoundChannel music = new SoundChannel(Volume.DEFAULT);

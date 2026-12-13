@@ -6,7 +6,8 @@ import java.util.Objects;
 import domain.model.game.GridSize;
 
 /**
- * The tile numbers of every map and which tile numbers block the way.
+ * The tile numbers of every map, which tile numbers block the way and which
+ * ones are water (it blocks too, but the player can swim in it).
  * Each map has its own size (the world is big, a house is small).
  * Pure data: the images of the tiles belong to the presentation layer.
  */
@@ -16,6 +17,7 @@ public class TileMap {
 
     private final int[][][] tiles;
     private final boolean[] solid;
+    private final boolean[] water;
 
     /**
      * Every map starts as one walkable tile until its layout is set.
@@ -27,6 +29,7 @@ public class TileMap {
         this.tiles = new int[maps][][];
         Arrays.fill(tiles, EMPTY);
         this.solid = new boolean[tileKinds];
+        this.water = new boolean[tileKinds];
     }
 
     /**
@@ -60,6 +63,16 @@ public class TileMap {
 
     public void setSolid(int tileNumber, boolean blocks) {
         solid[tileNumber] = blocks;
+    }
+
+    /** Marks a tile number as water (or not): the player can swim through it. */
+    public void setWater(int tileNumber, boolean isWater) {
+        water[tileNumber] = isWater;
+    }
+
+    /** @return true if the tile is water; outside the map there is none */
+    public boolean isWater(int map, int col, int row) {
+        return contains(map, col, row) && water[tiles[map][col][row]];
     }
 
     /** @return the tile number at that place; the place must be inside the map */

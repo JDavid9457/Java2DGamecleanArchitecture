@@ -115,7 +115,9 @@ public class Projectile extends Entity {
         int tile = game.dimensions.tileSize();
         int col = Math.floorDiv(worldX + tile / 2, tile);
         int row = Math.floorDiv(worldY + tile / 2, tile);
-        if (game.tileMap.isSolid(game.world.currentMap(), col, row)) {
+        // It flies over water
+        int map = game.world.currentMap();
+        if (game.tileMap.isSolid(map, col, row) && !game.tileMap.isWater(map, col, row)) {
             alive = false;
         }
     }

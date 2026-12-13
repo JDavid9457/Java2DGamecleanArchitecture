@@ -186,6 +186,11 @@ public class Entity {
     public void damageReaction() {
     }
 
+    /** @return true if it can swim: water does not stop it. Only the player can */
+    public boolean canSwim() {
+        return false;
+    }
+
     /**
      * Its touch or its projectile has just hurt the player (the shield did not
      * stop it). Nothing more happens by default; a bandit steals.
