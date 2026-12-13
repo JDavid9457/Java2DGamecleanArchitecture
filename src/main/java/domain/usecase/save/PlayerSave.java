@@ -16,6 +16,7 @@ import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
@@ -49,6 +50,7 @@ public class PlayerSave implements Saveable {
     private static final String MAX_MANA = "maxMana";
     private static final String COINS = "coins";
     private static final String INVENTORY = "inventory";
+    private static final String AMOUNT = "amount";
     private static final String ITEM_ID = "id";
     private static final String WEAPON_SLOT = "weaponSlot";
     private static final String SHIELD_SLOT = "shieldSlot";
@@ -193,7 +195,7 @@ public class PlayerSave implements Saveable {
             } else if (item == player.equipment().shield()) {
                 shieldSlot = items.size();
             }
-            items.add(new SaveSection().putString(ITEM_ID, item.id().name()));
+            items.add(new SaveSection().putString(ITEM_ID, item.id().name()).putInt(AMOUNT, item.amount()));
         }
         out.putSections(INVENTORY, items).putInt(WEAPON_SLOT, weaponSlot).putInt(SHIELD_SLOT, shieldSlot);
     }
@@ -207,15 +209,19 @@ public class PlayerSave implements Saveable {
         }
         player.inventory().clear();
         for (SaveSection entry : saved) {
-            ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, catalog.create(id)));
+            ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, catalog.create(id),
+                    entry.getInt(AMOUNT, 1)));
         }
         equipSlot(player, in.getInt(WEAPON_SLOT, NONE));
         equipSlot(player, in.getInt(SHIELD_SLOT, NONE));
     }
 
-    private static void addIfRoom(Player player, Item item) {
-        if (!player.inventory().isFull()) {
-            player.inventory().add(item);
+    private static void addIfRoom(Player player, Item item, int amount) {
+        if (item.stacks()) {
+            item.setAmount(Math.clamp(amount, 1, ItemBag.MOST_IN_A_SLOT));
+        }
+        if (ItemBag.hasRoomFor(player.inventory(), item)) {
+            ItemBag.store(player.inventory(), item);
         }
     }
 

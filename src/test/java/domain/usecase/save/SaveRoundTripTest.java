@@ -89,6 +89,15 @@ class SaveRoundTripTest {
     }
 
     @Test
+    void aStackOfPotionsComesBackWithItsCount() {
+        player.inventory().items().get(5).setAmount(4);
+
+        saveAndStartAgain();
+
+        assertEquals(4, player.inventory().get(5).amount());
+    }
+
+    @Test
     void theInventoryAndWhatIsHeldComeBack() {
         saveAndStartAgain();
 

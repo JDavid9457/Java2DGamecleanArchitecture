@@ -1,0 +1,113 @@
+package domain.usecase.item;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import domain.model.game.GameDimensions;
+import domain.model.game.GridSize;
+import domain.usecase.FakePorts;
+import domain.usecase.GameContext;
+import domain.usecase.entity.Merchant;
+import domain.usecase.entity.Player;
+import domain.usecase.rules.StandardTradeRules;
+import domain.usecase.trade.TradeUseCase;
+import org.junit.jupiter.api.Test;
+
+/** Alike potions share one slot with a count; using, selling or buying changes the count. */
+class ItemBagTest {
+
+    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final Player player = game.player();
+
+    private Item lastSlot() {
+        return player.inventory().get(player.inventory().size() - 1);
+    }
+
+    @Test
+    void twoAlikePotionsShareOneSlot() {
+        int slots = player.inventory().size();
+
+        new RedPotion(game).pickUp(player);
+        new RedPotion(game).pickUp(player);
+
+        assertEquals(slots + 1, player.inventory().size());
+        assertEquals(2, lastSlot().amount());
+    }
+
+    @Test
+    void differentPotionsTakeTheirOwnSlots() {
+        int slots = player.inventory().size();
+
+        new RedPotion(game).pickUp(player);
+        new BluePotion(game).pickUp(player);
+
+        assertEquals(slots + 2, player.inventory().size());
+    }
+
+    @Test
+    void weaponsDoNotStack() {
+        int slots = player.inventory().size();
+
+        new Axe(game).pickUp(player);
+        new Axe(game).pickUp(player);
+
+        assertEquals(slots + 2, player.inventory().size());
+    }
+
+    @Test
+    void drinkingOneLeavesTheRestAndTheLastEmptiesTheSlot() {
+        player.life().drain(10);
+        int slots = player.inventory().size();
+        new RedPotion(game).pickUp(player);
+        new RedPotion(game).pickUp(player);
+        Item stack = lastSlot();
+
+        stack.useFromInventory(player);
+        int afterOne = stack.amount();
+        stack.useFromInventory(player);
+
+        assertEquals(1, afterOne);
+        assertEquals(slots, player.inventory().size());
+    }
+
+    @Test
+    void aFullInventoryStillTakesOneMoreOfAStack() {
+        new RedPotion(game).pickUp(player);
+        while (!player.inventory().isFull()) {
+            player.inventory().add(new Axe(game));
+        }
+
+        assertTrue(ItemBag.hasRoomFor(player.inventory(), new RedPotion(game)));
+        assertFalse(ItemBag.hasRoomFor(player.inventory(), new BluePotion(game)));
+    }
+
+    @Test
+    void sellingFromAStackSellsOne() {
+        new RedPotion(game).pickUp(player);
+        new RedPotion(game).pickUp(player);
+        Item stack = lastSlot();
+        int index = player.inventory().size() - 1;
+
+        new TradeUseCase(new StandardTradeRules()).sell(player.wallet(), player.inventory(), index, false);
+
+        assertEquals(1, stack.amount());
+    }
+
+    @Test
+    void buyingTwiceGivesTwoOfTheirOwnAndTheMerchantKeepsHis() {
+        Merchant merchant = new Merchant(game);
+        Item onSale = merchant.inventory().get(0);
+        TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
+        ItemCatalog catalog = new ItemCatalog(game);
+        player.setCoins(500);
+
+        trade.buy(player.wallet(), player.inventory(), catalog.create(onSale.id()));
+        trade.buy(player.wallet(), player.inventory(), catalog.create(onSale.id()));
+
+        assertEquals(2, lastSlot().amount());
+        assertNotSame(onSale, lastSlot());
+        assertEquals(1, onSale.amount());
+    }
+}

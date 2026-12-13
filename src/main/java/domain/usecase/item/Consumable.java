@@ -33,6 +33,12 @@ public abstract class Consumable extends Item {
             return;
         }
         consume(player);
-        player.inventory().remove(this);
+        ItemBag.takeOne(player.inventory(), this);
+    }
+
+    // Alike ones go together in one slot
+    @Override
+    public boolean stacks() {
+        return true;
     }
 }

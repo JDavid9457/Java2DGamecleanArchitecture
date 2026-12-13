@@ -11,6 +11,7 @@ import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.Pickup;
 
 /**
@@ -41,7 +42,8 @@ public class TradeUseCase {
      */
     public void buy(Wallet wallet, Inventory<Item> inventory, Item item) {
         Objects.requireNonNull(item, "item");
-        PurchaseResult result = rules.checkPurchase(item.price(), wallet.coins(), inventory.freeSlots());
+        int room = ItemBag.hasRoomFor(inventory, item) ? Math.max(1, inventory.freeSlots()) : 0;
+        PurchaseResult result = rules.checkPurchase(item.price(), wallet.coins(), room);
         if (result == PurchaseResult.NOT_ENOUGH_COINS) {
             throw new BusinessException(BusinessErrorMessage.NOT_ENOUGH_COINS);
         }
@@ -49,7 +51,7 @@ public class TradeUseCase {
             throw new BusinessException(BusinessErrorMessage.INVENTORY_FULL);
         }
         wallet.spend(item.price());
-        inventory.add(item);
+        ItemBag.store(inventory, item);
     }
 
     /**
@@ -72,7 +74,7 @@ public class TradeUseCase {
     }
 
     /**
-     * The item leaves the seller's inventory and the seller gets the sell price.
+     * One of the item leaves the seller's inventory and the seller gets the sell price.
      *
      * @param wallet    the seller's coins, not null
      * @param inventory the seller's inventory, not null
@@ -88,7 +90,7 @@ public class TradeUseCase {
         if (rules.checkSale(equipped) == SaleResult.ITEM_EQUIPPED) {
             throw new BusinessException(BusinessErrorMessage.ITEM_EQUIPPED);
         }
-        inventory.remove(itemIndex);
+        ItemBag.takeOne(inventory, item);
         wallet.earn(rules.sellPrice(item.price()));
     }
 }
