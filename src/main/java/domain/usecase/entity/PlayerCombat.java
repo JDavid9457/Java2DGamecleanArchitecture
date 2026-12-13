@@ -132,8 +132,8 @@ public class PlayerCombat {
     }
 
     /**
-     * A tree is cut with the right tool: it loses life, and turns into what
-     * it leaves when it has none.
+     * A tree is cut with the right tool: it loses life (more with a stronger
+     * tool, like the chainsaw), and turns into what it leaves when it has none.
      *
      * @param index slot of the tile on the current map, or NO_HIT
      */
@@ -147,7 +147,7 @@ public class PlayerCombat {
             return;
         }
         tile.playSe();
-        tile.life().drain(1);
+        tile.life().drain(Math.max(1, player.equipment().weapon().powerAgainst(Material.WOOD)));
         tile.invincible = true;
         player.generateParticle(tile, tile);
         if (tile.life().isEmpty()) {

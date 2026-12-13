@@ -22,5 +22,6 @@ public enum ItemId {
     RED_POTION,
     SAVE_POINT,
     WOOD_SHIELD,
-    PICKAXE
+    PICKAXE,
+    CHAINSAW
 }

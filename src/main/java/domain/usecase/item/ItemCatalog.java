@@ -33,6 +33,7 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.SAVE_POINT, SavePoint::new);
         FACTORIES.put(ItemId.WOOD_SHIELD, WoodShield::new);
         FACTORIES.put(ItemId.PICKAXE, Pickaxe::new);
+        FACTORIES.put(ItemId.CHAINSAW, Chainsaw::new);
     }
 
     private final GameContext game;

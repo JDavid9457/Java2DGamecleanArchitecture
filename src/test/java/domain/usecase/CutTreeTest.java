@@ -8,6 +8,8 @@ import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Axe;
+import domain.usecase.item.Chainsaw;
+import domain.usecase.tile.DryTree;
 import domain.usecase.world.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +66,32 @@ class CutTreeTest {
         swing(4);
 
         assertEquals(BreakableTiles.STUMP, tileAt(col, row - 1));
+    }
+
+    @Test
+    void theChainsawCutsATreeInTwoSwings() {
+        treeAt(col + 1, row);
+        player.equip(new Chainsaw(game));
+        player.direction = Direction.RIGHT;
+
+        swing(1);
+        assertEquals(BreakableTiles.TREE, tileAt(col + 1, row));
+
+        swing(1);
+        assertEquals(BreakableTiles.STUMP, tileAt(col + 1, row));
+    }
+
+    @Test
+    void theChainsawCutsADryTreeInOneSwing() {
+        treeAt(0, 0);
+        DryTree dry = new DryTree(game, col + 1, row);
+        game.world.interactiveTilesHere()[0] = dry;
+        player.equip(new Chainsaw(game));
+        player.direction = Direction.RIGHT;
+
+        swing(1);
+
+        assertFalse(game.world.interactiveTilesHere()[0] instanceof DryTree);
     }
 
     @Test
