@@ -13,6 +13,7 @@ public enum GameAction {
     CONFIRM,     // Enter
     SHOOT,       // F
     GUARD,       // Space (held: the shield is up)
+    THROW,       // G (throw a small stone)
     PAUSE,       // P
     CHARACTER,   // C
     MENU,        // Escape

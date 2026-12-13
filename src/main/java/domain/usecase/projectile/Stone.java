@@ -1,0 +1,50 @@
+package domain.usecase.projectile;
+
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.ParticleStyle;
+import domain.usecase.entity.Player;
+import domain.usecase.entity.Projectile;
+import domain.usecase.text.GameText;
+
+/** A small stone the player throws (G key). Costs one of the stones they carry. */
+public class Stone extends Projectile {
+
+    private static final String STONE_IMAGE = "projectile/stone";
+    private static final int SPEED = 8;
+    private static final int LIFETIME_FRAMES = 40;
+    private static final int ATTACK = 1;
+    private static final int COST = 1;
+    private static final int SPLINTERS = 0x8C8C96; // grey
+
+    public Stone(GameContext game) {
+        super(game);
+        name = GameText.STONE;
+        speed = SPEED;
+        lifetimeFrames = LIFETIME_FRAMES;
+        attack = ATTACK;
+        useCost = COST;
+        alive = false;
+        // A stone looks the same whatever the direction
+        Sprite image = Sprite.tile(STONE_IMAGE);
+        useFramesForAllDirections(image, image);
+    }
+
+    @Override
+    public boolean haveResource(Entity user) {
+        return user instanceof Player player && player.stones() >= useCost;
+    }
+
+    @Override
+    public void subtractResource(Entity user) {
+        if (user instanceof Player player) {
+            player.useStones(useCost);
+        }
+    }
+
+    @Override
+    public ParticleStyle getParticleStyle() {
+        return ParticleStyle.smallSparks(SPLINTERS);
+    }
+}

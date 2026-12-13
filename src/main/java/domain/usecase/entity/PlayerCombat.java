@@ -179,6 +179,10 @@ public class PlayerCombat {
             player.events().playSound(what.material() == Material.WOOD ? SoundId.CUT_TREE : SoundId.BLOCK);
             chipsFrom(col, row, what.material());
         }
+        if (result == TileBreaker.Result.BROKEN && what.stones() > 0) {
+            player.addStones(what.stones());
+            player.events().showMessage(GameText.STONES_GAINED.formatted(what.stones()));
+        }
     }
 
     // Wood chips or stone splinters fly from the tile

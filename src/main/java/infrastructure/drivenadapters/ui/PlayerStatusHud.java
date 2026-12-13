@@ -1,15 +1,21 @@
 package infrastructure.drivenadapters.ui;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
+import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ManaCrystal;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
-/** Hearts (life) and crystals (mana) in the top-left corner. */
+/**
+ * Hearts (life) and crystals (mana) in the top-left corner and, under them,
+ * the small stones carried (only when there are some).
+ */
 public class PlayerStatusHud {
 
     // Each heart shows two life points: half a heart per point
@@ -18,6 +24,11 @@ public class PlayerStatusHud {
     // The crystals are a bit to the left of the hearts, one and a half tiles down
     private static final int CRYSTAL_SHIFT_LEFT = 5;
     private static final double CRYSTAL_ROW = 1.5;
+    // The stones row, under the crystals
+    private static final double STONES_ROW = 2.3;
+    private static final float STONES_FONT = 26f;
+    private static final int TEXT_SHADOW = 2;
+    private static final Sprite STONE = Sprite.tile("projectile/stone");
 
     private final GameContext game;
     private final SpriteRepository sprites;
@@ -26,6 +37,7 @@ public class PlayerStatusHud {
     private final BufferedImage heartBlank;
     private final BufferedImage crystalFull;
     private final BufferedImage crystalBlank;
+    private final BufferedImage stone;
 
     public PlayerStatusHud(GameContext game, SpriteRepository sprites) {
         this.game = game;
@@ -39,11 +51,33 @@ public class PlayerStatusHud {
         Entity crystal = new ManaCrystal(game);
         crystalFull = sprites.image(crystal.image);
         crystalBlank = sprites.image(crystal.image2);
+        stone = sprites.image(STONE);
     }
 
     public void draw(Graphics2D g2) {
         drawLife(g2);
         drawMana(g2);
+        drawStones(g2);
+    }
+
+    // The stone picture and how many: "x 12"
+    private void drawStones(Graphics2D g2) {
+        int count = game.player().stones();
+        if (count == 0) {
+            return;
+        }
+        int tile = game.dimensions.tileSize();
+        int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
+        int y = (int) (tile * STONES_ROW);
+        g2.drawImage(stone, x, y, null);
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, STONES_FONT));
+        String text = "x " + count;
+        int textX = x + tile;
+        int textY = y + tile / 2 + g2.getFontMetrics().getAscent() / 2 - TEXT_SHADOW;
+        g2.setColor(Color.black);
+        g2.drawString(text, textX + TEXT_SHADOW, textY + TEXT_SHADOW);
+        g2.setColor(Color.white);
+        g2.drawString(text, textX, textY);
     }
 
     private void drawLife(Graphics2D g2) {

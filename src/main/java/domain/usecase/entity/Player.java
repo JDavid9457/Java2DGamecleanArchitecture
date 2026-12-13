@@ -18,6 +18,7 @@ import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
+import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
@@ -37,6 +38,7 @@ public class Player extends Entity {
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
     private static final int START_COINS = 800;
+    private static final int MAX_STONES = 99;
     private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
@@ -55,6 +57,9 @@ public class Player extends Entity {
     private final ShieldGuard guard = new ShieldGuard();
     // Each swing of the weapon gets a new number: a tree takes one hit per swing
     private int swings;
+    // Small stones carried, thrown with G
+    private int stones;
+    private final Stone stone;
 
     public Player(GameContext game) {
         super(game);
@@ -65,6 +70,7 @@ public class Player extends Entity {
 
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
+        stone = new Stone(game);
 
         setDefaultValues();
         useWalkSprites(WALK_SPRITES);
@@ -91,6 +97,7 @@ public class Player extends Entity {
         wallet = new Wallet(START_COINS);
         equipment = new Equipment(new NormalSword(game), new WoodShield(game));
         projectile = new Fireball(game);
+        stones = 0;
         guard.lower();
         attack = calculateAttack();
         defense = calculateDefense();
@@ -156,6 +163,7 @@ public class Player extends Entity {
         }
 
         tryShootProjectile();
+        tryThrowStone();
         updateInvincibility(INVINCIBLE_FRAMES);
         tickShotCooldown();
         checkGameOver();
@@ -227,6 +235,16 @@ public class Player extends Entity {
             fireProjectile();
             projectile.subtractResource(this);
             events().playSound(SoundId.BURNING);
+        }
+    }
+
+    private void tryThrowStone() {
+        boolean ready = !stone.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        boolean wantsToThrow = game.input.isHeld(GameAction.THROW) && !guard.isUp();
+        if (wantsToThrow && ready && stone.haveResource(this)) {
+            fireProjectile(stone);
+            stone.subtractResource(this);
+            events().playSound(SoundId.SWING_WEAPON);
         }
     }
 
@@ -399,6 +417,37 @@ public class Player extends Entity {
     /** The weapon and shield in hand. */
     public Equipment equipment() {
         return equipment;
+    }
+
+    /** @return small stones carried, 0..99 */
+    public int stones() {
+        return stones;
+    }
+
+    /**
+     * Picks up stones (from a broken rock); more than 99 are left behind.
+     *
+     * @param amount &gt;= 0
+     * @throws IllegalArgumentException if amount is negative
+     */
+    public void addStones(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Stones must not be negative: " + amount);
+        }
+        stones = Math.min(MAX_STONES, stones + amount);
+    }
+
+    /**
+     * Uses up stones (thrown).
+     *
+     * @param amount 0..stones()
+     * @throws IllegalArgumentException if amount is negative or more than carried
+     */
+    public void useStones(int amount) {
+        if (amount < 0 || amount > stones) {
+            throw new IllegalArgumentException("Cannot use " + amount + " of " + stones + " stones");
+        }
+        stones -= amount;
     }
 
     /** The coins the player carries. */

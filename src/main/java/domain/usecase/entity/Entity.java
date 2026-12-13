@@ -325,12 +325,17 @@ public class Entity {
 
     /** Launches this entity's projectile from its position, if there is room for it. */
     protected void fireProjectile() {
-        projectile.launchFrom(this);
+        fireProjectile(projectile);
+    }
+
+    /** Launches that projectile from this entity's position, if there is room for it. */
+    protected void fireProjectile(Projectile thrown) {
+        thrown.launchFrom(this);
 
         Entity[] projectiles = game.world.projectilesHere();
         for (int i = 0; i < projectiles.length; i++) {
             if (projectiles[i] == null) {
-                projectiles[i] = projectile;
+                projectiles[i] = thrown;
                 break;
             }
         }

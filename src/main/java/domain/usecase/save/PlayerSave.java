@@ -46,6 +46,7 @@ public class PlayerSave implements Saveable {
     private static final String MANA = "mana";
     private static final String MAX_MANA = "maxMana";
     private static final String COINS = "coins";
+    private static final String STONES = "stones";
     private static final String INVENTORY = "inventory";
     private static final String ITEM_ID = "id";
     private static final String WEAPON_SLOT = "weaponSlot";
@@ -81,6 +82,7 @@ public class PlayerSave implements Saveable {
         writeGauge(out, player.life(), LIFE, MAX_LIFE);
         writeGauge(out, player.mana(), MANA, MAX_MANA);
         out.putInt(COINS, player.wallet().coins());
+        out.putInt(STONES, player.stones());
         writeInventory(out, player);
     }
 
@@ -95,6 +97,7 @@ public class PlayerSave implements Saveable {
         readGauge(in, player.life(), LIFE, MAX_LIFE);
         readGauge(in, player.mana(), MANA, MAX_MANA);
         player.setCoins(in.getInt(COINS, player.wallet().coins()));
+        player.addStones(Math.max(0, in.getInt(STONES, 0)));
         readInventory(in, player);
     }
 

@@ -62,6 +62,7 @@ public final class GameText {
             List.of("Confirm/Attack", "ENTER"),
             List.of("Shoot/Cast", "F"),
             List.of("Guard (hold)", "SPACE"),
+            List.of("Throw Stone", "G"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
@@ -140,6 +141,8 @@ public final class GameText {
     public static final String AXE_DESCRIPTION = "A bit rusty but still \ncan cut some trees.";
     public static final String PICKAXE = "Pickaxe";
     public static final String PICKAXE_DESCRIPTION = "Breaks rocks into \nsmall stones.";
+    public static final String STONE = "Stone";
+    public static final String STONES_GAINED = "Got %d stones!";
     public static final String BLUE_SHIELD = "Blue Shield";
     public static final String BLUE_SHIELD_DESCRIPTION = "A shiny blue shield.";
     public static final String WOOD_SHIELD = "Wood Shield";
