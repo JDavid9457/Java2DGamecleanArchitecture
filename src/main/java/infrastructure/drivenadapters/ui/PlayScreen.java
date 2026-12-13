@@ -30,8 +30,7 @@ public class PlayScreen implements Screen {
     @Override
     public void draw(Graphics2D g2) {
         hud.draw(g2);
-        clock.draw(g2);
-        weapon.draw(g2);
+        weapon.draw(g2, clock.draw(g2));
         drawMessages(g2);
     }
 

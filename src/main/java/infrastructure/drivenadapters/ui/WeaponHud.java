@@ -11,17 +11,16 @@ import domain.usecase.item.Weapon;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
- * A box in the top right corner, under the clock, with the picture of the
- * weapon in the player's hand (sword or axe). It changes as soon as another
- * weapon is equipped.
+ * A box at the top right, just left of the clock and lined up with its top,
+ * with the picture of the weapon in the player's hand (sword or axe). It
+ * changes as soon as another weapon is equipped.
  */
 public class WeaponHud {
 
-    // Size of the box and its distance from the edges, in tiles
+    // Size of the box, in tiles
     private static final float BOX_TILES = 1.5f;
-    private static final float MARGIN_TILES = 0.4f;
-    // The box starts under the clock
-    private static final float TOP_TILES = 1.3f;
+    // Space between the box and the clock
+    private static final int GAP = 10;
     private static final Color BACKGROUND = new Color(0, 0, 0, 150);
     private static final Color BORDER = Color.white;
     private static final float BORDER_WIDTH = 3f;
@@ -36,8 +35,11 @@ public class WeaponHud {
         this.sprites = Objects.requireNonNull(sprites, "sprites");
     }
 
-    public void draw(Graphics2D g2) {
-        Rectangle box = box();
+    /**
+     * @param clock the part of the screen the clock takes (from {@link ClockHud#draw}), not null
+     */
+    public void draw(Graphics2D g2, Rectangle clock) {
+        Rectangle box = box(clock);
         g2.setColor(BACKGROUND);
         g2.fillRoundRect(box.x, box.y, box.width, box.height, CORNER, CORNER);
         g2.setColor(BORDER);
@@ -51,11 +53,12 @@ public class WeaponHud {
                 tile, tile, null);
     }
 
-    /** @return where the box is on the screen */
-    public Rectangle box() {
-        int tile = game.dimensions.tileSize();
-        int size = Math.round(tile * BOX_TILES);
-        int x = game.dimensions.screenWidth() - Math.round(tile * MARGIN_TILES) - size;
-        return new Rectangle(x, Math.round(tile * TOP_TILES), size, size);
+    /**
+     * @param clock the part of the screen the clock takes, not null
+     * @return where the box is: left of the clock, its top lined up with the clock's
+     */
+    public Rectangle box(Rectangle clock) {
+        int size = Math.round(game.dimensions.tileSize() * BOX_TILES);
+        return new Rectangle(clock.x - GAP - size, clock.y, size, size);
     }
 }

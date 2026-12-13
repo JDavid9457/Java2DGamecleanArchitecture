@@ -26,8 +26,7 @@ public class PauseScreen implements Screen {
     @Override
     public void draw(Graphics2D g2) {
         hud.draw(g2);
-        clock.draw(g2);
-        weapon.draw(g2);
+        weapon.draw(g2, clock.draw(g2));
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
         int x = UiDraw.centeredX(g2, GameText.PAUSED, game.dimensions.screenWidth());
         g2.drawString(GameText.PAUSED, x, game.dimensions.screenHeight() / 2);

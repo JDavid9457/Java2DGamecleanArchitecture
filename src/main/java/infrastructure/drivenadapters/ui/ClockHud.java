@@ -15,7 +15,8 @@ import domain.usecase.GameContext;
 
 /**
  * The digital clock in the top right corner, white with a black outline,
- * with a sun by day and a moon at night.
+ * with a sun by day and a moon at night under the numbers. The weapon box
+ * goes to its left (see {@link WeaponHud}).
  */
 public class ClockHud {
 
@@ -23,8 +24,9 @@ public class ClockHud {
     private static final int OUTLINE = 2;
     // Distance from the right and top edges, in tiles
     private static final float MARGIN_TILES = 0.4f;
-    private static final float ICON_TILES = 0.7f;
-    private static final int ICON_GAP = 10;
+    private static final float ICON_TILES = 0.6f;
+    // Space between the numbers and the sun or moon under them
+    private static final int ICON_GAP = 4;
     private static final Color SUN = new Color(255, 205, 60);
     private static final Color DUSK_SUN = new Color(255, 140, 50);
     private static final Color MOON = new Color(225, 230, 255);
@@ -39,20 +41,25 @@ public class ClockHud {
         this.game = Objects.requireNonNull(game, "game");
     }
 
-    public void draw(Graphics2D g2) {
+    /**
+     * Draws the clock against the right edge of the screen.
+     *
+     * @return the part of the screen the clock takes (numbers and sun or moon), so others can go beside it
+     */
+    public Rectangle draw(Graphics2D g2) {
         TimeOfDay time = game.clock().time();
         String text = time.toString();
         int tile = game.dimensions.tileSize();
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
         int textWidth = g2.getFontMetrics().stringWidth(text);
+        int ascent = g2.getFontMetrics().getAscent();
         int margin = Math.round(tile * MARGIN_TILES);
         int x = game.dimensions.screenWidth() - margin - textWidth;
-        int y = margin + g2.getFontMetrics().getAscent();
-        outlinedText(g2, text, x, y);
+        outlinedText(g2, text, x, margin + ascent);
 
         int icon = Math.round(tile * ICON_TILES);
-        drawIcon(g2, time.period(),
-                new Rectangle(x - ICON_GAP - icon, y - g2.getFontMetrics().getAscent() / 2 - icon / 2, icon, icon));
+        drawIcon(g2, time.period(), new Rectangle(x, margin + ascent + ICON_GAP, icon, icon));
+        return new Rectangle(x, margin, textWidth, ascent + ICON_GAP + icon);
     }
 
     private static void outlinedText(Graphics2D g2, String text, int x, int y) {
