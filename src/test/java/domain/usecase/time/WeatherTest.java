@@ -29,6 +29,22 @@ class WeatherTest {
         assertEquals(0f, weather.intensity());
     }
 
+    // A game day is 24 minutes of play at 60 frames a second
+    private static final int GAME_DAY = 24 * 60 * 60;
+
+    @Test
+    void itRainsOnlyAfterOneToTwoGameDays() {
+        for (int seed = 0; seed < 20; seed++) {
+            Weather sky = new Weather(new Random(seed));
+            int frames = 0;
+            while (sky.tick() != Weather.Change.STARTED) {
+                frames++;
+            }
+
+            assertTrue(frames >= GAME_DAY - 1 && frames <= 2 * GAME_DAY, "first shower after " + frames);
+        }
+    }
+
     @Test
     void afterAClearSpellItRainsAndThenItStops() {
         assertEquals(Weather.Change.STARTED, tickUntilChange());

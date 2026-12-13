@@ -25,12 +25,13 @@ public class Weather {
     }
 
     private static final int SECOND = PlayTime.FRAMES_PER_SECOND;
-    // A clear spell lasts 4 to 8 minutes of play; a shower, 1 to 2.5 minutes:
-    // about three showers in a game day (24 minutes), a quarter of the time
-    static final int CLEAR_MIN = 240 * SECOND;
-    static final int CLEAR_MAX = 480 * SECOND;
-    static final int RAIN_MIN = 60 * SECOND;
-    static final int RAIN_MAX = 150 * SECOND;
+    // A game day lasts 24 minutes of play. Rain is rare and comes when it likes:
+    // a clear spell lasts 1 to 2 game days, a shower 3 to 6 minutes (3 to 6 game hours)
+    private static final int GAME_DAY = 24 * 60 * SECOND;
+    static final int CLEAR_MIN = GAME_DAY;
+    static final int CLEAR_MAX = 2 * GAME_DAY;
+    static final int RAIN_MIN = 3 * 60 * SECOND;
+    static final int RAIN_MAX = 6 * 60 * SECOND;
     /** Frames the rain takes to reach full strength, or to fade away. */
     public static final int FADE_FRAMES = 3 * SECOND;
 

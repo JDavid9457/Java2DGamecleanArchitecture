@@ -20,5 +20,5 @@ public enum GameAction {
     MENU,        // Escape
     RELOAD_MAP,  // R (debug: reload the current map file)
     ADVANCE_TIME, // T (debug: the clock jumps one hour ahead)
-    TOGGLE_RAIN  // L (debug: the rain starts or stops)
+    TOGGLE_RAIN  // Y (test: the rain starts or stops)
 }
