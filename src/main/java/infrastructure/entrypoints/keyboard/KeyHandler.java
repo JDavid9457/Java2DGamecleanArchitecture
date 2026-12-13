@@ -21,17 +21,18 @@ import domain.model.game.GameAction;
  */
 public class KeyHandler implements KeyListener {
 
-    private static final Map<Integer, GameAction> KEY_BINDINGS = Map.of(
-            KeyEvent.VK_W, GameAction.UP,
-            KeyEvent.VK_S, GameAction.DOWN,
-            KeyEvent.VK_A, GameAction.LEFT,
-            KeyEvent.VK_D, GameAction.RIGHT,
-            KeyEvent.VK_ENTER, GameAction.CONFIRM,
-            KeyEvent.VK_F, GameAction.SHOOT,
-            KeyEvent.VK_P, GameAction.PAUSE,
-            KeyEvent.VK_C, GameAction.CHARACTER,
-            KeyEvent.VK_ESCAPE, GameAction.MENU,
-            KeyEvent.VK_R, GameAction.RELOAD_MAP);
+    private static final Map<Integer, GameAction> KEY_BINDINGS = Map.ofEntries(
+            Map.entry(KeyEvent.VK_W, GameAction.UP),
+            Map.entry(KeyEvent.VK_S, GameAction.DOWN),
+            Map.entry(KeyEvent.VK_A, GameAction.LEFT),
+            Map.entry(KeyEvent.VK_D, GameAction.RIGHT),
+            Map.entry(KeyEvent.VK_ENTER, GameAction.CONFIRM),
+            Map.entry(KeyEvent.VK_F, GameAction.SHOOT),
+            Map.entry(KeyEvent.VK_P, GameAction.PAUSE),
+            Map.entry(KeyEvent.VK_C, GameAction.CHARACTER),
+            Map.entry(KeyEvent.VK_ESCAPE, GameAction.MENU),
+            Map.entry(KeyEvent.VK_R, GameAction.RELOAD_MAP),
+            Map.entry(KeyEvent.VK_T, GameAction.ADVANCE_TIME));
 
     // Keys currently held down (used for walking and shooting)
     private final Set<GameAction> held = ConcurrentHashMap.newKeySet();

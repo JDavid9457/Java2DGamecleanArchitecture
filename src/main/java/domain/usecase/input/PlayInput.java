@@ -11,6 +11,8 @@ import domain.usecase.GameState;
  */
 public class PlayInput extends StateInput {
 
+    private static final int MINUTES_PER_DEBUG_JUMP = 60;
+
     public PlayInput(GameContext game) {
         super(game);
     }
@@ -33,6 +35,10 @@ public class PlayInput extends StateInput {
                 break;
             case RELOAD_MAP:
                 reloadCurrentMap();
+                break;
+            case ADVANCE_TIME:
+                // Debug helper: see the whole day without waiting 24 minutes
+                game.clock().advance(MINUTES_PER_DEBUG_JUMP);
                 break;
             default:
                 break;
