@@ -42,7 +42,7 @@ public class Player extends Entity {
     private static final int START_MAX_LIFE = 6;
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
-    private static final int START_COINS = 800;
+    private static final int START_COINS = 150;
     private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;

@@ -28,5 +28,7 @@ public enum ItemId {
     BOTTLE_PACK,
     PISTOL,
     MACHINE_GUN,
-    AMMO_BOX
+    AMMO_BOX,
+    BANKNOTE,
+    CASH_BUNDLE
 }

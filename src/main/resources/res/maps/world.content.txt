@@ -69,3 +69,13 @@ ITEM    EMPTY_BOTTLE  50  50
 ITEM    EMPTY_BOTTLE  55  52
 ITEM    EMPTY_BOTTLE  58  57
 ITEM    EMPTY_BOTTLE  60  49
+
+# Money: $20 bills about the world, and two wads of $100 in out-of-the-way places
+ITEM    BANKNOTE      55  22
+ITEM    BANKNOTE      20  16
+ITEM    BANKNOTE      35  49
+ITEM    BANKNOTE      80  46
+ITEM    BANKNOTE      85  58
+ITEM    BANKNOTE      61  78
+ITEM    CASH_BUNDLE   14  11
+ITEM    CASH_BUNDLE   66  82

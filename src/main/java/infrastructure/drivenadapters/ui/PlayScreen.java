@@ -6,7 +6,7 @@ import java.awt.Graphics2D;
 
 import domain.usecase.GameContext;
 
-/** During normal play: life/mana, the clock, the weapon in hand and the pick-up messages ("You got a Key!"). */
+/** During normal play: life/mana, the clock, the weapon in hand, the money and the pick-up messages ("You got a Key!"). */
 public class PlayScreen implements Screen {
 
     private static final float FONT_SIZE = 32f;
@@ -17,20 +17,18 @@ public class PlayScreen implements Screen {
 
     private final GameContext game;
     private final PlayerStatusHud hud;
-    private final ClockHud clock;
-    private final WeaponHud weapon;
+    private final TopRightHud corner;
 
-    public PlayScreen(GameContext game, PlayerStatusHud hud, ClockHud clock, WeaponHud weapon) {
+    public PlayScreen(GameContext game, PlayerStatusHud hud, TopRightHud corner) {
         this.game = game;
         this.hud = hud;
-        this.clock = clock;
-        this.weapon = weapon;
+        this.corner = corner;
     }
 
     @Override
     public void draw(Graphics2D g2) {
         hud.draw(g2);
-        weapon.draw(g2, clock.draw(g2));
+        corner.draw(g2);
         drawMessages(g2);
     }
 

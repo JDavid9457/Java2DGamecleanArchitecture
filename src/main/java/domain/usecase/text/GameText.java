@@ -94,7 +94,7 @@ public final class GameText {
     public static final String LEAVE = "Leave";
     public static final String ESC_BACK = "[ESC] Back";
     /** %d coins. */
-    public static final String YOUR_COIN = "Your Coin: %d";
+    public static final String YOUR_COIN = "Your Money: $%d";
     public static final String COME_AGAIN = "Come again, hehe!";
 
     // ------------------------------------------------------------------
@@ -112,7 +112,7 @@ public final class GameText {
     /** %d new level. */
     public static final String LEVEL_UP = "You are level %d now!\nYou feel stronger!";
     /** %d amount. */
-    public static final String COIN_GAINED = "Coin +%d";
+    public static final String MONEY_GAINED = "+$%d";
     /** %d amount. */
     public static final String LIFE_GAINED = "Life +%d";
     /** %d amount. */
@@ -197,6 +197,8 @@ public final class GameText {
     public static final String MAP_INTERIOR = "House";
     public static final String SAVE_FAILED = "The game could not be saved.";
     public static final String BRONZE_COIN = "Bronze Coin";
+    public static final String BANKNOTE = "Banknote";
+    public static final String CASH_BUNDLE = "Wad of Cash";
     public static final String HEART = "Heart";
     public static final String MANA_CRYSTAL = "Mana Crystal";
     public static final String FIREBALL = "Fireball";
