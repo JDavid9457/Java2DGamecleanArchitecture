@@ -97,7 +97,7 @@ public class SlotsScreen implements Screen {
     private void drawPicture(Graphics2D g2, SlotSummary slot, Rectangle area) {
         Optional<BufferedImage> picture = slot.canLoad() ? thumbnails.picture(slot.slot()) : Optional.empty();
         if (picture.isPresent()) {
-            g2.drawImage(look().picture(picture.get()), area.x, area.y, area.width, area.height, null);
+            g2.drawImage(picture.get(), area.x, area.y, area.width, area.height, null);
         } else {
             g2.setColor(look().noPicture());
             g2.fillRect(area.x, area.y, area.width, area.height);

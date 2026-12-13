@@ -4,15 +4,12 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.image.BufferedImage;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * How a menu looks. CLASSIC: the game's black windows with white text.
  * TERMINAL: the screen of the old computer where the game is saved, green
  * phosphor on a dark green background with scan lines, like the monitors of
- * the 80s.
+ * the 80s. The pictures of the saved games keep their colors in both.
  */
 enum MenuLook {
     CLASSIC,
@@ -31,8 +28,6 @@ enum MenuLook {
     private static final int BORDER_WIDTH = 3;
     // The blinking cursor is on half a second, off half a second
     private static final long BLINK_MILLIS = 500;
-    // Pictures already turned green, by the picture they come from (forgotten when that one is)
-    private static final Map<BufferedImage, BufferedImage> GREEN_PICTURES = new WeakHashMap<>();
 
     /** @return the color of the texts */
     Color text() {
@@ -87,27 +82,5 @@ enum MenuLook {
         g2.setColor(PHOSPHOR);
         g2.setStroke(new BasicStroke(BORDER_WIDTH));
         g2.drawRect(frame.x, frame.y, frame.width, frame.height);
-    }
-
-    /** @return the picture as this look shows it: in shades of green on the terminal */
-    BufferedImage picture(BufferedImage original) {
-        if (this != TERMINAL) {
-            return original;
-        }
-        return GREEN_PICTURES.computeIfAbsent(original, MenuLook::inGreen);
-    }
-
-    // Each pixel keeps its brightness, in the phosphor's green
-    private static BufferedImage inGreen(BufferedImage original) {
-        BufferedImage green = new BufferedImage(original.getWidth(), original.getHeight(), BufferedImage.TYPE_INT_RGB);
-        for (int y = 0; y < original.getHeight(); y++) {
-            for (int x = 0; x < original.getWidth(); x++) {
-                int rgb = original.getRGB(x, y);
-                double light = (0.3 * (rgb >> 16 & 0xFF) + 0.59 * (rgb >> 8 & 0xFF) + 0.11 * (rgb & 0xFF)) / 255;
-                green.setRGB(x, y, new Color((int) (PHOSPHOR.getRed() * light),
-                        (int) (PHOSPHOR.getGreen() * light), (int) (PHOSPHOR.getBlue() * light)).getRGB());
-            }
-        }
-        return green;
     }
 }
