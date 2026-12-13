@@ -32,6 +32,8 @@ public class Bandit extends Monster {
     // It steals in $5 coins and $20 bills, which it drops when beaten
     private static final int COIN = 5;
     private static final int BILL = 20;
+    // Its own money, besides what it stole: one or two $20 bills
+    private static final int MOST_OWN_BILLS = 2;
 
     private int stolen;
 
@@ -85,8 +87,6 @@ public class Bandit extends Monster {
         for (; left >= COIN; left -= COIN) {
             dropItem(new BronzeCoin(game));
         }
-        if (stolen == 0 && RANDOM.nextBoolean()) {
-            dropItem(new BronzeCoin(game));
-        }
+        dropMoney(new Banknote(game), 1 + RANDOM.nextInt(MOST_OWN_BILLS));
     }
 }

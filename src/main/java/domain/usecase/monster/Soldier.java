@@ -5,7 +5,7 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
 import domain.usecase.item.AmmoBox;
-import domain.usecase.item.Banknote;
+import domain.usecase.item.CashBundle;
 import domain.usecase.projectile.Bullet;
 import domain.usecase.text.GameText;
 
@@ -37,9 +37,9 @@ public class Soldier extends Monster {
     private static final double SIGHT_TILES = 7;
     private static final double HEARING_TILES = 2;
     private static final int SEARCH_FRAMES = 3 * 60;
-    private static final int ROLL_SIDES = 100;
-    private static final int AMMO_BELOW = 50;
-    private static final int BANKNOTE_BELOW = 85;
+    // Every soldier carries its pay: $200, $400, $600, $800 or $1000 in $100 wads; half also carry ammo
+    private static final int PAY_STEPS = 5;
+    private static final int WADS_PER_STEP = 2;
 
     private int shotsLeft = BURST;
     private int framesToShot;
@@ -99,11 +99,10 @@ public class Soldier extends Monster {
 
     @Override
     public void dropLoot() {
-        int roll = RANDOM.nextInt(ROLL_SIDES);
-        if (roll < AMMO_BELOW) {
+        // The money last, so it is drawn on top of the ammo
+        if (RANDOM.nextBoolean()) {
             dropItem(new AmmoBox(game));
-        } else if (roll < BANKNOTE_BELOW) {
-            dropItem(new Banknote(game));
         }
+        dropMoney(new CashBundle(game), WADS_PER_STEP * (1 + RANDOM.nextInt(PAY_STEPS)));
     }
 }

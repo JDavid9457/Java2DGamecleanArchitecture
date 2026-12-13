@@ -19,6 +19,7 @@ import domain.model.save.SaveSection;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.item.CashBundle;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
@@ -86,6 +87,19 @@ class SaveRoundTripTest {
         assertEquals(77, player.wallet().coins());
         assertEquals(life, player.life().current());
         assertEquals(mana, player.mana().current());
+    }
+
+    @Test
+    void moneyOnTheFloorKeepsItsValue() {
+        CashBundle pay = new CashBundle(game);
+        pay.setAmount(6);
+        game.world.objects[0][AXE_SLOT] = pay;
+
+        saveAndStartAgain();
+
+        int money = java.util.Arrays.stream(game.world.objects[0]).filter(CashBundle.class::isInstance)
+                .map(CashBundle.class::cast).mapToInt(CashBundle::value).max().orElse(0);
+        assertEquals(600, money);
     }
 
     @Test

@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.Cash;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
@@ -163,6 +164,17 @@ public abstract class Monster extends Entity {
     // ------------------------------------------------------------------
     // What a brain can sense
     // ------------------------------------------------------------------
+
+    /**
+     * Leaves money where it stands.
+     *
+     * @param cash  what is dropped, not null
+     * @param units how many of its unit it stands for, &gt;= 1
+     */
+    protected void dropMoney(Cash cash, int units) {
+        cash.setAmount(units);
+        dropItem(cash);
+    }
 
     /** @return true if it carries something it stole from the player (a thief then runs away) */
     public boolean carriesLoot() {

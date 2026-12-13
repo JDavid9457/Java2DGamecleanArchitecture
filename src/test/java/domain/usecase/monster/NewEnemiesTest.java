@@ -17,6 +17,7 @@ import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
 import domain.usecase.projectile.Laser;
 import domain.usecase.world.EntityCatalog;
@@ -44,6 +45,15 @@ class NewEnemiesTest {
 
     private long dropped(ItemId id) {
         return Arrays.stream(game.world.objectsHere()).filter(Objects::nonNull).map(Item::id).filter(id::equals).count();
+    }
+
+    private int droppedMoney() {
+        return Arrays.stream(game.world.objectsHere()).filter(Cash.class::isInstance).map(Cash.class::cast)
+                .mapToInt(Cash::value).sum();
+    }
+
+    private void clearTheFloor() {
+        Arrays.fill(game.world.objectsHere(), null);
     }
 
     @Test
@@ -148,10 +158,46 @@ class NewEnemiesTest {
         standNextToPlayer(bandit, 1);
         player.combat().takeHit(bandit);
 
+        clearTheFloor();
         bandit.dropLoot();
 
-        assertEquals(2, dropped(ItemId.BANKNOTE));
+        // What it stole ($45) and its own one or two $20 bills
+        int money = droppedMoney();
+        assertTrue(money == 65 || money == 85, "dropped $" + money);
         assertEquals(1, dropped(ItemId.BRONZE_COIN));
+    }
+
+    @Test
+    void everySoldierCarriesItsPayInHundreds() {
+        java.util.Set<Integer> pays = new java.util.TreeSet<>();
+        for (int i = 0; i < 200; i++) {
+            clearTheFloor();
+            new Soldier(game).dropLoot();
+            pays.add(droppedMoney());
+        }
+
+        assertEquals(java.util.Set.of(200, 400, 600, 800, 1000), pays);
+    }
+
+    @Test
+    void everyRobotCarriesAMoneyCard() {
+        for (int i = 0; i < 50; i++) {
+            clearTheFloor();
+            new Robot(game).dropLoot();
+
+            assertEquals(1, dropped(ItemId.MONEY_CARD));
+            assertTrue(droppedMoney() >= 50 && droppedMoney() <= 200, "card of $" + droppedMoney());
+        }
+    }
+
+    @Test
+    void aZombieCarriesLessThanASoldier() {
+        for (int i = 0; i < 50; i++) {
+            clearTheFloor();
+            new Zombie(game).dropLoot();
+
+            assertTrue(droppedMoney() <= 60, "zombie with $" + droppedMoney());
+        }
     }
 
     @Test

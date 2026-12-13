@@ -33,6 +33,8 @@ public class Zombie extends Monster {
     // It has nothing to throw: the idle brain only wanders
     private static final int NEVER = Integer.MAX_VALUE;
     private static final int ROLL_SIDES = 100;
+    // Some pocket money: one to three $20 bills
+    private static final int MOST_BILLS = 3;
     private static final int BANKNOTE_BELOW = 40;
     private static final int MEDKIT_BELOW = 70;
 
@@ -121,7 +123,7 @@ public class Zombie extends Monster {
     public void dropLoot() {
         int roll = RANDOM.nextInt(ROLL_SIDES);
         if (roll < BANKNOTE_BELOW) {
-            dropItem(new Banknote(game));
+            dropMoney(new Banknote(game), 1 + RANDOM.nextInt(MOST_BILLS));
         } else if (roll < MEDKIT_BELOW) {
             dropItem(new Medkit(game));
         }

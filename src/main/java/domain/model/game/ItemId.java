@@ -32,5 +32,6 @@ public enum ItemId {
     BANKNOTE,
     CASH_BUNDLE,
     FLASHLIGHT,
-    MEDKIT
+    MEDKIT,
+    MONEY_CARD
 }

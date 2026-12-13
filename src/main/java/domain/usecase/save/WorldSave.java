@@ -8,6 +8,7 @@ import java.util.Objects;
 import domain.model.save.SaveSection;
 import domain.usecase.GameContext;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.world.World;
@@ -36,6 +37,7 @@ public class WorldSave implements Saveable {
     private static final String OBJECTS = "objects";
     private static final String BROKEN_TILES = "brokenTiles";
     private static final String ITEM_ID = "id";
+    private static final String AMOUNT = "amount";
     private static final String COL = "col";
     private static final String ROW = "row";
 
@@ -94,7 +96,8 @@ public class WorldSave implements Saveable {
         for (int map = 0; map < World.MAX_MAPS; map++) {
             for (Item item : game.world.objects[map]) {
                 if (item != null) {
-                    saved.add(place(map, item.worldX, item.worldY).putString(ITEM_ID, item.id().name()));
+                    saved.add(place(map, item.worldX, item.worldY).putString(ITEM_ID, item.id().name())
+                            .putInt(AMOUNT, item.amount()));
                 }
             }
         }
@@ -167,6 +170,7 @@ public class WorldSave implements Saveable {
         int tile = game.dimensions.tileSize();
         item.worldX = entry.getInt(COL, 0) * tile;
         item.worldY = entry.getInt(ROW, 0) * tile;
+        item.setAmount(Math.clamp(entry.getInt(AMOUNT, 1), 1, ItemBag.MOST_IN_A_SLOT));
         return item;
     }
 }
