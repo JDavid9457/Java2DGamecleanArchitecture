@@ -6,6 +6,7 @@
 ITEM    SAVE_POINT    52  52
 # East road: the axe, to cut the dry trees
 ITEM    AXE           63  55
+ITEM    PICKAXE       68  54
 ITEM    RED_POTION    47  56
 ITEM    BLUE_POTION   54  56
 # North: by the healing pond

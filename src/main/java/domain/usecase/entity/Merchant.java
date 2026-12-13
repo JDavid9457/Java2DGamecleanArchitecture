@@ -9,6 +9,7 @@ import domain.usecase.item.Axe;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.Key;
+import domain.usecase.item.Pickaxe;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.WoodShield;
@@ -37,6 +38,7 @@ public class Merchant extends Entity {
         inventory().add(new Key(game));
         inventory().add(new NormalSword(game));
         inventory().add(new Axe(game));
+        inventory().add(new Pickaxe(game));
         inventory().add(new WoodShield(game));
         inventory().add(new BlueShield(game));
     }

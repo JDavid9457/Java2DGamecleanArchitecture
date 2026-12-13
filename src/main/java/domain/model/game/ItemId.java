@@ -21,5 +21,6 @@ public enum ItemId {
     NORMAL_SWORD,
     RED_POTION,
     SAVE_POINT,
-    WOOD_SHIELD
+    WOOD_SHIELD,
+    PICKAXE
 }

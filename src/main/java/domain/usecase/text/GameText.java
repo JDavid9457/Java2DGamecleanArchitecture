@@ -138,6 +138,8 @@ public final class GameText {
     // ------------------------------------------------------------------
     public static final String AXE = "Woodcutter's Axe";
     public static final String AXE_DESCRIPTION = "A bit rusty but still \ncan cut some trees.";
+    public static final String PICKAXE = "Pickaxe";
+    public static final String PICKAXE_DESCRIPTION = "Breaks rocks into \nsmall stones.";
     public static final String BLUE_SHIELD = "Blue Shield";
     public static final String BLUE_SHIELD_DESCRIPTION = "A shiny blue shield.";
     public static final String WOOD_SHIELD = "Wood Shield";
