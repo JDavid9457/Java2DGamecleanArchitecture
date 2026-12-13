@@ -25,6 +25,8 @@ public class OptionsScreen implements Screen {
     private static final int FIRST_OPTION_ROW = 3;
     private static final int BOTTOM_BACK_ROW = 9;
     private static final int CONTROLS_FIRST_ROW = 2;
+    // The controls are closer together than a tile, so that all of them fit above Back
+    private static final int CONTROLS_LINE_HEIGHT = 38;
     private static final int CONFIRMATION_GAP = 3;
     // Columns inside the window, in tiles from its left
     private static final int KEY_COL = 7;
@@ -89,7 +91,7 @@ public class OptionsScreen implements Screen {
         for (List<String> control : GameText.CONTROLS) {
             g2.drawString(control.get(0), labelX, y);
             g2.drawString(control.get(1), keyX, y);
-            y += tile;
+            y += CONTROLS_LINE_HEIGHT;
         }
 
         option(g2, GameText.BACK, new Point(labelX, frame.y + tile * BOTTOM_BACK_ROW), 0);

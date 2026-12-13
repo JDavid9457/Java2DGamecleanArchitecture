@@ -2,6 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Material;
+import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
@@ -26,6 +27,11 @@ public class Chainsaw extends Weapon {
     @Override
     public int powerAgainst(Material material) {
         return material == Material.WOOD ? WOOD_POWER : 0;
+    }
+
+    @Override
+    public SoundId woodSound() {
+        return SoundId.CHAINSAW;
     }
 
     @Override

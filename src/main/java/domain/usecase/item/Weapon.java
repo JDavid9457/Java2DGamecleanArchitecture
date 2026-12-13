@@ -1,6 +1,7 @@
 package domain.usecase.item;
 
 import domain.model.game.Material;
+import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
@@ -43,6 +44,11 @@ public abstract class Weapon extends Item {
      */
     public int powerAgainst(Material material) {
         return 0;
+    }
+
+    /** @return the sound of this tool cutting wood */
+    public SoundId woodSound() {
+        return SoundId.CUT_TREE;
     }
 
     /** True if it can cut trees. */

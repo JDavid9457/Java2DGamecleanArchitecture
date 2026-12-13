@@ -146,7 +146,11 @@ public class PlayerCombat {
         if (!tile.destructible || !tile.isCorrectItem(player) || tile.invincible) {
             return;
         }
-        tile.playSe();
+        if (weaponWoodSound() == SoundId.CUT_TREE) {
+            tile.playSe();
+        } else {
+            player.events().playSound(weaponWoodSound());
+        }
         tile.life().drain(Math.max(1, player.equipment().weapon().powerAgainst(Material.WOOD)));
         tile.invincible = true;
         player.generateParticle(tile, tile);
@@ -176,13 +180,17 @@ public class PlayerCombat {
         }
         TileBreaker.Result result = game.tileBreaker.hit(new TileSpot(map, col, row), what, power, swing);
         if (result != TileBreaker.Result.NOTHING) {
-            player.events().playSound(what.material() == Material.WOOD ? SoundId.CUT_TREE : SoundId.BLOCK);
+            player.events().playSound(what.material() == Material.WOOD ? weaponWoodSound() : SoundId.BLOCK);
             chipsFrom(col, row, what.material());
         }
         if (result == TileBreaker.Result.BROKEN && what.stones() > 0) {
             player.addStones(what.stones());
             player.events().showMessage(GameText.STONES_GAINED.formatted(what.stones()));
         }
+    }
+
+    private SoundId weaponWoodSound() {
+        return player.equipment().weapon().woodSound();
     }
 
     // Wood chips or stone splinters fly from the tile
