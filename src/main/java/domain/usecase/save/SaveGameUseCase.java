@@ -2,6 +2,7 @@ package domain.usecase.save;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,8 +14,10 @@ import domain.model.exceptions.BusinessException;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.gateways.SaveGameRepository;
+import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
+import domain.model.save.SlotSummary;
 
 /**
  * Saves the game in a slot and loads it back. It does not know what is
@@ -34,19 +37,25 @@ public class SaveGameUseCase {
     public static final String SAVED_AT = "savedAt";
 
     private final SaveGameRepository repository;
+    private final SaveThumbnails thumbnails;
     private final List<Saveable> parts;
     private final Clock clock;
     private int currentSlot = 1;
+    // Whether some slot has a game: asked to the repository once, then kept up to date here
+    private Boolean anySaved;
 
     /**
      * @param repository where the games are kept, not null
+     * @param thumbnails takes the picture of each saved game, not null
      * @param parts      the parts of the game that are saved, not null, with unique keys
      * @param clock      gives the time of each save, not null
      * @throws NullPointerException     if an argument or a part is null
      * @throws IllegalArgumentException if two parts have the same key, or a part uses "meta"
      */
-    public SaveGameUseCase(SaveGameRepository repository, List<Saveable> parts, Clock clock) {
+    public SaveGameUseCase(SaveGameRepository repository, SaveThumbnails thumbnails, List<Saveable> parts,
+            Clock clock) {
         this.repository = Objects.requireNonNull(repository, "repository");
+        this.thumbnails = Objects.requireNonNull(thumbnails, "thumbnails");
         this.parts = List.copyOf(parts);
         this.clock = Objects.requireNonNull(clock, "clock");
         requireUniqueKeys(this.parts);
@@ -59,13 +68,50 @@ public class SaveGameUseCase {
         return repository.exists(requireSlot(slot));
     }
 
+    /** @return true if at least one slot has a saved game (even a damaged one) */
+    public boolean anySaved() {
+        if (anySaved == null) {
+            anySaved = false;
+            for (int slot = 1; slot <= SLOTS; slot++) {
+                anySaved |= repository.exists(slot);
+            }
+        }
+        return anySaved;
+    }
+
+    /**
+     * What the list of saved games shows, one entry per slot in order. A
+     * slot that cannot be loaded is DAMAGED; nothing is thrown.
+     */
+    public List<SlotSummary> summaries() {
+        List<SlotSummary> summaries = new ArrayList<>();
+        for (int slot = 1; slot <= SLOTS; slot++) {
+            summaries.add(summary(slot));
+        }
+        return summaries;
+    }
+
+    private SlotSummary summary(int slot) {
+        try {
+            Optional<SaveGame> saved = repository.load(slot);
+            if (saved.isEmpty()) {
+                return SlotSummary.free(slot);
+            }
+            return saved.get().version() > CURRENT_VERSION ? SlotSummary.damaged(slot)
+                    : SlotSummaries.of(slot, saved.get());
+        } catch (TechnicalException e) {
+            return SlotSummary.damaged(slot);
+        }
+    }
+
     /** @return the slot the current game was last saved to or loaded from; 1 at first */
     public int currentSlot() {
         return currentSlot;
     }
 
     /**
-     * Saves the current game in the slot, replacing what it had; it becomes the current slot.
+     * Saves the current game in the slot, replacing what it had; it becomes
+     * the current slot. Then a picture of the world is kept for the list.
      *
      * @throws IllegalArgumentException if the slot is not 1..SLOTS
      * @throws domain.model.exceptions.TechnicalException SAVE_NOT_WRITTEN if it cannot be saved
@@ -81,6 +127,8 @@ public class SaveGameUseCase {
         }
         repository.save(slot, new SaveGame(CURRENT_VERSION, sections));
         currentSlot = slot;
+        anySaved = true;
+        thumbnails.capture(slot);
     }
 
     /**

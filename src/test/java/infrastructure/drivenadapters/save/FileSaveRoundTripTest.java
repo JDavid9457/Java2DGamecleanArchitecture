@@ -30,7 +30,7 @@ class FileSaveRoundTripTest {
         GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)));
         game.placeAllEntities();
         ItemCatalog catalog = new ItemCatalog(game);
-        SaveGameUseCase saves = new SaveGameUseCase(new FileSaveGameRepository(folder),
+        SaveGameUseCase saves = new SaveGameUseCase(new FileSaveGameRepository(folder), slot -> { },
                 List.of(new PlayerSave(game, catalog), new WorldSave(game, catalog)), Clock.systemDefaultZone());
         game.player().setCoins(42);
         game.player().inventory().add(catalog.create(ItemId.RED_POTION));

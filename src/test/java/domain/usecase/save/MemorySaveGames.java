@@ -8,7 +8,7 @@ import domain.model.gateways.SaveGameRepository;
 import domain.model.save.SaveGame;
 
 /** Saved games kept in memory, for the tests. */
-final class MemorySaveGames implements SaveGameRepository {
+class MemorySaveGames implements SaveGameRepository {
 
     final Map<Integer, SaveGame> slots = new HashMap<>();
 

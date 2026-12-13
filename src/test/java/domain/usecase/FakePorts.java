@@ -27,6 +27,7 @@ import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
 import domain.model.gateways.SaveGameRepository;
+import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.usecase.input.UiState;
 
@@ -47,7 +48,7 @@ public final class FakePorts {
 
     /** @return all-zero maps and saved games kept in memory */
     public static StoragePorts storage() {
-        return new StoragePorts(new Maps(), new Saves());
+        return new StoragePorts(new Maps(), new Saves(), new Thumbnails());
     }
 
     /**
@@ -119,6 +120,16 @@ public final class FakePorts {
                 throw new TechnicalException(TechnicalErrorMessage.SAVE_NOT_WRITTEN, "slot " + slot);
             }
             slots.put(slot, game);
+        }
+    }
+
+    /** Remembers the slots whose picture was taken. */
+    public static final class Thumbnails implements SaveThumbnails {
+        final List<Integer> captured = new ArrayList<>();
+
+        @Override
+        public void capture(int slot) {
+            captured.add(slot);
         }
     }
 

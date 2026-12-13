@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 import domain.model.exceptions.BusinessErrorMessage;
@@ -17,6 +19,7 @@ import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
+import domain.model.save.SlotSummary;
 import org.junit.jupiter.api.Test;
 
 class SaveGameUseCaseTest {
@@ -55,7 +58,8 @@ class SaveGameUseCaseTest {
     private final MemorySaveGames repository = new MemorySaveGames();
     private final Counter coins = new Counter("coins", 15);
     private final Counter keys = new Counter("keys", 2);
-    private final SaveGameUseCase saves = new SaveGameUseCase(repository, List.of(coins, keys), NOON);
+    private final List<Integer> pictures = new ArrayList<>();
+    private final SaveGameUseCase saves = new SaveGameUseCase(repository, pictures::add, List.of(coins, keys), NOON);
 
     @Test
     void eachPartGetsItsOwnSectionBack() {
@@ -121,9 +125,48 @@ class SaveGameUseCaseTest {
         assertThrows(IllegalArgumentException.class, () -> saves.save(0));
         assertThrows(IllegalArgumentException.class, () -> saves.load(SaveGameUseCase.SLOTS + 1));
         List<Saveable> twice = List.of(coins, new Counter("coins", 1));
-        assertThrows(IllegalArgumentException.class, () -> new SaveGameUseCase(repository, twice, NOON));
+        assertThrows(IllegalArgumentException.class, () -> new SaveGameUseCase(repository, slot -> { }, twice, NOON));
         List<Saveable> meta = List.of(new Counter(SaveGameUseCase.META, 1));
-        assertThrows(IllegalArgumentException.class, () -> new SaveGameUseCase(repository, meta, NOON));
-        assertThrows(NullPointerException.class, () -> new SaveGameUseCase(null, List.of(), NOON));
+        assertThrows(IllegalArgumentException.class, () -> new SaveGameUseCase(repository, slot -> { }, meta, NOON));
+        assertThrows(NullPointerException.class, () -> new SaveGameUseCase(null, slot -> { }, List.of(), NOON));
+    }
+
+    @Test
+    void afterSavingThePictureIsTakenAndThereAreSavedGames() {
+        assertFalse(saves.anySaved());
+
+        saves.save(3);
+
+        assertEquals(List.of(3), pictures);
+        assertTrue(saves.anySaved());
+    }
+
+    @Test
+    void theSummariesSayWhatEachSlotHas() {
+        SaveSection player = new SaveSection().putInt(PlayerSave.LEVEL, 4);
+        SaveSection world = new SaveSection().putInt(WorldSave.MAP, 1);
+        SaveSection time = new SaveSection().putInt(PlayTime.SECONDS, 3909);
+        SaveSection meta = new SaveSection().putString(SaveGameUseCase.SAVED_AT, "2026-12-12T18:30");
+        repository.save(1, new SaveGame(1, Map.of(PlayerSave.KEY, player, WorldSave.KEY, world, PlayTime.KEY, time,
+                SaveGameUseCase.META, meta)));
+        repository.save(3, new SaveGame(SaveGameUseCase.CURRENT_VERSION + 1, Map.of()));
+
+        List<SlotSummary> summaries = saves.summaries();
+
+        assertEquals(new SlotSummary(1, SlotSummary.Status.SAVED, "2026-12-12T18:30", 3909, 4, 1), summaries.get(0));
+        assertEquals(SlotSummary.free(2), summaries.get(1));
+        assertEquals(SlotSummary.damaged(3), summaries.get(2));
+    }
+
+    @Test
+    void aSlotThatCannotBeReadIsDamagedInTheList() {
+        SaveGameUseCase broken = new SaveGameUseCase(new MemorySaveGames() {
+            @Override
+            public Optional<SaveGame> load(int slot) {
+                throw new TechnicalException(TechnicalErrorMessage.SAVE_DAMAGED, "slot " + slot);
+            }
+        }, pictures::add, List.of(coins), NOON);
+
+        assertEquals(SlotSummary.Status.DAMAGED, broken.summaries().get(0).status());
     }
 }

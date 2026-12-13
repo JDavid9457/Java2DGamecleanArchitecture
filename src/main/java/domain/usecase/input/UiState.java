@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import domain.model.geometry.Box;
+import domain.model.save.SlotSummary;
 
 import domain.usecase.GameState;
 import domain.usecase.entity.Entity;
@@ -36,6 +37,10 @@ public class UiState {
     // Where leaving the options window goes back to: the title screen or the game
     public GameState optionsReturnState = GameState.PLAY;
 
+    // The list of saved games: what each slot has, and whether a slot is being chosen to save in (or to load)
+    public List<SlotSummary> slots = List.of();
+    public boolean choosingSlotToSave;
+
     private final List<Message> messages = new ArrayList<>();
     // The bar being dragged with the mouse, or null if none
     public MenuArea grabbedSlider;
@@ -53,11 +58,16 @@ public class UiState {
     }
 
     /**
-     * @return false on the title screen, also while the options (or its
-     *         Graphics or Sound page) are open from it: there is no world to draw behind them
+     * @return false on the title screen, also while a menu is open from it
+     *         (the options and their pages, the list to load a game): there is no world to draw behind them
      */
     public boolean showsWorld() {
-        return gameState != GameState.TITLE && !optionsOverTitle();
+        return gameState != GameState.TITLE && !menuOverTitle();
+    }
+
+    /** @return true if a menu opened from the title screen is showing: the options or the list to load a game */
+    public boolean menuOverTitle() {
+        return optionsOverTitle() || (gameState == GameState.SLOTS && !choosingSlotToSave);
     }
 
     /** @return true if the options window, or one of its pages, was opened from the title screen */

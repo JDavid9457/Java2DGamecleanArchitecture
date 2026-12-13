@@ -16,5 +16,6 @@ public enum GameState {
     GAME_OVER,
     TRANSITION,
     TRADE,
-    SAVE
+    SAVE,
+    SLOTS
 }

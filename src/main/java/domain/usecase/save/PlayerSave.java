@@ -24,11 +24,13 @@ import domain.usecase.item.Weapon;
  */
 public class PlayerSave implements Saveable {
 
-    private static final String KEY = "player";
+    /** Also read by the list of saved games. */
+    public static final String KEY = "player";
     private static final String COL = "col";
     private static final String ROW = "row";
     private static final String DIRECTION = "direction";
-    private static final String LEVEL = "level";
+    /** Also read by the list of saved games. */
+    public static final String LEVEL = "level";
     private static final String EXP = "exp";
     private static final String NEXT_LEVEL_EXP = "nextLevelExp";
     private static final String STRENGTH = "strength";

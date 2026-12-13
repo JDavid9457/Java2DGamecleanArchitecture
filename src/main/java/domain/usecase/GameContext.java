@@ -108,7 +108,7 @@ public final class GameContext {
     // Every part of the game that is kept in saved games
     private SaveGameUseCase createSaves(StoragePorts storage) {
         ItemCatalog catalog = new ItemCatalog(this);
-        return new SaveGameUseCase(storage.saves(),
+        return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(new PlayerSave(this, catalog), new WorldSave(this, catalog), playTime), Clock.systemDefaultZone());
     }
 

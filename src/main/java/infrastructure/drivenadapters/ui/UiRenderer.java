@@ -12,6 +12,7 @@ import domain.usecase.GameContext;
 import domain.usecase.GameState;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.resource.ClasspathResource;
+import infrastructure.drivenadapters.save.ThumbnailFiles;
 
 /**
  * Draws the screen of the current game state (title, play, menus...).
@@ -30,9 +31,10 @@ public class UiRenderer {
     /**
      * @param game    what to draw, not null
      * @param sprites the images, not null
+     * @param thumbnails the pictures of the saved games, not null
      * @throws TechnicalException FONT_NOT_FOUND or FONT_NOT_LOADED if the font cannot be loaded
      */
-    public UiRenderer(GameContext game, SpriteRepository sprites) {
+    public UiRenderer(GameContext game, SpriteRepository sprites, ThumbnailFiles thumbnails) {
         this.game = game;
         this.maruMonica = loadFont();
 
@@ -52,6 +54,7 @@ public class UiRenderer {
         screens.put(GameState.TRANSITION, new TransitionScreen(game));
         screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
         screens.put(GameState.SAVE, new SaveScreen(game, dialogue));
+        screens.put(GameState.SLOTS, new SlotsScreen(game, thumbnails));
     }
 
     // Without its font the UI cannot be drawn: a missing font stops the game with a clear error
@@ -66,7 +69,7 @@ public class UiRenderer {
         g2.setColor(Color.white);
 
         // Menus opened from the title screen have no world behind them: start from black
-        if (game.ui.optionsOverTitle()) {
+        if (game.ui.menuOverTitle()) {
             g2.setColor(Color.black);
             g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
             g2.setColor(Color.white);

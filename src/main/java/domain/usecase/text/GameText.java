@@ -2,6 +2,8 @@ package domain.usecase.text;
 
 import java.util.List;
 
+import domain.model.game.GameMap;
+
 /**
  * Every text the player can read, in one place, so it can be reviewed or
  * translated without touching the game logic. Texts with %s / %d are
@@ -153,6 +155,16 @@ public final class GameText {
     public static final String SAVE_POINT = "Old Computer";
     public static final String SAVE_QUESTION = "An old computer with a floppy disk.\nSave your progress?";
     public static final String GAME_SAVED = "Checkpoint saved.";
+    public static final String LOAD_TITLE = "Load Game";
+    public static final String SAVE_TITLE = "Save Game";
+    /** %d: the slot number. */
+    public static final String SLOT_NAME = "Game %d";
+    public static final String SLOT_EMPTY = "Empty";
+    public static final String SLOT_DAMAGED = "Damaged save";
+    /** Time played, level and map. */
+    public static final String SLOT_DETAILS = "Time %s    Level %d    %s";
+    public static final String MAP_WORLD = "World";
+    public static final String MAP_INTERIOR = "House";
     public static final String SAVE_FAILED = "The game could not be saved.";
     public static final String BRONZE_COIN = "Bronze Coin";
     public static final String HEART = "Heart";
@@ -171,4 +183,9 @@ public final class GameText {
     public static final String ERROR_TITLE = "Game error";
     /** %s the error. */
     public static final String CRASH_MESSAGE = "The game crashed:\n%s\n\nSee the console for the full error.";
+
+    /** @return the name of the map with that index, as the list of saved games shows it */
+    public static String mapName(int map) {
+        return map == GameMap.INTERIOR.ordinal() ? MAP_INTERIOR : MAP_WORLD;
+    }
 }

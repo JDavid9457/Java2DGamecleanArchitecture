@@ -20,8 +20,10 @@ import domain.usecase.world.World;
  */
 public class WorldSave implements Saveable {
 
-    private static final String KEY = "world";
-    private static final String MAP = "map";
+    /** Also read by the list of saved games. */
+    public static final String KEY = "world";
+    /** Also read by the list of saved games. */
+    public static final String MAP = "map";
     private static final String OBJECTS = "objects";
     private static final String BROKEN_TILES = "brokenTiles";
     private static final String ITEM_ID = "id";

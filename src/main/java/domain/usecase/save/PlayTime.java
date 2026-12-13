@@ -12,8 +12,10 @@ public class PlayTime implements Saveable {
     /** Frames per second of the game loop. */
     public static final int FRAMES_PER_SECOND = 60;
 
-    private static final String KEY = "playTime";
-    private static final String SECONDS = "seconds";
+    /** Also read by the list of saved games. */
+    public static final String KEY = "playTime";
+    /** Also read by the list of saved games. */
+    public static final String SECONDS = "seconds";
 
     private long frames;
 

@@ -1,16 +1,13 @@
 package domain.usecase.input;
 
-import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameAction;
 import domain.model.game.PointerEvent;
-import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
-import domain.usecase.text.GameText;
 
 /**
- * At a save point: "Save your progress? Yes / No". Yes saves the game in the
- * current slot and says whether it worked; No or Escape go back to playing.
+ * At a save point: "Save your progress? Yes / No". Yes opens the list of
+ * slots to choose where; No or Escape go back to playing.
  */
 public class SaveInput extends StateInput {
 
@@ -40,20 +37,9 @@ public class SaveInput extends StateInput {
 
     private void confirm() {
         if (game.ui.selectedOption == YES) {
-            save();
+            SlotsInput.openToSave(game);
         } else {
             close();
-        }
-    }
-
-    // If saving fails the player is told and keeps playing; the old save stays as it was
-    private void save() {
-        try {
-            game.saves().save(game.saves().currentSlot());
-            game.audio.playSoundEffect(SoundId.POWER_UP);
-            game.events.showDialogue(GameText.GAME_SAVED);
-        } catch (TechnicalException e) {
-            game.events.showDialogue(GameText.SAVE_FAILED);
         }
     }
 

@@ -37,7 +37,8 @@ class GraphicsMenuTest {
 
     @Test
     void theTitleMenuOpensTheOptionsAndEscReturnsToIt() {
-        press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM);
+        // Without saved games the cursor jumps over LOAD GAME: one step down is OPTIONS
+        press(GameAction.DOWN, GameAction.CONFIRM);
 
         assertEquals(GameState.OPTIONS, game.ui.gameState);
         assertFalse(game.ui.showsWorld());

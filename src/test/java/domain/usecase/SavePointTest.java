@@ -18,6 +18,7 @@ import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.SaveInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Item;
+import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.text.GameText;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,9 +32,10 @@ class SavePointTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Saves saves = new FakePorts.Saves();
     private final FakePorts.Events events = new FakePorts.Events();
+    private final FakePorts.Thumbnails thumbnails = new FakePorts.Thumbnails();
     private final GameContext game = GameContext.create(
             new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)),
-            new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves), input,
+            new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, thumbnails), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), events);
     private final InputDispatcher dispatcher = new InputDispatcher(game);
@@ -85,13 +87,38 @@ class SavePointTest {
     }
 
     @Test
-    void yesSavesInTheCurrentSlotAndSaysSo() {
+    void yesOpensTheListToChooseWhereToSave() {
         game.ui.gameState = GameState.SAVE;
 
         press(GameAction.CONFIRM);
 
-        assertTrue(saves.exists(1));
+        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertTrue(game.ui.choosingSlotToSave);
+        assertEquals(0, game.ui.selectedOption);
+        assertEquals(SaveGameUseCase.SLOTS, game.ui.slots.size());
+    }
+
+    @Test
+    void choosingASlotSavesThereTakesItsPictureAndSaysSo() {
+        game.ui.gameState = GameState.SAVE;
+
+        press(GameAction.CONFIRM, GameAction.DOWN, GameAction.CONFIRM);
+
+        assertTrue(saves.exists(2));
+        assertFalse(saves.exists(1));
+        assertEquals(List.of(2), thumbnails.captured);
         assertEquals(List.of(GameText.GAME_SAVED), events.dialogues);
+        assertEquals(2, game.saves().currentSlot());
+    }
+
+    @Test
+    void backInTheListGoesBackToPlaying() {
+        game.ui.gameState = GameState.SAVE;
+
+        press(GameAction.CONFIRM, GameAction.MENU);
+
+        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertFalse(saves.exists(1));
     }
 
     @Test
@@ -112,13 +139,14 @@ class SavePointTest {
         saves.broken = true;
         game.ui.gameState = GameState.SAVE;
 
-        press(GameAction.CONFIRM);
+        press(GameAction.CONFIRM, GameAction.CONFIRM);
 
         assertEquals(List.of(GameText.SAVE_FAILED), events.dialogues);
+        assertEquals(List.of(), thumbnails.captured);
     }
 
     @Test
-    void clickingYesSaves() {
+    void clickingYesOpensTheList() {
         game.ui.gameState = GameState.SAVE;
         game.ui.selectedOption = SaveInput.NO;
         game.ui.addOptionArea(SaveInput.YES, new Box(700, 300, 60, 30));
@@ -126,6 +154,6 @@ class SavePointTest {
         input.pointer.add(new PointerEvent(PointerEvent.Type.CLICK, 710, 310));
         dispatcher.processPendingInput();
 
-        assertTrue(saves.exists(1));
+        assertEquals(GameState.SLOTS, game.ui.gameState);
     }
 }

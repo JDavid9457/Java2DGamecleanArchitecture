@@ -32,6 +32,7 @@ public class InputDispatcher {
         handlers.put(GameState.GAME_OVER, new GameOverInput(game));
         handlers.put(GameState.TRADE, new TradeInput(game));
         handlers.put(GameState.SAVE, new SaveInput(game));
+        handlers.put(GameState.SLOTS, new SlotsInput(game));
         // TRANSITION ignores input on purpose (the screen is fading)
     }
 
