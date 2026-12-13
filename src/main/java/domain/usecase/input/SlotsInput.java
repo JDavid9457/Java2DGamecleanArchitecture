@@ -12,11 +12,11 @@ import domain.model.save.SlotSummary;
 import domain.usecase.GameContext;
 import domain.usecase.GameState;
 import domain.usecase.save.SaveGameUseCase;
-import domain.usecase.text.GameText;
 
 /**
  * The list of saved games: the slots and Back. From the title screen,
- * choosing a slot loads its game; from a save point, it saves the game there.
+ * choosing a slot loads its game; from a save point, it asks whether to save
+ * there (or to overwrite the game it has).
  * Works with the keys and with the mouse.
  */
 public class SlotsInput extends StateInput {
@@ -42,7 +42,7 @@ public class SlotsInput extends StateInput {
         game.ui.slots = game.saves().summaries();
         game.ui.choosingSlotToSave = toSave;
         game.ui.selectedOption = game.saves().currentSlot() - 1;
-        game.ui.gameState = GameState.SLOTS;
+        game.ui.changeState(GameState.SLOTS);
     }
 
     @Override
@@ -67,20 +67,9 @@ public class SlotsInput extends StateInput {
         if (option == BACK) {
             back();
         } else if (game.ui.choosingSlotToSave) {
-            save(option + 1);
+            SaveInput.ask(game.ui, option + 1);
         } else if (game.ui.slots.get(option).canLoad()) {
             load(option + 1);
-        }
-    }
-
-    // If saving fails the player is told and keeps playing; the old save stays as it was
-    private void save(int slot) {
-        try {
-            game.saves().save(slot);
-            game.audio.playSoundEffect(SoundId.POWER_UP);
-            game.events.showDialogue(GameText.GAME_SAVED);
-        } catch (TechnicalException e) {
-            game.events.showDialogue(GameText.SAVE_FAILED);
         }
     }
 
@@ -88,7 +77,7 @@ public class SlotsInput extends StateInput {
     private void load(int slot) {
         try {
             game.saves().load(slot);
-            game.ui.gameState = GameState.PLAY;
+            game.ui.changeState(GameState.PLAY);
             game.audio.playMusic(SoundId.MAIN_THEME);
         } catch (BusinessException | TechnicalException e) {
             game.restart();
@@ -106,10 +95,10 @@ public class SlotsInput extends StateInput {
     private void back() {
         if (game.ui.choosingSlotToSave) {
             game.ui.selectedOption = 0;
-            game.ui.gameState = GameState.PLAY;
+            game.ui.changeState(GameState.PLAY);
         } else {
             game.ui.selectedOption = TitleInput.LOAD_GAME;
-            game.ui.gameState = GameState.TITLE;
+            game.ui.changeState(GameState.TITLE);
         }
     }
 }

@@ -41,9 +41,9 @@ public class EventHandler {
 
     private static final int WORLD = GameMap.WORLD.ordinal();
     private static final int INTERIOR = GameMap.INTERIOR.ordinal();
-    private static final TileLocation PIT = new TileLocation(WORLD, 27, 16);
-    private static final TileLocation HEALING_POOL = new TileLocation(WORLD, 23, 12);
-    private static final TileLocation STAIRS_OUTSIDE = new TileLocation(WORLD, 10, 39);
+    private static final TileLocation PIT = new TileLocation(WORLD, 49, 30);
+    private static final TileLocation HEALING_POOL = new TileLocation(WORLD, 49, 19);
+    private static final TileLocation STAIRS_OUTSIDE = new TileLocation(WORLD, 43, 48);
     private static final TileLocation STAIRS_INSIDE = new TileLocation(INTERIOR, 12, 13);
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);
@@ -93,7 +93,7 @@ public class EventHandler {
 
     private boolean isTriggered(MapEvent event) {
         TileLocation where = event.where();
-        if (where.map() != game.world.currentMap) {
+        if (where.map() != game.world.currentMap()) {
             return false;
         }
         if (event.facing() != null && event.facing() != game.player().direction) {
@@ -123,7 +123,7 @@ public class EventHandler {
     }
 
     private void teleport(TileLocation target) {
-        game.ui.gameState = GameState.TRANSITION;
+        game.ui.changeState(GameState.TRANSITION);
         teleportTarget = target;
         canTouchEvent = false;
         events.playSound(SoundId.STAIRS);
@@ -145,8 +145,8 @@ public class EventHandler {
         transitionCounter = 0;
         TileLocation target = Objects.requireNonNull(teleportTarget, "transition without a target");
 
-        game.ui.gameState = GameState.PLAY;
-        game.world.currentMap = target.map();
+        game.ui.changeState(GameState.PLAY);
+        game.world.goToMap(target.map());
         game.player().worldX = game.dimensions.tileSize() * target.col();
         game.player().worldY = game.dimensions.tileSize() * target.row();
         previousEventX = game.player().worldX;

@@ -16,6 +16,7 @@ import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.OldMan;
 import domain.usecase.item.Axe;
+import domain.usecase.item.BluePotion;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.Boots;
 import domain.usecase.item.BronzeCoin;
@@ -42,7 +43,7 @@ class EntitySpritesTest {
     private final SpriteRepository sprites = new SpriteRepository(48);
 
     static Stream<Function<GameContext, Entity>> entities() {
-        return Stream.of(Axe::new, BlueShield::new, Boots::new, BronzeCoin::new, Chest::new, Door::new,
+        return Stream.of(Axe::new, BluePotion::new, BlueShield::new, Boots::new, BronzeCoin::new, Chest::new, Door::new,
                 Fireball::new, Heart::new, Key::new, ManaCrystal::new, NormalSword::new, RedPotion::new,
                 Rock::new, WoodShield::new, Merchant::new, OldMan::new, GreenSlime::new);
     }

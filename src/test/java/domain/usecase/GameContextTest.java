@@ -14,6 +14,7 @@ import domain.model.game.GridSize;
 import domain.usecase.entity.OldMan;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
+import domain.usecase.item.SavePoint;
 import org.junit.jupiter.api.Test;
 
 /** The whole game, built and played in memory: no window, no files, no sound card. */
@@ -24,23 +25,24 @@ class GameContextTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Events events = new FakePorts.Events();
     private final GameContext game = GameContext.create(
-            new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), events);
 
     @Test
     void thePlayerStartsAtTheStartTileOfTheWorldMap() {
-        assertEquals(23 * TILE, game.player().worldX);
-        assertEquals(21 * TILE, game.player().worldY);
-        assertEquals(0, game.world.currentMap);
+        assertEquals(49 * TILE, game.player().worldX);
+        assertEquals(55 * TILE, game.player().worldY);
+        assertEquals(0, game.world.currentMap());
     }
 
     @Test
     void placingTheEntitiesFillsTheWorld() {
         game.placeAllEntities();
 
-        assertInstanceOf(Axe.class, game.world.objects[0][0]);
+        assertInstanceOf(SavePoint.class, game.world.objects[0][0]);
+        assertInstanceOf(Axe.class, game.world.objects[0][1]);
         assertInstanceOf(OldMan.class, game.world.npcs[0][0]);
         assertNotNull(game.world.npcs[1][0]);
         assertTrue(Arrays.stream(game.world.monsters[0]).anyMatch(Objects::nonNull));

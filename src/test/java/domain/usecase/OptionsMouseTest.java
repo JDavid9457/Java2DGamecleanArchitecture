@@ -28,7 +28,7 @@ class OptionsMouseTest {
     private final FakePorts.Display display = new FakePorts.Display();
     private final FakePorts.Settings saved = new FakePorts.Settings();
     private final GameContext game = GameContext.create(
-            new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display)),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
@@ -94,20 +94,20 @@ class OptionsMouseTest {
 
         mouse(PointerEvent.Type.CLICK, 260, 160);
 
-        assertEquals(GameState.GRAPHICS, game.ui.gameState);
+        assertEquals(GameState.GRAPHICS, game.ui.state());
     }
 
     @Test
     void clickingSoundOpensItsPageAndBackReturnsToTheOptions() {
         openOptions();
         mouse(PointerEvent.Type.CLICK, 260, 210);
-        assertEquals(GameState.SOUND, game.ui.gameState);
+        assertEquals(GameState.SOUND, game.ui.state());
 
         game.ui.clearMenuAreas();
         game.ui.addOptionArea(SoundInput.BACK_ROW, new Box(250, 450, 100, 40));
         mouse(PointerEvent.Type.CLICK, 260, 460);
 
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
         assertEquals(OptionsInput.SOUND_ROW, game.ui.selectedOption);
     }
 
@@ -117,7 +117,7 @@ class OptionsMouseTest {
 
         mouse(PointerEvent.Type.CLICK, 260, 460);
 
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
     }
 
     @Test

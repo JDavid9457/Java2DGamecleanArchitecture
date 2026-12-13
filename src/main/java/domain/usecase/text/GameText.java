@@ -23,10 +23,6 @@ public final class GameText {
     public static final String LOAD_GAME = "LOAD GAME";
     public static final String TITLE_OPTIONS = "OPTIONS";
     public static final String TITLE_QUIT = "QUIT";
-    public static final String SELECT_CLASS = "Select your class!";
-    public static final String FIGHTER = "Fighter";
-    public static final String THIEF = "Thief";
-    public static final String SORCERER = "Sorcerer";
     public static final String BACK = "Back";
 
     // ------------------------------------------------------------------
@@ -118,6 +114,8 @@ public final class GameText {
     /** %d amount. */
     public static final String MANA_GAINED = "Mana +%d";
     /** %s potion name, %d life recovered. */
+    /** %s the potion, %d mana. */
+    public static final String MANA_POTION_DRUNK = "You drink the %s!\nYour mana has been recovered by %d.";
     public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.";
     public static final String FELL_INTO_PIT = "You fall into a pit!";
     public static final String HEALING_POOL = "You drink the water. \nYour life and mana have been recovered.";
@@ -149,11 +147,17 @@ public final class GameText {
     public static final String RED_POTION = "Red Potion";
     /** %d life it heals. */
     public static final String RED_POTION_DESCRIPTION = "Heals your life by %d.";
+    public static final String BLUE_POTION = "Blue Potion";
+    /** %d mana it gives back. */
+    public static final String BLUE_POTION_DESCRIPTION = "Gives back %d mana.";
     public static final String BOOTS = "Boots";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
     public static final String SAVE_POINT = "Old Computer";
-    public static final String SAVE_QUESTION = "An old computer with a floppy disk.\nSave your progress?";
+    /** %d: the slot number. */
+    public static final String SAVE_QUESTION = "Save your progress\nin Game %d?";
+    /** %d: the slot number. */
+    public static final String OVERWRITE_QUESTION = "Overwrite Game %d?\nThe game saved there\nwill be replaced.";
     public static final String GAME_SAVED = "Checkpoint saved.";
     public static final String LOAD_TITLE = "Load Game";
     public static final String SAVE_TITLE = "Save Game";

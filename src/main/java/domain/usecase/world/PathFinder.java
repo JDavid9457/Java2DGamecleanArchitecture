@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import domain.model.game.GameDimensions;
+import domain.model.game.GridSize;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
 import domain.usecase.pathfinding.AStarPathSearch;
@@ -48,15 +49,16 @@ public class PathFinder {
     }
 
     private boolean[][] blockedTiles() {
-        int columns = tileMap.size().columns();
-        int rows = tileMap.size().rows();
+        GridSize size = tileMap.size(world.currentMap());
+        int columns = size.columns();
+        int rows = size.rows();
         boolean[][] solid = new boolean[columns][rows];
         for (int col = 0; col < columns; col++) {
             for (int row = 0; row < rows; row++) {
-                solid[col][row] = tileMap.isSolid(world.currentMap, col, row);
+                solid[col][row] = tileMap.isSolid(world.currentMap(), col, row);
             }
         }
-        for (InteractiveTile tile : world.interactiveTiles[world.currentMap]) {
+        for (InteractiveTile tile : world.interactiveTilesHere()) {
             if (tile != null && tile.destructible) {
                 solid[tile.worldX / dimensions.tileSize()][tile.worldY / dimensions.tileSize()] = true;
             }

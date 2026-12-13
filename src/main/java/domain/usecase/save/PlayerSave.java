@@ -8,6 +8,7 @@ import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.character.Gauge;
+import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
 import domain.usecase.GameContext;
@@ -70,9 +71,13 @@ public class PlayerSave implements Saveable {
     @Override
     public void writeTo(SaveSection out) {
         Player player = game.player();
+        out.putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT);
         out.putInt(X, player.worldX).putInt(Y, player.worldY).putString(DIRECTION, player.direction.name());
-        out.putInt(LEVEL, player.level).putInt(EXP, player.exp).putInt(NEXT_LEVEL_EXP, player.nextLevelExp)
-                .putInt(STRENGTH, player.strength).putInt(DEXTERITY, player.dexterity);
+        Experience experience = player.progress().experience();
+        CoreStats stats = player.progress().stats();
+        out.putInt(LEVEL, experience.level()).putInt(EXP, experience.exp())
+                .putInt(NEXT_LEVEL_EXP, experience.nextLevelExp())
+                .putInt(STRENGTH, stats.strength()).putInt(DEXTERITY, stats.dexterity());
         writeGauge(out, player.life(), LIFE, MAX_LIFE);
         writeGauge(out, player.mana(), MANA, MAX_MANA);
         out.putInt(COINS, player.wallet().coins());
@@ -83,7 +88,9 @@ public class PlayerSave implements Saveable {
     public void readFrom(SaveSection in) {
         Player player = game.player();
         player.setDefaultValues();
-        readPosition(in, player);
+        if (WorldSave.isCurrentLayout(in)) {
+            readPosition(in, player);
+        }
         player.setProgress(progressOf(in, player));
         readGauge(in, player.life(), LIFE, MAX_LIFE);
         readGauge(in, player.mana(), MANA, MAX_MANA);
@@ -101,11 +108,27 @@ public class PlayerSave implements Saveable {
             player.worldX -= player.direction.dx() * tile;
             player.worldY -= player.direction.dy() * tile;
         }
+        // In the water, in a wall or outside the map: back to where a new game starts
+        if (onSolidTile(player)) {
+            player.setDefaultPositions();
+        }
+    }
+
+    private boolean onSolidTile(Player player) {
+        Box box = player.solidBoxInWorld();
+        int tile = game.dimensions.tileSize();
+        int map = game.world.currentMap();
+        int right = box.x() + box.width() - 1;
+        int bottom = box.y() + box.height() - 1;
+        return game.tileMap.isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(box.y(), tile))
+                || game.tileMap.isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(box.y(), tile))
+                || game.tileMap.isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(bottom, tile))
+                || game.tileMap.isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(bottom, tile));
     }
 
     // Objects of the map the player is on; the world is read before the player when loading
     private boolean insideSolidObject(Player player) {
-        for (Item item : game.world.objects[game.world.currentMap]) {
+        for (Item item : game.world.objectsHere()) {
             if (item != null && item.collision && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
                 return true;
             }
@@ -123,12 +146,15 @@ public class PlayerSave implements Saveable {
         gauge.drain(gauge.max() - Math.clamp(in.getInt(current, gauge.max()), 0, gauge.max()));
     }
 
+    // What the save does not have stays as it is now
     private static CharacterProgress progressOf(SaveSection in, Player player) {
-        Experience experience = new Experience(in.getInt(LEVEL, player.level), in.getInt(EXP, player.exp),
-                in.getInt(NEXT_LEVEL_EXP, player.nextLevelExp));
-        CoreStats stats = new CoreStats(in.getInt(MAX_LIFE, player.life().max()),
-                in.getInt(STRENGTH, player.strength), in.getInt(DEXTERITY, player.dexterity));
-        return new CharacterProgress(experience, stats);
+        Experience now = player.progress().experience();
+        CoreStats stats = player.progress().stats();
+        Experience experience = new Experience(in.getInt(LEVEL, now.level()), in.getInt(EXP, now.exp()),
+                in.getInt(NEXT_LEVEL_EXP, now.nextLevelExp()));
+        CoreStats readStats = new CoreStats(in.getInt(MAX_LIFE, player.life().max()),
+                in.getInt(STRENGTH, stats.strength()), in.getInt(DEXTERITY, stats.dexterity()));
+        return new CharacterProgress(experience, readStats);
     }
 
     // Items by their stable id; what is held is saved as its place in the inventory

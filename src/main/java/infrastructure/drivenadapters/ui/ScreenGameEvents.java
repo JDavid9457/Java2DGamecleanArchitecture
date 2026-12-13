@@ -7,10 +7,12 @@ import domain.model.gateways.AudioPort;
 import domain.model.gateways.GameEvents;
 import domain.usecase.GameState;
 import domain.usecase.input.UiState;
-import domain.usecase.text.GameText;
 
 /** Shows the game events on screen (through the UI state) and plays them through the audio port. */
 public class ScreenGameEvents implements GameEvents {
+
+    // A notice stays 1.5 seconds (90 frames at 60 FPS)
+    private static final int NOTICE_FRAMES = 90;
 
     // On the game over screen no option is selected until the player moves the cursor
     private static final int NO_OPTION = -1;
@@ -33,8 +35,12 @@ public class ScreenGameEvents implements GameEvents {
 
     @Override
     public void showDialogue(String text) {
-        ui.currentDialogue = Objects.requireNonNull(text, "text");
-        ui.gameState = GameState.DIALOGUE;
+        ui.openDialogue(text, 0);
+    }
+
+    @Override
+    public void showNotice(String text) {
+        ui.openDialogue(text, NOTICE_FRAMES);
     }
 
     @Override
@@ -44,7 +50,7 @@ public class ScreenGameEvents implements GameEvents {
 
     @Override
     public void gameOver() {
-        ui.gameState = GameState.GAME_OVER;
+        ui.changeState(GameState.GAME_OVER);
         ui.selectedOption = NO_OPTION;
         audio.stopMusic();
         audio.playSoundEffect(SoundId.GAME_OVER);
@@ -52,14 +58,6 @@ public class ScreenGameEvents implements GameEvents {
 
     @Override
     public void openTrade() {
-        ui.gameState = GameState.TRADE;
-    }
-
-    // The question goes in the dialogue box; "Yes" is selected first
-    @Override
-    public void openSaveMenu() {
-        ui.currentDialogue = GameText.SAVE_QUESTION;
-        ui.selectedOption = 0;
-        ui.gameState = GameState.SAVE;
+        ui.changeState(GameState.TRADE);
     }
 }

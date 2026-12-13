@@ -6,11 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.model.game.GridSize;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TileMapTest {
 
-    private final TileMap map = new TileMap(new GridSize(3, 2), 1, 2);
+    private final TileMap map = new TileMap(1, 2);
+
+    @BeforeEach
+    void threeByTwo() {
+        map.setLayout(0, new int[3][2]);
+    }
 
     @Test
     void readsTheLayoutItWasGiven() {
@@ -43,7 +49,20 @@ class TileMapTest {
     }
 
     @Test
-    void aLayoutOfTheWrongSizeIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> map.setLayout(0, new int[2][2]));
+    void eachMapIsAsBigAsItsLayout() {
+        TileMap two = new TileMap(2, 2);
+        two.setLayout(0, new int[100][80]);
+        two.setLayout(1, new int[20][15]);
+
+        assertEquals(new GridSize(100, 80), two.size(0));
+        assertEquals(new GridSize(20, 15), two.size(1));
+        assertTrue(two.isSolid(1, 20, 0));
+        assertFalse(two.isSolid(0, 99, 79));
+    }
+
+    @Test
+    void aLayoutThatIsNotARectangleIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> map.setLayout(0, new int[][] { { 0, 0 }, { 0 } }));
+        assertThrows(IllegalArgumentException.class, () -> map.setLayout(0, new int[0][0]));
     }
 }

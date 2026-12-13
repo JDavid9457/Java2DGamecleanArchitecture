@@ -1,0 +1,64 @@
+# What is on the world map when a new game starts.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+# KIND: ITEM (names in ItemId), NPC, MONSTER or TILE (breakable tiles).
+
+# Village: the old computer next to where the player starts
+ITEM    SAVE_POINT    52  52
+# East road: the axe, to cut the dry trees
+ITEM    AXE           63  55
+ITEM    RED_POTION    47  56
+ITEM    BLUE_POTION   54  56
+# North: by the healing pond
+ITEM    RED_POTION    53  21
+ITEM    BLUE_POTION   32  17
+# Ruins: the blue shield lies among the pillars
+ITEM    BLUE_SHIELD   18  15
+# Ruins: a second computer
+ITEM    SAVE_POINT    16  12
+ITEM    BRONZE_COIN   13  18
+ITEM    BLUE_POTION   20  18
+# Forest edge, east of the north road
+ITEM    RED_POTION    57  39
+# Lake shore
+ITEM    BLUE_POTION   33  50
+# Desert
+ITEM    BRONZE_COIN   82  45
+ITEM    RED_POTION    86  60
+ITEM    BRONZE_COIN   74  64
+# Hidden grove behind the dry trees
+ITEM    BOOTS         62  79
+ITEM    MANA_CRYSTAL  60  77
+ITEM    BLUE_POTION   64  81
+
+# The old man waits in the village square
+NPC     OLD_MAN       47  53
+
+MONSTER GREEN_SLIME   50  36
+MONSTER GREEN_SLIME   47  39
+MONSTER GREEN_SLIME   50  26
+MONSTER GREEN_SLIME   35  17
+MONSTER GREEN_SLIME   28  17
+MONSTER GREEN_SLIME   75  45
+MONSTER GREEN_SLIME   82  50
+MONSTER GREEN_SLIME   78  58
+MONSTER GREEN_SLIME   86  54
+MONSTER GREEN_SLIME   72  52
+MONSTER GREEN_SLIME   38  70
+MONSTER GREEN_SLIME   45  75
+MONSTER GREEN_SLIME   55  70
+MONSTER GREEN_SLIME   60  86
+MONSTER GREEN_SLIME   41  85
+MONSTER GREEN_SLIME   31  52
+MONSTER GREEN_SLIME   36  66
+MONSTER GREEN_SLIME   52  84
+
+TILE    DRY_TREE      56  78
+TILE    DRY_TREE      56  79
+TILE    DRY_TREE      57  78
+TILE    DRY_TREE      57  79
+TILE    DRY_TREE      58  50
+TILE    DRY_TREE      59  50
+TILE    DRY_TREE      60  50
+TILE    DRY_TREE      41  58
+TILE    DRY_TREE      40  58
+TILE    DRY_TREE      39  58

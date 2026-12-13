@@ -24,10 +24,9 @@ public class UiState {
     // A pick-up message stays on screen for 3 seconds (180 frames at 60 FPS)
     private static final int MESSAGE_DURATION_FRAMES = 180;
 
-    public GameState gameState = GameState.TITLE;
-    public String currentDialogue = "";
+    private GameState gameState = GameState.TITLE;
+    private String currentDialogue = "";
     public int selectedOption = 0;       // Selected option in the current menu
-    public int titleScreenState = 0;     // TitleInput.MAIN_MENU or TitleInput.CLASS_SELECTION
     public int subState = 0;             // Page inside Options or Trade
     public int playerSlotCol = 0;
     public int playerSlotRow = 0;
@@ -40,10 +39,45 @@ public class UiState {
     // The list of saved games: what each slot has, and whether a slot is being chosen to save in (or to load)
     public List<SlotSummary> slots = List.of();
     public boolean choosingSlotToSave;
+    // The slot chosen to save in, while the player confirms it
+    public int slotToSave;
+
+    // Frames until the dialogue box closes by itself; 0: it waits for Enter
+    private int dialogueFramesLeft;
 
     private final List<Message> messages = new ArrayList<>();
     // The bar being dragged with the mouse, or null if none
     public MenuArea grabbedSlider;
+
+    /** @return the screen the game is on; never null */
+    public GameState state() {
+        return gameState;
+    }
+
+    /**
+     * Goes to another screen.
+     *
+     * @param state not null
+     * @throws NullPointerException if state is null
+     */
+    public void changeState(GameState state) {
+        gameState = Objects.requireNonNull(state, "state");
+    }
+
+    /** @return the text of the dialogue box (lines separated by \n); never null */
+    public String dialogue() {
+        return currentDialogue;
+    }
+
+    /**
+     * Changes the text of the dialogue box without changing the screen.
+     *
+     * @param text not null
+     * @throws NullPointerException if text is null
+     */
+    public void setDialogue(String text) {
+        currentDialogue = Objects.requireNonNull(text, "text");
+    }
 
     // Where the parts of the menu on screen were drawn, so the mouse can use them
     private final List<MenuArea> menuAreas = new ArrayList<>();
@@ -115,6 +149,36 @@ public class UiState {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Opens the dialogue box.
+     *
+     * @param text       what to show, not null
+     * @param closeAfter frames until it closes by itself and the game goes on; 0 to wait for Enter
+     * @throws NullPointerException     if text is null
+     * @throws IllegalArgumentException if closeAfter is negative
+     */
+    public void openDialogue(String text, int closeAfter) {
+        if (closeAfter < 0) {
+            throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
+        }
+        currentDialogue = Objects.requireNonNull(text, "text");
+        dialogueFramesLeft = closeAfter;
+        gameState = GameState.DIALOGUE;
+    }
+
+    /** Closes the dialogue box and goes back to playing. */
+    public void closeDialogue() {
+        dialogueFramesLeft = 0;
+        gameState = GameState.PLAY;
+    }
+
+    /** Called once per frame while the dialogue box is open: a notice closes when its time is over. */
+    public void updateDialogue() {
+        if (dialogueFramesLeft > 0 && --dialogueFramesLeft == 0) {
+            closeDialogue();
+        }
     }
 
     /** Index in the inventory list of the item at this grid position. */

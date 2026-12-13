@@ -9,6 +9,7 @@ package domain.model.game;
  */
 public enum ItemId {
     AXE,
+    BLUE_POTION,
     BLUE_SHIELD,
     BOOTS,
     BRONZE_COIN,

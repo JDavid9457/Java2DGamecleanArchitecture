@@ -17,7 +17,7 @@ class TitleMouseTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final GameContext game = GameContext.create(
-            new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), new FakePorts.Events());
@@ -41,7 +41,7 @@ class TitleMouseTest {
         mouse(PointerEvent.Type.MOVE, 450, 300 + TitleInput.OPTIONS * 48 + 10);
 
         assertEquals(TitleInput.OPTIONS, game.ui.selectedOption);
-        assertEquals(GameState.TITLE, game.ui.gameState);
+        assertEquals(GameState.TITLE, game.ui.state());
     }
 
     @Test
@@ -57,30 +57,30 @@ class TitleMouseTest {
     void clickingAnOptionChoosesIt() {
         mouse(PointerEvent.Type.CLICK, 450, 300 + TitleInput.OPTIONS * 48 + 10);
 
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
     }
 
     @Test
     void clickingNewGameStartsTheGame() {
         mouse(PointerEvent.Type.CLICK, 450, 310);
 
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
     }
 
     @Test
     void clickingOutsideTheOptionsDoesNothing() {
         mouse(PointerEvent.Type.CLICK, 10, 10);
 
-        assertEquals(GameState.TITLE, game.ui.gameState);
+        assertEquals(GameState.TITLE, game.ui.state());
         assertEquals(TitleInput.NEW_GAME, game.ui.selectedOption);
     }
 
     @Test
     void otherScreensIgnoreTheMouseForNow() {
-        game.ui.gameState = GameState.PLAY;
+        game.ui.changeState(GameState.PLAY);
 
         mouse(PointerEvent.Type.CLICK, 450, 310);
 
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
     }
 }

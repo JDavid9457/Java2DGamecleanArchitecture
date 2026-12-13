@@ -15,5 +15,6 @@ public enum GameAction {
     PAUSE,       // P
     CHARACTER,   // C
     MENU,        // Escape
-    RELOAD_MAP   // R (debug: reload the current map file)
+    RELOAD_MAP,  // R (debug: reload the current map file)
+    ADVANCE_TIME // T (debug: the clock jumps one hour ahead)
 }

@@ -21,11 +21,11 @@ public class GameOverInput extends StateInput {
 
         if (action == GameAction.CONFIRM) {
             if (game.ui.selectedOption == RETRY) {
-                game.ui.gameState = GameState.PLAY;
+                game.ui.changeState(GameState.PLAY);
                 game.retry();
                 game.audio.playMusic(SoundId.MAIN_THEME);
             } else if (game.ui.selectedOption == QUIT) {
-                game.ui.gameState = GameState.TITLE;
+                game.ui.changeState(GameState.TITLE);
                 game.restart();
             }
         }

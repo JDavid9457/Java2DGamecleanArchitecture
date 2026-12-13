@@ -7,6 +7,7 @@ import java.util.Objects;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.gateways.AudioPort;
+import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
@@ -24,6 +25,7 @@ import domain.usecase.save.PlayerSave;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.WorldSave;
 import domain.usecase.settings.SettingsUseCase;
+import domain.usecase.time.GameClock;
 import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.EventHandler;
@@ -60,6 +62,7 @@ public final class GameContext {
     public final InputPort input;
     public final MapLoader mapLoader;
     public final SettingsUseCase settings;
+    private final DisplayPort display;
 
     // SERVICES
     public final CollisionChecker collisionChecker;
@@ -68,6 +71,7 @@ public final class GameContext {
     private AssetSetter assetSetter;
     private Player player;
     private final PlayTime playTime = new PlayTime();
+    private final GameClock clock = new GameClock();
     private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
@@ -78,7 +82,8 @@ public final class GameContext {
         this.input = ports.input();
         this.mapLoader = ports.storage().maps();
         this.settings = new SettingsUseCase(ports.settings(), ports.audio());
-        this.tileMap = new TileMap(dimensions.world(), World.MAX_MAPS, TILE_KINDS);
+        this.display = ports.settings().display();
+        this.tileMap = new TileMap(World.MAX_MAPS, TILE_KINDS);
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
         this.pathFinder = new PathFinder(dimensions, tileMap, world);
     }
@@ -109,7 +114,7 @@ public final class GameContext {
     private SaveGameUseCase createSaves(StoragePorts storage) {
         ItemCatalog catalog = new ItemCatalog(this);
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
-                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime), Clock.systemDefaultZone());
+                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime, clock), Clock.systemDefaultZone());
     }
 
     public Player player() {
@@ -134,9 +139,14 @@ public final class GameContext {
         return playTime;
     }
 
+    /** The time of day in the game's world. */
+    public GameClock clock() {
+        return clock;
+    }
+
     /** (Re)reads the tile layout of a map through the MapLoader port. */
     public void loadMap(GameMap map) {
-        tileMap.setLayout(map.ordinal(), mapLoader.load(map, dimensions.world().columns(), dimensions.world().rows()));
+        tileMap.setLayout(map.ordinal(), mapLoader.load(map));
     }
 
     /** Places every item, NPC, monster and interactive tile of every map. */
@@ -145,6 +155,11 @@ public final class GameContext {
         assetSetter.placeNpcs();
         assetSetter.placeMonsters();
         assetSetter.placeInteractiveTiles();
+    }
+
+    /** Ends the game: closes the window. */
+    public void quit() {
+        display.close();
     }
 
     /** After game over: back to the start with full life; monsters and NPCs come back. */
@@ -163,12 +178,14 @@ public final class GameContext {
         player.setItems();
         placeAllEntities();
         playTime.reset();
+        clock.reset();
     }
 
     /** One frame of game logic while playing. */
     public void updateWorld() {
         player.update();
         playTime.tick();
+        clock.tick();
         ui.update();
         world.update();
     }

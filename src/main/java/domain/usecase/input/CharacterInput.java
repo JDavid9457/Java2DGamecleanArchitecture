@@ -15,7 +15,7 @@ public class CharacterInput extends StateInput {
     @Override
     public void handle(GameAction action) {
         if (action == GameAction.CHARACTER) {
-            game.ui.gameState = GameState.PLAY;
+            game.ui.changeState(GameState.PLAY);
         }
 
         if (action == GameAction.CONFIRM) {

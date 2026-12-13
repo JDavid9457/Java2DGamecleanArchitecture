@@ -16,6 +16,7 @@ import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.SaveInput;
+import domain.usecase.input.SlotsInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Item;
 import domain.usecase.save.SaveGameUseCase;
@@ -34,7 +35,7 @@ class SavePointTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final FakePorts.Thumbnails thumbnails = new FakePorts.Thumbnails();
     private final GameContext game = GameContext.create(
-            new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, thumbnails), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), events);
@@ -61,8 +62,13 @@ class SavePointTest {
         throw new AssertionError("No save point on the world map");
     }
 
+    // Opens the list from the computer, as a player would
+    private void useTheComputer() {
+        SlotsInput.openToSave(game);
+    }
+
     @Test
-    void enterInFrontOfTheComputerAsksToSaveInsteadOfSwinging() {
+    void enterInFrontOfTheComputerOpensTheListInsteadOfSwinging() {
         Player player = game.player();
         Item computer = savePoint();
         player.worldX = computer.worldX;
@@ -73,7 +79,9 @@ class SavePointTest {
 
         player.update();
 
-        assertTrue(events.saveMenuOpened);
+        assertEquals(GameState.SLOTS, game.ui.state());
+        assertTrue(game.ui.choosingSlotToSave);
+        assertEquals(SaveGameUseCase.SLOTS, game.ui.slots.size());
         assertFalse(player.attacking);
         assertEquals(computer.worldY + STOPPED_BELOW, player.worldY);
     }
@@ -87,57 +95,76 @@ class SavePointTest {
     }
 
     @Test
-    void yesOpensTheListToChooseWhereToSave() {
-        game.ui.gameState = GameState.SAVE;
+    void choosingAFreeSlotAsksToSaveThereWithYesSelected() {
+        useTheComputer();
 
-        press(GameAction.CONFIRM);
+        press(GameAction.DOWN, GameAction.CONFIRM);
 
-        assertEquals(GameState.SLOTS, game.ui.gameState);
-        assertTrue(game.ui.choosingSlotToSave);
-        assertEquals(0, game.ui.selectedOption);
-        assertEquals(SaveGameUseCase.SLOTS, game.ui.slots.size());
+        assertEquals(GameState.SAVE, game.ui.state());
+        assertEquals(2, game.ui.slotToSave);
+        assertEquals(GameText.SAVE_QUESTION.formatted(2), game.ui.dialogue());
+        assertEquals(SaveInput.YES, game.ui.selectedOption);
+        assertFalse(saves.exists(2));
     }
 
     @Test
-    void choosingASlotSavesThereTakesItsPictureAndSaysSo() {
-        game.ui.gameState = GameState.SAVE;
+    void yesSavesThereTakesItsPictureAndShowsTheNotice() {
+        useTheComputer();
 
-        press(GameAction.CONFIRM, GameAction.DOWN, GameAction.CONFIRM);
+        press(GameAction.DOWN, GameAction.CONFIRM, GameAction.CONFIRM);
 
         assertTrue(saves.exists(2));
         assertFalse(saves.exists(1));
         assertEquals(List.of(2), thumbnails.captured);
-        assertEquals(List.of(GameText.GAME_SAVED), events.dialogues);
+        assertEquals(List.of(GameText.GAME_SAVED), events.notices);
         assertEquals(2, game.saves().currentSlot());
+    }
+
+    // Overwriting starts on No: a quick double Enter does not lose the other game
+    @Test
+    void aTakenSlotAsksToOverwriteWithNoSelected() {
+        game.saves().save(1);
+        thumbnails.captured.clear();
+        useTheComputer();
+
+        press(GameAction.CONFIRM);
+        assertEquals(GameText.OVERWRITE_QUESTION.formatted(1), game.ui.dialogue());
+        assertEquals(SaveInput.NO, game.ui.selectedOption);
+
+        press(GameAction.CONFIRM);
+        assertEquals(GameState.SLOTS, game.ui.state());
+        assertEquals(List.of(), thumbnails.captured);
+
+        press(GameAction.CONFIRM, GameAction.LEFT, GameAction.CONFIRM);
+        assertEquals(List.of(1), thumbnails.captured);
+    }
+
+    @Test
+    void noOrEscapeGoBackToTheListOnTheSameSlot() {
+        useTheComputer();
+        press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM, GameAction.RIGHT, GameAction.CONFIRM);
+        assertEquals(GameState.SLOTS, game.ui.state());
+        assertEquals(2, game.ui.selectedOption);
+
+        press(GameAction.CONFIRM, GameAction.MENU);
+        assertEquals(GameState.SLOTS, game.ui.state());
+
+        assertFalse(saves.exists(3));
     }
 
     @Test
     void backInTheListGoesBackToPlaying() {
-        game.ui.gameState = GameState.SAVE;
+        useTheComputer();
 
-        press(GameAction.CONFIRM, GameAction.MENU);
-
-        assertEquals(GameState.PLAY, game.ui.gameState);
-        assertFalse(saves.exists(1));
-    }
-
-    @Test
-    void noOrEscapeGoBackToPlayingWithoutSaving() {
-        game.ui.gameState = GameState.SAVE;
-        press(GameAction.DOWN, GameAction.CONFIRM);
-        assertEquals(GameState.PLAY, game.ui.gameState);
-
-        game.ui.gameState = GameState.SAVE;
         press(GameAction.MENU);
-        assertEquals(GameState.PLAY, game.ui.gameState);
 
-        assertFalse(saves.exists(1));
+        assertEquals(GameState.PLAY, game.ui.state());
     }
 
     @Test
     void whenSavingFailsThePlayerIsToldAndKeepsPlaying() {
         saves.broken = true;
-        game.ui.gameState = GameState.SAVE;
+        useTheComputer();
 
         press(GameAction.CONFIRM, GameAction.CONFIRM);
 
@@ -146,14 +173,15 @@ class SavePointTest {
     }
 
     @Test
-    void clickingYesOpensTheList() {
-        game.ui.gameState = GameState.SAVE;
+    void clickingYesSaves() {
+        useTheComputer();
+        press(GameAction.CONFIRM);
         game.ui.selectedOption = SaveInput.NO;
         game.ui.addOptionArea(SaveInput.YES, new Box(700, 300, 60, 30));
 
         input.pointer.add(new PointerEvent(PointerEvent.Type.CLICK, 710, 310));
         dispatcher.processPendingInput();
 
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertTrue(saves.exists(1));
     }
 }

@@ -24,10 +24,18 @@ class SettingsUseCaseTest {
     private int shows;
     private int saves;
 
-    private final DisplayPort display = (fullScreen, windowSize) -> {
-        shownFullScreen = fullScreen;
-        shownSize = windowSize;
-        shows++;
+    private final DisplayPort display = new DisplayPort() {
+        @Override
+        public void show(boolean fullScreen, WindowSize windowSize) {
+            shownFullScreen = fullScreen;
+            shownSize = windowSize;
+            shows++;
+        }
+
+        @Override
+        public void close() {
+            // Not used by these tests
+        }
     };
 
     private final ConfigRepository repository = new ConfigRepository() {

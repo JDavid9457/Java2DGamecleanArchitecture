@@ -5,7 +5,7 @@ package domain.model.game;
  * (WORLD = 0, INTERIOR = 1).
  */
 public enum GameMap {
-    WORLD("worldV3"),
+    WORLD("world"),
     INTERIOR("interior01");
 
     private final String fileName;

@@ -23,7 +23,7 @@ class GraphicsMenuTest {
     private final FakePorts.Display display = new FakePorts.Display();
     private final FakePorts.Settings saved = new FakePorts.Settings();
     private final GameContext game = GameContext.create(
-            new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display)),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
@@ -40,12 +40,12 @@ class GraphicsMenuTest {
         // Without saved games the cursor jumps over LOAD GAME: one step down is OPTIONS
         press(GameAction.DOWN, GameAction.CONFIRM);
 
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
         assertFalse(game.ui.showsWorld());
 
         press(GameAction.MENU);
 
-        assertEquals(GameState.TITLE, game.ui.gameState);
+        assertEquals(GameState.TITLE, game.ui.state());
         assertEquals(TitleInput.OPTIONS, game.ui.selectedOption);
     }
 
@@ -55,7 +55,7 @@ class GraphicsMenuTest {
 
         press(GameAction.UP, GameAction.CONFIRM);
 
-        assertEquals(GameState.TITLE, game.ui.gameState);
+        assertEquals(GameState.TITLE, game.ui.state());
     }
 
     @Test
@@ -82,14 +82,14 @@ class GraphicsMenuTest {
 
     @Test
     void escDuringTheGameOpensTheOptionsAndReturnsToTheGame() {
-        game.ui.gameState = GameState.PLAY;
+        game.ui.changeState(GameState.PLAY);
 
         press(GameAction.MENU);
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
         assertTrue(game.ui.showsWorld());
 
         press(GameAction.MENU);
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
     }
 
     @Test
@@ -97,11 +97,11 @@ class GraphicsMenuTest {
         OptionsInput.open(game.ui, GameState.TITLE);
 
         press(GameAction.CONFIRM);
-        assertEquals(GameState.GRAPHICS, game.ui.gameState);
+        assertEquals(GameState.GRAPHICS, game.ui.state());
         assertFalse(game.ui.showsWorld());
 
         press(GameAction.MENU);
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
         assertEquals(OptionsInput.GRAPHICS_ROW, game.ui.selectedOption);
     }
 
@@ -117,11 +117,11 @@ class GraphicsMenuTest {
         OptionsInput.open(game.ui, GameState.PLAY);
 
         press(GameAction.CONFIRM);
-        assertEquals(GameState.GRAPHICS, game.ui.gameState);
+        assertEquals(GameState.GRAPHICS, game.ui.state());
         assertTrue(game.ui.showsWorld());
 
         press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM);
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
         assertEquals(OptionsInput.GRAPHICS_ROW, game.ui.selectedOption);
     }
 

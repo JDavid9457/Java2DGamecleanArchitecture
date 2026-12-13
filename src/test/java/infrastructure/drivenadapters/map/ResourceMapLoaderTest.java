@@ -1,11 +1,16 @@
 package infrastructure.drivenadapters.map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import domain.model.exceptions.TechnicalException;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import domain.model.game.GameMap;
+import domain.model.game.Placement;
 import domain.model.gateways.MapLoader;
+import infrastructure.drivenadapters.render.TileCatalog;
+import infrastructure.drivenadapters.render.TileDefinition;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -13,19 +18,19 @@ class ResourceMapLoaderTest {
 
     private final MapLoader loader = new ResourceMapLoader();
 
-    // The real maps shipped with the game must be complete 50x50 grids
+    // Nothing may start inside a wall, a tree or the water, or outside the map
     @ParameterizedTest
     @EnumSource(GameMap.class)
-    void everyGameMapLoads(GameMap map) {
-        int[][] tiles = loader.load(map, 50, 50);
+    void everythingOnAMapStartsOnAWalkableTile(GameMap map) {
+        int[][] tiles = loader.load(map);
+        Set<Integer> solid = TileCatalog.definitions().stream().filter(TileDefinition::solid)
+                .map(TileDefinition::number).collect(Collectors.toSet());
 
-        assertEquals(50, tiles.length);
-        assertEquals(50, tiles[0].length);
-    }
-
-    @ParameterizedTest
-    @EnumSource(GameMap.class)
-    void askingForABiggerMapThanTheFileIsAnError(GameMap map) {
-        assertThrows(TechnicalException.class, () -> loader.load(map, 50, 500));
+        for (Placement placement : loader.placements(map)) {
+            assertTrue(placement.col() < tiles.length && placement.row() < tiles[0].length,
+                    placement + " is outside " + map);
+            assertFalse(solid.contains(tiles[placement.col()][placement.row()]),
+                    placement + " starts on a solid tile");
+        }
     }
 }

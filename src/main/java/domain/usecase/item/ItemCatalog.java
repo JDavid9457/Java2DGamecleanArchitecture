@@ -29,6 +29,7 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.MANA_CRYSTAL, ManaCrystal::new);
         FACTORIES.put(ItemId.NORMAL_SWORD, NormalSword::new);
         FACTORIES.put(ItemId.RED_POTION, RedPotion::new);
+        FACTORIES.put(ItemId.BLUE_POTION, BluePotion::new);
         FACTORIES.put(ItemId.SAVE_POINT, SavePoint::new);
         FACTORIES.put(ItemId.WOOD_SHIELD, WoodShield::new);
     }

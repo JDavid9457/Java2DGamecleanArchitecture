@@ -39,12 +39,14 @@ public class UiRenderer {
         this.maruMonica = loadFont();
 
         PlayerStatusHud hud = new PlayerStatusHud(game, sprites);
+        ClockHud clock = new ClockHud(game);
+        WeaponHud weapon = new WeaponHud(game, sprites);
         InventoryPanel inventory = new InventoryPanel(game, sprites);
         DialogueScreen dialogue = new DialogueScreen(game);
 
         screens.put(GameState.TITLE, new TitleScreen(game, sprites));
-        screens.put(GameState.PLAY, new PlayScreen(game, hud));
-        screens.put(GameState.PAUSE, new PauseScreen(game, hud));
+        screens.put(GameState.PLAY, new PlayScreen(game, hud, clock, weapon));
+        screens.put(GameState.PAUSE, new PauseScreen(game, hud, clock, weapon));
         screens.put(GameState.DIALOGUE, dialogue);
         screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
         screens.put(GameState.OPTIONS, new OptionsScreen(game));
@@ -53,8 +55,9 @@ public class UiRenderer {
         screens.put(GameState.GAME_OVER, new GameOverScreen(game));
         screens.put(GameState.TRANSITION, new TransitionScreen(game));
         screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
-        screens.put(GameState.SAVE, new SaveScreen(game, dialogue));
-        screens.put(GameState.SLOTS, new SlotsScreen(game, thumbnails));
+        SlotsScreen slots = new SlotsScreen(game, thumbnails);
+        screens.put(GameState.SLOTS, slots);
+        screens.put(GameState.SAVE, new SaveScreen(game, slots));
     }
 
     // Without its font the UI cannot be drawn: a missing font stops the game with a clear error
@@ -75,7 +78,7 @@ public class UiRenderer {
             g2.setColor(Color.white);
         }
 
-        Screen screen = screens.get(game.ui.gameState);
+        Screen screen = screens.get(game.ui.state());
         if (screen != null) {
             screen.draw(g2);
         }

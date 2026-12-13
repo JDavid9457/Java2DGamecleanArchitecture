@@ -66,7 +66,7 @@ public class CharacterRenderer implements EntityRenderer {
     // Dying entities blink every few frames; entities that were just hit are see-through
     private float opacity(Entity entity) {
         if (entity.dying) {
-            int blink = (entity.dyingCounter - 1) / Entity.DYING_BLINK_FRAMES;
+            int blink = (entity.dyingCounter() - 1) / Entity.DYING_BLINK_FRAMES;
             return blink % 2 == 0 ? INVISIBLE : VISIBLE;
         }
         return entity.invincible ? HIT_OPACITY : VISIBLE;
