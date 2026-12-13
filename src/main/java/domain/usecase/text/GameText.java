@@ -61,6 +61,7 @@ public final class GameText {
             List.of("Move", "WASD"),
             List.of("Confirm/Attack", "ENTER"),
             List.of("Shoot/Cast", "F"),
+            List.of("Guard (hold)", "SPACE"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
