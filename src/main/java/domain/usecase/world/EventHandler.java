@@ -93,7 +93,7 @@ public class EventHandler {
 
     private boolean isTriggered(MapEvent event) {
         TileLocation where = event.where();
-        if (where.map() != game.world.currentMap) {
+        if (where.map() != game.world.currentMap()) {
             return false;
         }
         if (event.facing() != null && event.facing() != game.player().direction) {
@@ -146,7 +146,7 @@ public class EventHandler {
         TileLocation target = Objects.requireNonNull(teleportTarget, "transition without a target");
 
         game.ui.gameState = GameState.PLAY;
-        game.world.currentMap = target.map();
+        game.world.goToMap(target.map());
         game.player().worldX = game.dimensions.tileSize() * target.col();
         game.player().worldY = game.dimensions.tileSize() * target.row();
         previousEventX = game.player().worldX;

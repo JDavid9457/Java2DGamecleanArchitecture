@@ -55,7 +55,7 @@ public class Projectile extends Entity {
             return;
         }
         game.player().damageMonster(monsterIndex, attack, knockBackPower);
-        generateParticle(user.projectile, game.world.monsters[game.world.currentMap][monsterIndex]);
+        generateParticle(user.projectile, game.world.monstersHere()[monsterIndex]);
         alive = false;
     }
 

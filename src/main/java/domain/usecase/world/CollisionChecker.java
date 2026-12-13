@@ -61,7 +61,7 @@ public class CollisionChecker {
             return true;
         }
         int tile = dimensions.tileSize();
-        return tileMap.isSolid(world.currentMap, worldX / tile, worldY / tile);
+        return tileMap.isSolid(world.currentMap(), worldX / tile, worldY / tile);
     }
 
     /**
@@ -71,7 +71,7 @@ public class CollisionChecker {
      * @return slot of the item touched (only for the player), or NO_HIT
      */
     public int checkObject(Entity entity, boolean player) {
-        Entity[] objects = world.objects[world.currentMap];
+        Entity[] objects = world.objectsHere();
         int index = NO_HIT;
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] == null || !touchesAfterStep(entity, objects[i])) {
@@ -94,7 +94,7 @@ public class CollisionChecker {
      * @return slot of the last entity touched, or NO_HIT
      */
     public int checkEntity(Entity entity, Entity[][] target) {
-        Entity[] others = target[world.currentMap];
+        Entity[] others = target[world.currentMap()];
         int index = NO_HIT;
         for (int i = 0; i < others.length; i++) {
             if (others[i] != null && others[i] != entity && touchesAfterStep(entity, others[i])) {

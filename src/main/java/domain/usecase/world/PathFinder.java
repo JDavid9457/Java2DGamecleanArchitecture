@@ -53,10 +53,10 @@ public class PathFinder {
         boolean[][] solid = new boolean[columns][rows];
         for (int col = 0; col < columns; col++) {
             for (int row = 0; row < rows; row++) {
-                solid[col][row] = tileMap.isSolid(world.currentMap, col, row);
+                solid[col][row] = tileMap.isSolid(world.currentMap(), col, row);
             }
         }
-        for (InteractiveTile tile : world.interactiveTiles[world.currentMap]) {
+        for (InteractiveTile tile : world.interactiveTilesHere()) {
             if (tile != null && tile.destructible) {
                 solid[tile.worldX / dimensions.tileSize()][tile.worldY / dimensions.tileSize()] = true;
             }

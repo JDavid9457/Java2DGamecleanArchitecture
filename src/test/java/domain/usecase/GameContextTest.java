@@ -33,7 +33,7 @@ class GameContextTest {
     void thePlayerStartsAtTheStartTileOfTheWorldMap() {
         assertEquals(23 * TILE, game.player().worldX);
         assertEquals(21 * TILE, game.player().worldY);
-        assertEquals(0, game.world.currentMap);
+        assertEquals(0, game.world.currentMap());
     }
 
     @Test

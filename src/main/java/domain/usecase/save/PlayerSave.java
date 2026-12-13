@@ -105,7 +105,7 @@ public class PlayerSave implements Saveable {
 
     // Objects of the map the player is on; the world is read before the player when loading
     private boolean insideSolidObject(Player player) {
-        for (Item item : game.world.objects[game.world.currentMap]) {
+        for (Item item : game.world.objectsHere()) {
             if (item != null && item.collision && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
                 return true;
             }

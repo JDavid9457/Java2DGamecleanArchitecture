@@ -280,7 +280,7 @@ public class Entity {
     protected void fireProjectile() {
         projectile.launchFrom(this);
 
-        Entity[] projectiles = game.world.projectiles[game.world.currentMap];
+        Entity[] projectiles = game.world.projectilesHere();
         for (int i = 0; i < projectiles.length; i++) {
             if (projectiles[i] == null) {
                 projectiles[i] = projectile;
@@ -306,7 +306,7 @@ public class Entity {
     }
 
     public void dropItem(Item droppedItem) {
-        Item[] objects = game.world.objects[game.world.currentMap];
+        Item[] objects = game.world.objectsHere();
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] == null) {
                 objects[i] = droppedItem;

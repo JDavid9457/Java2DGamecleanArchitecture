@@ -41,6 +41,6 @@ public class PlayInput extends StateInput {
 
     // Debug helper: re-read the map file so map edits show up without restarting
     private void reloadCurrentMap() {
-        game.loadMap(GameMap.byIndex(game.world.currentMap));
+        game.loadMap(GameMap.byIndex(game.world.currentMap()));
     }
 }

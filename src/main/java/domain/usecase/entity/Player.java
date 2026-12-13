@@ -19,6 +19,7 @@ import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
 import domain.usecase.text.GameText;
+import domain.usecase.tile.InteractiveTile;
 import domain.usecase.world.CollisionChecker;
 
 public class Player extends Entity {
@@ -70,7 +71,7 @@ public class Player extends Entity {
     public void setDefaultValues() {
         worldX = game.dimensions.tileSize() * START_COL;
         worldY = game.dimensions.tileSize() * START_ROW;
-        game.world.currentMap = 0;
+        game.world.goToMap(0);
         defaultSpeed = SPEED;
         speed = defaultSpeed;
         direction = Direction.DOWN;
@@ -259,7 +260,7 @@ public class Player extends Entity {
             refusedItem = null;
             return;
         }
-        Item[] objects = game.world.objects[game.world.currentMap];
+        Item[] objects = game.world.objectsHere();
         Item item = objects[index];
         if (item == refusedItem) {
             return; // Already told the player; do not repeat it every frame
@@ -278,22 +279,22 @@ public class Player extends Entity {
     }
 
     public void interactWithNpc(int index) {
-        if (game.player().enterPressed == true) {
-            if (index != CollisionChecker.NO_HIT) {
-                attackCanceled = true;
-                game.world.npcs[game.world.currentMap][index].speak();
-            }
+        if (enterPressed && index != CollisionChecker.NO_HIT) {
+            attackCanceled = true;
+            game.world.npcsHere()[index].speak();
         }
     }
 
+    // A monster touching the player hurts them, unless the player has just been hurt
     public void contactMonster(int index) {
-        if (index != CollisionChecker.NO_HIT) {
-            if (invincible == false && game.world.monsters[game.world.currentMap][index].dying == false) {
-                events().playSound(SoundId.RECEIVE_DAMAGE);
-
-                life().drain(game.combatRules.damage(game.world.monsters[game.world.currentMap][index].attack, defense));
-                invincible = true;
-            }
+        if (index == CollisionChecker.NO_HIT) {
+            return;
+        }
+        Entity monster = game.world.monstersHere()[index];
+        if (!invincible && !monster.dying) {
+            events().playSound(SoundId.RECEIVE_DAMAGE);
+            life().drain(game.combatRules.damage(monster.attack, defense));
+            invincible = true;
         }
     }
 
@@ -302,7 +303,7 @@ public class Player extends Entity {
             return;
         }
 
-        Entity monster = game.world.monsters[game.world.currentMap][index];
+        Entity monster = game.world.monstersHere()[index];
         if (monster.invincible) {
             return;
         }
@@ -337,25 +338,28 @@ public class Player extends Entity {
         entity.knockBack = true;
     }
 
+    // A tree is cut with the right tool: it loses life, and turns into what it leaves when it has none
     public void damageInteractiveTile(int index) {
-        if (index != CollisionChecker.NO_HIT && game.world.interactiveTiles[game.world.currentMap][index].destructible == true
-                && game.world.interactiveTiles[game.world.currentMap][index].isCorrectItem(this) == true
-                && game.world.interactiveTiles[game.world.currentMap][index].invincible == false) {
-            game.world.interactiveTiles[game.world.currentMap][index].playSe();
-            game.world.interactiveTiles[game.world.currentMap][index].life().drain(1);
-            game.world.interactiveTiles[game.world.currentMap][index].invincible = true;
-
-            generateParticle(game.world.interactiveTiles[game.world.currentMap][index], game.world.interactiveTiles[game.world.currentMap][index]);
-
-            if (game.world.interactiveTiles[game.world.currentMap][index].life().isEmpty()) {
-                game.world.interactiveTiles[game.world.currentMap][index] = game.world.interactiveTiles[game.world.currentMap][index].getDestroyedForm();
-            }
+        if (index == CollisionChecker.NO_HIT) {
+            return;
+        }
+        InteractiveTile[] tiles = game.world.interactiveTilesHere();
+        InteractiveTile tile = tiles[index];
+        if (!tile.destructible || !tile.isCorrectItem(this) || tile.invincible) {
+            return;
+        }
+        tile.playSe();
+        tile.life().drain(1);
+        tile.invincible = true;
+        generateParticle(tile, tile);
+        if (tile.life().isEmpty()) {
+            tiles[index] = tile.getDestroyedForm();
         }
     }
 
     public void damageProjectile(int index) {
         if (index != CollisionChecker.NO_HIT) {
-            Entity projectile = game.world.projectiles[game.world.currentMap][index];
+            Entity projectile = game.world.projectilesHere()[index];
             projectile.alive = false;
             generateParticle(projectile, projectile);
         }

@@ -1,6 +1,7 @@
 package domain.usecase.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
@@ -41,7 +42,7 @@ class WorldTest {
 
         assertEquals(List.of(player), world.entitiesToDraw(player));
 
-        world.currentMap = 1;
+        world.goToMap(1);
         assertEquals(2, world.entitiesToDraw(player).size());
     }
 
@@ -49,5 +50,18 @@ class WorldTest {
     void playerIsRequired() {
         World world = new World();
         assertThrows(NullPointerException.class, () -> world.entitiesToDraw(null));
+    }
+
+    @Test
+    void theArraysOfTheCurrentMapFollowTheMapThePlayerIsOn() {
+        World world = new World();
+
+        world.goToMap(1);
+
+        assertEquals(1, world.currentMap());
+        assertSame(world.monsters[1], world.monstersHere());
+        assertSame(world.objects[1], world.objectsHere());
+        assertThrows(IllegalArgumentException.class, () -> world.goToMap(World.MAX_MAPS));
+        assertThrows(IllegalArgumentException.class, () -> world.goToMap(-1));
     }
 }
