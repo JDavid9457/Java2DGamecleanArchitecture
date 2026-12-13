@@ -34,7 +34,7 @@ class LoadGameTest {
     @BeforeEach
     void startOnTheTitle() {
         game.placeAllEntities();
-        game.ui.gameState = GameState.TITLE;
+        game.ui.changeState(GameState.TITLE);
     }
 
     private void press(GameAction... actions) {
@@ -59,13 +59,13 @@ class LoadGameTest {
         game.restart();
 
         press(GameAction.DOWN, GameAction.CONFIRM);
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
         assertEquals(1, game.ui.selectedOption);
         assertEquals(SlotSummary.Status.SAVED, game.ui.slots.get(1).status());
 
         press(GameAction.CONFIRM);
 
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
         assertEquals(55, game.player().wallet().coins());
     }
 
@@ -75,7 +75,7 @@ class LoadGameTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.UP, GameAction.CONFIRM);
 
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
         assertEquals(SlotSummary.Status.FREE, game.ui.slots.get(0).status());
     }
 
@@ -87,7 +87,7 @@ class LoadGameTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.CONFIRM);
 
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
         assertEquals(SlotSummary.Status.DAMAGED, game.ui.slots.get(0).status());
         assertTrue(game.player().wallet().coins() != 3);
     }
@@ -98,7 +98,7 @@ class LoadGameTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.MENU);
 
-        assertEquals(GameState.TITLE, game.ui.gameState);
+        assertEquals(GameState.TITLE, game.ui.state());
         assertEquals(TitleInput.LOAD_GAME, game.ui.selectedOption);
         assertFalse(game.ui.choosingSlotToSave);
 
@@ -114,7 +114,7 @@ class LoadGameTest {
 
         press(GameAction.CONFIRM);
 
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
         assertTrue(game.player().wallet().coins() != 999);
     }
 }

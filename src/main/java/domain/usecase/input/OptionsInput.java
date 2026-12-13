@@ -54,7 +54,7 @@ public class OptionsInput extends StateInput {
             throw new IllegalArgumentException("Options opens only from TITLE or PLAY, not " + from);
         }
         ui.optionsReturnState = from;
-        ui.gameState = GameState.OPTIONS;
+        ui.changeState(GameState.OPTIONS);
         ui.subState = TOP_MENU;
         ui.selectedOption = GRAPHICS_ROW;
     }
@@ -103,7 +103,7 @@ public class OptionsInput extends StateInput {
     // Back where the window was opened from; on the title, on its "Options" option
     private void close() {
         GameState returnState = game.ui.optionsReturnState;
-        game.ui.gameState = returnState;
+        game.ui.changeState(returnState);
         game.ui.subState = TOP_MENU;
         game.ui.selectedOption = returnState == GameState.TITLE ? TitleInput.OPTIONS : 0;
     }
@@ -148,7 +148,7 @@ public class OptionsInput extends StateInput {
     private void confirmEndGame() {
         if (game.ui.selectedOption == YES) {
             game.ui.subState = TOP_MENU;
-            game.ui.gameState = GameState.TITLE;
+            game.ui.changeState(GameState.TITLE);
         } else if (game.ui.selectedOption == NO) {
             game.ui.subState = TOP_MENU;
             game.ui.selectedOption = END_GAME_ROW;

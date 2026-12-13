@@ -48,7 +48,7 @@ public class WorldSave implements Saveable {
 
     @Override
     public void writeTo(SaveSection out) {
-        out.putInt(MAP, game.world.currentMap);
+        out.putInt(MAP, game.world.currentMap());
         out.putSections(OBJECTS, savedObjects());
         out.putSections(BROKEN_TILES, brokenTiles());
     }
@@ -60,7 +60,7 @@ public class WorldSave implements Saveable {
     @Override
     public void readFrom(SaveSection in) {
         game.placeAllEntities();
-        game.world.currentMap = Math.clamp(in.getInt(MAP, 0), 0, World.MAX_MAPS - 1);
+        game.world.goToMap(Math.clamp(in.getInt(MAP, 0), 0, World.MAX_MAPS - 1));
         if (in.has(OBJECTS)) {
             restoreObjects(in.getSections(OBJECTS));
         }

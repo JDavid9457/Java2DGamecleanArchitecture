@@ -38,6 +38,15 @@ public class SwingDisplay implements DisplayPort {
         SwingUtilities.invokeLater(() -> apply(fullScreen, windowSize));
     }
 
+    // The program ends here, outside the domain: the game only asks to close
+    @Override
+    public void close() {
+        SwingUtilities.invokeLater(() -> {
+            window.dispose();
+            System.exit(0);
+        });
+    }
+
     private void apply(boolean fullScreen, WindowSize windowSize) {
         GraphicsDevice device = window.getGraphicsConfiguration().getDevice();
         // Already in full screen and staying there: nothing to rebuild

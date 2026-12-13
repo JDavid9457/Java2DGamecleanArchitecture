@@ -14,7 +14,7 @@ public class PauseInput extends StateInput {
     @Override
     public void handle(GameAction action) {
         if (action == GameAction.PAUSE) {
-            game.ui.gameState = GameState.PLAY;
+            game.ui.changeState(GameState.PLAY);
         }
     }
 }

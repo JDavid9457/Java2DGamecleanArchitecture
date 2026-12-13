@@ -50,7 +50,7 @@ public class ScreenGameEvents implements GameEvents {
 
     @Override
     public void gameOver() {
-        ui.gameState = GameState.GAME_OVER;
+        ui.changeState(GameState.GAME_OVER);
         ui.selectedOption = NO_OPTION;
         audio.stopMusic();
         audio.playSoundEffect(SoundId.GAME_OVER);
@@ -58,6 +58,6 @@ public class ScreenGameEvents implements GameEvents {
 
     @Override
     public void openTrade() {
-        ui.gameState = GameState.TRADE;
+        ui.changeState(GameState.TRADE);
     }
 }

@@ -7,7 +7,7 @@ import java.awt.Rectangle;
 
 import domain.usecase.GameContext;
 
-/** The dialogue box at the top of the screen, showing ui.currentDialogue. */
+/** The dialogue box at the top of the screen, showing ui.dialogue(). */
 public class DialogueScreen implements Screen {
 
     private static final float FONT_SIZE = 32f;
@@ -30,6 +30,6 @@ public class DialogueScreen implements Screen {
         UiDraw.subWindow(g2, box);
 
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
-        UiDraw.lines(g2, game.ui.currentDialogue, new Point(box.x + tile, box.y + tile), LINE_HEIGHT);
+        UiDraw.lines(g2, game.ui.dialogue(), new Point(box.x + tile, box.y + tile), LINE_HEIGHT);
     }
 }

@@ -79,7 +79,7 @@ class SavePointTest {
 
         player.update();
 
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
         assertTrue(game.ui.choosingSlotToSave);
         assertEquals(SaveGameUseCase.SLOTS, game.ui.slots.size());
         assertFalse(player.attacking);
@@ -100,9 +100,9 @@ class SavePointTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM);
 
-        assertEquals(GameState.SAVE, game.ui.gameState);
+        assertEquals(GameState.SAVE, game.ui.state());
         assertEquals(2, game.ui.slotToSave);
-        assertEquals(GameText.SAVE_QUESTION.formatted(2), game.ui.currentDialogue);
+        assertEquals(GameText.SAVE_QUESTION.formatted(2), game.ui.dialogue());
         assertEquals(SaveInput.YES, game.ui.selectedOption);
         assertFalse(saves.exists(2));
     }
@@ -128,11 +128,11 @@ class SavePointTest {
         useTheComputer();
 
         press(GameAction.CONFIRM);
-        assertEquals(GameText.OVERWRITE_QUESTION.formatted(1), game.ui.currentDialogue);
+        assertEquals(GameText.OVERWRITE_QUESTION.formatted(1), game.ui.dialogue());
         assertEquals(SaveInput.NO, game.ui.selectedOption);
 
         press(GameAction.CONFIRM);
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
         assertEquals(List.of(), thumbnails.captured);
 
         press(GameAction.CONFIRM, GameAction.LEFT, GameAction.CONFIRM);
@@ -143,11 +143,11 @@ class SavePointTest {
     void noOrEscapeGoBackToTheListOnTheSameSlot() {
         useTheComputer();
         press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM, GameAction.RIGHT, GameAction.CONFIRM);
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
         assertEquals(2, game.ui.selectedOption);
 
         press(GameAction.CONFIRM, GameAction.MENU);
-        assertEquals(GameState.SLOTS, game.ui.gameState);
+        assertEquals(GameState.SLOTS, game.ui.state());
 
         assertFalse(saves.exists(3));
     }
@@ -158,7 +158,7 @@ class SavePointTest {
 
         press(GameAction.MENU);
 
-        assertEquals(GameState.PLAY, game.ui.gameState);
+        assertEquals(GameState.PLAY, game.ui.state());
     }
 
     @Test

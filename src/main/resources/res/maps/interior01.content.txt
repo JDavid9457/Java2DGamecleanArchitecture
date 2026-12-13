@@ -1,0 +1,4 @@
+# What is inside the merchant's house when a new game starts.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+NPC     MERCHANT     12 7

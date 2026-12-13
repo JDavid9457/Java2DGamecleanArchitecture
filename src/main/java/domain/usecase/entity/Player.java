@@ -51,6 +51,7 @@ public class Player extends Entity {
     // The last item the player could not pick up: it is not offered again until the player steps off it
     private Item refusedItem;
     private Wallet wallet;
+    private final PlayerCombat combat;
 
     public Player(GameContext game) {
         super(game);
@@ -60,6 +61,7 @@ public class Player extends Entity {
         screenY = (game.dimensions.screenHeight() - game.dimensions.tileSize()) / 2;
 
         solidArea = SOLID_AREA;
+        combat = new PlayerCombat(game, this);
 
         setDefaultValues();
         useWalkSprites(WALK_SPRITES);
@@ -70,7 +72,7 @@ public class Player extends Entity {
     public void setDefaultValues() {
         worldX = game.dimensions.tileSize() * START_COL;
         worldY = game.dimensions.tileSize() * START_ROW;
-        game.world.currentMap = 0;
+        game.world.goToMap(0);
         defaultSpeed = SPEED;
         speed = defaultSpeed;
         direction = Direction.DOWN;
@@ -186,7 +188,7 @@ public class Player extends Entity {
         game.collisionChecker.checkTile(this);
         pickUpObject(game.collisionChecker.checkObject(this, true));
         interactWithNpc(game.collisionChecker.checkEntity(this, game.world.npcs));
-        contactMonster(game.collisionChecker.checkEntity(this, game.world.monsters));
+        combat.contactMonster(game.collisionChecker.checkEntity(this, game.world.monsters));
         game.collisionChecker.checkEntity(this, game.world.interactiveTiles);
         game.eventHandler().checkEvent();
     }
@@ -245,9 +247,10 @@ public class Player extends Entity {
         worldY += direction.dy() * attackArea.height();
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
-        damageMonster(game.collisionChecker.checkEntity(this, game.world.monsters), attack, equipment.weapon().knockBackPower);
-        damageInteractiveTile(game.collisionChecker.checkEntity(this, game.world.interactiveTiles));
-        damageProjectile(game.collisionChecker.checkEntity(this, game.world.projectiles));
+        combat.damageMonster(game.collisionChecker.checkEntity(this, game.world.monsters),
+                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower));
+        combat.damageInteractiveTile(game.collisionChecker.checkEntity(this, game.world.interactiveTiles));
+        combat.damageProjectile(game.collisionChecker.checkEntity(this, game.world.projectiles));
 
         worldX = originalX;
         worldY = originalY;
@@ -259,7 +262,7 @@ public class Player extends Entity {
             refusedItem = null;
             return;
         }
-        Item[] objects = game.world.objects[game.world.currentMap];
+        Item[] objects = game.world.objectsHere();
         Item item = objects[index];
         if (item == refusedItem) {
             return; // Already told the player; do not repeat it every frame
@@ -278,91 +281,28 @@ public class Player extends Entity {
     }
 
     public void interactWithNpc(int index) {
-        if (game.player().enterPressed == true) {
-            if (index != CollisionChecker.NO_HIT) {
-                attackCanceled = true;
-                game.world.npcs[game.world.currentMap][index].speak();
-            }
+        if (enterPressed && index != CollisionChecker.NO_HIT) {
+            attackCanceled = true;
+            game.world.npcsHere()[index].speak();
         }
     }
 
-    public void contactMonster(int index) {
-        if (index != CollisionChecker.NO_HIT) {
-            if (invincible == false && game.world.monsters[game.world.currentMap][index].dying == false) {
-                events().playSound(SoundId.RECEIVE_DAMAGE);
-
-                life().drain(game.combatRules.damage(game.world.monsters[game.world.currentMap][index].attack, defense));
-                invincible = true;
-            }
+    /**
+     * Adds experience (for killing a monster) and levels up if it is enough.
+     *
+     * @param amount &gt;= 0
+     * @throws IllegalArgumentException if amount is negative
+     */
+    public void gainExp(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Experience gained must not be negative: " + amount);
         }
-    }
-
-    public void damageMonster(int index, int attack, int knockBackPower) {
-        if (index == CollisionChecker.NO_HIT) {
-            return;
-        }
-
-        Entity monster = game.world.monsters[game.world.currentMap][index];
-        if (monster.invincible) {
-            return;
-        }
-
-        events().playSound(SoundId.HIT_MONSTER);
-        if (knockBackPower > 0) {
-            knockBack(monster, knockBackPower);
-        }
-
-        int damage = game.combatRules.damage(attack, monster.defense);
-        monster.life().drain(damage);
-        events().showMessage(GameText.DAMAGE_DEALT.formatted(damage));
-        monster.invincible = true;
-        monster.damageReaction();
-
-        if (monster.life().isEmpty()) {
-            killMonster(monster);
-        }
-    }
-
-    private void killMonster(Entity monster) {
-        monster.dying = true;
-        events().showMessage(GameText.KILLED.formatted(monster.name));
-        events().showMessage(GameText.EXP_GAINED.formatted(monster.exp));
-        exp += monster.exp;
+        exp += amount;
         checkLevelUp();
     }
 
-    public void knockBack(Entity entity, int knockBackPower) {
-        entity.direction = direction;
-        entity.speed += knockBackPower;
-        entity.knockBack = true;
-    }
-
-    public void damageInteractiveTile(int index) {
-        if (index != CollisionChecker.NO_HIT && game.world.interactiveTiles[game.world.currentMap][index].destructible == true
-                && game.world.interactiveTiles[game.world.currentMap][index].isCorrectItem(this) == true
-                && game.world.interactiveTiles[game.world.currentMap][index].invincible == false) {
-            game.world.interactiveTiles[game.world.currentMap][index].playSe();
-            game.world.interactiveTiles[game.world.currentMap][index].life().drain(1);
-            game.world.interactiveTiles[game.world.currentMap][index].invincible = true;
-
-            generateParticle(game.world.interactiveTiles[game.world.currentMap][index], game.world.interactiveTiles[game.world.currentMap][index]);
-
-            if (game.world.interactiveTiles[game.world.currentMap][index].life().isEmpty()) {
-                game.world.interactiveTiles[game.world.currentMap][index] = game.world.interactiveTiles[game.world.currentMap][index].getDestroyedForm();
-            }
-        }
-    }
-
-    public void damageProjectile(int index) {
-        if (index != CollisionChecker.NO_HIT) {
-            Entity projectile = game.world.projectiles[game.world.currentMap][index];
-            projectile.alive = false;
-            generateParticle(projectile, projectile);
-        }
-    }
-
     public void checkLevelUp() {
-        CharacterProgress progress = currentProgress();
+        CharacterProgress progress = progress();
         if (!game.levelingRules.canLevelUp(progress)) {
             return;
         }
@@ -375,7 +315,8 @@ public class Player extends Entity {
         events().showDialogue(GameText.LEVEL_UP.formatted(level));
     }
 
-    private CharacterProgress currentProgress() {
+    /** @return level, experience, maximum life, strength and dexterity, as they are now */
+    public CharacterProgress progress() {
         return new CharacterProgress(
                 new Experience(level, exp, nextLevelExp),
                 new CoreStats(life().max(), strength, dexterity));
@@ -414,6 +355,11 @@ public class Player extends Entity {
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
+    }
+
+    /** How the player hurts things and gets hurt. */
+    public PlayerCombat combat() {
+        return combat;
     }
 
     /** The weapon and shield in hand. */

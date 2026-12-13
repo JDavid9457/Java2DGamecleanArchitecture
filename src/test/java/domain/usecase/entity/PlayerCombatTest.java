@@ -1,0 +1,86 @@
+package domain.usecase.entity;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import domain.model.game.GameDimensions;
+import domain.model.game.GridSize;
+import domain.usecase.FakePorts;
+import domain.usecase.GameContext;
+import domain.usecase.monster.GreenSlime;
+import domain.usecase.world.CollisionChecker;
+import org.junit.jupiter.api.Test;
+
+class PlayerCombatTest {
+
+    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)));
+    private final Player player = game.player();
+    private final PlayerCombat combat = player.combat();
+
+    private Entity slimeInSlot(int slot) {
+        Entity slime = new GreenSlime(game);
+        game.world.monstersHere()[slot] = slime;
+        return slime;
+    }
+
+    @Test
+    void aHitTakesLifeAndPushesTheMonsterBack() {
+        Entity slime = slimeInSlot(0);
+        int life = slime.life().current();
+
+        combat.damageMonster(0, new PlayerCombat.Hit(3, 2));
+
+        assertTrue(slime.life().current() < life);
+        assertTrue(slime.invincible);
+        assertTrue(slime.knockBack);
+        assertEquals(player.direction, slime.direction);
+    }
+
+    @Test
+    void aMonsterThatHasJustBeenHitIsNotHurtAgain() {
+        Entity slime = slimeInSlot(0);
+        slime.invincible = true;
+        int life = slime.life().current();
+
+        combat.damageMonster(0, new PlayerCombat.Hit(10, 0));
+
+        assertEquals(life, slime.life().current());
+    }
+
+    @Test
+    void killingAMonsterGivesItsExperience() {
+        Entity slime = slimeInSlot(0);
+
+        combat.damageMonster(0, new PlayerCombat.Hit(100, 0));
+
+        assertTrue(slime.dying);
+        assertEquals(slime.exp(), player.exp());
+    }
+
+    @Test
+    void touchingAMonsterHurtsThePlayerOnceUntilTheInvincibleTimeEnds() {
+        slimeInSlot(0);
+        int life = player.life().current();
+
+        combat.contactMonster(0);
+        int afterFirst = player.life().current();
+        combat.contactMonster(0);
+
+        assertTrue(afterFirst < life);
+        assertEquals(afterFirst, player.life().current());
+    }
+
+    @Test
+    void noHitDoesNothing() {
+        int life = player.life().current();
+
+        combat.contactMonster(CollisionChecker.NO_HIT);
+        combat.damageMonster(CollisionChecker.NO_HIT, new PlayerCombat.Hit(5, 0));
+        combat.damageInteractiveTile(CollisionChecker.NO_HIT);
+        combat.damageProjectile(CollisionChecker.NO_HIT);
+
+        assertEquals(life, player.life().current());
+        assertFalse(player.invincible);
+    }
+}

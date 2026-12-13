@@ -19,10 +19,10 @@ public class PlayInput extends StateInput {
     public void handle(GameAction action) {
         switch (action) {
             case PAUSE:
-                game.ui.gameState = GameState.PAUSE;
+                game.ui.changeState(GameState.PAUSE);
                 break;
             case CHARACTER:
-                game.ui.gameState = GameState.CHARACTER;
+                game.ui.changeState(GameState.CHARACTER);
                 break;
             case MENU:
                 OptionsInput.open(game.ui, GameState.PLAY);
@@ -41,6 +41,6 @@ public class PlayInput extends StateInput {
 
     // Debug helper: re-read the map file so map edits show up without restarting
     private void reloadCurrentMap() {
-        game.loadMap(GameMap.byIndex(game.world.currentMap));
+        game.loadMap(GameMap.byIndex(game.world.currentMap()));
     }
 }

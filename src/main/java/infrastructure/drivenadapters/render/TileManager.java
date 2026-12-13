@@ -51,7 +51,7 @@ public class TileManager {
     }
 
     public void draw(Graphics2D g2) {
-        int map = game.world.currentMap;
+        int map = game.world.currentMap();
         for (int col = 0; col < game.dimensions.world().columns(); col++) {
             for (int row = 0; row < game.dimensions.world().rows(); row++) {
                 int worldX = col * game.dimensions.tileSize();

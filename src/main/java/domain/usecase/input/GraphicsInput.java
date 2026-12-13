@@ -34,7 +34,7 @@ public class GraphicsInput extends StateInput {
      */
     public static void open(UiState ui) {
         Objects.requireNonNull(ui, "ui");
-        ui.gameState = GameState.GRAPHICS;
+        ui.changeState(GameState.GRAPHICS);
         ui.selectedOption = FULL_SCREEN_ROW;
     }
 
@@ -94,7 +94,7 @@ public class GraphicsInput extends StateInput {
 
     // The cursor goes back to the "Graphics" option of the options window
     private void back() {
-        game.ui.gameState = GameState.OPTIONS;
+        game.ui.changeState(GameState.OPTIONS);
         game.ui.selectedOption = OptionsInput.GRAPHICS_ROW;
     }
 }

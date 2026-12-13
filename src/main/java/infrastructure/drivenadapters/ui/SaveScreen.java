@@ -59,7 +59,7 @@ public class SaveScreen implements Screen {
 
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
-        UiDraw.lines(g2, game.ui.currentDialogue, new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
+        UiDraw.lines(g2, game.ui.dialogue(), new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
 
         int optionsY = box.y + box.height - tile / 2 - PADDING_BOTTOM;
         option(g2, GameText.YES, new Point(box.x + tile * YES_COL, optionsY), SaveInput.YES);

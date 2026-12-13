@@ -30,7 +30,50 @@ public class World {
     public final InteractiveTile[][] interactiveTiles = new InteractiveTile[MAX_MAPS][MAX_INTERACTIVE_TILES];
     public final Entity[][] projectiles = new Entity[MAX_MAPS][MAX_PROJECTILES];
     public final List<Entity> particles = new ArrayList<>();
-    public int currentMap = 0;
+    private int currentMap = 0;
+
+    /** @return the map the player is on, 0..MAX_MAPS-1 */
+    public int currentMap() {
+        return currentMap;
+    }
+
+    /**
+     * The player goes to another map.
+     *
+     * @param map 0..MAX_MAPS-1
+     * @throws IllegalArgumentException if there is no such map
+     */
+    public void goToMap(int map) {
+        if (map < 0 || map >= MAX_MAPS) {
+            throw new IllegalArgumentException("map must be 0.." + (MAX_MAPS - 1) + " but was " + map);
+        }
+        currentMap = map;
+    }
+
+    /** @return the items of the current map; empty slots are null. The array itself, so it can be changed */
+    public Item[] objectsHere() {
+        return objects[currentMap];
+    }
+
+    /** @return the NPCs of the current map; empty slots are null */
+    public Entity[] npcsHere() {
+        return npcs[currentMap];
+    }
+
+    /** @return the monsters of the current map; empty slots are null */
+    public Entity[] monstersHere() {
+        return monsters[currentMap];
+    }
+
+    /** @return the interactive tiles of the current map; empty slots are null */
+    public InteractiveTile[] interactiveTilesHere() {
+        return interactiveTiles[currentMap];
+    }
+
+    /** @return the projectiles of the current map; empty slots are null */
+    public Entity[] projectilesHere() {
+        return projectiles[currentMap];
+    }
 
     /** Updates every entity of the current map for one frame. */
     public void update() {

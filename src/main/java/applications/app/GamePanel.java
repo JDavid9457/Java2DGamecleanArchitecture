@@ -117,7 +117,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
 
     public void setupGame() {
         game.placeAllEntities();
-        game.ui.gameState = GameState.TITLE;
+        game.ui.changeState(GameState.TITLE);
 
         frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_ARGB);
         g2 = (Graphics2D) frameBuffer.getGraphics();
@@ -151,13 +151,13 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         // Apply the keys pressed since the last frame (on this thread, not Swing's)
         inputDispatcher.processPendingInput();
 
-        if (game.ui.gameState == GameState.TRANSITION) {
+        if (game.ui.state() == GameState.TRANSITION) {
             game.eventHandler().updateTransition();
         }
-        if (game.ui.gameState == GameState.DIALOGUE) {
+        if (game.ui.state() == GameState.DIALOGUE) {
             game.ui.updateDialogue();
         }
-        if (game.ui.gameState == GameState.PLAY) {
+        if (game.ui.state() == GameState.PLAY) {
             game.updateWorld();
         }
     }

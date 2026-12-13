@@ -22,7 +22,7 @@ public class WorldRenderer {
     public void draw(Graphics2D g2) {
         tileManager.draw(g2);
 
-        for (InteractiveTile tile : game.world.interactiveTiles[game.world.currentMap]) {
+        for (InteractiveTile tile : game.world.interactiveTilesHere()) {
             if (tile != null) {
                 renderSystem.draw(g2, tile);
             }

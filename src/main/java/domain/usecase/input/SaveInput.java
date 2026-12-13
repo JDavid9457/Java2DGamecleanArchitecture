@@ -33,9 +33,9 @@ public class SaveInput extends StateInput {
     public static void ask(UiState ui, int slot) {
         boolean taken = ui.slots.get(slot - 1).status() != SlotSummary.Status.FREE;
         ui.slotToSave = slot;
-        ui.currentDialogue = (taken ? GameText.OVERWRITE_QUESTION : GameText.SAVE_QUESTION).formatted(slot);
+        ui.setDialogue((taken ? GameText.OVERWRITE_QUESTION : GameText.SAVE_QUESTION).formatted(slot));
         ui.selectedOption = taken ? NO : YES;
-        ui.gameState = GameState.SAVE;
+        ui.changeState(GameState.SAVE);
     }
 
     // Yes and No are side by side: left and right move too
@@ -82,6 +82,6 @@ public class SaveInput extends StateInput {
 
     private void backToList() {
         game.ui.selectedOption = game.ui.slotToSave - 1;
-        game.ui.gameState = GameState.SLOTS;
+        game.ui.changeState(GameState.SLOTS);
     }
 }
