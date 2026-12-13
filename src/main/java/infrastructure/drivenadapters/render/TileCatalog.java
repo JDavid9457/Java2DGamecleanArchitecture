@@ -49,17 +49,21 @@ public final class TileCatalog {
         for (int i = 0; i <= LAST_PLACEHOLDER; i++) {
             tiles.add(new TileDefinition(i, PLACEHOLDER_IMAGE, WALKABLE));
         }
-        addSeries(tiles, FIRST_WATER, WATER, WATER_IMAGES, SOLID);
-        addSeries(tiles, FIRST_ROAD, ROAD, ROAD_IMAGES, WALKABLE);
+        addSeries(tiles, new Series(FIRST_WATER, WATER, WATER_IMAGES, SOLID));
+        addSeries(tiles, new Series(FIRST_ROAD, ROAD, ROAD_IMAGES, WALKABLE));
         tiles.addAll(SINGLE_TILES);
         tiles.sort(Comparator.comparingInt(TileDefinition::number));
         return List.copyOf(tiles);
     }
 
-    // Images named prefix00, prefix01, ... get consecutive numbers from firstNumber
-    private static void addSeries(List<TileDefinition> tiles, int firstNumber, String prefix, int count, boolean solid) {
-        for (int n = 0; n < count; n++) {
-            tiles.add(new TileDefinition(firstNumber + n, NUMBERED_IMAGE.formatted(prefix, n), solid));
+    /** Tiles whose images are named prefix00, prefix01, ... and get consecutive numbers from firstNumber. */
+    private record Series(int firstNumber, String prefix, int count, boolean solid) {
+    }
+
+    private static void addSeries(List<TileDefinition> tiles, Series series) {
+        for (int n = 0; n < series.count(); n++) {
+            tiles.add(new TileDefinition(series.firstNumber() + n, NUMBERED_IMAGE.formatted(series.prefix(), n),
+                    series.solid()));
         }
     }
 }

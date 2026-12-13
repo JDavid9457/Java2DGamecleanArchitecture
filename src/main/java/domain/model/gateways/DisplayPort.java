@@ -17,4 +17,7 @@ public interface DisplayPort {
      * @throws NullPointerException if windowSize is null
      */
     void show(boolean fullScreen, WindowSize windowSize);
+
+    /** Closes the window and ends the program (QUIT on the title screen). */
+    void close();
 }

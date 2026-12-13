@@ -175,12 +175,18 @@ public final class FakePorts {
         boolean fullScreen;
         WindowSize windowSize;
         int shows;
+        boolean closed;
 
         @Override
         public void show(boolean fullScreen, WindowSize windowSize) {
             this.fullScreen = fullScreen;
             this.windowSize = windowSize;
             shows++;
+        }
+
+        @Override
+        public void close() {
+            closed = true;
         }
     }
 

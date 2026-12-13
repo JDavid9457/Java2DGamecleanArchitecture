@@ -27,7 +27,6 @@ public class UiState {
     public GameState gameState = GameState.TITLE;
     public String currentDialogue = "";
     public int selectedOption = 0;       // Selected option in the current menu
-    public int titleScreenState = 0;     // TitleInput.MAIN_MENU or TitleInput.CLASS_SELECTION
     public int subState = 0;             // Page inside Options or Trade
     public int playerSlotCol = 0;
     public int playerSlotRow = 0;

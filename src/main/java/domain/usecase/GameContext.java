@@ -7,6 +7,7 @@ import java.util.Objects;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.gateways.AudioPort;
+import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
@@ -60,6 +61,7 @@ public final class GameContext {
     public final InputPort input;
     public final MapLoader mapLoader;
     public final SettingsUseCase settings;
+    private final DisplayPort display;
 
     // SERVICES
     public final CollisionChecker collisionChecker;
@@ -78,6 +80,7 @@ public final class GameContext {
         this.input = ports.input();
         this.mapLoader = ports.storage().maps();
         this.settings = new SettingsUseCase(ports.settings(), ports.audio());
+        this.display = ports.settings().display();
         this.tileMap = new TileMap(dimensions.world(), World.MAX_MAPS, TILE_KINDS);
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
         this.pathFinder = new PathFinder(dimensions, tileMap, world);
@@ -145,6 +148,11 @@ public final class GameContext {
         assetSetter.placeNpcs();
         assetSetter.placeMonsters();
         assetSetter.placeInteractiveTiles();
+    }
+
+    /** Ends the game: closes the window. */
+    public void quit() {
+        display.close();
     }
 
     /** After game over: back to the start with full life; monsters and NPCs come back. */

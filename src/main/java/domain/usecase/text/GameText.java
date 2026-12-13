@@ -23,10 +23,6 @@ public final class GameText {
     public static final String LOAD_GAME = "LOAD GAME";
     public static final String TITLE_OPTIONS = "OPTIONS";
     public static final String TITLE_QUIT = "QUIT";
-    public static final String SELECT_CLASS = "Select your class!";
-    public static final String FIGHTER = "Fighter";
-    public static final String THIEF = "Thief";
-    public static final String SORCERER = "Sorcerer";
     public static final String BACK = "Back";
 
     // ------------------------------------------------------------------
