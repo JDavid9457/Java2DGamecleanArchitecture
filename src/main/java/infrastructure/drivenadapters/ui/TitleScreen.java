@@ -61,7 +61,7 @@ public class TitleScreen implements Screen {
         y += (int) (tile * MENU_GAP);
         drawCenteredOption(g2, GameText.NEW_GAME, y, TitleInput.NEW_GAME);
         y += tile;
-        drawCenteredOption(g2, GameText.LOAD_GAME, y, TitleInput.LOAD_GAME);
+        drawLoadOption(g2, y);
         y += tile;
         drawCenteredOption(g2, GameText.TITLE_OPTIONS, y, TitleInput.OPTIONS);
         y += tile;
@@ -95,6 +95,17 @@ public class TitleScreen implements Screen {
         drawCenteredOption(g2, GameText.SORCERER, y, TitleInput.SORCERER);
         y += tile * BACK_GAP;
         drawCenteredOption(g2, GameText.BACK, y, TitleInput.BACK);
+    }
+
+    // Without saved games there is nothing to load: shown in gray, the cursor skips it
+    private void drawLoadOption(Graphics2D g2, int y) {
+        if (game.saves().anySaved()) {
+            drawCenteredOption(g2, GameText.LOAD_GAME, y, TitleInput.LOAD_GAME);
+        } else {
+            g2.setColor(Color.gray);
+            g2.drawString(GameText.LOAD_GAME, UiDraw.centeredX(g2, GameText.LOAD_GAME, game.dimensions.screenWidth()), y);
+            g2.setColor(Color.white);
+        }
     }
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)

@@ -16,7 +16,10 @@ public enum TechnicalErrorMessage {
     SETTINGS_NOT_SAVED("T008", "Could not save the settings"),
     FONT_NOT_LOADED("T009", "Could not load the font"),
     FONT_NOT_FOUND("T010", "Font not found"),
-    SOUND_NOT_FOUND("T011", "Sound not found");
+    SOUND_NOT_FOUND("T011", "Sound not found"),
+    SAVE_NOT_READ("T012", "Could not read the saved game"),
+    SAVE_DAMAGED("T013", "The saved game is damaged"),
+    SAVE_NOT_WRITTEN("T014", "Could not save the game");
 
     private final String code;
     private final String message;

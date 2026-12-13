@@ -50,6 +50,7 @@ public class TitleInput extends StateInput {
 
     private void mainMenu(GameAction action) {
         moveMenuCursor(action, QUIT, false);
+        skipLoadWithoutSaves(action);
 
         if (action == GameAction.CONFIRM) {
             switch (game.ui.selectedOption) {
@@ -57,7 +58,7 @@ public class TitleInput extends StateInput {
                     startGame();
                     break;
                 case LOAD_GAME:
-                    // Not implemented yet
+                    openLoadList();
                     break;
                 case OPTIONS:
                     OptionsInput.open(game.ui, GameState.TITLE);
@@ -84,7 +85,22 @@ public class TitleInput extends StateInput {
         }
     }
 
+    // Without saved games LOAD GAME is gray: the cursor jumps over it
+    private void skipLoadWithoutSaves(GameAction action) {
+        if (game.ui.selectedOption == LOAD_GAME && !game.saves().anySaved()) {
+            moveMenuCursor(action, QUIT, false);
+        }
+    }
+
+    private void openLoadList() {
+        if (game.saves().anySaved()) {
+            SlotsInput.openToLoad(game);
+        }
+    }
+
+    // A new game always starts from zero, also after ending or failing to load another one
     private void startGame() {
+        game.restart();
         game.ui.gameState = GameState.PLAY;
         game.audio.playMusic(SoundId.MAIN_THEME);
     }

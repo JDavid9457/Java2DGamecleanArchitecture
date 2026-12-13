@@ -21,12 +21,15 @@ import domain.usecase.GameContext;
 import domain.usecase.GamePorts;
 import domain.usecase.GameState;
 import domain.usecase.SettingsPorts;
+import domain.usecase.StoragePorts;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.UiState;
 import infrastructure.drivenadapters.audio.JavaSoundAudio;
 import infrastructure.drivenadapters.config.FileConfigRepository;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.SpriteRepository;
+import infrastructure.drivenadapters.save.FileSaveGameRepository;
+import infrastructure.drivenadapters.save.ThumbnailFiles;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.render.TileManager;
 import infrastructure.drivenadapters.render.WorldRenderer;
@@ -59,6 +62,8 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     private static final int FPS = 60;
     // Saved settings, next to where the game is started from
     private static final String CONFIG_FILE = "config.txt";
+    // Saved games, one file per slot, in a folder next to the settings
+    private static final String SAVES_FOLDER = "saves";
 
     private final transient GameContext game;
     private final transient KeyHandler keyHandler = new KeyHandler();
@@ -78,7 +83,10 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     public GamePanel(JFrame window) {
         AudioPort audio = new JavaSoundAudio();
         UiState ui = new UiState();
-        GamePorts ports = new GamePorts(audio, new ResourceMapLoader(), new PlayerInput(keyHandler, mouseHandler),
+        ThumbnailFiles thumbnails = new ThumbnailFiles(Path.of(SAVES_FOLDER), this::worldPicture);
+        StoragePorts storage = new StoragePorts(new ResourceMapLoader(), new FileSaveGameRepository(Path.of(SAVES_FOLDER)),
+                thumbnails);
+        GamePorts ports = new GamePorts(audio, storage, new PlayerInput(keyHandler, mouseHandler),
                 new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
@@ -86,7 +94,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         TileManager tileManager = new TileManager(game, TileCatalog.definitions());
         inputDispatcher = new InputDispatcher(game);
         worldRenderer = new WorldRenderer(game, tileManager, sprites);
-        uiRenderer = new UiRenderer(game, sprites);
+        uiRenderer = new UiRenderer(game, sprites, thumbnails);
 
         this.setPreferredSize(new Dimension(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight()));
         this.setBackground(Color.black);
@@ -113,6 +121,16 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
 
         frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_ARGB);
         g2 = (Graphics2D) frameBuffer.getGraphics();
+    }
+
+    // The world alone, without menus, for the picture of a saved game (called on the game thread)
+    private BufferedImage worldPicture() {
+        BufferedImage picture = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(),
+                BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = picture.createGraphics();
+        worldRenderer.draw(graphics);
+        graphics.dispose();
+        return picture;
     }
 
     public void startGameThread() {

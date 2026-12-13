@@ -8,3 +8,6 @@ out/
 
 # Old VS Code build output
 bin/
+
+# Saved games of whoever plays (one JSON per slot)
+saves/

@@ -24,7 +24,7 @@ class GraphicsMenuTest {
     private final FakePorts.Settings saved = new FakePorts.Settings();
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)),
-            new GamePorts(new FakePorts.Audio(), new FakePorts.Maps(), input, new SettingsPorts(saved, display)),
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display)),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 
@@ -37,7 +37,8 @@ class GraphicsMenuTest {
 
     @Test
     void theTitleMenuOpensTheOptionsAndEscReturnsToIt() {
-        press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM);
+        // Without saved games the cursor jumps over LOAD GAME: one step down is OPTIONS
+        press(GameAction.DOWN, GameAction.CONFIRM);
 
         assertEquals(GameState.OPTIONS, game.ui.gameState);
         assertFalse(game.ui.showsWorld());

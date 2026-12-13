@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
@@ -17,5 +18,10 @@ public class BlueShield extends Shield {
         down1 = Sprite.tile(SHIELD_BLUE_IMAGE);
         description = GameText.itemDescription(name, GameText.BLUE_SHIELD_DESCRIPTION);
         price = PRICE;
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.BLUE_SHIELD;
     }
 }

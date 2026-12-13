@@ -9,7 +9,8 @@ public enum BusinessErrorMessage {
     NOT_ENOUGH_COINS("B001", "You need more coin to buy that!"),
     INVENTORY_FULL("B002", "Your inventory is full!"),
     ITEM_EQUIPPED("B003", "You cannot sell an equipped item!"),
-    CANNOT_USE("B004", "You cannot use that!");
+    CANNOT_USE("B004", "You cannot use that!"),
+    SAVE_FROM_NEWER_VERSION("B005", "This game was saved by a newer version of the game.");
 
     private final String code;
     private final String message;

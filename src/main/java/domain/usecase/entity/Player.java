@@ -267,6 +267,8 @@ public class Player extends Entity {
         try {
             if (item.pickUp(this)) {
                 objects[index] = null;
+            } else if (enterPressed && item.interact(this)) {
+                attackCanceled = true;
             }
         } catch (BusinessException e) {
             // The item stays on the map: the player can come back for it
@@ -422,6 +424,26 @@ public class Player extends Entity {
     /** The coins the player carries. */
     public Wallet wallet() {
         return wallet;
+    }
+
+    /**
+     * Replaces the coins carried (used when loading a saved game).
+     *
+     * @param coins &gt;= 0
+     * @throws IllegalArgumentException if coins is negative
+     */
+    public void setCoins(int coins) {
+        wallet = new Wallet(coins);
+    }
+
+    /**
+     * Sets level, experience, strength and dexterity (used when loading a
+     * saved game); attack and defense are worked out again.
+     */
+    public void setProgress(CharacterProgress progress) {
+        applyProgress(progress);
+        attack = calculateAttack();
+        defense = calculateDefense();
     }
 
     @Override

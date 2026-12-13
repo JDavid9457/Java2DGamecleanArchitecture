@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
@@ -23,5 +24,10 @@ public class BronzeCoin extends Pickup {
         events().playSound(SoundId.COIN);
         events().showMessage(GameText.COIN_GAINED.formatted(COINS));
         player.wallet().earn(COINS);
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.BRONZE_COIN;
     }
 }

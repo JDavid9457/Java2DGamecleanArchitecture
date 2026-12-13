@@ -2,6 +2,7 @@ package domain.usecase.item;
 
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
+import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -23,6 +24,12 @@ public abstract class Item extends Entity {
         super(game);
         type = EntityType.ITEM;
     }
+
+    /**
+     * @return the stable name of this kind of item, saved in the save files
+     *         and turned back into an item by the ItemCatalog; never null
+     */
+    public abstract ItemId id();
 
     /** What the merchant asks for it, in coins. */
     public int price() {
@@ -46,6 +53,17 @@ public abstract class Item extends Entity {
         events().playSound(SoundId.COIN);
         events().showMessage(GameText.GOT_ITEM.formatted(name));
         return true;
+    }
+
+    /**
+     * The player presses Enter while facing the item on the map. By default
+     * nothing happens.
+     *
+     * @param player who acts, not null
+     * @return true if the item did something (then the player does not swing the weapon)
+     */
+    public boolean interact(Player player) {
+        return false;
     }
 
     /**

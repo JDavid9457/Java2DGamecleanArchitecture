@@ -21,7 +21,7 @@ class SoundMenuTest {
     private final FakePorts.Settings saved = new FakePorts.Settings();
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)),
-            new GamePorts(new FakePorts.Audio(), new FakePorts.Maps(), input,
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(saved, new FakePorts.Display())),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);

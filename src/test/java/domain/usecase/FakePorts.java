@@ -2,11 +2,16 @@ package domain.usecase;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 
+import domain.model.exceptions.TechnicalErrorMessage;
+import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
@@ -21,6 +26,9 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
+import domain.model.gateways.SaveGameRepository;
+import domain.model.gateways.SaveThumbnails;
+import domain.model.save.SaveGame;
 import domain.usecase.input.UiState;
 
 /**
@@ -35,7 +43,12 @@ public final class FakePorts {
 
     /** @return a fresh set of doubles: silent audio, all-zero maps, no keys, default settings */
     public static GamePorts ports() {
-        return new GamePorts(new Audio(), new Maps(), new Input(), new SettingsPorts(new Settings(), new Display()));
+        return new GamePorts(new Audio(), storage(), new Input(), new SettingsPorts(new Settings(), new Display()));
+    }
+
+    /** @return all-zero maps and saved games kept in memory */
+    public static StoragePorts storage() {
+        return new StoragePorts(new Maps(), new Saves(), new Thumbnails());
     }
 
     /**
@@ -83,6 +96,40 @@ public final class FakePorts {
         @Override
         public int[][] load(GameMap map, int columns, int rows) {
             return new int[columns][rows];
+        }
+    }
+
+    /** Saved games kept in memory. */
+    public static final class Saves implements SaveGameRepository {
+        final Map<Integer, SaveGame> slots = new HashMap<>();
+        boolean broken; // when true, saving fails as a full disk would
+
+        @Override
+        public boolean exists(int slot) {
+            return slots.containsKey(slot);
+        }
+
+        @Override
+        public Optional<SaveGame> load(int slot) {
+            return Optional.ofNullable(slots.get(slot));
+        }
+
+        @Override
+        public void save(int slot, SaveGame game) {
+            if (broken) {
+                throw new TechnicalException(TechnicalErrorMessage.SAVE_NOT_WRITTEN, "slot " + slot);
+            }
+            slots.put(slot, game);
+        }
+    }
+
+    /** Remembers the slots whose picture was taken. */
+    public static final class Thumbnails implements SaveThumbnails {
+        final List<Integer> captured = new ArrayList<>();
+
+        @Override
+        public void capture(int slot) {
+            captured.add(slot);
         }
     }
 
@@ -142,6 +189,7 @@ public final class FakePorts {
         final List<String> messages = new ArrayList<>();
         final List<String> dialogues = new ArrayList<>();
         boolean gameOver;
+        boolean saveMenuOpened;
 
         @Override
         public void showMessage(String text) {
@@ -166,6 +214,11 @@ public final class FakePorts {
         @Override
         public void openTrade() {
             // Not checked by these tests
+        }
+
+        @Override
+        public void openSaveMenu() {
+            saveMenuOpened = true;
         }
     }
 }

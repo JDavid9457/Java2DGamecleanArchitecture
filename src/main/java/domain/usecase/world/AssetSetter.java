@@ -9,6 +9,7 @@ import domain.usecase.item.Axe;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.Item;
 import domain.usecase.item.RedPotion;
+import domain.usecase.item.SavePoint;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.tile.DryTree;
 
@@ -22,6 +23,8 @@ public class AssetSetter {
     private static final int[] AXE_TILE = { 33, 21 };
     private static final int[] BLUE_SHIELD_TILE = { 37, 21 };
     private static final int[] RED_POTION_TILE = { 31, 12 };
+    // On the grass next to the road, close to where the player starts
+    private static final int[] SAVE_POINT_TILE = { 25, 19 };
     private static final int[] OLD_MAN_TILE = { 21, 21 };
     private static final int[] MERCHANT_TILE = { 12, 7 };
     private static final int[][] GREEN_SLIME_TILES = { { 23, 36 }, { 23, 37 }, { 24, 37 }, { 34, 42 }, { 38, 42 } };
@@ -41,7 +44,8 @@ public class AssetSetter {
         int slot = 0;
         objects[slot++] = at(new Axe(game), AXE_TILE);
         objects[slot++] = at(new BlueShield(game), BLUE_SHIELD_TILE);
-        objects[slot] = at(new RedPotion(game), RED_POTION_TILE);
+        objects[slot++] = at(new RedPotion(game), RED_POTION_TILE);
+        objects[slot] = at(new SavePoint(game), SAVE_POINT_TILE);
     }
 
     public void placeNpcs() {
