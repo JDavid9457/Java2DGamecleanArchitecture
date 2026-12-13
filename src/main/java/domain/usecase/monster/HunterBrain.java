@@ -1,0 +1,77 @@
+package domain.usecase.monster;
+
+import java.util.Objects;
+
+import domain.model.geometry.Direction;
+
+/**
+ * Hunts the player: while they are far it behaves like its idle brain; when
+ * they come close (or hurt it) it chases them along the shortest path, and it
+ * gives up when they get far enough away. While chasing, if the player is in
+ * the same row or column, in range and with no wall in between, it turns and
+ * throws its projectile at them, then goes on along its way. Badly hurt, it
+ * runs from the player instead, until they are far.
+ */
+public class HunterBrain implements MonsterBrain {
+
+    private final HunterSenses senses;
+    private final MonsterBrain idle;
+    private boolean chasing;
+
+    /**
+     * @param senses how far it notices the player and when it gives up, not null
+     * @param idle   what it does while not chasing, not null
+     * @throws NullPointerException if an argument is null
+     */
+    public HunterBrain(HunterSenses senses, MonsterBrain idle) {
+        this.senses = Objects.requireNonNull(senses, "senses");
+        this.idle = Objects.requireNonNull(idle, "idle");
+    }
+
+    @Override
+    public void think(Monster monster) {
+        double distance = monster.tilesToPlayer();
+        if (isBadlyHurt(monster) && distance <= senses.giveUpTiles()) {
+            chasing = false;
+            monster.fleeFromPlayer();
+            return;
+        }
+        if (distance <= senses.sightTiles()) {
+            chasing = true;
+        } else if (distance > senses.giveUpTiles()) {
+            chasing = false;
+        }
+
+        if (chasing) {
+            monster.chasePlayer();
+            aim(monster, distance);
+        } else {
+            idle.think(monster);
+        }
+    }
+
+    private boolean isBadlyHurt(Monster monster) {
+        return senses.fleeAtPercent() > 0 && monster.lifeAtOrBelow(senses.fleeAtPercent());
+    }
+
+    // A projectile flies straight, so it is only worth throwing at a player lined up with it
+    private void aim(Monster monster, double distance) {
+        if (distance <= senses.shootTiles() && monster.canShoot() && monster.playerInClearLine()) {
+            Direction way = monster.direction;
+            monster.facePlayer();
+            monster.shoot();
+            monster.face(way);
+        }
+    }
+
+    // Whoever hurts it is found at once, even from afar
+    @Override
+    public void hurt(Monster monster) {
+        chasing = true;
+    }
+
+    /** @return true while it is after the player */
+    public boolean isChasing() {
+        return chasing;
+    }
+}

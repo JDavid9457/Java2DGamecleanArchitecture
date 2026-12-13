@@ -1,0 +1,204 @@
+package domain.usecase.monster;
+
+import java.util.Objects;
+
+import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
+import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.EntityType;
+
+/**
+ * Base of every monster. What it does is decided by its {@link MonsterBrain};
+ * this class only offers the actions a brain can use (wander, chase, flee,
+ * shoot) and what it can sense (where the player is, how hurt it is).
+ */
+public abstract class Monster extends Entity {
+
+    // Looking for a path is costly: it is done again only every few frames, or when it bumps into something
+    private static final int PATH_REFRESH_FRAMES = 15;
+    // Closer than this it just walks straight at the player
+    private static final double STRAIGHT_AT_TILES = 1.5;
+
+    private MonsterBrain brain;
+    private int framesToNextPath;
+
+    /** @throws NullPointerException if brain is null */
+    protected Monster(GameContext game, MonsterBrain brain) {
+        super(game);
+        type = EntityType.MONSTER;
+        this.brain = Objects.requireNonNull(brain, "brain");
+    }
+
+    /** @return how it decides what to do */
+    public MonsterBrain brain() {
+        return brain;
+    }
+
+    /**
+     * Gives it another way of deciding what to do.
+     *
+     * @throws NullPointerException if brain is null
+     */
+    public void useBrain(MonsterBrain brain) {
+        this.brain = Objects.requireNonNull(brain, "brain");
+    }
+
+    @Override
+    public void setAction() {
+        brain.think(this);
+    }
+
+    @Override
+    public void damageReaction() {
+        brain.hurt(this);
+    }
+
+    // ------------------------------------------------------------------
+    // Actions a brain can use
+    // ------------------------------------------------------------------
+
+    /** Walks in a random direction, changing it every two seconds. */
+    public void wander() {
+        wanderRandomly();
+    }
+
+    /** Keeps going the way the player's hit pushed it (the way the player faces), for a while. */
+    public void runWithThePush() {
+        face(game.player().direction);
+        actionLockCounter = 0;
+    }
+
+    /**
+     * Walks towards the player along the shortest way around walls, or
+     * straight at them when they are very close.
+     */
+    public void chasePlayer() {
+        if (tilesToPlayer() <= STRAIGHT_AT_TILES) {
+            facePlayer();
+            return;
+        }
+        if (framesToNextPath > 0 && !collisionOn) {
+            framesToNextPath--;
+            return;
+        }
+        framesToNextPath = PATH_REFRESH_FRAMES;
+        Box player = game.player().solidBoxInWorld();
+        int tile = game.dimensions.tileSize();
+        searchPath((player.x() + player.width() / 2) / tile, (player.y() + player.height() / 2) / tile);
+    }
+
+    /**
+     * Runs from the player: straight away from them, or to one side if a wall
+     * is in the way.
+     */
+    public void fleeFromPlayer() {
+        Direction away = Direction.toward(-playerDx(), -playerDy());
+        boolean vertical = away == Direction.UP || away == Direction.DOWN;
+        Direction[] tries = vertical
+                ? new Direction[] { away, Direction.LEFT, Direction.RIGHT }
+                : new Direction[] { away, Direction.UP, Direction.DOWN };
+        for (Direction way : tries) {
+            face(way);
+            checkCollision();
+            if (!collisionOn) {
+                return;
+            }
+        }
+        face(away);
+    }
+
+    /** Turns to face the player. */
+    public void facePlayer() {
+        face(Direction.toward(playerDx(), playerDy()));
+    }
+
+    /**
+     * Faces that way (it walks there at the end of the frame, if it can).
+     *
+     * @throws NullPointerException if direction is null
+     */
+    public void face(Direction direction) {
+        this.direction = Objects.requireNonNull(direction, "direction");
+    }
+
+    /**
+     * Throws its projectile where it faces, if it has one and it is ready
+     * (the last one has landed and the cool-down is over).
+     *
+     * @return true if it threw it
+     */
+    public boolean shoot() {
+        boolean ready = canShoot();
+        if (ready) {
+            fireProjectile();
+        }
+        return ready;
+    }
+
+    /** @return true if it has a projectile ready: the last one has landed and the cool-down is over */
+    public boolean canShoot() {
+        return projectile != null && !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+    }
+
+    // ------------------------------------------------------------------
+    // What a brain can sense
+    // ------------------------------------------------------------------
+
+    /** @return true if its life is at or below that part of the maximum, from 0 to 100 */
+    public boolean lifeAtOrBelow(int percent) {
+        return life().current() * 100 <= life().max() * percent;
+    }
+
+    /** @return horizontal distance from its center to the player's, in pixels (negative: the player is left) */
+    public int playerDx() {
+        return centerX(game.player().solidBoxInWorld()) - centerX(solidBoxInWorld());
+    }
+
+    /** @return vertical distance from its center to the player's, in pixels (negative: the player is above) */
+    public int playerDy() {
+        return centerY(game.player().solidBoxInWorld()) - centerY(solidBoxInWorld());
+    }
+
+    /**
+     * @return true if the player is in its row or its column (within half a tile) with no solid
+     *         tile in between: a straight throw would reach them
+     */
+    public boolean playerInClearLine() {
+        int half = game.dimensions.tileSize() / 2;
+        boolean inLine = Math.abs(playerDx()) <= half || Math.abs(playerDy()) <= half;
+        return inLine && noWallBetween();
+    }
+
+    // Walks tile by tile from its center to the player's, looking for a solid tile
+    private boolean noWallBetween() {
+        int tile = game.dimensions.tileSize();
+        Box me = solidBoxInWorld();
+        int col = centerX(me) / tile;
+        int row = centerY(me) / tile;
+        Box player = game.player().solidBoxInWorld();
+        int goalCol = centerX(player) / tile;
+        int goalRow = centerY(player) / tile;
+        while (col != goalCol || row != goalRow) {
+            col += Integer.signum(goalCol - col);
+            row += Integer.signum(goalRow - row);
+            if (game.tileMap.isSolid(game.world.currentMap(), col, row)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** @return straight-line distance to the player, in tiles */
+    public double tilesToPlayer() {
+        return Math.hypot(playerDx(), playerDy()) / game.dimensions.tileSize();
+    }
+
+    private static int centerX(Box box) {
+        return box.x() + box.width() / 2;
+    }
+
+    private static int centerY(Box box) {
+        return box.y() + box.height() / 2;
+    }
+}
