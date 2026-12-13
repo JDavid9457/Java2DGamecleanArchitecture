@@ -25,6 +25,7 @@ import domain.usecase.save.PlayerSave;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.WorldSave;
 import domain.usecase.settings.SettingsUseCase;
+import domain.usecase.time.GameClock;
 import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.EventHandler;
@@ -70,6 +71,7 @@ public final class GameContext {
     private AssetSetter assetSetter;
     private Player player;
     private final PlayTime playTime = new PlayTime();
+    private final GameClock clock = new GameClock();
     private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
@@ -112,7 +114,7 @@ public final class GameContext {
     private SaveGameUseCase createSaves(StoragePorts storage) {
         ItemCatalog catalog = new ItemCatalog(this);
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
-                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime), Clock.systemDefaultZone());
+                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime, clock), Clock.systemDefaultZone());
     }
 
     public Player player() {
@@ -135,6 +137,11 @@ public final class GameContext {
     /** How long the current game has been played. */
     public PlayTime playTime() {
         return playTime;
+    }
+
+    /** The time of day in the game's world. */
+    public GameClock clock() {
+        return clock;
     }
 
     /** (Re)reads the tile layout of a map through the MapLoader port. */
@@ -171,12 +178,14 @@ public final class GameContext {
         player.setItems();
         placeAllEntities();
         playTime.reset();
+        clock.reset();
     }
 
     /** One frame of game logic while playing. */
     public void updateWorld() {
         player.update();
         playTime.tick();
+        clock.tick();
         ui.update();
         world.update();
     }
