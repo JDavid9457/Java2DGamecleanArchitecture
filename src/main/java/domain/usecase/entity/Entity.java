@@ -216,7 +216,7 @@ public class Entity {
         if (knockBack) {
             updateKnockBack();
         } else if (daze.isDazed()) {
-            // Knocked out or dizzy, it stays where it is
+            // Knocked out or dizzy, it stays where it is, without even moving its legs
             daze.tick();
         } else {
             setAction();
@@ -226,7 +226,9 @@ public class Entity {
             }
         }
 
-        animateWalk(WALK_ANIMATION_FRAMES);
+        if (!daze.isDazed()) {
+            animateWalk(WALK_ANIMATION_FRAMES);
+        }
         updateInvincibility(INVINCIBLE_FRAMES);
         updateHealthBar();
         tickShotCooldown();

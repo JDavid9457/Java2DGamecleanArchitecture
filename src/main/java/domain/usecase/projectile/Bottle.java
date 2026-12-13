@@ -13,7 +13,7 @@ import domain.usecase.text.GameText;
 /**
  * An empty bottle the player throws (B key). It does not hurt: it breaks on
  * whoever it hits, monster or person, and leaves them dizzy and still, like a
- * stone does, for three seconds.
+ * stone does, for five seconds.
  */
 public class Bottle extends Projectile {
 
@@ -21,7 +21,7 @@ public class Bottle extends Projectile {
     private static final int SPEED = 6;
     private static final int LIFETIME_FRAMES = 45;
     private static final int COST = 1;
-    private static final int DIZZY_FRAMES = 3 * 60;
+    private static final int DIZZY_FRAMES = 5 * 60;
     private static final int GLASS = 0xB4E6F0; // pale blue
 
     public Bottle(GameContext game) {
