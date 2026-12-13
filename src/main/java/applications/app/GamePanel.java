@@ -90,7 +90,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
                 new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
-        SpriteRepository sprites = new SpriteRepository(DIMENSIONS.tileSize());
+        var sprites = new SpriteRepository(DIMENSIONS.tileSize());
         TileManager tileManager = new TileManager(game, TileCatalog.definitions());
         inputDispatcher = new InputDispatcher(game);
         worldRenderer = new WorldRenderer(game, tileManager, sprites);

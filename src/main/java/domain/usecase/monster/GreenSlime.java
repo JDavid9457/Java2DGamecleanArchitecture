@@ -2,8 +2,6 @@ package domain.usecase.monster;
 
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
 import domain.usecase.item.BronzeCoin;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ManaCrystal;
@@ -11,7 +9,7 @@ import domain.usecase.projectile.Rock;
 import domain.usecase.text.GameText;
 
 /** Slow monster that wanders around and sometimes throws rocks. */
-public class GreenSlime extends Entity {
+public class GreenSlime extends Monster {
 
     private static final String GREEN_SLIME_SPRITES = "monster/greenslime";
     private static final int SPEED = 1;
@@ -31,8 +29,7 @@ public class GreenSlime extends Entity {
     private static final int CRYSTAL_BELOW = 100;
 
     public GreenSlime(GameContext game) {
-        super(game);
-        type = EntityType.MONSTER;
+        super(game, new WanderBrain(RANDOM, ROCK_ONE_IN));
         name = GameText.GREEN_SLIME;
         defaultSpeed = SPEED;
         speed = defaultSpeed;
@@ -43,26 +40,6 @@ public class GreenSlime extends Entity {
         projectile = new Rock(game);
         solidArea = SOLID_AREA;
         useFrontSprites(GREEN_SLIME_SPRITES);
-    }
-
-    @Override
-    public void setAction() {
-        wanderRandomly();
-        throwRockSometimes();
-    }
-
-    private void throwRockSometimes() {
-        boolean wantsToShoot = RANDOM.nextInt(ROCK_ONE_IN) == 0;
-        if (wantsToShoot && !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES) {
-            fireProjectile();
-        }
-    }
-
-    // When hit, it turns to run away in the direction it was pushed
-    @Override
-    public void damageReaction() {
-        actionLockCounter = 0;
-        direction = game.player().direction;
     }
 
     @Override
