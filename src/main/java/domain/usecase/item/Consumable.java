@@ -13,8 +13,25 @@ public abstract class Consumable extends Item {
     /** What it does to the player. */
     protected abstract void consume(Player player);
 
+    /**
+     * Whether it would do anything now. When not, it is not used up and
+     * {@link #refuse(Player)} says why. By default it always is.
+     */
+    protected boolean isUsefulFor(Player player) {
+        return true;
+    }
+
+    /** Tells the player why it is kept: nothing by default. */
+    protected void refuse(Player player) {
+        // Nothing to say
+    }
+
     @Override
     public final void useFromInventory(Player player) {
+        if (!isUsefulFor(player)) {
+            refuse(player);
+            return;
+        }
         consume(player);
         player.inventory().remove(this);
     }

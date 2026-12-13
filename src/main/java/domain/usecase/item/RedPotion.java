@@ -22,6 +22,17 @@ public class RedPotion extends Potion {
         price = PRICE;
     }
 
+    // With full life it would be wasted: it stays in the inventory for later
+    @Override
+    protected boolean isUsefulFor(Player player) {
+        return player.life().current() < player.life().max();
+    }
+
+    @Override
+    protected void refuse(Player player) {
+        events().showDialogue(GameText.LIFE_ALREADY_FULL);
+    }
+
     @Override
     protected void drink(Player player) {
         events().showDialogue(GameText.POTION_DRUNK.formatted(name, LIFE));

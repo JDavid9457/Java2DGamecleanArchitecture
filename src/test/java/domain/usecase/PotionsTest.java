@@ -11,6 +11,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.RedPotion;
+import domain.usecase.text.GameText;
 import org.junit.jupiter.api.Test;
 
 /** The red potion heals, the blue one is a speed tonic; both leave an empty bottle to throw. */
@@ -24,6 +25,17 @@ class PotionsTest {
     private void drink(domain.usecase.item.Item potion) {
         player.inventory().add(potion);
         player.selectItem(player.inventory().items().indexOf(potion));
+    }
+
+    @Test
+    void withFullLifeTheRedPotionIsKeptForLater() {
+        RedPotion potion = new RedPotion(game);
+
+        drink(potion);
+
+        assertTrue(player.inventory().items().contains(potion));
+        assertEquals(0, player.pouch().count(Ammo.BOTTLE));
+        assertTrue(((FakePorts.Events) game.events).dialogues.contains(GameText.LIFE_ALREADY_FULL));
     }
 
     @Test

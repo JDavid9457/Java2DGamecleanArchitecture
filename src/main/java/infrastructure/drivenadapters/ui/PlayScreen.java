@@ -14,6 +14,7 @@ public class PlayScreen implements Screen {
     private static final int LINE_HEIGHT = 50;
     // The first message is shown this many tiles from the top
     private static final int FIRST_MESSAGE_ROW = 4;
+    private static final int MESSAGE_GAP = 8;
 
     private final GameContext game;
     private final PlayerStatusHud hud;
@@ -27,15 +28,17 @@ public class PlayScreen implements Screen {
 
     @Override
     public void draw(Graphics2D g2) {
-        hud.draw(g2);
+        int hudBottom = hud.draw(g2);
         corner.draw(g2);
-        drawMessages(g2);
+        drawMessages(g2, hudBottom);
     }
 
-    private void drawMessages(Graphics2D g2) {
+    // Under everything on the left (hearts, mana, stones...), never on top of it
+    private void drawMessages(Graphics2D g2, int hudBottom) {
         int x = game.dimensions.tileSize();
-        int y = game.dimensions.tileSize() * FIRST_MESSAGE_ROW;
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
+        int y = Math.max(game.dimensions.tileSize() * FIRST_MESSAGE_ROW,
+                hudBottom + MESSAGE_GAP + g2.getFontMetrics().getAscent());
 
         for (String message : game.ui.getMessages()) {
             // Text with a small black shadow

@@ -120,6 +120,7 @@ public final class GameText {
     /** %s potion name, %d life recovered. */
     /** %s the potion, %d mana. */
     public static final String HASTE_DRUNK = "You drink the %s!\nYou run twice as fast for %d seconds.\nYou keep the empty bottle.";
+    public static final String LIFE_ALREADY_FULL = "Your health is fine!\nKeep the potion for later.";
     public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.\nYou keep the empty bottle.";
     public static final String FELL_INTO_PIT = "You fall into a pit!";
     public static final String HEALING_POOL = "You drink the water. \nYour life and mana have been recovered.";

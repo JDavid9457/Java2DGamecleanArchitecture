@@ -35,6 +35,17 @@ class StandardLevelingRulesTest {
     }
 
     @Test
+    void lifeNeverGoesPastSixHearts() {
+        CharacterProgress atTheTop = new CharacterProgress(new Experience(5, 80, 80),
+                new CoreStats(StandardLevelingRules.MAX_LIFE, 5, 5));
+
+        CharacterProgress after = rules.levelUp(atTheTop);
+
+        assertEquals(StandardLevelingRules.MAX_LIFE, after.stats().maxLife());
+        assertEquals(6, after.stats().strength());
+    }
+
+    @Test
     void levelUpDoesNotModifyTheOriginal() {
         CharacterProgress before = progress(5, 5);
         rules.levelUp(before);

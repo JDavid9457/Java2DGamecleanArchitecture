@@ -8,6 +8,7 @@ import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
@@ -96,6 +97,7 @@ class GunsTest {
         assertEquals(0, bulletsFlying());
         assertFalse(player.attacking);
         assertTrue(events.messages.contains(GameText.NO_BULLETS));
+        assertTrue(events.sounds.contains(SoundId.DRY_FIRE));
     }
 
     @Test

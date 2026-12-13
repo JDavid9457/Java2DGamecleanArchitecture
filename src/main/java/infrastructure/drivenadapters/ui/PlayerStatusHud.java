@@ -68,18 +68,20 @@ public class PlayerStatusHud {
         hasteIcon = sprites.image(HASTE);
     }
 
-    public void draw(Graphics2D g2) {
+    /** @return the y just under the last row drawn, so messages can go below it */
+    public int draw(Graphics2D g2) {
         drawLife(g2);
         drawMana(g2);
         int y = drawSupplies(g2);
-        drawHaste(g2, y);
+        if (game.player().haste().isActive()) {
+            drawHaste(g2, y);
+            y += (int) (game.dimensions.tileSize() * SUPPLY_ROW_HEIGHT);
+        }
+        return y;
     }
 
     // The lightning of the speed tonic and a bar of the time it has left
     private void drawHaste(Graphics2D g2, int y) {
-        if (!game.player().haste().isActive()) {
-            return;
-        }
         int tile = game.dimensions.tileSize();
         int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
         g2.drawImage(hasteIcon, x, y, null);

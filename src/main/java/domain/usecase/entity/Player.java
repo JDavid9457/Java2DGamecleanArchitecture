@@ -260,11 +260,12 @@ public class Player extends Entity {
     /**
      * One bullet out of the pouch, flying the way the player faces; the
      * player shows the gun's recoil meanwhile. Without bullets nothing comes
-     * out (and a key press says so).
+     * out: a key press only makes the click of an empty gun and says so.
      */
     private void shoot(Gun gun, boolean pressedNow) {
         if (pouch.count(Ammo.BULLET) == 0) {
             if (pressedNow) {
+                events().playSound(SoundId.DRY_FIRE);
                 events().showMessage(GameText.NO_BULLETS);
             }
             return;

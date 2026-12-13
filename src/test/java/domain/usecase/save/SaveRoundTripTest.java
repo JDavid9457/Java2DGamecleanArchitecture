@@ -112,6 +112,18 @@ class SaveRoundTripTest {
         assertNotNull(game.world.monsters[0][0]);
     }
 
+    // Saves from before the six-heart limit could have more hearts
+    @Test
+    void aSaveWithEightHeartsLoadsWithSix() {
+        repository.save(1, new SaveGame(1, Map.of("player",
+                new SaveSection().putInt("maxLife", 16).putInt("life", 16))));
+
+        saves.load(1);
+
+        assertEquals(12, game.player().life().max());
+        assertEquals(12, game.player().life().current());
+    }
+
     // A save made before the world was saved: the map is as in a new game
     @Test
     void anOlderSaveWithoutTheWorldLoadsANewWorld() {
