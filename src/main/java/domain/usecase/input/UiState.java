@@ -40,6 +40,8 @@ public class UiState {
     // The list of saved games: what each slot has, and whether a slot is being chosen to save in (or to load)
     public List<SlotSummary> slots = List.of();
     public boolean choosingSlotToSave;
+    // The slot chosen to save in, while the player confirms it
+    public int slotToSave;
 
     // Frames until the dialogue box closes by itself; 0: it waits for Enter
     private int dialogueFramesLeft;

@@ -190,7 +190,6 @@ public final class FakePorts {
         final List<String> dialogues = new ArrayList<>();
         final List<String> notices = new ArrayList<>();
         boolean gameOver;
-        boolean saveMenuOpened;
 
         @Override
         public void showMessage(String text) {
@@ -222,9 +221,5 @@ public final class FakePorts {
             // Not checked by these tests
         }
 
-        @Override
-        public void openSaveMenu() {
-            saveMenuOpened = true;
-        }
     }
 }

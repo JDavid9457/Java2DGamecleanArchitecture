@@ -49,7 +49,4 @@ public interface GameEvents {
 
     /** Opens the trade screen with the merchant the player is talking to. */
     void openTrade();
-
-    /** Asks the player whether to save the game (they are at a save point). */
-    void openSaveMenu();
 }

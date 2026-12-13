@@ -153,7 +153,10 @@ public final class GameText {
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
     public static final String SAVE_POINT = "Old Computer";
-    public static final String SAVE_QUESTION = "An old computer with a floppy disk.\nSave your progress?";
+    /** %d: the slot number. */
+    public static final String SAVE_QUESTION = "Save your progress\nin Game %d?";
+    /** %d: the slot number. */
+    public static final String OVERWRITE_QUESTION = "Overwrite Game %d?\nThe game saved there\nwill be replaced.";
     public static final String GAME_SAVED = "Checkpoint saved.";
     public static final String LOAD_TITLE = "Load Game";
     public static final String SAVE_TITLE = "Save Game";
