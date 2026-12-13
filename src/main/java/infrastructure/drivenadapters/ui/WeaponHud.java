@@ -17,8 +17,6 @@ import infrastructure.drivenadapters.render.SpriteRepository;
  */
 public class WeaponHud {
 
-    // Size of the box, in tiles
-    private static final float BOX_TILES = 1.5f;
     // Space between the box and the clock
     private static final int GAP = 10;
     private static final Color BACKGROUND = new Color(0, 0, 0, 150);
@@ -55,10 +53,9 @@ public class WeaponHud {
 
     /**
      * @param clock the part of the screen the clock takes, not null
-     * @return where the box is: left of the clock, its top lined up with the clock's
+     * @return where the box is: a square as tall as the clock row, just left of it
      */
     public Rectangle box(Rectangle clock) {
-        int size = Math.round(game.dimensions.tileSize() * BOX_TILES);
-        return new Rectangle(clock.x - GAP - size, clock.y, size, size);
+        return new Rectangle(clock.x - GAP - clock.height, clock.y, clock.height, clock.height);
     }
 }

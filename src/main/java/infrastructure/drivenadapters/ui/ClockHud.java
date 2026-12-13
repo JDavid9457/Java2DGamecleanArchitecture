@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.font.TextLayout;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.util.Objects;
@@ -15,8 +16,9 @@ import domain.usecase.GameContext;
 
 /**
  * The digital clock in the top right corner, white with a black outline,
- * with a sun by day and a moon at night under the numbers. The weapon box
- * goes to its left (see {@link WeaponHud}).
+ * with a sun by day and a moon at night centered under the numbers. The row
+ * is as tall as the weapon box at its left (see {@link WeaponHud}): the
+ * numbers line up with the top of the box and the sun or moon with its bottom.
  */
 public class ClockHud {
 
@@ -25,8 +27,8 @@ public class ClockHud {
     // Distance from the right and top edges, in tiles
     private static final float MARGIN_TILES = 0.4f;
     private static final float ICON_TILES = 0.6f;
-    // Space between the numbers and the sun or moon under them
-    private static final int ICON_GAP = 4;
+    // Height of the clock row, in tiles: the weapon box beside it is a square this tall
+    private static final float ROW_TILES = 1.5f;
     private static final Color SUN = new Color(255, 205, 60);
     private static final Color DUSK_SUN = new Color(255, 140, 50);
     private static final Color MOON = new Color(225, 230, 255);
@@ -44,7 +46,7 @@ public class ClockHud {
     /**
      * Draws the clock against the right edge of the screen.
      *
-     * @return the part of the screen the clock takes (numbers and sun or moon), so others can go beside it
+     * @return the row the clock takes (numbers on top, sun or moon at the bottom), so others can go beside it
      */
     public Rectangle draw(Graphics2D g2) {
         TimeOfDay time = game.clock().time();
@@ -52,14 +54,16 @@ public class ClockHud {
         int tile = game.dimensions.tileSize();
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
         int textWidth = g2.getFontMetrics().stringWidth(text);
-        int ascent = g2.getFontMetrics().getAscent();
+        // The top of the digits themselves (not of the font's line) touches the top of the row
+        int digitsTop = (int) Math.floor(new TextLayout(text, g2.getFont(), g2.getFontRenderContext()).getBounds().getY());
         int margin = Math.round(tile * MARGIN_TILES);
         int x = game.dimensions.screenWidth() - margin - textWidth;
-        outlinedText(g2, text, x, margin + ascent);
+        outlinedText(g2, text, x, margin - digitsTop);
 
+        int row = Math.round(tile * ROW_TILES);
         int icon = Math.round(tile * ICON_TILES);
-        drawIcon(g2, time.period(), new Rectangle(x, margin + ascent + ICON_GAP, icon, icon));
-        return new Rectangle(x, margin, textWidth, ascent + ICON_GAP + icon);
+        drawIcon(g2, time.period(), new Rectangle(x + (textWidth - icon) / 2, margin + row - icon, icon, icon));
+        return new Rectangle(x, margin, textWidth, row);
     }
 
     private static void outlinedText(Graphics2D g2, String text, int x, int y) {

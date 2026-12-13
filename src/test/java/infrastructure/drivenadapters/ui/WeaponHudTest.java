@@ -35,13 +35,14 @@ class WeaponHudTest {
         return screen.getRGB(box.x + 6, box.y + 6, box.width - 12, box.height - 12, null, 0, box.width - 12);
     }
 
-    // Like the reference: the weapon on the left, the clock beside it, both lined up at the top
+    // Like the reference: the weapon on the left, the clock beside it, lined up at the top and at the bottom
     @Test
-    void theBoxGoesLeftOfTheClockLinedUpAtTheTop() {
+    void theBoxGoesLeftOfTheClockLinedUpWithIt() {
         Rectangle box = hud.box(clock);
 
         assertTrue(box.x + box.width < clock.x);
         assertEquals(clock.y, box.y);
+        assertEquals(clock.y + clock.height, box.y + box.height);
         assertTrue(box.x > game.dimensions.screenWidth() / 2);
     }
 
