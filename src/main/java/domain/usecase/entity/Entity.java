@@ -91,6 +91,8 @@ public class Entity {
     protected int dyingCounter = 0;
     int healthBarCounter = 0;
     int knockBackCounter = 0;
+    // Frames left without moving or attacking, after a parry
+    private int stunnedFrames = 0;
 
     // CHARACTER ATTRIBUTES
     protected String name;
@@ -198,6 +200,8 @@ public class Entity {
     public void update() {
         if (knockBack) {
             updateKnockBack();
+        } else if (stunnedFrames > 0) {
+            stunnedFrames--;
         } else {
             setAction();
             checkCollision();
@@ -231,6 +235,25 @@ public class Entity {
         knockBackCounter = 0;
         knockBack = false;
         speed = defaultSpeed;
+    }
+
+    /**
+     * Leaves it dazed: it does not move, attack or throw anything for a while
+     * (after being pushed back, if it was).
+     *
+     * @param frames how long, &gt;= 0
+     * @throws IllegalArgumentException if frames is negative
+     */
+    public void stun(int frames) {
+        if (frames < 0) {
+            throw new IllegalArgumentException("Stun frames must not be negative: " + frames);
+        }
+        stunnedFrames = frames;
+    }
+
+    /** @return true while dazed by a parry */
+    public boolean isStunned() {
+        return stunnedFrames > 0;
     }
 
     /** Called every frame while {@link #dying}: after the blinking ends the entity is removed. */

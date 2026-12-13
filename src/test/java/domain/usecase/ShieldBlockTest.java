@@ -10,6 +10,7 @@ import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.ShieldGuard;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.input.UiState;
 import org.junit.jupiter.api.Test;
@@ -121,6 +122,67 @@ class ShieldBlockTest {
 
         assertFalse(slime.projectile.alive);
         assertTrue(player.life().current() < life);
+    }
+
+    // Pressed right before the hit: the slime is pushed back and left dazed
+    @Test
+    void raisingTheShieldJustInTimeIsAParryThatDazesTheMonster() {
+        Entity slime = slimeAt(Direction.LEFT);
+        raiseShieldFacing(Direction.LEFT);
+
+        player.combat().takeHit(slime);
+
+        assertTrue(slime.isStunned());
+        assertTrue(slime.knockBack);
+    }
+
+    @Test
+    void holdingTheShieldUpForLongBlocksWithoutDazing() {
+        Entity slime = slimeAt(Direction.LEFT);
+        raiseShieldFacing(Direction.LEFT);
+        for (int frame = 0; frame < ShieldGuard.PARRY_FRAMES; frame++) {
+            player.update();
+        }
+
+        assertTrue(player.combat().takeHit(slime));
+
+        assertFalse(slime.isStunned());
+        assertTrue(slime.knockBack);
+    }
+
+    @Test
+    void aDazedMonsterStandsStillAndDoesNotHurt() {
+        Entity slime = slimeAt(Direction.LEFT);
+        raiseShieldFacing(Direction.LEFT);
+        player.combat().takeHit(slime);
+        for (int frame = 0; frame < 20; frame++) {
+            slime.update(); // the push back ends
+        }
+        int x = slime.worldX;
+        int y = slime.worldY;
+        input.held.remove(GameAction.GUARD);
+        player.update();
+        int life = player.life().current();
+
+        slime.update();
+
+        assertEquals(x, slime.worldX);
+        assertEquals(y, slime.worldY);
+        assertFalse(player.combat().takeHit(slime));
+        assertEquals(life, player.life().current());
+    }
+
+    @Test
+    void theDazeWearsOff() {
+        Entity slime = slimeAt(Direction.LEFT);
+        raiseShieldFacing(Direction.LEFT);
+        player.combat().takeHit(slime);
+
+        for (int frame = 0; frame < 200; frame++) {
+            slime.update();
+        }
+
+        assertFalse(slime.isStunned());
     }
 
     @Test

@@ -20,6 +20,9 @@ public class PlayerCombat {
 
     // How hard a monster that hits the shield is pushed back
     private static final int BLOCK_KNOCK_BACK = 5;
+    // A parried monster is pushed harder and stays dazed for two seconds
+    private static final int PARRY_KNOCK_BACK = 10;
+    private static final int PARRY_STUN_FRAMES = 120;
 
     private final GameContext game;
     private final Player player;
@@ -45,8 +48,9 @@ public class PlayerCombat {
     /**
      * A monster touches the player, or a monster's projectile reaches them.
      * With the shield up and facing it, the hit is blocked: no damage, and a
-     * monster is pushed back. Otherwise the player is hurt, unless they have
-     * just been hurt or the monster is dying.
+     * monster is pushed back; with the shield raised just in time it is a
+     * parry, and the monster is also left dazed. Otherwise the player is hurt,
+     * unless they have just been hurt or the monster is dying or dazed.
      *
      * @param attacker the monster or the projectile, not null
      * @return true if the shield stopped it
@@ -54,7 +58,7 @@ public class PlayerCombat {
      */
     public boolean takeHit(Entity attacker) {
         Objects.requireNonNull(attacker, "attacker");
-        if (player.invincible || attacker.dying) {
+        if (player.invincible || attacker.dying || attacker.isStunned()) {
             return false;
         }
         if (player.guard().blocks(player.direction, comesFrom(attacker))) {
@@ -80,9 +84,14 @@ public class PlayerCombat {
         if (attacker.knockBack) {
             return;
         }
-        player.events().playSound(SoundId.BLOCK);
+        boolean parry = player.guard().isParryTime();
+        player.events().playSound(parry ? SoundId.PARRY : SoundId.BLOCK);
+        if (parry) {
+            player.events().showMessage(GameText.PARRY);
+        }
         if (attacker.type == EntityType.MONSTER) {
-            knockBack(attacker, BLOCK_KNOCK_BACK);
+            knockBack(attacker, parry ? PARRY_KNOCK_BACK : BLOCK_KNOCK_BACK);
+            attacker.stun(parry ? PARRY_STUN_FRAMES : 0);
         }
     }
 

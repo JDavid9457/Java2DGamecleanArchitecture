@@ -103,6 +103,7 @@ public final class GameText {
     public static final String DAMAGE_DEALT = "%d damage!";
     /** %s monster name. */
     public static final String KILLED = "Killed the %s!";
+    public static final String PARRY = "Parry!";
     /** %d experience points. */
     public static final String EXP_GAINED = "Exp + %d";
     /** %d new level. */
