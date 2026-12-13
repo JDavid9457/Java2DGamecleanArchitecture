@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Objects;
 
@@ -51,7 +52,7 @@ public class MoneyHud {
         int width = g2.getFontMetrics().stringWidth(text);
         int right = above.x + above.width;
         int baseline = above.y + above.height + GAP + g2.getFontMetrics().getAscent();
-        outlined(g2, text, right - width, baseline, MONEY);
+        outlined(g2, text, new Point(right - width, baseline), MONEY);
         Rectangle drawn = new Rectangle(right - width, baseline - g2.getFontMetrics().getAscent(), width,
                 g2.getFontMetrics().getHeight());
         drawChange(g2, right, drawn.y + drawn.height);
@@ -77,18 +78,18 @@ public class MoneyHud {
         int x = right - g2.getFontMetrics().stringWidth(text);
         Composite before = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) changeFramesLeft / CHANGE_FRAMES));
-        outlined(g2, text, x, top + g2.getFontMetrics().getAscent(), change > 0 ? EARNED : SPENT);
+        outlined(g2, text, new Point(x, top + g2.getFontMetrics().getAscent()), change > 0 ? EARNED : SPENT);
         g2.setComposite(before);
     }
 
-    private static void outlined(Graphics2D g2, String text, int x, int y, Color fill) {
+    private static void outlined(Graphics2D g2, String text, Point at, Color fill) {
         g2.setColor(Color.black);
         for (int dx = -OUTLINE; dx <= OUTLINE; dx += OUTLINE) {
             for (int dy = -OUTLINE; dy <= OUTLINE; dy += OUTLINE) {
-                g2.drawString(text, x + dx, y + dy);
+                g2.drawString(text, at.x + dx, at.y + dy);
             }
         }
         g2.setColor(fill);
-        g2.drawString(text, x, y);
+        g2.drawString(text, at.x, at.y);
     }
 }
