@@ -95,6 +95,7 @@ public class Entity {
     int knockBackCounter = 0;
     // Knocked out (parry, stone) or dizzy (bottle) for a while
     private final Daze daze = new Daze();
+    private final Speech speech = new Speech();
 
     // CHARACTER ATTRIBUTES
     protected String name;
@@ -186,6 +187,11 @@ public class Entity {
     public void damageReaction() {
     }
 
+    /** @return what it says out loud, shown in a bubble over its head; never null */
+    public Speech speech() {
+        return speech;
+    }
+
     /**
      * @return true if it stays out in the open at night; the others are gone
      *         from the world map while it is dark. Only zombies do
@@ -223,6 +229,7 @@ public class Entity {
     // ------------------------------------------------------------------
 
     public void update() {
+        speech.tick();
         if (knockBack) {
             updateKnockBack();
         } else if (daze.isDazed()) {

@@ -1,5 +1,7 @@
 package domain.usecase.monster;
 
+import java.util.List;
+
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
@@ -111,5 +113,10 @@ public class Soldier extends Monster {
     @Override
     public void dropLoot() {
         dropFrom(LOOT);
+    }
+
+    @Override
+    protected List<String> battleCries() {
+        return GameText.SOLDIER_LINES;
     }
 }

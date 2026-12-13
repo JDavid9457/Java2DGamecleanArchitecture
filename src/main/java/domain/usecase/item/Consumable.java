@@ -2,6 +2,7 @@ package domain.usecase.item;
 
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.text.GameText;
 
 /** Used once from the inventory, then it is gone (potions...). */
 public abstract class Consumable extends Item {
@@ -33,6 +34,9 @@ public abstract class Consumable extends Item {
             return;
         }
         consume(player);
+        if (amount() == 1) {
+            player.speech().say(GameText.pick(GameText.LAST_ONE_LINES, RANDOM));
+        }
         ItemBag.takeOne(player.inventory(), this);
     }
 

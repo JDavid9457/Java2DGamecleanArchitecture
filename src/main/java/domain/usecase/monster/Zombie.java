@@ -1,5 +1,7 @@
 package domain.usecase.monster;
 
+import java.util.List;
+
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
@@ -158,5 +160,10 @@ public class Zombie extends Monster {
         } else if (roll < MEDKIT_BELOW) {
             dropItem(new Medkit(game));
         }
+    }
+
+    @Override
+    protected List<String> battleCries() {
+        return GameText.ZOMBIE_LINES;
     }
 }

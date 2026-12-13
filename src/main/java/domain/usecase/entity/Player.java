@@ -167,6 +167,7 @@ public class Player extends Entity {
 
     @Override
     public void update() {
+        speech().tick();
         updateSwimming();
         if (attacking) {
             updateAttack();
@@ -312,7 +313,7 @@ public class Player extends Entity {
         if (pouch.count(Ammo.BULLET) == 0) {
             if (pressedNow) {
                 events().playSound(SoundId.DRY_FIRE);
-                events().showMessage(GameText.NO_BULLETS);
+                speech().say(GameText.pick(GameText.NO_BULLETS_LINES, RANDOM));
             }
             return;
         }
