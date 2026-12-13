@@ -42,7 +42,7 @@ class TileManagerTest {
 
     @BeforeEach
     void newGame() {
-        game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12), new GridSize(COLUMNS, ROWS)));
+        game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
         playerCol = game.player().worldX / TILE;
         playerRow = game.player().worldY / TILE;
     }

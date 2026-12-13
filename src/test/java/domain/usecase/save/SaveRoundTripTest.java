@@ -31,7 +31,7 @@ class SaveRoundTripTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)));
+    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final ItemCatalog catalog = new ItemCatalog(game);
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },

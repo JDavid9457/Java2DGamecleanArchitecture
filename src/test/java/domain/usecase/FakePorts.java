@@ -97,10 +97,12 @@ public final class FakePorts {
     /** All-zero tiles; what is on each map comes from the real content files of the game. */
     public static final class Maps implements MapLoader {
         private static final ResourceMapLoader REAL = new ResourceMapLoader();
+        // Big enough for everything the content files place
+        private static final int SIZE = 120;
 
         @Override
-        public int[][] load(GameMap map, int columns, int rows) {
-            return new int[columns][rows];
+        public int[][] load(GameMap map) {
+            return new int[SIZE][SIZE];
         }
 
         @Override

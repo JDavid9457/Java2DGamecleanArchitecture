@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class AssetSetterTest {
 
     private static final int TILE = 48;
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)));
+    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
 
     @Test
     void everythingIsPlacedInTheTileItsContentFileSays() {

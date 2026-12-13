@@ -14,7 +14,7 @@ class MapParserTest {
 
     @Test
     void readsTileNumbersAsColumnThenRow() throws IOException {
-        int[][] tiles = MapParser.parse(new StringReader("1 2 3\n4 5 6\n"), 3, 2);
+        int[][] tiles = MapParser.parse(new StringReader("1 2 3\n4 5 6\n"));
 
         assertArrayEquals(new int[] { 1, 4 }, tiles[0]);
         assertArrayEquals(new int[] { 2, 5 }, tiles[1]);
@@ -22,31 +22,32 @@ class MapParserTest {
     }
 
     @Test
-    void ignoresExtraSpacesColumnsAndRows() throws IOException {
-        int[][] tiles = MapParser.parse(new StringReader("  7   8 99 \n9 10 99\n99 99 99\n"), 2, 2);
+    void theMapIsAsBigAsTheTextIgnoringExtraSpacesAndEmptyLines() throws IOException {
+        int[][] tiles = MapParser.parse(new StringReader("  7   8 \n\n9 10\n"));
 
+        assertEquals(2, tiles.length);
+        assertEquals(2, tiles[0].length);
         assertEquals(7, tiles[0][0]);
         assertEquals(10, tiles[1][1]);
     }
 
     @Test
-    void tooFewRowsIsAnError() {
-        assertThrows(TechnicalException.class, () -> MapParser.parse(new StringReader("1 2\n"), 2, 2));
+    void rowsOfDifferentWidthsAreAnError() {
+        assertThrows(TechnicalException.class, () -> MapParser.parse(new StringReader("1 2\n3\n")));
     }
 
     @Test
-    void tooFewColumnsIsAnError() {
-        assertThrows(TechnicalException.class, () -> MapParser.parse(new StringReader("1\n2\n"), 2, 2));
+    void anEmptyMapIsAnError() {
+        assertThrows(TechnicalException.class, () -> MapParser.parse(new StringReader("\n\n")));
     }
 
     @Test
     void nonNumberIsAnError() {
-        assertThrows(TechnicalException.class, () -> MapParser.parse(new StringReader("1 x\n"), 2, 1));
+        assertThrows(TechnicalException.class, () -> MapParser.parse(new StringReader("1 x\n")));
     }
 
     @Test
-    void contractRejectsInvalidArguments() {
-        assertThrows(NullPointerException.class, () -> MapParser.parse(null, 1, 1));
-        assertThrows(IllegalArgumentException.class, () -> MapParser.parse(new StringReader("1"), 0, 1));
+    void contractRejectsNull() {
+        assertThrows(NullPointerException.class, () -> MapParser.parse(null));
     }
 }

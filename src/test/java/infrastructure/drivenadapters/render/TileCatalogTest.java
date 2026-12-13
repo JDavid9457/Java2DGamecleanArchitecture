@@ -51,7 +51,7 @@ class TileCatalogTest {
     @ParameterizedTest
     @EnumSource(GameMap.class)
     void everyNumberUsedInTheMapsIsATile(GameMap map) {
-        int[][] layout = new ResourceMapLoader().load(map, 50, 50);
+        int[][] layout = new ResourceMapLoader().load(map);
 
         Arrays.stream(layout).flatMapToInt(Arrays::stream).distinct()
                 .forEach(number -> assertTrue(BY_NUMBER.containsKey(number), map + " uses tile " + number));

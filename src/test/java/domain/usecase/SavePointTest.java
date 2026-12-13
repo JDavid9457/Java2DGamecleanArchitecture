@@ -35,7 +35,7 @@ class SavePointTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final FakePorts.Thumbnails thumbnails = new FakePorts.Thumbnails();
     private final GameContext game = GameContext.create(
-            new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, thumbnails), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), events);

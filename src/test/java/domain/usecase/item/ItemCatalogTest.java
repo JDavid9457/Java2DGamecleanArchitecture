@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class ItemCatalogTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)));
+    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final ItemCatalog catalog = new ItemCatalog(game);
 
     // A save file says "RED_POTION": loading it must give back a red potion
