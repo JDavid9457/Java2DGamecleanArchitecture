@@ -33,8 +33,8 @@ public class Zombie extends Monster {
     private static final int HEART_BELOW = 70;
 
     // Blood of a bite: big dark drops and small bright ones
-    private static final ParticleStyle BIG_BLOOD = new ParticleStyle(0x8A0B0B, 8, 2, 28);
-    private static final ParticleStyle SMALL_BLOOD = new ParticleStyle(0xD21E1E, 5, 3, 22);
+    private static final ParticleStyle BIG_BLOOD = new ParticleStyle(0x8A0B0B, 11, 2, 30);
+    private static final ParticleStyle SMALL_BLOOD = new ParticleStyle(0xD21E1E, 7, 3, 24);
 
     private boolean gotUp;
 
