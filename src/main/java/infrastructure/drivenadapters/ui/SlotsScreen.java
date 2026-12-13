@@ -124,6 +124,7 @@ public class SlotsScreen implements Screen {
                 g2.drawString(GameText.SLOT_DAMAGED, at.x, y);
             }
             case SAVED -> {
+                g2.setColor(look.detail());
                 g2.drawString(date(slot.savedAt()), at.x, y);
                 g2.drawString(GameText.SLOT_DETAILS.formatted(PlayTime.format(slot.playSeconds()), slot.level(),
                         GameText.mapName(slot.map())), at.x, y + LINE_HEIGHT);

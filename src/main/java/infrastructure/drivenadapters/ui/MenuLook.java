@@ -34,6 +34,11 @@ enum MenuLook {
         return this == TERMINAL ? PHOSPHOR : Color.white;
     }
 
+    /** @return the color of the details of a saved game (date, time, level, map): amber on the terminal */
+    Color detail() {
+        return this == TERMINAL ? AMBER : Color.white;
+    }
+
     /** @return the color of what cannot be chosen */
     Color faded() {
         return this == TERMINAL ? PHOSPHOR_DIM : Color.gray;
