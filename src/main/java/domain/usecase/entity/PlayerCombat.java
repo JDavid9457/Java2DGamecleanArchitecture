@@ -66,7 +66,7 @@ public class PlayerCombat {
      */
     public boolean takeHit(Entity attacker) {
         Objects.requireNonNull(attacker, "attacker");
-        if (player.invincible || attacker.dying || attacker.isStunned()) {
+        if (player.invincible || attacker.dying || attacker.isDazed()) {
             return false;
         }
         if (player.guard().blocks(player.direction, comesFrom(attacker))) {

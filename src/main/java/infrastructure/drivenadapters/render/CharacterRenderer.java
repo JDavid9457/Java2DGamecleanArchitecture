@@ -9,7 +9,8 @@ import domain.usecase.entity.EntityType;
 
 /**
  * Default renderer: NPCs, monsters, items and projectiles. Draws the walking
- * frame, the monster health bar, and the hit / dying effects.
+ * frame, the monster health bar, the hit / dying effects, and stars or a
+ * spiral over the head of a knocked out or dizzy entity.
  */
 public class CharacterRenderer implements EntityRenderer {
 
@@ -51,6 +52,9 @@ public class CharacterRenderer implements EntityRenderer {
         Sprites.setOpacity(g2, opacity(entity));
         g2.drawImage(sprites.image(Sprites.walkFrame(entity)), x, y, null);
         Sprites.setOpacity(g2, VISIBLE);
+        if (entity.isDazed() && !entity.dying) {
+            DazeEffect.draw(g2, entity.dazeKind(), x, y, game.dimensions.tileSize());
+        }
     }
 
     private void drawHealthBar(Graphics2D g2, Entity monster, int x, int y) {

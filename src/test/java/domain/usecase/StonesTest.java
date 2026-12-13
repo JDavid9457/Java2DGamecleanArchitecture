@@ -20,7 +20,7 @@ import domain.usecase.item.ItemCatalog;
 import domain.usecase.world.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
-/** Broken rocks give small stones; G throws one at a time. */
+/** Broken rocks give small stones; G throws one at a time, and it knocks out instead of hurting. */
 class StonesTest {
 
     private static final int TILE = 48;
@@ -81,7 +81,7 @@ class StonesTest {
     }
 
     @Test
-    void aThrownStoneHurtsAMonster() {
+    void aThrownStoneKnocksAMonsterOutWithoutHurtingIt() {
         GreenSlime slime = new GreenSlime(game);
         slime.worldX = player.worldX + 2 * TILE;
         slime.worldY = player.worldY;
@@ -99,7 +99,8 @@ class StonesTest {
         }
 
         assertFalse(thrown.alive);
-        assertTrue(slime.life().current() < life);
+        assertTrue(slime.isStunned());
+        assertEquals(life, slime.life().current());
     }
 
     @Test
