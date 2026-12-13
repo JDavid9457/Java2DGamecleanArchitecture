@@ -3,7 +3,10 @@ package domain.usecase.monster;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
 import domain.usecase.item.AmmoBox;
+import domain.usecase.item.BluePotion;
+import domain.usecase.item.ManaCrystal;
 import domain.usecase.item.MoneyCard;
+import domain.usecase.item.RedPotion;
 import domain.usecase.projectile.Laser;
 import domain.usecase.text.GameText;
 
@@ -25,10 +28,14 @@ public class Robot extends Monster {
     private static final HunterSenses SENSES = new HunterSenses(6, 10, 7, 0);
     // While on watch it fires now and then wherever it faces
     private static final int LASER_ONE_IN = 240;
-    // Every robot carries a money card of $50 to $200; some also carry ammo
-    private static final int MOST_CARD_UNITS = 4;
-    private static final int ROLL_SIDES = 100;
-    private static final int AMMO_BELOW = 35;
+    // What a robot may carry: money cards ($50 to $200), potions...; one in five a card of $200 to $1000
+    private static final LootTable LOOT = new LootTable()
+            .add(4, LootTable.money(MoneyCard::new, 4, 1, RANDOM))
+            .add(2, RedPotion::new)
+            .add(2, BluePotion::new)
+            .add(2, AmmoBox::new)
+            .add(1, ManaCrystal::new)
+            .jackpot(5, LootTable.money(MoneyCard::new, 5, 4, RANDOM));
 
     public Robot(GameContext game) {
         super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN)));
@@ -52,10 +59,6 @@ public class Robot extends Monster {
 
     @Override
     public void dropLoot() {
-        // The card last, so it is drawn on top of the ammo
-        if (RANDOM.nextInt(ROLL_SIDES) < AMMO_BELOW) {
-            dropItem(new AmmoBox(game));
-        }
-        dropMoney(new MoneyCard(game), 1 + RANDOM.nextInt(MOST_CARD_UNITS));
+        dropFrom(LOOT);
     }
 }

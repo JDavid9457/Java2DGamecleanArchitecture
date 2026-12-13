@@ -4,8 +4,14 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.item.AmmoBox;
+import domain.usecase.item.Axe;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
+import domain.usecase.item.CashBundle;
+import domain.usecase.item.Flashlight;
+import domain.usecase.item.Medkit;
+import domain.usecase.item.RedPotion;
 import domain.usecase.text.GameText;
 
 /**
@@ -32,8 +38,16 @@ public class Bandit extends Monster {
     // It steals in $5 coins and $20 bills, which it drops when beaten
     private static final int COIN = 5;
     private static final int BILL = 20;
-    // Its own money, besides what it stole: one or two $20 bills
-    private static final int MOST_OWN_BILLS = 2;
+    // What it carries besides what it stole; one in six also carries $200 to $1000 in $100 wads
+    private static final LootTable LOOT = new LootTable()
+            .add(3, BronzeCoin::new)
+            .add(3, LootTable.money(Banknote::new, 2, 1, RANDOM))
+            .add(2, RedPotion::new)
+            .add(2, AmmoBox::new)
+            .add(2, Medkit::new)
+            .add(1, Flashlight::new)
+            .add(1, Axe::new)
+            .jackpot(6, LootTable.money(CashBundle::new, 5, 2, RANDOM));
 
     private int stolen;
 
@@ -77,7 +91,7 @@ public class Bandit extends Monster {
         events().showMessage(GameText.MONEY_STOLEN.formatted(take));
     }
 
-    // Gives back what it stole, in bills and coins; with nothing stolen, sometimes a coin
+    // Gives back what it stole, in bills and coins, and leaves what it carried
     @Override
     public void dropLoot() {
         int left = stolen;
@@ -87,6 +101,6 @@ public class Bandit extends Monster {
         for (; left >= COIN; left -= COIN) {
             dropItem(new BronzeCoin(game));
         }
-        dropMoney(new Banknote(game), 1 + RANDOM.nextInt(MOST_OWN_BILLS));
+        dropFrom(LOOT);
     }
 }

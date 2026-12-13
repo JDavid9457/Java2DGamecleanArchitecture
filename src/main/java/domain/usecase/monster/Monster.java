@@ -5,6 +5,7 @@ import java.util.Objects;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.item.Cash;
+import domain.usecase.item.Item;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
@@ -174,6 +175,17 @@ public abstract class Monster extends Entity {
     protected void dropMoney(Cash cash, int units) {
         cash.setAmount(units);
         dropItem(cash);
+    }
+
+    /**
+     * Leaves one or two things from its table where it stands, and the jackpot if it comes up.
+     *
+     * @param table what it may carry, not null
+     */
+    protected void dropFrom(LootTable table) {
+        for (Item item : table.roll(game, RANDOM)) {
+            dropItem(item);
+        }
     }
 
     /** @return true if it carries something it stole from the player (a thief then runs away) */

@@ -157,37 +157,52 @@ class NewEnemiesTest {
         Bandit bandit = new Bandit(game);
         standNextToPlayer(bandit, 1);
         player.combat().takeHit(bandit);
-
         clearTheFloor();
+
         bandit.dropLoot();
 
-        // What it stole ($45) and its own one or two $20 bills
-        int money = droppedMoney();
-        assertTrue(money == 65 || money == 85, "dropped $" + money);
-        assertEquals(1, dropped(ItemId.BRONZE_COIN));
+        // Two $20 bills and a $5 coin for what it stole, then what it carried
+        assertTrue(droppedMoney() >= 45, "dropped $" + droppedMoney());
+        assertTrue(dropped(ItemId.BANKNOTE) >= 2);
+        assertTrue(dropped(ItemId.BRONZE_COIN) >= 1);
+    }
+
+    // One or two things at random, and the jackpot now and then
+    private java.util.Set<ItemId> lootOf(java.util.function.Supplier<Monster> enemy, java.util.Set<Integer> money) {
+        java.util.Set<ItemId> seen = java.util.EnumSet.noneOf(ItemId.class);
+        for (int i = 0; i < 400; i++) {
+            clearTheFloor();
+            enemy.get().dropLoot();
+            long things = Arrays.stream(game.world.objectsHere()).filter(Objects::nonNull).count();
+            assertTrue(things >= 1 && things <= 3, things + " things");
+            Arrays.stream(game.world.objectsHere()).filter(Objects::nonNull).forEach(item -> seen.add(item.id()));
+            money.add(droppedMoney());
+        }
+        return seen;
     }
 
     @Test
-    void everySoldierCarriesItsPayInHundreds() {
-        java.util.Set<Integer> pays = new java.util.TreeSet<>();
-        for (int i = 0; i < 200; i++) {
-            clearTheFloor();
-            new Soldier(game).dropLoot();
-            pays.add(droppedMoney());
-        }
+    void aSoldierCarriesThingsAtRandomAndSometimesItsBigPay() {
+        java.util.Set<Integer> money = new java.util.HashSet<>();
 
-        assertEquals(java.util.Set.of(200, 400, 600, 800, 1000), pays);
+        java.util.Set<ItemId> seen = lootOf(() -> new Soldier(game), money);
+
+        assertTrue(seen.containsAll(java.util.Set.of(ItemId.AMMO_BOX, ItemId.MEDKIT, ItemId.RED_POTION,
+                ItemId.BANKNOTE, ItemId.CASH_BUNDLE)), seen.toString());
+        assertTrue(money.contains(0), "sometimes no money at all");
+        assertTrue(money.stream().anyMatch(m -> m >= 200), "sometimes a big pay");
     }
 
     @Test
-    void everyRobotCarriesAMoneyCard() {
-        for (int i = 0; i < 50; i++) {
-            clearTheFloor();
-            new Robot(game).dropLoot();
+    void aRobotCarriesCardsAndPotions() {
+        java.util.Set<Integer> money = new java.util.HashSet<>();
 
-            assertEquals(1, dropped(ItemId.MONEY_CARD));
-            assertTrue(droppedMoney() >= 50 && droppedMoney() <= 200, "card of $" + droppedMoney());
-        }
+        java.util.Set<ItemId> seen = lootOf(() -> new Robot(game), money);
+
+        assertTrue(seen.containsAll(java.util.Set.of(ItemId.MONEY_CARD, ItemId.RED_POTION, ItemId.BLUE_POTION)),
+                seen.toString());
+        assertTrue(money.contains(0), "sometimes no card at all");
+        assertTrue(money.stream().anyMatch(m -> m >= 400), "sometimes a big card");
     }
 
     @Test
