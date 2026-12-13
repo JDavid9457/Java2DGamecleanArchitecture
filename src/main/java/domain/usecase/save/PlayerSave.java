@@ -26,8 +26,13 @@ public class PlayerSave implements Saveable {
 
     /** Also read by the list of saved games. */
     public static final String KEY = "player";
+    // Exact position in world pixels (since the first saves, that only kept the tile)
+    private static final String X = "x";
+    private static final String Y = "y";
     private static final String COL = "col";
     private static final String ROW = "row";
+    // Tiles the player is moved back at most if they load inside something solid
+    private static final int MAX_STEPS_BACK = 3;
     private static final String DIRECTION = "direction";
     /** Also read by the list of saved games. */
     public static final String LEVEL = "level";
@@ -65,9 +70,7 @@ public class PlayerSave implements Saveable {
     @Override
     public void writeTo(SaveSection out) {
         Player player = game.player();
-        int tile = game.dimensions.tileSize();
-        out.putInt(COL, player.worldX / tile).putInt(ROW, player.worldY / tile)
-                .putString(DIRECTION, player.direction.name());
+        out.putInt(X, player.worldX).putInt(Y, player.worldY).putString(DIRECTION, player.direction.name());
         out.putInt(LEVEL, player.level).putInt(EXP, player.exp).putInt(NEXT_LEVEL_EXP, player.nextLevelExp)
                 .putInt(STRENGTH, player.strength).putInt(DEXTERITY, player.dexterity);
         writeGauge(out, player.life(), LIFE, MAX_LIFE);
@@ -80,15 +83,34 @@ public class PlayerSave implements Saveable {
     public void readFrom(SaveSection in) {
         Player player = game.player();
         player.setDefaultValues();
-        int tile = game.dimensions.tileSize();
-        player.worldX = in.getInt(COL, player.worldX / tile) * tile;
-        player.worldY = in.getInt(ROW, player.worldY / tile) * tile;
-        player.direction = directionOf(in.getString(DIRECTION, Direction.DOWN.name()));
+        readPosition(in, player);
         player.setProgress(progressOf(in, player));
         readGauge(in, player.life(), LIFE, MAX_LIFE);
         readGauge(in, player.mana(), MANA, MAX_MANA);
         player.setCoins(in.getInt(COINS, player.wallet().coins()));
         readInventory(in, player);
+    }
+
+    // Older saves only have the tile: the player may then be inside what they were facing
+    private void readPosition(SaveSection in, Player player) {
+        int tile = game.dimensions.tileSize();
+        player.worldX = in.getInt(X, in.getInt(COL, player.worldX / tile) * tile);
+        player.worldY = in.getInt(Y, in.getInt(ROW, player.worldY / tile) * tile);
+        player.direction = directionOf(in.getString(DIRECTION, Direction.DOWN.name()));
+        for (int step = 0; step < MAX_STEPS_BACK && insideSolidObject(player); step++) {
+            player.worldX -= player.direction.dx() * tile;
+            player.worldY -= player.direction.dy() * tile;
+        }
+    }
+
+    // Objects of the map the player is on; the world is read before the player when loading
+    private boolean insideSolidObject(Player player) {
+        for (Item item : game.world.objects[game.world.currentMap]) {
+            if (item != null && item.collision && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void writeGauge(SaveSection out, Gauge gauge, String current, String max) {

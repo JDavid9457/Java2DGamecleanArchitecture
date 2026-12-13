@@ -47,7 +47,8 @@ public class SaveGameUseCase {
     /**
      * @param repository where the games are kept, not null
      * @param thumbnails takes the picture of each saved game, not null
-     * @param parts      the parts of the game that are saved, not null, with unique keys
+     * @param parts      the parts of the game that are saved, not null, with unique keys; they
+     *                   are loaded in this order, so a part can rely on the ones before it
      * @param clock      gives the time of each save, not null
      * @throws NullPointerException     if an argument or a part is null
      * @throws IllegalArgumentException if two parts have the same key, or a part uses "meta"

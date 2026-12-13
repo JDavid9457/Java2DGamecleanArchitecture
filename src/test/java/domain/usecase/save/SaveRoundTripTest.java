@@ -35,15 +35,16 @@ class SaveRoundTripTest {
     private final ItemCatalog catalog = new ItemCatalog(game);
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
-            List.of(new PlayerSave(game, catalog), new WorldSave(game, catalog)), Clock.systemDefaultZone());
+            List.of(new WorldSave(game, catalog), new PlayerSave(game, catalog)), Clock.systemDefaultZone());
     private Player player;
 
     @BeforeEach
     void playABit() {
         game.placeAllEntities();
         player = game.player();
-        player.worldX = 10 * TILE;
-        player.worldY = 12 * TILE;
+        // Not on the edge of a tile: the exact position must come back
+        player.worldX = 10 * TILE + 7;
+        player.worldY = 12 * TILE + 32;
         player.direction = Direction.LEFT;
         player.setCoins(77);
         player.life().drain(2);
@@ -74,8 +75,8 @@ class SaveRoundTripTest {
 
         saveAndStartAgain();
 
-        assertEquals(10 * TILE, player.worldX);
-        assertEquals(12 * TILE, player.worldY);
+        assertEquals(10 * TILE + 7, player.worldX);
+        assertEquals(12 * TILE + 32, player.worldY);
         assertEquals(Direction.LEFT, player.direction);
         assertEquals(77, player.wallet().coins());
         assertEquals(life, player.life().current());
@@ -128,5 +129,22 @@ class SaveRoundTripTest {
         saves.load(1);
 
         assertEquals(List.of(ItemId.KEY), game.player().inventory().items().stream().map(Item::id).toList());
+    }
+
+    // The first saves kept only the tile: facing the computer, that tile is the computer's
+    @Test
+    void anOlderSaveInsideTheComputerMovesThePlayerOut() {
+        SaveSection old = new SaveSection().putInt("col", 25).putInt("row", 19).putString("direction", "UP");
+        repository.save(1, new SaveGame(1, Map.of("player", old)));
+
+        saves.load(1);
+
+        Player loaded = game.player();
+        assertEquals(25 * TILE, loaded.worldX);
+        assertEquals(20 * TILE, loaded.worldY);
+        boolean inside = Arrays.stream(game.world.objects[0])
+                .anyMatch(item -> item != null && item.collision
+                        && item.solidBoxInWorld().intersects(loaded.solidBoxInWorld()));
+        assertFalse(inside);
     }
 }

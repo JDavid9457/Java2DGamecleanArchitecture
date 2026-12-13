@@ -105,11 +105,11 @@ public final class GameContext {
         return game;
     }
 
-    // Every part of the game that is kept in saved games
+    // Every part of the game that is kept in saved games; the world first: the player is placed in it
     private SaveGameUseCase createSaves(StoragePorts storage) {
         ItemCatalog catalog = new ItemCatalog(this);
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
-                List.of(new PlayerSave(this, catalog), new WorldSave(this, catalog), playTime), Clock.systemDefaultZone());
+                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime), Clock.systemDefaultZone());
     }
 
     public Player player() {
