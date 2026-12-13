@@ -24,8 +24,8 @@ public class GreenSlime extends Monster {
 
     // One chance in this many, each frame, of throwing a rock while it wanders
     private static final int ROCK_ONE_IN = 100;
-    // It notices the player 5 tiles away and gives up the chase at 9
-    private static final HunterSenses SENSES = new HunterSenses(5, 9);
+    // It notices the player 5 tiles away, gives up the chase at 9 and aims its rocks up to 6 tiles
+    private static final HunterSenses SENSES = new HunterSenses(5, 9, 6);
 
     // Loot: a roll from 1 to 100. Below 50 a coin, below 75 a heart, below 100 a crystal, 100 nothing
     private static final int ROLL_SIDES = 100;

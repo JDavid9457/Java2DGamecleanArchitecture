@@ -1,11 +1,13 @@
 package domain.usecase.monster;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import org.junit.jupiter.api.Test;
@@ -15,7 +17,7 @@ class HunterBrainTest {
     private static final int TILE = 48;
 
     private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final HunterBrain brain = new HunterBrain(new HunterSenses(5, 9), new MonsterBrain() {
+    private final HunterBrain brain = new HunterBrain(new HunterSenses(5, 9, 6), new MonsterBrain() {
         @Override
         public void think(Monster monster) {
             // stands still while idle, so only the chase moves it
@@ -106,9 +108,52 @@ class HunterBrainTest {
         assertTrue(brain.isChasing());
     }
 
+    // The rock flies straight: it is thrown only at a player in the same row or column
+    @Test
+    void aPlayerLinedUpGetsARockThrownAtThem() {
+        GreenSlime slime = slimeTilesAway(0, -4); // above the player
+        frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
+
+        assertTrue(slime.projectile.alive);
+        assertEquals(Direction.DOWN, slime.projectile.direction);
+    }
+
+    @Test
+    void aPlayerNotLinedUpGetsNoRock() {
+        GreenSlime slime = slimeTilesAway(3, -3);
+        frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
+
+        assertFalse(slime.projectile.alive);
+    }
+
+    @Test
+    void noRockIsThrownThroughAWall() {
+        int[][] layout = new int[120][120];
+        layout[game.player().worldX / TILE][game.player().worldY / TILE - 2] = 1;
+        game.tileMap.setLayout(game.world.currentMap(), layout);
+        game.tileMap.setSolid(1, true);
+        GreenSlime slime = slimeTilesAway(0, -4);
+
+        frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
+
+        assertFalse(slime.projectile.alive);
+    }
+
+    @Test
+    void aPlayerOutOfRangeGetsNoRock() {
+        GreenSlime slime = slimeTilesAway(0, -4);
+        frames(slime, 1); // it starts chasing
+        game.player().worldY += 4 * TILE; // 8 tiles away, still chased but out of range
+        frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
+
+        assertTrue(brain.isChasing());
+        assertFalse(slime.projectile.alive);
+    }
+
     @Test
     void sensesMustMakeSense() {
-        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(0, 5));
-        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(6, 5));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(0, 5, 0));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(6, 5, 0));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(5, 9, -1));
     }
 }

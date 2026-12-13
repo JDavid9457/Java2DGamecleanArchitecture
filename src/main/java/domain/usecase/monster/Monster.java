@@ -75,7 +75,7 @@ public abstract class Monster extends Entity {
      */
     public void chasePlayer() {
         if (tilesToPlayer() <= STRAIGHT_AT_TILES) {
-            face(Direction.toward(playerDx(), playerDy()));
+            facePlayer();
             return;
         }
         if (framesToNextPath > 0 && !collisionOn) {
@@ -86,6 +86,11 @@ public abstract class Monster extends Entity {
         Box player = game.player().solidBoxInWorld();
         int tile = game.dimensions.tileSize();
         searchPath((player.x() + player.width() / 2) / tile, (player.y() + player.height() / 2) / tile);
+    }
+
+    /** Turns to face the player. */
+    public void facePlayer() {
+        face(Direction.toward(playerDx(), playerDy()));
     }
 
     /**
@@ -104,11 +109,16 @@ public abstract class Monster extends Entity {
      * @return true if it threw it
      */
     public boolean shoot() {
-        boolean ready = projectile != null && !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        boolean ready = canShoot();
         if (ready) {
             fireProjectile();
         }
         return ready;
+    }
+
+    /** @return true if it has a projectile ready: the last one has landed and the cool-down is over */
+    public boolean canShoot() {
+        return projectile != null && !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
     }
 
     // ------------------------------------------------------------------
@@ -128,6 +138,35 @@ public abstract class Monster extends Entity {
     /** @return vertical distance from its center to the player's, in pixels (negative: the player is above) */
     public int playerDy() {
         return centerY(game.player().solidBoxInWorld()) - centerY(solidBoxInWorld());
+    }
+
+    /**
+     * @return true if the player is in its row or its column (within half a tile) with no solid
+     *         tile in between: a straight throw would reach them
+     */
+    public boolean playerInClearLine() {
+        int half = game.dimensions.tileSize() / 2;
+        boolean inLine = Math.abs(playerDx()) <= half || Math.abs(playerDy()) <= half;
+        return inLine && noWallBetween();
+    }
+
+    // Walks tile by tile from its center to the player's, looking for a solid tile
+    private boolean noWallBetween() {
+        int tile = game.dimensions.tileSize();
+        Box me = solidBoxInWorld();
+        int col = centerX(me) / tile;
+        int row = centerY(me) / tile;
+        Box player = game.player().solidBoxInWorld();
+        int goalCol = centerX(player) / tile;
+        int goalRow = centerY(player) / tile;
+        while (col != goalCol || row != goalRow) {
+            col += Integer.signum(goalCol - col);
+            row += Integer.signum(goalRow - row);
+            if (game.tileMap.isSolid(game.world.currentMap(), col, row)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** @return straight-line distance to the player, in tiles */

@@ -2,10 +2,14 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
+import domain.model.geometry.Direction;
+
 /**
  * Hunts the player: while they are far it behaves like its idle brain; when
  * they come close (or hurt it) it chases them along the shortest path, and it
- * gives up when they get far enough away.
+ * gives up when they get far enough away. While chasing, if the player is in
+ * the same row or column, in range and with no wall in between, it turns and
+ * throws its projectile at them, then goes on along its way.
  */
 public class HunterBrain implements MonsterBrain {
 
@@ -34,8 +38,19 @@ public class HunterBrain implements MonsterBrain {
 
         if (chasing) {
             monster.chasePlayer();
+            aim(monster, distance);
         } else {
             idle.think(monster);
+        }
+    }
+
+    // A projectile flies straight, so it is only worth throwing at a player lined up with it
+    private void aim(Monster monster, double distance) {
+        if (distance <= senses.shootTiles() && monster.canShoot() && monster.playerInClearLine()) {
+            Direction way = monster.direction;
+            monster.facePlayer();
+            monster.shoot();
+            monster.face(way);
         }
     }
 
