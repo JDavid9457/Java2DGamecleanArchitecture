@@ -287,8 +287,22 @@ public class Player extends Entity {
         }
     }
 
+    /**
+     * Adds experience (for killing a monster) and levels up if it is enough.
+     *
+     * @param amount &gt;= 0
+     * @throws IllegalArgumentException if amount is negative
+     */
+    public void gainExp(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Experience gained must not be negative: " + amount);
+        }
+        exp += amount;
+        checkLevelUp();
+    }
+
     public void checkLevelUp() {
-        CharacterProgress progress = currentProgress();
+        CharacterProgress progress = progress();
         if (!game.levelingRules.canLevelUp(progress)) {
             return;
         }
@@ -301,7 +315,8 @@ public class Player extends Entity {
         events().showDialogue(GameText.LEVEL_UP.formatted(level));
     }
 
-    private CharacterProgress currentProgress() {
+    /** @return level, experience, maximum life, strength and dexterity, as they are now */
+    public CharacterProgress progress() {
         return new CharacterProgress(
                 new Experience(level, exp, nextLevelExp),
                 new CoreStats(life().max(), strength, dexterity));

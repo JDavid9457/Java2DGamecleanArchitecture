@@ -68,7 +68,7 @@ public class TitleInput extends StateInput {
     // A new game always starts from zero, also after ending or failing to load another one
     private void startGame() {
         game.restart();
-        game.ui.gameState = GameState.PLAY;
+        game.ui.changeState(GameState.PLAY);
         game.audio.playMusic(SoundId.MAIN_THEME);
     }
 }

@@ -19,10 +19,10 @@ public class PlayInput extends StateInput {
     public void handle(GameAction action) {
         switch (action) {
             case PAUSE:
-                game.ui.gameState = GameState.PAUSE;
+                game.ui.changeState(GameState.PAUSE);
                 break;
             case CHARACTER:
-                game.ui.gameState = GameState.CHARACTER;
+                game.ui.changeState(GameState.CHARACTER);
                 break;
             case MENU:
                 OptionsInput.open(game.ui, GameState.PLAY);

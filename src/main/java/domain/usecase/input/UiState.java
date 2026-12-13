@@ -24,8 +24,8 @@ public class UiState {
     // A pick-up message stays on screen for 3 seconds (180 frames at 60 FPS)
     private static final int MESSAGE_DURATION_FRAMES = 180;
 
-    public GameState gameState = GameState.TITLE;
-    public String currentDialogue = "";
+    private GameState gameState = GameState.TITLE;
+    private String currentDialogue = "";
     public int selectedOption = 0;       // Selected option in the current menu
     public int subState = 0;             // Page inside Options or Trade
     public int playerSlotCol = 0;
@@ -48,6 +48,36 @@ public class UiState {
     private final List<Message> messages = new ArrayList<>();
     // The bar being dragged with the mouse, or null if none
     public MenuArea grabbedSlider;
+
+    /** @return the screen the game is on; never null */
+    public GameState state() {
+        return gameState;
+    }
+
+    /**
+     * Goes to another screen.
+     *
+     * @param state not null
+     * @throws NullPointerException if state is null
+     */
+    public void changeState(GameState state) {
+        gameState = Objects.requireNonNull(state, "state");
+    }
+
+    /** @return the text of the dialogue box (lines separated by \n); never null */
+    public String dialogue() {
+        return currentDialogue;
+    }
+
+    /**
+     * Changes the text of the dialogue box without changing the screen.
+     *
+     * @param text not null
+     * @throws NullPointerException if text is null
+     */
+    public void setDialogue(String text) {
+        currentDialogue = Objects.requireNonNull(text, "text");
+    }
 
     // Where the parts of the menu on screen were drawn, so the mouse can use them
     private final List<MenuArea> menuAreas = new ArrayList<>();

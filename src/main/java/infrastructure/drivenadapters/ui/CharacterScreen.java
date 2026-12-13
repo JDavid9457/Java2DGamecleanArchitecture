@@ -4,6 +4,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
+import domain.model.character.CoreStats;
+import domain.model.character.Experience;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.text.GameText;
@@ -53,16 +55,18 @@ public class CharacterScreen implements Screen {
     // Name on the left, value aligned to the right. Returns the y after the last row.
     private int drawStats(Graphics2D g2, Rectangle frame) {
         Player p = game.player();
+        Experience experience = p.progress().experience();
+        CoreStats stats = p.progress().stats();
         String[][] rows = {
-                { GameText.LEVEL, String.valueOf(p.level) },
+                { GameText.LEVEL, String.valueOf(experience.level()) },
                 { GameText.LIFE, GameText.CURRENT_OF_MAX.formatted(p.life().current(), p.life().max()) },
                 { GameText.MANA, GameText.CURRENT_OF_MAX.formatted(p.mana().current(), p.mana().max()) },
-                { GameText.STRENGTH, String.valueOf(p.strength) },
-                { GameText.DEXTERITY, String.valueOf(p.dexterity) },
-                { GameText.ATTACK, String.valueOf(p.attack) },
-                { GameText.DEFENSE, String.valueOf(p.defense) },
-                { GameText.EXP, String.valueOf(p.exp) },
-                { GameText.NEXT_LEVEL, String.valueOf(p.nextLevelExp) },
+                { GameText.STRENGTH, String.valueOf(stats.strength()) },
+                { GameText.DEXTERITY, String.valueOf(stats.dexterity()) },
+                { GameText.ATTACK, String.valueOf(p.attack()) },
+                { GameText.DEFENSE, String.valueOf(p.defense()) },
+                { GameText.EXP, String.valueOf(experience.exp()) },
+                { GameText.NEXT_LEVEL, String.valueOf(experience.nextLevelExp()) },
                 { GameText.COIN, String.valueOf(p.wallet().coins()) },
         };
 

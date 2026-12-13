@@ -92,7 +92,7 @@ class SaveRoundTripTest {
                 ItemId.RED_POTION), ids);
         assertSame(player.inventory().get(3), player.equipment().weapon());
         assertSame(player.inventory().get(4), player.equipment().shield());
-        assertEquals(player.calculateAttack(), player.attack);
+        assertEquals(player.calculateAttack(), player.attack());
     }
 
     @Test

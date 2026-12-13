@@ -40,14 +40,14 @@ public class InputDispatcher {
         GameAction action;
         while ((action = game.input.pollPressed()) != null) {
             // Look the handler up for every action: an action can change the state
-            StateInput handler = handlers.get(game.ui.gameState);
+            StateInput handler = handlers.get(game.ui.state());
             if (handler != null) {
                 handler.handle(action);
             }
         }
         PointerEvent event;
         while ((event = game.input.pollPointer()) != null) {
-            StateInput handler = handlers.get(game.ui.gameState);
+            StateInput handler = handlers.get(game.ui.state());
             if (handler != null) {
                 handler.handlePointer(event);
             }

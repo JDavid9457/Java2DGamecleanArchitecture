@@ -38,7 +38,7 @@ public class PlayerCombat {
         Entity monster = game.world.monstersHere()[index];
         if (!player.invincible && !monster.dying) {
             player.events().playSound(SoundId.RECEIVE_DAMAGE);
-            player.life().drain(game.combatRules.damage(monster.attack, player.defense));
+            player.life().drain(game.combatRules.damage(monster.attack(), player.defense()));
             player.invincible = true;
         }
     }
@@ -62,7 +62,7 @@ public class PlayerCombat {
         if (hit.knockBackPower() > 0) {
             knockBack(monster, hit.knockBackPower());
         }
-        int damage = game.combatRules.damage(hit.attack(), monster.defense);
+        int damage = game.combatRules.damage(hit.attack(), monster.defense());
         monster.life().drain(damage);
         player.events().showMessage(GameText.DAMAGE_DEALT.formatted(damage));
         monster.invincible = true;
@@ -118,10 +118,9 @@ public class PlayerCombat {
 
     private void kill(Entity monster) {
         monster.dying = true;
-        player.events().showMessage(GameText.KILLED.formatted(monster.name));
-        player.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp));
-        player.exp += monster.exp;
-        player.checkLevelUp();
+        player.events().showMessage(GameText.KILLED.formatted(monster.name()));
+        player.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp()));
+        player.gainExp(monster.exp());
     }
 
     /**

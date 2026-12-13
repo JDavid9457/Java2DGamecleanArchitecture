@@ -81,37 +81,37 @@ public class Entity {
     public boolean alive = true;
     public boolean dying = false;
     public boolean healthBarVisible = false;
-    public boolean onPath = false;
+    protected boolean onPath = false;
     public boolean knockBack = false;
 
     // COUNTER
-    public int spriteCounter = 0;
-    public int actionLockCounter = 0;
-    public int invincibleCounter = 0;
-    public int shotAvailableCounter = 0;
-    public int dyingCounter = 0;
+    protected int spriteCounter = 0;
+    protected int actionLockCounter = 0;
+    protected int invincibleCounter = 0;
+    protected int shotAvailableCounter = 0;
+    protected int dyingCounter = 0;
     int healthBarCounter = 0;
     int knockBackCounter = 0;
 
     // CHARACTER ATTRIBUTES
-    public String name;
-    public int defaultSpeed;
+    protected String name;
+    protected int defaultSpeed;
     public int speed;
     private final Gauge life = new Gauge(0);
     private final Gauge mana = new Gauge(0);
-    public int level;
-    public int strength;
-    public int dexterity;
-    public int attack;
-    public int defense;
-    public int exp;
-    public int nextLevelExp;
+    protected int level;
+    protected int strength;
+    protected int dexterity;
+    protected int attack;
+    protected int defense;
+    protected int exp;
+    protected int nextLevelExp;
     public Projectile projectile;
 
     // ITEM ATTRIBUTES
     public static final int MAX_INVENTORY_SIZE = 20;
     private final Inventory<Item> inventory = new Inventory<>(MAX_INVENTORY_SIZE);
-    public int useCost;
+    protected int useCost;
     public int knockBackPower = 0;
 
     // TYPE
@@ -122,6 +122,31 @@ public class Entity {
     }
 
     /** Life points; for an interactive tile, the hits it can still take. */
+    /** @return the name shown in messages ("Green Slime"); null for things without one */
+    public String name() {
+        return name;
+    }
+
+    /** @return attack power, weapon included */
+    public int attack() {
+        return attack;
+    }
+
+    /** @return defense power, shield included */
+    public int defense() {
+        return defense;
+    }
+
+    /** @return experience it has, or gives to the player when it is killed (monsters) */
+    public int exp() {
+        return exp;
+    }
+
+    /** @return frames since it started dying; 0 while alive */
+    public int dyingCounter() {
+        return dyingCounter;
+    }
+
     public Gauge life() {
         return life;
     }

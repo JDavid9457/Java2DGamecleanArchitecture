@@ -22,11 +22,11 @@ class DialogueNoticeTest {
         ui.openDialogue("Checkpoint saved.", 90);
 
         frames(89);
-        assertEquals(GameState.DIALOGUE, ui.gameState);
-        assertEquals("Checkpoint saved.", ui.currentDialogue);
+        assertEquals(GameState.DIALOGUE, ui.state());
+        assertEquals("Checkpoint saved.", ui.dialogue());
 
         frames(1);
-        assertEquals(GameState.PLAY, ui.gameState);
+        assertEquals(GameState.PLAY, ui.state());
     }
 
     @Test
@@ -35,7 +35,7 @@ class DialogueNoticeTest {
 
         frames(1000);
 
-        assertEquals(GameState.DIALOGUE, ui.gameState);
+        assertEquals(GameState.DIALOGUE, ui.state());
     }
 
     // Enter closed the notice early: a dialogue opened later must not close by itself
@@ -45,11 +45,11 @@ class DialogueNoticeTest {
         frames(10);
         ui.closeDialogue();
 
-        ui.gameState = GameState.PLAY;
+        ui.changeState(GameState.PLAY);
         ui.openDialogue("Hello, lad.", 0);
         frames(200);
 
-        assertEquals(GameState.DIALOGUE, ui.gameState);
+        assertEquals(GameState.DIALOGUE, ui.state());
     }
 
     @Test

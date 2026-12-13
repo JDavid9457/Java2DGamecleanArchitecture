@@ -123,7 +123,7 @@ public class EventHandler {
     }
 
     private void teleport(TileLocation target) {
-        game.ui.gameState = GameState.TRANSITION;
+        game.ui.changeState(GameState.TRANSITION);
         teleportTarget = target;
         canTouchEvent = false;
         events.playSound(SoundId.STAIRS);
@@ -145,7 +145,7 @@ public class EventHandler {
         transitionCounter = 0;
         TileLocation target = Objects.requireNonNull(teleportTarget, "transition without a target");
 
-        game.ui.gameState = GameState.PLAY;
+        game.ui.changeState(GameState.PLAY);
         game.world.goToMap(target.map());
         game.player().worldX = game.dimensions.tileSize() * target.col();
         game.player().worldY = game.dimensions.tileSize() * target.row();

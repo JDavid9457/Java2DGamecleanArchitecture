@@ -76,7 +76,7 @@ public class UiRenderer {
             g2.setColor(Color.white);
         }
 
-        Screen screen = screens.get(game.ui.gameState);
+        Screen screen = screens.get(game.ui.state());
         if (screen != null) {
             screen.draw(g2);
         }

@@ -38,11 +38,11 @@ class SoundMenuTest {
         OptionsInput.open(game.ui, GameState.PLAY);
 
         press(GameAction.DOWN, GameAction.CONFIRM);
-        assertEquals(GameState.SOUND, game.ui.gameState);
+        assertEquals(GameState.SOUND, game.ui.state());
         assertEquals(SoundInput.MUSIC_ROW, game.ui.selectedOption);
 
         press(GameAction.MENU);
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
         assertEquals(OptionsInput.SOUND_ROW, game.ui.selectedOption);
     }
 
@@ -75,7 +75,7 @@ class SoundMenuTest {
 
         press(GameAction.UP, GameAction.CONFIRM);
 
-        assertEquals(GameState.OPTIONS, game.ui.gameState);
+        assertEquals(GameState.OPTIONS, game.ui.state());
     }
 
     @Test

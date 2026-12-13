@@ -37,7 +37,7 @@ public class SoundInput extends StateInput {
      */
     public static void open(UiState ui) {
         Objects.requireNonNull(ui, "ui");
-        ui.gameState = GameState.SOUND;
+        ui.changeState(GameState.SOUND);
         ui.selectedOption = MUSIC_ROW;
     }
 
@@ -113,7 +113,7 @@ public class SoundInput extends StateInput {
     // The cursor goes back to the "Sound" option of the options window
     private void back() {
         game.ui.grabbedSlider = null;
-        game.ui.gameState = GameState.OPTIONS;
+        game.ui.changeState(GameState.OPTIONS);
         game.ui.selectedOption = OptionsInput.SOUND_ROW;
     }
 }

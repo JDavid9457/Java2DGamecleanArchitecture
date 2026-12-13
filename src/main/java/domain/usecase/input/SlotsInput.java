@@ -42,7 +42,7 @@ public class SlotsInput extends StateInput {
         game.ui.slots = game.saves().summaries();
         game.ui.choosingSlotToSave = toSave;
         game.ui.selectedOption = game.saves().currentSlot() - 1;
-        game.ui.gameState = GameState.SLOTS;
+        game.ui.changeState(GameState.SLOTS);
     }
 
     @Override
@@ -77,7 +77,7 @@ public class SlotsInput extends StateInput {
     private void load(int slot) {
         try {
             game.saves().load(slot);
-            game.ui.gameState = GameState.PLAY;
+            game.ui.changeState(GameState.PLAY);
             game.audio.playMusic(SoundId.MAIN_THEME);
         } catch (BusinessException | TechnicalException e) {
             game.restart();
@@ -95,10 +95,10 @@ public class SlotsInput extends StateInput {
     private void back() {
         if (game.ui.choosingSlotToSave) {
             game.ui.selectedOption = 0;
-            game.ui.gameState = GameState.PLAY;
+            game.ui.changeState(GameState.PLAY);
         } else {
             game.ui.selectedOption = TitleInput.LOAD_GAME;
-            game.ui.gameState = GameState.TITLE;
+            game.ui.changeState(GameState.TITLE);
         }
     }
 }

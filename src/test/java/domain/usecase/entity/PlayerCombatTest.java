@@ -55,7 +55,7 @@ class PlayerCombatTest {
         combat.damageMonster(0, new PlayerCombat.Hit(100, 0));
 
         assertTrue(slime.dying);
-        assertEquals(slime.exp, player.exp);
+        assertEquals(slime.exp(), player.exp());
     }
 
     @Test
