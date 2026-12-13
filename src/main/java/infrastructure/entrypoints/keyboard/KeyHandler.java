@@ -29,6 +29,8 @@ public class KeyHandler implements KeyListener {
             Map.entry(KeyEvent.VK_ENTER, GameAction.CONFIRM),
             Map.entry(KeyEvent.VK_F, GameAction.SHOOT),
             Map.entry(KeyEvent.VK_SPACE, GameAction.GUARD),
+            Map.entry(KeyEvent.VK_G, GameAction.THROW),
+            Map.entry(KeyEvent.VK_B, GameAction.THROW_BOTTLE),
             Map.entry(KeyEvent.VK_P, GameAction.PAUSE),
             Map.entry(KeyEvent.VK_C, GameAction.CHARACTER),
             Map.entry(KeyEvent.VK_ESCAPE, GameAction.MENU),

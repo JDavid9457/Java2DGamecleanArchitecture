@@ -2,6 +2,7 @@ package domain.usecase.monster;
 
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
+import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ManaCrystal;
@@ -30,8 +31,9 @@ public class GreenSlime extends Monster {
 
     // Loot: a roll from 1 to 100. Below 50 a coin, below 75 a heart, below 100 a crystal, 100 nothing
     private static final int ROLL_SIDES = 100;
-    private static final int COIN_BELOW = 50;
-    private static final int HEART_BELOW = 75;
+    private static final int COIN_BELOW = 40;
+    private static final int BANKNOTE_BELOW = 55;
+    private static final int HEART_BELOW = 80;
     private static final int CRYSTAL_BELOW = 100;
 
     public GreenSlime(GameContext game) {
@@ -53,6 +55,8 @@ public class GreenSlime extends Monster {
         int roll = RANDOM.nextInt(ROLL_SIDES) + 1;
         if (roll < COIN_BELOW) {
             dropItem(new BronzeCoin(game));
+        } else if (roll < BANKNOTE_BELOW) {
+            dropItem(new Banknote(game));
         } else if (roll < HEART_BELOW) {
             dropItem(new Heart(game));
         } else if (roll < CRYSTAL_BELOW) {

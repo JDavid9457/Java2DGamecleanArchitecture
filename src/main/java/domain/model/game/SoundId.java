@@ -20,5 +20,9 @@ public enum SoundId {
     GAME_OVER,
     STAIRS,
     BLOCK,
-    PARRY
+    PARRY,
+    CHAINSAW,
+    GLASS,
+    GUNSHOT,
+    DRY_FIRE
 }

@@ -6,7 +6,7 @@ import java.awt.Graphics2D;
 
 import domain.usecase.GameContext;
 
-/** During normal play: life/mana, the clock, the weapon in hand and the pick-up messages ("You got a Key!"). */
+/** During normal play: life/mana, the clock, the weapon in hand, the money and the pick-up messages ("You got a Key!"). */
 public class PlayScreen implements Screen {
 
     private static final float FONT_SIZE = 32f;
@@ -14,30 +14,31 @@ public class PlayScreen implements Screen {
     private static final int LINE_HEIGHT = 50;
     // The first message is shown this many tiles from the top
     private static final int FIRST_MESSAGE_ROW = 4;
+    private static final int MESSAGE_GAP = 8;
 
     private final GameContext game;
     private final PlayerStatusHud hud;
-    private final ClockHud clock;
-    private final WeaponHud weapon;
+    private final TopRightHud corner;
 
-    public PlayScreen(GameContext game, PlayerStatusHud hud, ClockHud clock, WeaponHud weapon) {
+    public PlayScreen(GameContext game, PlayerStatusHud hud, TopRightHud corner) {
         this.game = game;
         this.hud = hud;
-        this.clock = clock;
-        this.weapon = weapon;
+        this.corner = corner;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        hud.draw(g2);
-        weapon.draw(g2, clock.draw(g2));
-        drawMessages(g2);
+        int hudBottom = hud.draw(g2);
+        corner.draw(g2);
+        drawMessages(g2, hudBottom);
     }
 
-    private void drawMessages(Graphics2D g2) {
+    // Under everything on the left (hearts, mana, stones...), never on top of it
+    private void drawMessages(Graphics2D g2, int hudBottom) {
         int x = game.dimensions.tileSize();
-        int y = game.dimensions.tileSize() * FIRST_MESSAGE_ROW;
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
+        int y = Math.max(game.dimensions.tileSize() * FIRST_MESSAGE_ROW,
+                hudBottom + MESSAGE_GAP + g2.getFontMetrics().getAscent());
 
         for (String message : game.ui.getMessages()) {
             // Text with a small black shadow

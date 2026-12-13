@@ -32,6 +32,8 @@ public class InventoryPanel {
     private static final int FRAME_WIDTH = 6;
     private static final int FRAME_HEIGHT = 5;
     private static final int DESCRIPTION_HEIGHT = 3;
+    // The name and two lines of text fit in the description box
+    private static final int DESCRIPTION_LINES = 3;
 
     private final GameContext game;
     private final SpriteRepository sprites;
@@ -92,6 +94,25 @@ public class InventoryPanel {
         UiDraw.subWindow(g2, new Rectangle(frame.x, y, frame.width, game.dimensions.tileSize() * DESCRIPTION_HEIGHT));
         UiDraw.lines(g2, owner.inventory().get(itemIndex).description(),
                 new Point(frame.x + PADDING, y + game.dimensions.tileSize()), DESCRIPTION_LINE_HEIGHT);
+    }
+
+    /**
+     * True if the text fits in the description box: no more lines than it
+     * holds, none wider than the box.
+     *
+     * @param g2          with the game's font, to measure the text
+     * @param description an item's description, not null
+     */
+    boolean descriptionFits(Graphics2D g2, String description) {
+        g2.setFont(g2.getFont().deriveFont(DESCRIPTION_FONT_SIZE));
+        String[] lines = description.split("\n");
+        int room = game.dimensions.tileSize() * FRAME_WIDTH - 2 * PADDING;
+        for (String line : lines) {
+            if (g2.getFontMetrics().stringWidth(line.strip()) > room) {
+                return false;
+            }
+        }
+        return lines.length <= DESCRIPTION_LINES;
     }
 
     // Top-left corner (in pixels) of the slot at (col, row)

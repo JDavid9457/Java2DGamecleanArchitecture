@@ -1,0 +1,129 @@
+package domain.usecase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import domain.model.game.GameAction;
+import domain.model.game.GameDimensions;
+import domain.model.game.GridSize;
+import domain.model.geometry.Direction;
+import domain.model.save.SaveSection;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.Player;
+import domain.usecase.input.UiState;
+import domain.usecase.item.Pickaxe;
+import domain.usecase.monster.GreenSlime;
+import domain.usecase.save.PlayerSave;
+import domain.usecase.item.ItemCatalog;
+import domain.usecase.world.BreakableTiles;
+import org.junit.jupiter.api.Test;
+
+/** Broken rocks give small stones; G throws one at a time, and it knocks out instead of hurting. */
+class StonesTest {
+
+    private static final int TILE = 48;
+
+    private final FakePorts.Input input = new FakePorts.Input();
+    private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+            new UiState(), new FakePorts.Events());
+    private final Player player = game.player();
+
+    private void readyToThrow() {
+        for (int frame = 0; frame < Entity.SHOT_COOLDOWN_FRAMES; frame++) {
+            player.update();
+        }
+    }
+
+    @Test
+    void breakingARockGivesThreeStones() {
+        int[][] layout = new int[120][120];
+        layout[player.worldX / TILE + 1][player.worldY / TILE] = BreakableTiles.ROCK_ON_GRASS;
+        game.tileMap.setLayout(game.world.currentMap(), layout);
+        player.equip(new Pickaxe(game));
+        player.direction = Direction.RIGHT;
+
+        for (int n = 0; n < 3; n++) {
+            player.enterPressed = true;
+            player.update();
+            while (player.attacking) {
+                player.update();
+            }
+        }
+
+        assertEquals(3, player.stones());
+    }
+
+    @Test
+    void gThrowsOneStone() {
+        player.addStones(2);
+        readyToThrow();
+
+        input.held.add(GameAction.THROW);
+        player.update();
+
+        assertEquals(1, player.stones());
+        assertTrue(game.world.projectilesHere()[0] != null && game.world.projectilesHere()[0].alive);
+    }
+
+    @Test
+    void withoutStonesNothingIsThrown() {
+        readyToThrow();
+
+        input.held.add(GameAction.THROW);
+        player.update();
+
+        assertEquals(0, player.stones());
+        assertEquals(null, game.world.projectilesHere()[0]);
+    }
+
+    @Test
+    void aThrownStoneKnocksAMonsterOutWithoutHurtingIt() {
+        GreenSlime slime = new GreenSlime(game);
+        slime.worldX = player.worldX + 2 * TILE;
+        slime.worldY = player.worldY;
+        game.world.monstersHere()[0] = slime;
+        player.direction = Direction.RIGHT;
+        player.addStones(1);
+        readyToThrow();
+        int life = slime.life().current();
+        input.held.add(GameAction.THROW);
+        player.update();
+        Entity thrown = game.world.projectilesHere()[0];
+
+        for (int frame = 0; frame < 20 && thrown.alive; frame++) {
+            thrown.update();
+        }
+
+        assertFalse(thrown.alive);
+        assertTrue(slime.isStunned());
+        assertEquals(life, slime.life().current());
+    }
+
+    @Test
+    void ninetyNineAtMost() {
+        player.addStones(80);
+        player.addStones(80);
+
+        assertEquals(99, player.stones());
+        assertThrows(IllegalArgumentException.class, () -> player.useStones(100));
+        assertThrows(IllegalArgumentException.class, () -> player.addStones(-1));
+    }
+
+    @Test
+    void stonesAreSavedAndANewGameHasNone() {
+        player.addStones(7);
+        PlayerSave save = new PlayerSave(game, new ItemCatalog(game));
+        SaveSection saved = new SaveSection();
+        save.writeTo(saved);
+
+        game.restart();
+        assertEquals(0, player.stones());
+
+        save.readFrom(saved);
+        assertEquals(7, player.stones());
+    }
+}

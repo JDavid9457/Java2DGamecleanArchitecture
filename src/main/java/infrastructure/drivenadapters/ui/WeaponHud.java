@@ -8,12 +8,14 @@ import java.util.Objects;
 
 import domain.usecase.GameContext;
 import domain.usecase.item.Weapon;
+import infrastructure.drivenadapters.render.Flame;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
  * A box at the top right, just left of the clock and lined up with its top,
  * with the picture of the weapon in the player's hand (sword or axe). It
- * changes as soon as another weapon is equipped.
+ * changes as soon as another weapon is equipped. A hot tool (the chainsaw)
+ * has a flame in the corner and a bar that empties as it cools down.
  */
 public class WeaponHud {
 
@@ -23,9 +25,13 @@ public class WeaponHud {
     private static final Color BORDER = Color.white;
     private static final float BORDER_WIDTH = 3f;
     private static final int CORNER = 14;
+    private static final Color HEAT = new Color(240, 120, 24);
+    private static final int HEAT_BAR_HEIGHT = 5;
+    private static final int HEAT_BAR_MARGIN = 6;
 
     private final GameContext game;
     private final SpriteRepository sprites;
+    private long frames;
 
     /** @throws NullPointerException if an argument is null */
     public WeaponHud(GameContext game, SpriteRepository sprites) {
@@ -49,6 +55,18 @@ public class WeaponHud {
         int tile = game.dimensions.tileSize();
         g2.drawImage(sprites.image(weapon.down1), box.x + (box.width - tile) / 2, box.y + (box.height - tile) / 2,
                 tile, tile, null);
+        frames++;
+        weapon.overheat().filter(heat -> heat.isHot()).ifPresent(heat -> drawHeat(g2, box, heat.heatLeft()));
+    }
+
+    // The flame in the top right corner and the bar of the heat left along the bottom
+    private void drawHeat(Graphics2D g2, Rectangle box, double heatLeft) {
+        int flame = box.width / 2;
+        g2.drawImage(sprites.image(Flame.at(frames)), box.x + box.width - flame, box.y, flame, flame, null);
+        int barWidth = box.width - 2 * HEAT_BAR_MARGIN;
+        int y = box.y + box.height - HEAT_BAR_MARGIN - HEAT_BAR_HEIGHT;
+        g2.setColor(HEAT);
+        g2.fillRect(box.x + HEAT_BAR_MARGIN, y, (int) Math.round(barWidth * heatLeft), HEAT_BAR_HEIGHT);
     }
 
     /**

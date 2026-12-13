@@ -21,5 +21,14 @@ public enum ItemId {
     NORMAL_SWORD,
     RED_POTION,
     SAVE_POINT,
-    WOOD_SHIELD
+    WOOD_SHIELD,
+    PICKAXE,
+    CHAINSAW,
+    EMPTY_BOTTLE,
+    BOTTLE_PACK,
+    PISTOL,
+    MACHINE_GUN,
+    AMMO_BOX,
+    BANKNOTE,
+    CASH_BUNDLE
 }

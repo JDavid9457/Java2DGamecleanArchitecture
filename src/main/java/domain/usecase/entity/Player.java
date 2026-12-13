@@ -2,6 +2,9 @@ package domain.usecase.entity;
 
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
+import domain.model.character.Pouch;
+import domain.model.character.TimedEffect;
+import domain.model.game.Ammo;
 import domain.model.character.Experience;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessException;
@@ -11,13 +14,19 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
+import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
 import domain.usecase.item.Key;
 import domain.usecase.item.NormalSword;
+import domain.usecase.item.Overheat;
 import domain.usecase.item.Shield;
+import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
+import domain.usecase.projectile.Bottle;
+import domain.usecase.projectile.Bullet;
 import domain.usecase.projectile.Fireball;
+import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
@@ -26,8 +35,6 @@ public class Player extends Entity {
     private static final String WALK_SPRITES = "player/boy";
     private static final int WALK_ANIMATION_FRAMES = 13;
     private static final int INVINCIBLE_FRAMES = 60;
-    private static final int ATTACK_WIND_UP_FRAMES = 5;
-    private static final int ATTACK_END_FRAME = 25;
 
     // Where a new game starts (world map tile)
     private static final int START_COL = 49;
@@ -36,7 +43,9 @@ public class Player extends Entity {
     private static final int START_MAX_LIFE = 6;
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
-    private static final int START_COINS = 800;
+    private static final int START_COINS = 150;
+    // A speed tonic doubles the walking speed
+    private static final int HASTE_BONUS = 4;
     private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
@@ -53,6 +62,14 @@ public class Player extends Entity {
     private Wallet wallet;
     private final PlayerCombat combat;
     private final ShieldGuard guard = new ShieldGuard();
+    // Each swing of the weapon gets a new number: a tree takes one hit per swing
+    private int swings;
+    // Stones (G), bottles (B) and bullets carried
+    private final Pouch pouch = new Pouch();
+    // A speed tonic (blue potion) at work
+    private final TimedEffect haste = new TimedEffect();
+    private final Stone stone;
+    private final Bottle bottle;
 
     public Player(GameContext game) {
         super(game);
@@ -63,6 +80,8 @@ public class Player extends Entity {
 
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
+        stone = new Stone(game);
+        bottle = new Bottle(game);
 
         setDefaultValues();
         useWalkSprites(WALK_SPRITES);
@@ -89,6 +108,8 @@ public class Player extends Entity {
         wallet = new Wallet(START_COINS);
         equipment = new Equipment(new NormalSword(game), new WoodShield(game));
         projectile = new Fireball(game);
+        pouch.clear();
+        haste.stop();
         guard.lower();
         attack = calculateAttack();
         defense = calculateDefense();
@@ -153,7 +174,13 @@ public class Player extends Entity {
             }
         }
 
+        coolTools();
+        haste.tick();
+        updateSpeed();
+        keepShootingIfAutomatic();
         tryShootProjectile();
+        tryThrow(GameAction.THROW, stone);
+        tryThrow(GameAction.THROW_BOTTLE, bottle);
         updateInvincibility(INVINCIBLE_FRAMES);
         tickShotCooldown();
         checkGameOver();
@@ -208,13 +235,56 @@ public class Player extends Entity {
     }
 
     private void startAttackIfRequested() {
-        if (enterPressed && !attackCanceled) {
+        if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
+            shoot(gun, true);
+        } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
+            events().showMessage(GameText.CHAINSAW_HOT);
+        } else if (enterPressed && !attackCanceled) {
             events().playSound(SoundId.SWING_WEAPON);
             attacking = true;
+            swings++;
             spriteCounter = 0;
         }
         attackCanceled = false;
         enterPressed = false;
+    }
+
+    // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends
+    private void keepShootingIfAutomatic() {
+        boolean holding = game.input.isHeld(GameAction.CONFIRM) && !attacking && !guard.isUp();
+        if (holding && equipment.weapon() instanceof Gun gun && gun.isAutomatic()) {
+            shoot(gun, false);
+        }
+    }
+
+    /**
+     * One bullet out of the pouch, flying the way the player faces; the
+     * player shows the gun's recoil meanwhile. Without bullets nothing comes
+     * out: a key press only makes the click of an empty gun and says so.
+     */
+    private void shoot(Gun gun, boolean pressedNow) {
+        if (pouch.count(Ammo.BULLET) == 0) {
+            if (pressedNow) {
+                events().playSound(SoundId.DRY_FIRE);
+                events().showMessage(GameText.NO_BULLETS);
+            }
+            return;
+        }
+        pouch.use(Ammo.BULLET, 1);
+        fireProjectile(new Bullet(game, attack, gun.knockBackPower));
+        events().playSound(SoundId.GUNSHOT);
+        attacking = true;
+        spriteCounter = 0;
+    }
+
+    // Hot tools cool down, in hand or in the bag
+    private void coolTools() {
+        equipment.weapon().overheat().ifPresent(Overheat::tick);
+        for (Item item : inventory().items()) {
+            if (item instanceof Weapon weapon && weapon != equipment.weapon()) {
+                weapon.overheat().ifPresent(Overheat::tick);
+            }
+        }
     }
 
     private void tryShootProjectile() {
@@ -227,6 +297,17 @@ public class Player extends Entity {
         }
     }
 
+    // G throws a stone, B a bottle: one at a time, sharing the wait with the fireball
+    private void tryThrow(GameAction key, Projectile thrown) {
+        boolean ready = !thrown.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        boolean wantsToThrow = game.input.isHeld(key) && !guard.isUp();
+        if (wantsToThrow && ready && thrown.haveResource(this)) {
+            fireProjectile(thrown);
+            thrown.subtractResource(this);
+            events().playSound(SoundId.SWING_WEAPON);
+        }
+    }
+
     private void checkGameOver() {
         if (life().isEmpty()) {
             events().gameOver();
@@ -234,17 +315,21 @@ public class Player extends Entity {
     }
 
     /**
-     * One swing of the weapon: frames 1-5 wind up, frames 6-25 hit everything
-     * in front of the player, then the attack ends.
+     * One swing of the weapon: it winds up, then hits everything in front of
+     * the player until the swing ends. Heavy weapons take longer (see
+     * {@link Weapon#swingTiming()}).
      */
     public void updateAttack() {
         spriteCounter++;
+        SwingTiming timing = equipment.weapon().swingTiming();
 
-        if (spriteCounter <= ATTACK_WIND_UP_FRAMES) {
+        if (spriteCounter <= timing.windUpFrames()) {
             spriteFrame = FIRST_FRAME;
-        } else if (spriteCounter <= ATTACK_END_FRAME) {
+        } else if (spriteCounter <= timing.endFrame()) {
             spriteFrame = SECOND_FRAME;
-            hitWithWeapon();
+            if (equipment.weapon().hitsUpClose()) {
+                hitWithWeapon();
+            }
         } else {
             spriteFrame = FIRST_FRAME;
             spriteCounter = 0;
@@ -266,10 +351,21 @@ public class Player extends Entity {
                 new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower));
         combat.damageInteractiveTile(game.collisionChecker.checkEntity(this, game.world.interactiveTiles));
         combat.damageProjectile(game.collisionChecker.checkEntity(this, game.world.projectiles));
+        hitTileInFront();
 
         worldX = originalX;
         worldY = originalY;
         solidArea = originalArea;
+    }
+
+    // The tile at the far edge of the weapon's reach: a tree or a rock right in front of the player
+    private void hitTileInFront() {
+        Box reach = solidBoxInWorld();
+        int x = reach.x() + reach.width() / 2 + direction.dx() * (reach.width() / 2);
+        int y = reach.y() + reach.height() / 2 + direction.dy() * (reach.height() / 2);
+        int tile = game.dimensions.tileSize();
+        combat.damageTile(Math.floorDiv(x - Math.max(direction.dx(), 0), tile),
+                Math.floorDiv(y - Math.max(direction.dy(), 0), tile), swings);
     }
 
     public void pickUpObject(int index) {
@@ -362,6 +458,7 @@ public class Player extends Entity {
     /** Takes this weapon in hand: attack, reach and swing images change. */
     public void equip(Weapon weapon) {
         equipment.equip(weapon);
+        updateSpeed();
         attack = calculateAttack();
         useAttackSprites();
     }
@@ -385,6 +482,57 @@ public class Player extends Entity {
     /** The weapon and shield in hand. */
     public Equipment equipment() {
         return equipment;
+    }
+
+    /**
+     * A speed tonic: the player runs twice as fast for a while.
+     *
+     * @param frames how long, &gt;= 1 (60 a second)
+     * @throws IllegalArgumentException if frames is less than 1
+     */
+    public void hasten(int frames) {
+        haste.start(frames);
+        updateSpeed();
+    }
+
+    /** @return the speed tonic: whether it is at work and how much of it is left */
+    public TimedEffect haste() {
+        return haste;
+    }
+
+    // Heavy weapons slow the player down; a speed tonic makes them faster
+    private void updateSpeed() {
+        speed = defaultSpeed - equipment.weapon().slowdown() + (haste.isActive() ? HASTE_BONUS : 0);
+    }
+
+    /** @return the stones, bottles and bullets carried */
+    public Pouch pouch() {
+        return pouch;
+    }
+
+    /** @return small stones carried, 0..99 */
+    public int stones() {
+        return pouch.count(Ammo.STONE);
+    }
+
+    /**
+     * Picks up stones (from a broken rock); more than 99 are left behind.
+     *
+     * @param amount &gt;= 0
+     * @throws IllegalArgumentException if amount is negative
+     */
+    public void addStones(int amount) {
+        pouch.add(Ammo.STONE, amount);
+    }
+
+    /**
+     * Uses up stones (thrown).
+     *
+     * @param amount 0..stones()
+     * @throws IllegalArgumentException if amount is negative or more than carried
+     */
+    public void useStones(int amount) {
+        pouch.use(Ammo.STONE, amount);
     }
 
     /** The coins the player carries. */

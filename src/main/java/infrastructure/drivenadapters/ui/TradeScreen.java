@@ -5,11 +5,11 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
+import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.input.TradeInput;
 import domain.usecase.input.UiState;
-import domain.usecase.item.BronzeCoin;
 import domain.usecase.text.GameText;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
@@ -38,7 +38,8 @@ public class TradeScreen implements Screen {
     private static final int BUY_PRICE_TAIL_COL = 8;
     private static final double SELL_PRICE_COL = 15.5;
     private static final int SELL_PRICE_TAIL_COL = 18;
-    // Coin icon and price text inside the price window, in pixels
+    // Gold dollar coin and price text inside the price window, in pixels
+    private static final Sprite DOLLAR = Sprite.tile("objects/coin_dollar");
     private static final int COIN_LEFT = 10;
     private static final int COIN_TOP = 8;
     private static final int COIN_SIZE = 32;
@@ -56,7 +57,7 @@ public class TradeScreen implements Screen {
         this.sprites = sprites;
         this.dialogue = dialogue;
         this.inventory = inventory;
-        this.coin = sprites.image(new BronzeCoin(game).down1);
+        this.coin = sprites.image(DOLLAR);
     }
 
     @Override

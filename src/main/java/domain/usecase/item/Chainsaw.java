@@ -1,0 +1,67 @@
+package domain.usecase.item;
+
+import domain.model.game.ItemId;
+import domain.model.game.Material;
+import domain.model.game.SoundId;
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.text.GameText;
+import java.util.Optional;
+
+/**
+ * Cuts trees much faster than the axe: each hit counts as three. It is heavy
+ * (slow swings, slower walking) and after three trees it gets too hot: it
+ * does not cut again until it cools down, five seconds later. Sold by the merchant.
+ */
+public class Chainsaw extends Weapon {
+
+    private static final String CHAINSAW_IMAGE = "objects/chainsaw";
+    private static final String SWING_IMAGES = "player/boy_saw";
+    private static final WeaponStats STATS = new WeaponStats(3, 30, 3);
+    private static final int WOOD_POWER = 3;
+    private static final int PRICE = 300;
+    private static final SwingTiming HEAVY = new SwingTiming(14, 40);
+    private static final int SLOWDOWN = 1;
+    private static final int TREES_TO_OVERHEAT = 3;
+    private static final int COOLING_FRAMES = 5 * 60;
+
+    private final Overheat heat = new Overheat(TREES_TO_OVERHEAT, COOLING_FRAMES);
+
+    public Chainsaw(GameContext game) {
+        super(game, STATS, SWING_IMAGES);
+        name = GameText.CHAINSAW;
+        down1 = Sprite.tile(CHAINSAW_IMAGE);
+        description = GameText.itemDescription(name, GameText.CHAINSAW_DESCRIPTION);
+        price = PRICE;
+    }
+
+    @Override
+    public int powerAgainst(Material material) {
+        return material == Material.WOOD ? WOOD_POWER : 0;
+    }
+
+    @Override
+    public SwingTiming swingTiming() {
+        return HEAVY;
+    }
+
+    @Override
+    public int slowdown() {
+        return SLOWDOWN;
+    }
+
+    @Override
+    public Optional<Overheat> overheat() {
+        return Optional.of(heat);
+    }
+
+    @Override
+    public SoundId woodSound() {
+        return SoundId.CHAINSAW;
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.CHAINSAW;
+    }
+}

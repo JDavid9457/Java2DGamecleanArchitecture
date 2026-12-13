@@ -1,17 +1,23 @@
 package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
+import domain.usecase.entity.Player;
 
 /**
  * The player is always drawn at the center of the screen. With the shield up
  * (Space) they stand still and the shield in hand is drawn in front of them,
  * on the side they face; facing up, it peeks over their head from behind.
+ * A tool that is too hot (the chainsaw) has a little flame by their hand.
+ * With a speed tonic, see-through copies of them trail behind as they run.
  */
 public class PlayerRenderer implements EntityRenderer {
 
@@ -21,9 +27,18 @@ public class PlayerRenderer implements EntityRenderer {
     private static final float SHIELD_HEIGHT_UP = -0.3f;
     // How far the shield sticks out past the body when facing left or right
     private static final float SHIELD_OUT = 0.1f;
+    // The flame of a hot tool: half a tile, by the hand on the side they face
+    private static final float FLAME_SIZE = 0.5f;
+    private static final float FLAME_HEIGHT = 0.3f;
 
     private final GameContext game;
     private final SpriteRepository sprites;
+    private long frames;
+    // Where the player was in the last frames, for the speed trail
+    private final Deque<Point> trail = new ArrayDeque<>();
+    private static final int TRAIL_LENGTH = 9;
+    private static final int[] GHOSTS = { 4, 8 };
+    private static final float[] GHOST_OPACITY = { 0.35f, 0.15f };
 
     public PlayerRenderer(GameContext game, SpriteRepository sprites) {
         this.game = game;
@@ -49,6 +64,7 @@ public class PlayerRenderer implements EntityRenderer {
             sprite = Sprites.standingFrame(entity);
         }
 
+        drawSpeedTrail(g2, sprite, new Point(x, y));
         Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
         boolean shieldBehind = shieldUp && entity.direction == Direction.UP;
         if (shieldBehind) {
@@ -59,6 +75,41 @@ public class PlayerRenderer implements EntityRenderer {
             drawShield(g2, entity.direction);
         }
         Sprites.setOpacity(g2, 1f);
+        drawFlameIfHot(g2, entity.direction);
+    }
+
+    // See-through copies where the player was a few frames ago (only while the tonic works)
+    private void drawSpeedTrail(Graphics2D g2, Sprite sprite, Point screen) {
+        Player player = game.player();
+        trail.addFirst(new Point(player.worldX, player.worldY));
+        while (trail.size() > TRAIL_LENGTH) {
+            trail.removeLast();
+        }
+        if (!player.haste().isActive()) {
+            return;
+        }
+        Point[] past = trail.toArray(new Point[0]);
+        for (int ghost = 0; ghost < GHOSTS.length; ghost++) {
+            if (GHOSTS[ghost] < past.length) {
+                Point then = past[GHOSTS[ghost]];
+                Sprites.setOpacity(g2, GHOST_OPACITY[ghost]);
+                g2.drawImage(sprites.image(sprite), screen.x + then.x - player.worldX,
+                        screen.y + then.y - player.worldY, null);
+            }
+        }
+        Sprites.setOpacity(g2, 1f);
+    }
+
+    private void drawFlameIfHot(Graphics2D g2, Direction facing) {
+        frames++;
+        if (!game.player().equipment().weapon().isHot()) {
+            return;
+        }
+        int tile = game.dimensions.tileSize();
+        int size = Math.round(tile * FLAME_SIZE);
+        int x = game.player().screenX + (facing == Direction.LEFT ? -size / 2 : tile - size / 2);
+        int y = game.player().screenY + Math.round(tile * FLAME_HEIGHT);
+        g2.drawImage(sprites.image(Flame.at(frames)), x, y, size, size, null);
     }
 
     private void drawShield(Graphics2D g2, Direction facing) {

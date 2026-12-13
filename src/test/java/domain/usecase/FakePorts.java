@@ -207,6 +207,7 @@ public final class FakePorts {
         final List<String> messages = new ArrayList<>();
         final List<String> dialogues = new ArrayList<>();
         final List<String> notices = new ArrayList<>();
+        final List<SoundId> sounds = new ArrayList<>();
         boolean gameOver;
 
         @Override
@@ -226,7 +227,7 @@ public final class FakePorts {
 
         @Override
         public void playSound(SoundId sound) {
-            // Not checked by these tests
+            sounds.add(sound);
         }
 
         @Override

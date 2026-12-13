@@ -34,7 +34,8 @@ public final class TileCatalog {
             new TileDefinition(43, "floor01", WALKABLE),
             new TileDefinition(44, "table01", SOLID),
             new TileDefinition(45, "rock_grass", SOLID),
-            new TileDefinition(46, "rock_sand", SOLID));
+            new TileDefinition(46, "rock_sand", SOLID),
+            new TileDefinition(47, "stump", WALKABLE));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 

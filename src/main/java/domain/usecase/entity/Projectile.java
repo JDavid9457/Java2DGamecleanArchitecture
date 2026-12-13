@@ -39,24 +39,61 @@ public class Projectile extends Entity {
     public void update() {
         if (user == game.player()) {
             hitMonster();
+            hitNpcIfItAffectsThem();
         } else {
             hitPlayer();
         }
 
         moveForward(direction);
+        stopAtWallIfItShould();
         expireWhenLifeRunsOut();
         animateWalk(ANIMATION_FRAMES);
     }
 
-    // A player's projectile damages the first monster it touches
+    // A player's projectile works on the first monster it touches
     private void hitMonster() {
+        if (!alive) {
+            return;
+        }
         int monsterIndex = game.collisionChecker.checkEntity(this, game.world.monsters);
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }
-        game.player().combat().damageMonster(monsterIndex, new PlayerCombat.Hit(attack, knockBackPower));
-        generateParticle(user.projectile, game.world.monstersHere()[monsterIndex]);
+        affectMonster(monsterIndex);
+        generateParticle(this, game.world.monstersHere()[monsterIndex]);
         alive = false;
+    }
+
+    private void hitNpcIfItAffectsThem() {
+        if (!alive || !affectsNpcs()) {
+            return;
+        }
+        int npcIndex = game.collisionChecker.checkEntity(this, game.world.npcs);
+        if (npcIndex == CollisionChecker.NO_HIT) {
+            return;
+        }
+        Entity npc = game.world.npcsHere()[npcIndex];
+        affectNpc(npc);
+        generateParticle(this, npc);
+        alive = false;
+    }
+
+    /**
+     * What it does to the monster it hits (the one at that slot of the
+     * current map). By default it hurts it.
+     */
+    protected void affectMonster(int monsterIndex) {
+        game.player().combat().damageMonster(monsterIndex, new PlayerCombat.Hit(attack, knockBackPower));
+    }
+
+    /** @return true if it also hits people (NPCs); by default it flies past them */
+    protected boolean affectsNpcs() {
+        return false;
+    }
+
+    /** What it does to a person it hits, if {@link #affectsNpcs()}. By default nothing. */
+    protected void affectNpc(Entity npc) {
+        // Most projectiles do nothing to people
     }
 
     // A monster's projectile hurts the player, or breaks against the shield
@@ -66,8 +103,26 @@ public class Projectile extends Entity {
             return;
         }
         game.player().combat().takeHit(this);
-        generateParticle(user.projectile, game.player());
+        generateParticle(this, game.player());
         alive = false;
+    }
+
+    // A bullet, a stone or a bottle does not fly through walls, trees or rocks
+    private void stopAtWallIfItShould() {
+        if (!alive || !stopsAtWalls()) {
+            return;
+        }
+        int tile = game.dimensions.tileSize();
+        int col = Math.floorDiv(worldX + tile / 2, tile);
+        int row = Math.floorDiv(worldY + tile / 2, tile);
+        if (game.tileMap.isSolid(game.world.currentMap(), col, row)) {
+            alive = false;
+        }
+    }
+
+    /** @return true if it stops at a solid tile; by default it flies over everything */
+    protected boolean stopsAtWalls() {
+        return false;
     }
 
     private void expireWhenLifeRunsOut() {

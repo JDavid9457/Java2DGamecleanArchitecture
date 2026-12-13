@@ -91,8 +91,10 @@ public class Entity {
     protected int dyingCounter = 0;
     int healthBarCounter = 0;
     int knockBackCounter = 0;
-    // Frames left without moving or attacking, after a parry
-    private int stunnedFrames = 0;
+    // Knocked out (parry, stone) or dizzy (bottle) for a while
+    private final Daze daze = new Daze();
+    // A dizzy entity changes where it staggers this often
+    private static final int STAGGER_FRAMES = 20;
 
     // CHARACTER ATTRIBUTES
     protected String name;
@@ -200,8 +202,11 @@ public class Entity {
     public void update() {
         if (knockBack) {
             updateKnockBack();
-        } else if (stunnedFrames > 0) {
-            stunnedFrames--;
+        } else if (daze.kind() == Daze.Kind.KNOCKED_OUT) {
+            daze.tick();
+        } else if (daze.kind() == Daze.Kind.DIZZY) {
+            daze.tick();
+            stagger();
         } else {
             setAction();
             checkCollision();
@@ -231,6 +236,19 @@ public class Entity {
         }
     }
 
+    // Dizzy: it walks a few steps one way, then another, at random
+    private void stagger() {
+        actionLockCounter++;
+        if (actionLockCounter >= STAGGER_FRAMES) {
+            direction = Direction.random(RANDOM);
+            actionLockCounter = 0;
+        }
+        checkCollision();
+        if (!collisionOn) {
+            moveForward(direction);
+        }
+    }
+
     private void stopKnockBack() {
         knockBackCounter = 0;
         knockBack = false;
@@ -238,22 +256,40 @@ public class Entity {
     }
 
     /**
-     * Leaves it dazed: it does not move, attack or throw anything for a while
+     * Knocks it out: it does not move, attack or throw anything for a while
      * (after being pushed back, if it was).
      *
      * @param frames how long, &gt;= 0
      * @throws IllegalArgumentException if frames is negative
      */
     public void stun(int frames) {
-        if (frames < 0) {
-            throw new IllegalArgumentException("Stun frames must not be negative: " + frames);
-        }
-        stunnedFrames = frames;
+        daze.knockOut(frames);
     }
 
-    /** @return true while dazed by a parry */
+    /**
+     * Makes it dizzy: it staggers around and does not attack or throw
+     * anything for a while.
+     *
+     * @param frames how long, &gt;= 0
+     * @throws IllegalArgumentException if frames is negative
+     */
+    public void makeDizzy(int frames) {
+        daze.makeDizzy(frames);
+    }
+
+    /** @return true while knocked out (parry, stone) */
     public boolean isStunned() {
-        return stunnedFrames > 0;
+        return daze.kind() == Daze.Kind.KNOCKED_OUT;
+    }
+
+    /** @return true while knocked out or dizzy: it cannot attack */
+    public boolean isDazed() {
+        return daze.isDazed();
+    }
+
+    /** @return how it is dazed now, for drawing stars or a spiral over its head */
+    public Daze.Kind dazeKind() {
+        return daze.kind();
     }
 
     /** Called every frame while {@link #dying}: after the blinking ends the entity is removed. */
@@ -325,12 +361,17 @@ public class Entity {
 
     /** Launches this entity's projectile from its position, if there is room for it. */
     protected void fireProjectile() {
-        projectile.launchFrom(this);
+        fireProjectile(projectile);
+    }
+
+    /** Launches that projectile from this entity's position, if there is room for it. */
+    protected void fireProjectile(Projectile thrown) {
+        thrown.launchFrom(this);
 
         Entity[] projectiles = game.world.projectilesHere();
         for (int i = 0; i < projectiles.length; i++) {
             if (projectiles[i] == null) {
-                projectiles[i] = projectile;
+                projectiles[i] = thrown;
                 break;
             }
         }

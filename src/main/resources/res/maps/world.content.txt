@@ -6,6 +6,7 @@
 ITEM    SAVE_POINT    52  52
 # East road: the axe, to cut the dry trees
 ITEM    AXE           63  55
+ITEM    PICKAXE       68  54
 ITEM    RED_POTION    47  56
 ITEM    BLUE_POTION   54  56
 # North: by the healing pond
@@ -62,3 +63,19 @@ TILE    DRY_TREE      60  50
 TILE    DRY_TREE      41  58
 TILE    DRY_TREE      40  58
 TILE    DRY_TREE      39  58
+
+# Empty bottles around the village, to throw (B) and make someone dizzy
+ITEM    EMPTY_BOTTLE  50  50
+ITEM    EMPTY_BOTTLE  55  52
+ITEM    EMPTY_BOTTLE  58  57
+ITEM    EMPTY_BOTTLE  60  49
+
+# Money: $20 bills about the world, and two wads of $100 in out-of-the-way places
+ITEM    BANKNOTE      55  22
+ITEM    BANKNOTE      20  16
+ITEM    BANKNOTE      35  49
+ITEM    BANKNOTE      80  46
+ITEM    BANKNOTE      85  58
+ITEM    BANKNOTE      61  78
+ITEM    CASH_BUNDLE   14  11
+ITEM    CASH_BUNDLE   66  82

@@ -1,6 +1,7 @@
 package domain.usecase.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
@@ -31,13 +32,12 @@ class PotionTest {
     }
 
     @Test
-    void theBluePotionGivesBackManaAndIsUsedUp() {
-        player.mana().drain(player.mana().max());
+    void theBluePotionIsASpeedTonicAndIsUsedUp() {
         int before = player.inventory().size();
 
         drink(new BluePotion(game));
 
-        assertEquals(2, player.mana().current());
+        assertTrue(player.haste().isActive());
         assertEquals(before, player.inventory().size());
     }
 }

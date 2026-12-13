@@ -45,8 +45,9 @@ public class UiRenderer {
         DialogueScreen dialogue = new DialogueScreen(game);
 
         screens.put(GameState.TITLE, new TitleScreen(game, sprites));
-        screens.put(GameState.PLAY, new PlayScreen(game, hud, clock, weapon));
-        screens.put(GameState.PAUSE, new PauseScreen(game, hud, clock, weapon));
+        TopRightHud corner = new TopRightHud(clock, weapon, new MoneyHud(game));
+        screens.put(GameState.PLAY, new PlayScreen(game, hud, corner));
+        screens.put(GameState.PAUSE, new PauseScreen(game, hud, corner));
         screens.put(GameState.DIALOGUE, dialogue);
         screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
         screens.put(GameState.OPTIONS, new OptionsScreen(game));

@@ -62,6 +62,8 @@ public final class GameText {
             List.of("Confirm/Attack", "ENTER"),
             List.of("Shoot/Cast", "F"),
             List.of("Guard (hold)", "SPACE"),
+            List.of("Throw Stone", "G"),
+            List.of("Throw Bottle", "B"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
@@ -92,7 +94,7 @@ public final class GameText {
     public static final String LEAVE = "Leave";
     public static final String ESC_BACK = "[ESC] Back";
     /** %d coins. */
-    public static final String YOUR_COIN = "Your Coin: %d";
+    public static final String YOUR_COIN = "Your Money: $%d";
     public static final String COME_AGAIN = "Come again, hehe!";
 
     // ------------------------------------------------------------------
@@ -110,15 +112,16 @@ public final class GameText {
     /** %d new level. */
     public static final String LEVEL_UP = "You are level %d now!\nYou feel stronger!";
     /** %d amount. */
-    public static final String COIN_GAINED = "Coin +%d";
+    public static final String MONEY_GAINED = "+$%d";
     /** %d amount. */
     public static final String LIFE_GAINED = "Life +%d";
     /** %d amount. */
     public static final String MANA_GAINED = "Mana +%d";
     /** %s potion name, %d life recovered. */
     /** %s the potion, %d mana. */
-    public static final String MANA_POTION_DRUNK = "You drink the %s!\nYour mana has been recovered by %d.";
-    public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.";
+    public static final String HASTE_DRUNK = "You drink the %s!\nYou run twice as fast for %d seconds.\nYou keep the empty bottle.";
+    public static final String LIFE_ALREADY_FULL = "Your health is fine!\nKeep the potion for later.";
+    public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.\nYou keep the empty bottle.";
     public static final String FELL_INTO_PIT = "You fall into a pit!";
     public static final String HEALING_POOL = "You drink the water. \nYour life and mana have been recovered.";
 
@@ -138,6 +141,28 @@ public final class GameText {
     // ------------------------------------------------------------------
     public static final String AXE = "Woodcutter's Axe";
     public static final String AXE_DESCRIPTION = "A bit rusty but still \ncan cut some trees.";
+    public static final String PICKAXE = "Pickaxe";
+    public static final String PICKAXE_DESCRIPTION = "Breaks rocks into \nsmall stones.";
+    public static final String CHAINSAW = "Chainsaw";
+    public static final String CHAINSAW_DESCRIPTION = "Loud and fast: \ntrees fall in no time.";
+    public static final String CHAINSAW_OVERHEATED = "The chainsaw overheated!";
+    public static final String CHAINSAW_HOT = "Too hot! Let it cool down.";
+    public static final String STONE = "Stone";
+    public static final String BULLET = "Bullet";
+    public static final String PISTOL = "Pistol";
+    public static final String PISTOL_DESCRIPTION = "One shot each time \nyou press Enter.";
+    public static final String MACHINE_GUN = "Machine Gun";
+    public static final String MACHINE_GUN_DESCRIPTION = "Hold Enter to keep \nshooting. Heavy.";
+    public static final String AMMO_BOX = "Ammo Box";
+    public static final String AMMO_BOX_DESCRIPTION = "%d bullets for the \npistol or machine gun.";
+    public static final String BULLETS_GAINED = "Got %d bullets!";
+    public static final String NO_BULLETS = "Out of bullets!";
+    public static final String BOTTLE = "Empty Bottle";
+    public static final String BOTTLES_GAINED = "Got %d empty bottles!";
+    public static final String BOTTLE_GAINED = "Got an empty bottle!";
+    public static final String BOTTLE_PACK = "Bottle Pack";
+    public static final String BOTTLE_PACK_DESCRIPTION = "Five empty bottles: \nthrow (B) to daze.";
+    public static final String STONES_GAINED = "Got %d stones!";
     public static final String BLUE_SHIELD = "Blue Shield";
     public static final String BLUE_SHIELD_DESCRIPTION = "A shiny blue shield.";
     public static final String WOOD_SHIELD = "Wood Shield";
@@ -150,8 +175,8 @@ public final class GameText {
     /** %d life it heals. */
     public static final String RED_POTION_DESCRIPTION = "Heals your life by %d.";
     public static final String BLUE_POTION = "Blue Potion";
-    /** %d mana it gives back. */
-    public static final String BLUE_POTION_DESCRIPTION = "Gives back %d mana.";
+    /** %d seconds the speed lasts. */
+    public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
@@ -173,6 +198,8 @@ public final class GameText {
     public static final String MAP_INTERIOR = "House";
     public static final String SAVE_FAILED = "The game could not be saved.";
     public static final String BRONZE_COIN = "Bronze Coin";
+    public static final String BANKNOTE = "Banknote";
+    public static final String CASH_BUNDLE = "Wad of Cash";
     public static final String HEART = "Heart";
     public static final String MANA_CRYSTAL = "Mana Crystal";
     public static final String FIREBALL = "Fireball";

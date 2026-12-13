@@ -1,5 +1,6 @@
 package domain.usecase.save;
 
+import domain.model.game.Ammo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -11,6 +12,7 @@ import domain.model.character.Gauge;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
+import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
@@ -81,6 +83,9 @@ public class PlayerSave implements Saveable {
         writeGauge(out, player.life(), LIFE, MAX_LIFE);
         writeGauge(out, player.mana(), MANA, MAX_MANA);
         out.putInt(COINS, player.wallet().coins());
+        for (Ammo kind : Ammo.values()) {
+            out.putInt(keyOf(kind), player.pouch().count(kind));
+        }
         writeInventory(out, player);
     }
 
@@ -92,10 +97,22 @@ public class PlayerSave implements Saveable {
             readPosition(in, player);
         }
         player.setProgress(progressOf(in, player));
-        readGauge(in, player.life(), LIFE, MAX_LIFE);
+        readLife(in, player.life());
         readGauge(in, player.mana(), MANA, MAX_MANA);
         player.setCoins(in.getInt(COINS, player.wallet().coins()));
+        for (Ammo kind : Ammo.values()) {
+            player.pouch().add(kind, Math.max(0, in.getInt(keyOf(kind), 0)));
+        }
         readInventory(in, player);
+    }
+
+    // The names in the file: they must never change, or old saves lose what they carried
+    private static String keyOf(Ammo kind) {
+        return switch (kind) {
+            case STONE -> "stones";
+            case BOTTLE -> "bottles";
+            case BULLET -> "bullets";
+        };
     }
 
     // Older saves only have the tile: the player may then be inside what they were facing
@@ -141,6 +158,13 @@ public class PlayerSave implements Saveable {
     }
 
     // The maximum first, then take away what was missing
+    // Saves from before the six-heart limit may have more: they get six
+    private static void readLife(SaveSection in, Gauge life) {
+        int max = Math.min(StandardLevelingRules.MAX_LIFE, in.getInt(MAX_LIFE, life.max()));
+        life.resetTo(max);
+        life.drain(max - Math.clamp(in.getInt(LIFE, max), 0, max));
+    }
+
     private static void readGauge(SaveSection in, Gauge gauge, String current, String max) {
         gauge.resetTo(in.getInt(max, gauge.max()));
         gauge.drain(gauge.max() - Math.clamp(in.getInt(current, gauge.max()), 0, gauge.max()));
@@ -152,7 +176,8 @@ public class PlayerSave implements Saveable {
         CoreStats stats = player.progress().stats();
         Experience experience = new Experience(in.getInt(LEVEL, now.level()), in.getInt(EXP, now.exp()),
                 in.getInt(NEXT_LEVEL_EXP, now.nextLevelExp()));
-        CoreStats readStats = new CoreStats(in.getInt(MAX_LIFE, player.life().max()),
+        CoreStats readStats = new CoreStats(
+                Math.min(StandardLevelingRules.MAX_LIFE, in.getInt(MAX_LIFE, player.life().max())),
                 in.getInt(STRENGTH, stats.strength()), in.getInt(DEXTERITY, stats.dexterity()));
         return new CharacterProgress(experience, readStats);
     }

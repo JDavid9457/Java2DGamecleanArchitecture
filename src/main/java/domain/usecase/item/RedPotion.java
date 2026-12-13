@@ -7,8 +7,8 @@ import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.text.GameText;
 
-/** Consumable: heals some life when used from the inventory. */
-public class RedPotion extends Consumable {
+/** Heals some life when drunk from the inventory. */
+public class RedPotion extends Potion {
 
     private static final String POTION_RED_IMAGE = "objects/potion_red";
     private static final int LIFE = 5;
@@ -22,8 +22,19 @@ public class RedPotion extends Consumable {
         price = PRICE;
     }
 
+    // With full life it would be wasted: it stays in the inventory for later
     @Override
-    protected void consume(Player player) {
+    protected boolean isUsefulFor(Player player) {
+        return player.life().current() < player.life().max();
+    }
+
+    @Override
+    protected void refuse(Player player) {
+        events().showDialogue(GameText.LIFE_ALREADY_FULL);
+    }
+
+    @Override
+    protected void drink(Player player) {
         events().showDialogue(GameText.POTION_DRUNK.formatted(name, LIFE));
         player.life().restore(LIFE);
         events().playSound(SoundId.POWER_UP);

@@ -46,6 +46,8 @@ public class UiState {
     private int dialogueFramesLeft;
 
     private final List<Message> messages = new ArrayList<>();
+    // More messages at once would not fit on the screen
+    private static final int MAX_MESSAGES = 5;
     // The bar being dragged with the mouse, or null if none
     public MenuArea grabbedSlider;
 
@@ -186,9 +188,17 @@ public class UiState {
         return slotCol + (slotRow * INVENTORY_COLUMNS);
     }
 
-    /** A short message that stays on screen for a few seconds. */
+    /**
+     * A short message that stays on screen for a few seconds. If the same
+     * text is already showing, it just stays longer (no copies piling up);
+     * with too many, the oldest goes.
+     */
     public void addMessage(String text) {
+        messages.removeIf(message -> message.text.equals(text));
         messages.add(new Message(text));
+        while (messages.size() > MAX_MESSAGES) {
+            messages.remove(0);
+        }
     }
 
     /** Texts of the messages currently on screen, oldest first. */
