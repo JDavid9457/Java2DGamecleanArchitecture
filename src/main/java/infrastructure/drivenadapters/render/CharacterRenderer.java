@@ -4,13 +4,14 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
+import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 
 /**
  * Default renderer: NPCs, monsters, items and projectiles. Draws the walking
- * frame, the monster health bar, the hit / dying effects, and stars or a
+ * frame (or the gun raised, for a monster that aims), the monster health bar, the hit / dying effects, and stars or a
  * spiral over the head of a knocked out or dizzy entity.
  */
 public class CharacterRenderer implements EntityRenderer {
@@ -51,11 +52,23 @@ public class CharacterRenderer implements EntityRenderer {
         }
 
         Sprites.setOpacity(g2, opacity(entity));
-        g2.drawImage(sprites.image(Sprites.walkFrame(entity)), x, y, null);
+        drawBody(g2, entity, new Point(x, y));
         Sprites.setOpacity(g2, VISIBLE);
         if (entity.isDazed() && !entity.dying) {
             DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions.tileSize());
         }
+    }
+
+    // A monster with its gun raised: the picture is two tiles long, towards where it aims
+    private void drawBody(Graphics2D g2, Entity entity, Point at) {
+        if (!entity.attacking || entity.attackRight1 == null) {
+            g2.drawImage(sprites.image(Sprites.walkFrame(entity)), at.x, at.y, null);
+            return;
+        }
+        int tile = game.dimensions.tileSize();
+        int x = entity.direction == Direction.LEFT ? at.x - tile : at.x;
+        int y = entity.direction == Direction.UP ? at.y - tile : at.y;
+        g2.drawImage(sprites.image(Sprites.attackFrame(entity)), x, y, null);
     }
 
     private void drawHealthBar(Graphics2D g2, Entity monster, int x, int y) {

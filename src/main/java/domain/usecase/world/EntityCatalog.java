@@ -16,6 +16,7 @@ import domain.usecase.item.ItemCatalog;
 import domain.usecase.monster.Bandit;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.monster.Robot;
+import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.tile.DryTree;
 
@@ -38,7 +39,8 @@ public class EntityCatalog {
             "GREEN_SLIME", GreenSlime::new,
             "ZOMBIE", Zombie::new,
             "ROBOT", Robot::new,
-            "BANDIT", Bandit::new);
+            "BANDIT", Bandit::new,
+            "SOLDIER", Soldier::new);
     private static final Map<String, TileFactory> TILES = Map.of(
             "DRY_TREE", DryTree::new);
 

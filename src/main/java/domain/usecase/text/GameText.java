@@ -138,6 +138,7 @@ public final class GameText {
     public static final String ZOMBIE = "Zombie";
     public static final String ROBOT = "Robot";
     public static final String BANDIT = "Bandit";
+    public static final String SOLDIER = "Soldier";
     public static final String SWIMMING = "You are swimming: no weapons in the water.";
     public static final String RAIN_STARTS = "It starts to rain.";
     public static final String RAIN_STOPS = "The rain stops.";

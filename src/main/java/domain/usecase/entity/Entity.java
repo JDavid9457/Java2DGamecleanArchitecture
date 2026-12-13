@@ -77,6 +77,8 @@ public class Entity {
     public boolean collisionOn = false;
     public boolean invincible = false;
     public boolean attacking = false;
+    // Set by setAction() to stay where it is this frame (for example, to aim)
+    protected boolean standStill;
     public boolean alive = true;
     public boolean dying = false;
     public boolean healthBarVisible = false;
@@ -221,9 +223,10 @@ public class Entity {
         } else {
             setAction();
             checkCollision();
-            if (!collisionOn) {
+            if (!collisionOn && !standStill) {
                 moveForward(direction);
             }
+            standStill = false;
         }
 
         if (!daze.isDazed()) {

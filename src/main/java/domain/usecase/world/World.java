@@ -22,7 +22,7 @@ public class World {
     public static final int MAX_NPCS = 10;
     public static final int MAX_MONSTERS = 40;
     public static final int MAX_INTERACTIVE_TILES = 50;
-    public static final int MAX_PROJECTILES = 20;
+    public static final int MAX_PROJECTILES = 40;
 
     public final Item[][] objects = new Item[MAX_MAPS][MAX_OBJECTS];
     public final Entity[][] npcs = new Entity[MAX_MAPS][MAX_NPCS];

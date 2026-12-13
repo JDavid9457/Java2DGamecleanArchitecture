@@ -97,3 +97,9 @@ MONSTER BANDIT        59  73
 
 # A flashlight in the village: at night, without one, the zombies run at you
 ITEM    FLASHLIGHT    49  55
+
+# Soldiers patrol the north road and the edge of the desert: in their sight, they fire
+MONSTER SOLDIER       30  17
+MONSTER SOLDIER       42  17
+MONSTER SOLDIER       70  52
+MONSTER SOLDIER       74  40
