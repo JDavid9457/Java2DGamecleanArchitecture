@@ -11,8 +11,8 @@ import domain.usecase.input.SaveInput;
 import domain.usecase.text.GameText;
 
 /**
- * After choosing a slot at a save point: the list stays behind, darkened,
- * and a window in the middle asks "Save your progress in Game 2?" with
+ * After choosing a slot at a save point: the list stays behind, and a
+ * window in the middle, in the same look, asks "Save your progress in Game 2?" with
  * Yes and No side by side.
  */
 public class SaveScreen implements Screen {
@@ -21,7 +21,6 @@ public class SaveScreen implements Screen {
     private static final int LINE_HEIGHT = 40;
     private static final int CURSOR_OFFSET = 24;
     private static final MenuCursor CURSOR = new MenuCursor(CURSOR_OFFSET);
-    private static final Color DIM = new Color(0, 0, 0, 120);
     // The window, in tiles: centered, 10 wide and 5 high
     private static final int WIDTH = 10;
     private static final int HEIGHT = 5;
@@ -35,10 +34,10 @@ public class SaveScreen implements Screen {
     private static final int PADDING_BOTTOM = 8;
 
     private final GameContext game;
-    private final Screen slots;
+    private final SlotsScreen slots;
 
-    /** @param slots draws the list of slots behind the question */
-    public SaveScreen(GameContext game, Screen slots) {
+    /** @param slots draws the list of slots behind the question, and gives its look */
+    public SaveScreen(GameContext game, SlotsScreen slots) {
         this.game = game;
         this.slots = slots;
     }
@@ -48,18 +47,17 @@ public class SaveScreen implements Screen {
         slots.draw(g2);
         // The list is only a background now: its rows must not catch the mouse
         game.ui.clearMenuAreas();
-        g2.setColor(DIM);
-        g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+        MenuLook look = slots.look();
 
         int tile = game.dimensions.tileSize();
         Rectangle box = new Rectangle((game.dimensions.screenWidth() - tile * WIDTH) / 2,
                 (game.dimensions.screenHeight() - tile * HEIGHT) / 2, tile * WIDTH, tile * HEIGHT);
-        // Solid black under the window: the list behind must not show through the question
+        // Solid under the window: the list behind must not show through the question
         g2.setColor(Color.black);
         g2.fillRoundRect(box.x, box.y, box.width, box.height, CORNER, CORNER);
-        UiDraw.subWindow(g2, box);
+        look.window(g2, box);
 
-        g2.setColor(Color.white);
+        g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
         UiDraw.lines(g2, game.ui.currentDialogue, new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
 

@@ -1,6 +1,5 @@
 package infrastructure.drivenadapters.ui;
 
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -22,7 +21,8 @@ import infrastructure.drivenadapters.save.ThumbnailFiles;
 /**
  * The list of saved games: one window per slot with the picture of the
  * world, when it was saved, the time played, the level and the map; Back
- * under them. Slots that cannot be loaded are gray when loading.
+ * under them. Slots that cannot be loaded are faded when loading. Saving
+ * is done at the old computer, so the list then looks like its green screen.
  */
 public class SlotsScreen implements Screen {
 
@@ -32,10 +32,6 @@ public class SlotsScreen implements Screen {
     private static final int CURSOR_OFFSET = 30;
     private static final MenuCursor CURSOR = new MenuCursor(CURSOR_OFFSET);
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final Color NO_PICTURE = new Color(40, 40, 40);
-    private static final Color DAMAGED = new Color(230, 90, 90);
-    // When saving the world is behind the list: darkened so the texts can be read
-    private static final Color DIM = new Color(0, 0, 0, 170);
     // Layout, in pixels of the game picture
     private static final int TITLE_Y = 52;
     private static final int FIRST_ROW_Y = 76;
@@ -55,15 +51,18 @@ public class SlotsScreen implements Screen {
         this.thumbnails = thumbnails;
     }
 
+    /** @return the green screen of the computer when saving, the game's usual look when loading */
+    MenuLook look() {
+        return game.ui.choosingSlotToSave ? MenuLook.TERMINAL : MenuLook.CLASSIC;
+    }
+
     @Override
     public void draw(Graphics2D g2) {
         int width = game.dimensions.screenWidth();
-        if (game.ui.choosingSlotToSave) {
-            g2.setColor(DIM);
-            g2.fillRect(0, 0, width, game.dimensions.screenHeight());
-        }
-        String title = game.ui.choosingSlotToSave ? GameText.SAVE_TITLE : GameText.LOAD_TITLE;
-        g2.setColor(Color.white);
+        MenuLook look = look();
+        look.background(g2, width, game.dimensions.screenHeight());
+        String title = look.prompt(game.ui.choosingSlotToSave ? GameText.SAVE_TITLE : GameText.LOAD_TITLE);
+        g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
         g2.drawString(title, UiDraw.centeredX(g2, title, width), TITLE_Y);
 
@@ -72,7 +71,7 @@ public class SlotsScreen implements Screen {
             drawSlot(g2, slot, new Rectangle(SIDE_MARGIN, y, width - SIDE_MARGIN * 2, ROW_HEIGHT));
         }
 
-        g2.setColor(Color.white);
+        g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, NAME_FONT_SIZE));
         Point back = new Point(UiDraw.centeredX(g2, GameText.BACK, width), BACK_Y);
         CURSOR.option(g2, GameText.BACK, back, game.ui.selectedOption == SlotsInput.BACK);
@@ -82,8 +81,8 @@ public class SlotsScreen implements Screen {
     // The whole window is the option: pointing anywhere on it selects the slot
     private void drawSlot(Graphics2D g2, SlotSummary slot, Rectangle frame) {
         int option = slot.slot() - 1;
-        UiDraw.subWindow(g2, frame);
-        g2.setColor(Color.white);
+        look().window(g2, frame);
+        g2.setColor(look().text());
         if (game.ui.selectedOption == option) {
             g2.setFont(g2.getFont().deriveFont(Font.BOLD, NAME_FONT_SIZE));
             g2.drawString(">", frame.x - CURSOR_OFFSET, frame.y + frame.height / 2 + PADDING);
@@ -98,19 +97,20 @@ public class SlotsScreen implements Screen {
     private void drawPicture(Graphics2D g2, SlotSummary slot, Rectangle area) {
         Optional<BufferedImage> picture = slot.canLoad() ? thumbnails.picture(slot.slot()) : Optional.empty();
         if (picture.isPresent()) {
-            g2.drawImage(picture.get(), area.x, area.y, area.width, area.height, null);
+            g2.drawImage(look().picture(picture.get()), area.x, area.y, area.width, area.height, null);
         } else {
-            g2.setColor(NO_PICTURE);
+            g2.setColor(look().noPicture());
             g2.fillRect(area.x, area.y, area.width, area.height);
         }
-        g2.setColor(Color.white);
+        g2.setColor(look().text());
         g2.drawRect(area.x, area.y, area.width, area.height);
     }
 
-    // Name, then when it was saved, then time, level and map; gray if it cannot be chosen
+    // Name, then when it was saved, then time, level and map; faded if it cannot be chosen
     private void drawTexts(Graphics2D g2, SlotSummary slot, Point at) {
+        MenuLook look = look();
         boolean usable = game.ui.choosingSlotToSave || slot.canLoad();
-        g2.setColor(usable ? Color.white : Color.gray);
+        g2.setColor(usable ? look.text() : look.faded());
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, NAME_FONT_SIZE));
         int y = at.y + LINE_HEIGHT;
         g2.drawString(GameText.SLOT_NAME.formatted(slot.slot()), at.x, y);
@@ -120,7 +120,7 @@ public class SlotsScreen implements Screen {
         switch (slot.status()) {
             case FREE -> g2.drawString(GameText.SLOT_EMPTY, at.x, y);
             case DAMAGED -> {
-                g2.setColor(DAMAGED);
+                g2.setColor(look.alert());
                 g2.drawString(GameText.SLOT_DAMAGED, at.x, y);
             }
             case SAVED -> {
@@ -129,7 +129,7 @@ public class SlotsScreen implements Screen {
                         GameText.mapName(slot.map())), at.x, y + LINE_HEIGHT);
             }
         }
-        g2.setColor(Color.white);
+        g2.setColor(look.text());
     }
 
     // "2026-12-12T18:39:49.73" is shown as "12/12/2026 18:39"; an unexpected text is shown as it is
