@@ -36,6 +36,9 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.CHAINSAW, Chainsaw::new);
         FACTORIES.put(ItemId.EMPTY_BOTTLE, EmptyBottle::new);
         FACTORIES.put(ItemId.BOTTLE_PACK, BottlePack::new);
+        FACTORIES.put(ItemId.PISTOL, Pistol::new);
+        FACTORIES.put(ItemId.MACHINE_GUN, MachineGun::new);
+        FACTORIES.put(ItemId.AMMO_BOX, AmmoBox::new);
     }
 
     private final GameContext game;

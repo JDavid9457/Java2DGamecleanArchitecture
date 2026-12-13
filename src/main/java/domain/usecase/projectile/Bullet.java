@@ -1,0 +1,43 @@
+package domain.usecase.projectile;
+
+import domain.model.game.Sprite;
+import domain.usecase.GameContext;
+import domain.usecase.entity.ParticleStyle;
+import domain.usecase.entity.Projectile;
+import domain.usecase.text.GameText;
+
+/**
+ * A bullet from the pistol or the machine gun: very fast, it hurts the first
+ * monster it hits and stops at walls and trees. A new one is made for each shot.
+ */
+public class Bullet extends Projectile {
+
+    private static final String BULLET_IMAGES = "projectile/bullet";
+    private static final int SPEED = 16;
+    private static final int LIFETIME_FRAMES = 28;
+    private static final int SPARKS = 0xFFD25A; // yellow
+
+    /**
+     * @param attack    how much it hurts, &gt;= 0 (the shooter's attack with the gun)
+     * @param knockBack how far it pushes, &gt;= 0
+     */
+    public Bullet(GameContext game, int attack, int knockBack) {
+        super(game);
+        name = GameText.BULLET;
+        speed = SPEED;
+        lifetimeFrames = LIFETIME_FRAMES;
+        this.attack = attack;
+        knockBackPower = knockBack;
+        useWalkSprites(BULLET_IMAGES);
+    }
+
+    @Override
+    protected boolean stopsAtWalls() {
+        return true;
+    }
+
+    @Override
+    public ParticleStyle getParticleStyle() {
+        return ParticleStyle.smallSparks(SPARKS);
+    }
+}

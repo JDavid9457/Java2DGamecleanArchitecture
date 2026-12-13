@@ -147,6 +147,15 @@ public final class GameText {
     public static final String CHAINSAW_OVERHEATED = "The chainsaw overheated!";
     public static final String CHAINSAW_HOT = "Too hot! Let it cool down.";
     public static final String STONE = "Stone";
+    public static final String BULLET = "Bullet";
+    public static final String PISTOL = "Pistol";
+    public static final String PISTOL_DESCRIPTION = "One shot each time \nyou press Enter. \nNeeds bullets.";
+    public static final String MACHINE_GUN = "Machine Gun";
+    public static final String MACHINE_GUN_DESCRIPTION = "Hold Enter to keep \nshooting. Heavy, and \nhungry for bullets.";
+    public static final String AMMO_BOX = "Ammo Box";
+    public static final String AMMO_BOX_DESCRIPTION = "%d bullets for the \npistol and the \nmachine gun.";
+    public static final String BULLETS_GAINED = "Got %d bullets!";
+    public static final String NO_BULLETS = "Out of bullets!";
     public static final String BOTTLE = "Empty Bottle";
     public static final String BOTTLES_GAINED = "Got %d empty bottles!";
     public static final String BOTTLE_GAINED = "Got an empty bottle!";

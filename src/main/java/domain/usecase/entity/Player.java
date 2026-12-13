@@ -13,6 +13,7 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
+import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
 import domain.usecase.item.Key;
 import domain.usecase.item.NormalSword;
@@ -22,6 +23,7 @@ import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Bottle;
+import domain.usecase.projectile.Bullet;
 import domain.usecase.projectile.Fireball;
 import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
@@ -167,6 +169,7 @@ public class Player extends Entity {
         }
 
         coolTools();
+        keepShootingIfAutomatic();
         tryShootProjectile();
         tryThrow(GameAction.THROW, stone);
         tryThrow(GameAction.THROW_BOTTLE, bottle);
@@ -224,7 +227,9 @@ public class Player extends Entity {
     }
 
     private void startAttackIfRequested() {
-        if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
+        if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
+            shoot(gun, true);
+        } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
             events().showMessage(GameText.CHAINSAW_HOT);
         } else if (enterPressed && !attackCanceled) {
             events().playSound(SoundId.SWING_WEAPON);
@@ -234,6 +239,33 @@ public class Player extends Entity {
         }
         attackCanceled = false;
         enterPressed = false;
+    }
+
+    // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends
+    private void keepShootingIfAutomatic() {
+        boolean holding = game.input.isHeld(GameAction.CONFIRM) && !attacking && !guard.isUp();
+        if (holding && equipment.weapon() instanceof Gun gun && gun.isAutomatic()) {
+            shoot(gun, false);
+        }
+    }
+
+    /**
+     * One bullet out of the pouch, flying the way the player faces; the
+     * player shows the gun's recoil meanwhile. Without bullets nothing comes
+     * out (and a key press says so).
+     */
+    private void shoot(Gun gun, boolean pressedNow) {
+        if (pouch.count(Ammo.BULLET) == 0) {
+            if (pressedNow) {
+                events().showMessage(GameText.NO_BULLETS);
+            }
+            return;
+        }
+        pouch.use(Ammo.BULLET, 1);
+        fireProjectile(new Bullet(game, attack, gun.knockBackPower));
+        events().playSound(SoundId.GUNSHOT);
+        attacking = true;
+        spriteCounter = 0;
     }
 
     // Hot tools cool down, in hand or in the bag
@@ -286,7 +318,9 @@ public class Player extends Entity {
             spriteFrame = FIRST_FRAME;
         } else if (spriteCounter <= timing.endFrame()) {
             spriteFrame = SECOND_FRAME;
-            hitWithWeapon();
+            if (equipment.weapon().hitsUpClose()) {
+                hitWithWeapon();
+            }
         } else {
             spriteFrame = FIRST_FRAME;
             spriteCounter = 0;

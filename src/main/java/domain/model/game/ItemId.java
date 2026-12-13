@@ -25,5 +25,8 @@ public enum ItemId {
     PICKAXE,
     CHAINSAW,
     EMPTY_BOTTLE,
-    BOTTLE_PACK
+    BOTTLE_PACK,
+    PISTOL,
+    MACHINE_GUN,
+    AMMO_BOX
 }

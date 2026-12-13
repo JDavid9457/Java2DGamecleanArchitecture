@@ -45,6 +45,7 @@ public class Projectile extends Entity {
         }
 
         moveForward(direction);
+        stopAtWallIfItShould();
         expireWhenLifeRunsOut();
         animateWalk(ANIMATION_FRAMES);
     }
@@ -104,6 +105,24 @@ public class Projectile extends Entity {
         game.player().combat().takeHit(this);
         generateParticle(this, game.player());
         alive = false;
+    }
+
+    // A bullet, a stone or a bottle does not fly through walls, trees or rocks
+    private void stopAtWallIfItShould() {
+        if (!alive || !stopsAtWalls()) {
+            return;
+        }
+        int tile = game.dimensions.tileSize();
+        int col = Math.floorDiv(worldX + tile / 2, tile);
+        int row = Math.floorDiv(worldY + tile / 2, tile);
+        if (game.tileMap.isSolid(game.world.currentMap(), col, row)) {
+            alive = false;
+        }
+    }
+
+    /** @return true if it stops at a solid tile; by default it flies over everything */
+    protected boolean stopsAtWalls() {
+        return false;
     }
 
     private void expireWhenLifeRunsOut() {

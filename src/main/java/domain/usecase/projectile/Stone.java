@@ -55,6 +55,11 @@ public class Stone extends Projectile {
     }
 
     @Override
+    protected boolean stopsAtWalls() {
+        return true;
+    }
+
+    @Override
     public ParticleStyle getParticleStyle() {
         return ParticleStyle.smallSparks(SPLINTERS);
     }

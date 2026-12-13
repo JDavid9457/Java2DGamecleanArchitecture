@@ -57,6 +57,11 @@ public abstract class Weapon extends Item {
         return SwingTiming.NORMAL;
     }
 
+    /** True if a swing hits what is in front of the player; a gun shoots instead. */
+    public boolean hitsUpClose() {
+        return true;
+    }
+
     /** @return how much slower the player walks with it in hand, in pixels a frame, &gt;= 0 */
     public int slowdown() {
         return 0;

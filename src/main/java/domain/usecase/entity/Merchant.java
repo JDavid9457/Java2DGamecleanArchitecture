@@ -7,11 +7,14 @@ import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.item.Axe;
 import domain.usecase.item.BluePotion;
+import domain.usecase.item.AmmoBox;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.BottlePack;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.item.Key;
+import domain.usecase.item.MachineGun;
 import domain.usecase.item.Pickaxe;
+import domain.usecase.item.Pistol;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.WoodShield;
@@ -43,6 +46,9 @@ public class Merchant extends Entity {
         inventory().add(new Pickaxe(game));
         inventory().add(new Chainsaw(game));
         inventory().add(new BottlePack(game));
+        inventory().add(new Pistol(game));
+        inventory().add(new MachineGun(game));
+        inventory().add(new AmmoBox(game));
         inventory().add(new WoodShield(game));
         inventory().add(new BlueShield(game));
     }
