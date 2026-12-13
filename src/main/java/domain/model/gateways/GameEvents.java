@@ -27,6 +27,16 @@ public interface GameEvents {
     void showDialogue(String text);
 
     /**
+     * Opens the dialogue box with a short notice ("Checkpoint saved.") that
+     * closes by itself after a moment, so the player goes on playing; Enter
+     * closes it sooner.
+     *
+     * @param text what to show, not null
+     * @throws NullPointerException if text is null
+     */
+    void showNotice(String text);
+
+    /**
      * Plays a short sound once.
      *
      * @param sound the sound, not null

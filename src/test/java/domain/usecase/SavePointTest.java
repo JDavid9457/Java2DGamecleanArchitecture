@@ -107,7 +107,7 @@ class SavePointTest {
         assertTrue(saves.exists(2));
         assertFalse(saves.exists(1));
         assertEquals(List.of(2), thumbnails.captured);
-        assertEquals(List.of(GameText.GAME_SAVED), events.dialogues);
+        assertEquals(List.of(GameText.GAME_SAVED), events.notices);
         assertEquals(2, game.saves().currentSlot());
     }
 

@@ -188,6 +188,7 @@ public final class FakePorts {
     public static final class Events implements GameEvents {
         final List<String> messages = new ArrayList<>();
         final List<String> dialogues = new ArrayList<>();
+        final List<String> notices = new ArrayList<>();
         boolean gameOver;
         boolean saveMenuOpened;
 
@@ -199,6 +200,11 @@ public final class FakePorts {
         @Override
         public void showDialogue(String text) {
             dialogues.add(text);
+        }
+
+        @Override
+        public void showNotice(String text) {
+            notices.add(text);
         }
 
         @Override

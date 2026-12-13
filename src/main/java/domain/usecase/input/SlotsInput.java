@@ -78,7 +78,7 @@ public class SlotsInput extends StateInput {
         try {
             game.saves().save(slot);
             game.audio.playSoundEffect(SoundId.POWER_UP);
-            game.events.showDialogue(GameText.GAME_SAVED);
+            game.events.showNotice(GameText.GAME_SAVED);
         } catch (TechnicalException e) {
             game.events.showDialogue(GameText.SAVE_FAILED);
         }
