@@ -53,6 +53,8 @@ public class Player extends Entity {
     private Wallet wallet;
     private final PlayerCombat combat;
     private final ShieldGuard guard = new ShieldGuard();
+    // Each swing of the weapon gets a new number: a tree takes one hit per swing
+    private int swings;
 
     public Player(GameContext game) {
         super(game);
@@ -211,6 +213,7 @@ public class Player extends Entity {
         if (enterPressed && !attackCanceled) {
             events().playSound(SoundId.SWING_WEAPON);
             attacking = true;
+            swings++;
             spriteCounter = 0;
         }
         attackCanceled = false;
@@ -266,10 +269,21 @@ public class Player extends Entity {
                 new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower));
         combat.damageInteractiveTile(game.collisionChecker.checkEntity(this, game.world.interactiveTiles));
         combat.damageProjectile(game.collisionChecker.checkEntity(this, game.world.projectiles));
+        hitTileInFront();
 
         worldX = originalX;
         worldY = originalY;
         solidArea = originalArea;
+    }
+
+    // The tile at the far edge of the weapon's reach: a tree or a rock right in front of the player
+    private void hitTileInFront() {
+        Box reach = solidBoxInWorld();
+        int x = reach.x() + reach.width() / 2 + direction.dx() * (reach.width() / 2);
+        int y = reach.y() + reach.height() / 2 + direction.dy() * (reach.height() / 2);
+        int tile = game.dimensions.tileSize();
+        combat.damageTile(Math.floorDiv(x - Math.max(direction.dx(), 0), tile),
+                Math.floorDiv(y - Math.max(direction.dy(), 0), tile), swings);
     }
 
     public void pickUpObject(int index) {

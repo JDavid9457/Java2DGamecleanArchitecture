@@ -67,6 +67,25 @@ public class TileMap {
         return tiles[map][col][row];
     }
 
+    /** @return true if that map exists and the place is inside it */
+    public boolean contains(int map, int col, int row) {
+        return map >= 0 && map < tiles.length && col >= 0 && row >= 0
+                && col < tiles[map].length && row < tiles[map][0].length;
+    }
+
+    /**
+     * Changes one tile (a tree cut down, a rock broken).
+     *
+     * @param number the new tile number, 0..tileKinds-1
+     * @throws IllegalArgumentException if the place is outside the map or the number does not exist
+     */
+    public void setTile(int map, int col, int row, int number) {
+        if (!contains(map, col, row) || number < 0 || number >= solid.length) {
+            throw new IllegalArgumentException("Cannot put tile " + number + " at map " + map + " (" + col + ", " + row + ")");
+        }
+        tiles[map][col][row] = number;
+    }
+
     /** @return true if the tile blocks the way; outside the map always blocks */
     public boolean isSolid(int map, int col, int row) {
         if (col < 0 || row < 0 || col >= tiles[map].length || row >= tiles[map][0].length) {

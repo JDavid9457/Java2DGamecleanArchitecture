@@ -30,6 +30,7 @@ import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.EventHandler;
 import domain.usecase.world.PathFinder;
+import domain.usecase.world.TileBreaker;
 import domain.usecase.world.TileMap;
 import domain.usecase.world.World;
 
@@ -67,6 +68,7 @@ public final class GameContext {
     // SERVICES
     public final CollisionChecker collisionChecker;
     public final PathFinder pathFinder;
+    public final TileBreaker tileBreaker;
     private EventHandler eventHandler;
     private AssetSetter assetSetter;
     private Player player;
@@ -86,6 +88,7 @@ public final class GameContext {
         this.tileMap = new TileMap(World.MAX_MAPS, TILE_KINDS);
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
         this.pathFinder = new PathFinder(dimensions, tileMap, world);
+        this.tileBreaker = new TileBreaker(tileMap, this::loadAllMaps);
     }
 
     /**
@@ -100,9 +103,7 @@ public final class GameContext {
      */
     public static GameContext create(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
         GameContext game = new GameContext(dimensions, Objects.requireNonNull(ports, "ports"), ui, events);
-        for (GameMap map : GameMap.values()) {
-            game.loadMap(map);
-        }
+        game.loadAllMaps();
         game.eventHandler = new EventHandler(game);
         game.assetSetter = new AssetSetter(game);
         game.player = new Player(game);
@@ -114,7 +115,8 @@ public final class GameContext {
     private SaveGameUseCase createSaves(StoragePorts storage) {
         ItemCatalog catalog = new ItemCatalog(this);
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
-                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime, clock), Clock.systemDefaultZone());
+                List.of(tileBreaker, new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime, clock),
+                Clock.systemDefaultZone());
     }
 
     public Player player() {
@@ -149,6 +151,12 @@ public final class GameContext {
         tileMap.setLayout(map.ordinal(), mapLoader.load(map));
     }
 
+    private void loadAllMaps() {
+        for (GameMap map : GameMap.values()) {
+            loadMap(map);
+        }
+    }
+
     /** Places every item, NPC, monster and interactive tile of every map. */
     public void placeAllEntities() {
         assetSetter.placeObjects();
@@ -172,6 +180,7 @@ public final class GameContext {
 
     /** Back to the title screen: everything starts again from zero. */
     public void restart() {
+        tileBreaker.reset();
         player.setDefaultValues();
         player.setDefaultPositions();
         player.restoreLifeAndMana();

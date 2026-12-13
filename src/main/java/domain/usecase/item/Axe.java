@@ -1,11 +1,12 @@
 package domain.usecase.item;
 
 import domain.model.game.ItemId;
+import domain.model.game.Material;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
 
-/** Weapon that can also cut dry trees. */
+/** Weapon that can also cut trees, green or dry. */
 public class Axe extends Weapon {
 
     private static final String AXE_IMAGE = "objects/axe";
@@ -22,8 +23,8 @@ public class Axe extends Weapon {
     }
 
     @Override
-    public boolean cutsTrees() {
-        return true;
+    public int powerAgainst(Material material) {
+        return material == Material.WOOD ? 1 : 0;
     }
 
     @Override

@@ -2,12 +2,17 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
+import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
 import domain.usecase.tile.InteractiveTile;
+import domain.usecase.world.BreakableTiles;
+import domain.usecase.world.BreakableTiles.Breakable;
 import domain.usecase.world.CollisionChecker;
+import domain.usecase.world.TileBreaker;
+import domain.usecase.world.TileSpot;
 
 /**
  * What happens when the player and something hit each other: the player
@@ -23,6 +28,8 @@ public class PlayerCombat {
     // A parried monster is pushed harder and stays dazed for two seconds
     private static final int PARRY_KNOCK_BACK = 10;
     private static final int PARRY_STUN_FRAMES = 120;
+    private static final int WOOD_CHIPS = 0x41321E; // brown
+    private static final int STONE_CHIPS = 0x8C8C96; // grey
 
     private final GameContext game;
     private final Player player;
@@ -146,6 +153,46 @@ public class PlayerCombat {
         if (tile.life().isEmpty()) {
             tiles[index] = tile.getDestroyedForm();
         }
+    }
+
+    /**
+     * A tool hits a map tile: a tree or a rock takes the hit if the weapon
+     * in hand works on its material, and breaks after enough hits. Anything
+     * else (grass, water, a tile outside the map) is not touched.
+     *
+     * @param col   column of the tile on the current map
+     * @param row   row of the tile on the current map
+     * @param swing number of the player's swing: one hit per swing
+     */
+    public void damageTile(int col, int row, int swing) {
+        int map = game.world.currentMap();
+        if (!game.tileMap.contains(map, col, row)) {
+            return;
+        }
+        Breakable what = BreakableTiles.of(game.tileMap.tileAt(map, col, row)).orElse(null);
+        int power = what == null ? 0 : player.equipment().weapon().powerAgainst(what.material());
+        if (power == 0) {
+            return;
+        }
+        TileBreaker.Result result = game.tileBreaker.hit(new TileSpot(map, col, row), what, power, swing);
+        if (result != TileBreaker.Result.NOTHING) {
+            player.events().playSound(what.material() == Material.WOOD ? SoundId.CUT_TREE : SoundId.BLOCK);
+            chipsFrom(col, row, what.material());
+        }
+    }
+
+    // Wood chips or stone splinters fly from the tile
+    private void chipsFrom(int col, int row, Material material) {
+        int color = material == Material.WOOD ? WOOD_CHIPS : STONE_CHIPS;
+        Entity spot = new Entity(game) {
+            @Override
+            public ParticleStyle getParticleStyle() {
+                return ParticleStyle.smallSparks(color);
+            }
+        };
+        spot.worldX = col * game.dimensions.tileSize();
+        spot.worldY = row * game.dimensions.tileSize();
+        player.generateParticle(spot, spot);
     }
 
     /**

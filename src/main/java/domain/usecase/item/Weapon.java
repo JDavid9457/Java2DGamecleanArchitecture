@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.Material;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
@@ -33,9 +34,20 @@ public abstract class Weapon extends Item {
         return attackSprites;
     }
 
-    /** True if it can cut dry trees. */
-    public boolean cutsTrees() {
-        return false;
+    /**
+     * How well it breaks things of that material: each hit counts as this
+     * many. 0 means it does not break it at all (a sword does not cut trees).
+     *
+     * @param material not null
+     * @return &gt;= 0
+     */
+    public int powerAgainst(Material material) {
+        return 0;
+    }
+
+    /** True if it can cut trees. */
+    public final boolean cutsTrees() {
+        return powerAgainst(Material.WOOD) > 0;
     }
 
     @Override
