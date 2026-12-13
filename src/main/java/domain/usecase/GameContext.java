@@ -157,6 +157,16 @@ public final class GameContext {
         return weather.isRaining() && isOutside();
     }
 
+    /** @return true if it is night (or dark enough) where the player is: indoors it never is */
+    public boolean isDarkHere() {
+        return isOutside() && clock.daylight().playerLightShows();
+    }
+
+    /** @return true if the player's flashlight is lit: it is dark and they carry one */
+    public boolean isFlashlightOn() {
+        return isDarkHere() && player.hasFlashlight();
+    }
+
     private boolean isOutside() {
         return world.currentMap() == GameMap.WORLD.ordinal();
     }

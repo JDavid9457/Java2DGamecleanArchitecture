@@ -41,6 +41,7 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.AMMO_BOX, AmmoBox::new);
         FACTORIES.put(ItemId.BANKNOTE, Banknote::new);
         FACTORIES.put(ItemId.CASH_BUNDLE, CashBundle::new);
+        FACTORIES.put(ItemId.FLASHLIGHT, Flashlight::new);
     }
 
     private final GameContext game;

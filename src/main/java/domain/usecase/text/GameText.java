@@ -186,6 +186,8 @@ public final class GameText {
     /** %d seconds the speed lasts. */
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
+    public static final String FLASHLIGHT = "Flashlight";
+    public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
     public static final String SAVE_POINT = "Old Computer";

@@ -94,3 +94,6 @@ MONSTER BANDIT        36  54
 MONSTER BANDIT        33  57
 MONSTER BANDIT        39  73
 MONSTER BANDIT        59  73
+
+# A flashlight in the village: at night, without one, the zombies run at you
+ITEM    FLASHLIGHT    49  55

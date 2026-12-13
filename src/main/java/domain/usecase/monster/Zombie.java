@@ -12,7 +12,8 @@ import domain.usecase.text.GameText;
 
 /**
  * Slow and tough: it smells the player from afar and never stops coming, and
- * when it reaches them it bites, and blood flies. The first time it falls it
+ * when it reaches them it bites, and blood flies. In the dark, if the player
+ * has no flashlight lit, it sees much farther and runs as fast as they do. The first time it falls it
  * gets back up with half its life; only the second time is it gone for good.
  */
 public class Zombie extends Monster {
@@ -26,6 +27,9 @@ public class Zombie extends Monster {
     private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
     // It notices the player 7 tiles away, gives up at 14, throws nothing and never runs away
     private static final HunterSenses SENSES = new HunterSenses(7, 14, 0, 0);
+    // In the dark, without a flashlight: it spots the player 12 tiles away, gives up at 20
+    private static final HunterSenses NIGHT_SENSES = new HunterSenses(12, 20, 0, 0);
+    private static final int NIGHT_SPEED = 4;
     // It has nothing to throw: the idle brain only wanders
     private static final int NEVER = Integer.MAX_VALUE;
     private static final int ROLL_SIDES = 100;
@@ -36,6 +40,8 @@ public class Zombie extends Monster {
     private static final ParticleStyle BIG_BLOOD = new ParticleStyle(0x8A0B0B, 11, 2, 30);
     private static final ParticleStyle SMALL_BLOOD = new ParticleStyle(0xD21E1E, 7, 3, 24);
 
+    private final MonsterBrain dayBrain = brain();
+    private final MonsterBrain nightBrain = new HunterBrain(NIGHT_SENSES, new WanderBrain(RANDOM, NEVER));
     private boolean gotUp;
 
     public Zombie(GameContext game) {
@@ -49,6 +55,23 @@ public class Zombie extends Monster {
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
+    }
+
+    /** @return true while it hunts in the dark: the player has no light, it is fast and sees far */
+    public boolean huntsInTheDark() {
+        return game.isDarkHere() && !game.isFlashlightOn();
+    }
+
+    @Override
+    public void setAction() {
+        boolean hunting = huntsInTheDark();
+        defaultSpeed = hunting ? NIGHT_SPEED : SPEED;
+        speed = defaultSpeed;
+        MonsterBrain wanted = hunting ? nightBrain : dayBrain;
+        if (brain() != wanted) {
+            useBrain(wanted);
+        }
+        super.setAction();
     }
 
     /** @return true once it has fallen and got back up (the next fall is the last) */

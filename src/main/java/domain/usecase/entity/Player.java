@@ -14,6 +14,7 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
+import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
 import domain.usecase.item.Key;
@@ -199,6 +200,11 @@ public class Player extends Entity {
     @Override
     public boolean canSwim() {
         return true;
+    }
+
+    /** @return true if a flashlight is carried: it lights itself in the dark */
+    public boolean hasFlashlight() {
+        return inventory().items().stream().anyMatch(Flashlight.class::isInstance);
     }
 
     /** @return true while in the water: slow, and with no weapon, shield or throw */

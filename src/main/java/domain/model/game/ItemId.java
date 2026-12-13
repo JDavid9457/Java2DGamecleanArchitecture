@@ -30,5 +30,6 @@ public enum ItemId {
     MACHINE_GUN,
     AMMO_BOX,
     BANKNOTE,
-    CASH_BUNDLE
+    CASH_BUNDLE,
+    FLASHLIGHT
 }
