@@ -93,8 +93,6 @@ public class Entity {
     int knockBackCounter = 0;
     // Knocked out (parry, stone) or dizzy (bottle) for a while
     private final Daze daze = new Daze();
-    // A dizzy entity changes where it staggers this often
-    private static final int STAGGER_FRAMES = 20;
 
     // CHARACTER ATTRIBUTES
     protected String name;
@@ -217,11 +215,9 @@ public class Entity {
     public void update() {
         if (knockBack) {
             updateKnockBack();
-        } else if (daze.kind() == Daze.Kind.KNOCKED_OUT) {
+        } else if (daze.isDazed()) {
+            // Knocked out or dizzy, it stays where it is
             daze.tick();
-        } else if (daze.kind() == Daze.Kind.DIZZY) {
-            daze.tick();
-            stagger();
         } else {
             setAction();
             checkCollision();
@@ -251,19 +247,6 @@ public class Entity {
         }
     }
 
-    // Dizzy: it walks a few steps one way, then another, at random
-    private void stagger() {
-        actionLockCounter++;
-        if (actionLockCounter >= STAGGER_FRAMES) {
-            direction = Direction.random(RANDOM);
-            actionLockCounter = 0;
-        }
-        checkCollision();
-        if (!collisionOn) {
-            moveForward(direction);
-        }
-    }
-
     private void stopKnockBack() {
         knockBackCounter = 0;
         knockBack = false;
@@ -282,8 +265,8 @@ public class Entity {
     }
 
     /**
-     * Makes it dizzy: it staggers around and does not attack or throw
-     * anything for a while.
+     * Makes it dizzy: like a stone's knock out, it stands still and does not
+     * attack or throw anything for a while; only its look is different.
      *
      * @param frames how long, &gt;= 0
      * @throws IllegalArgumentException if frames is negative
