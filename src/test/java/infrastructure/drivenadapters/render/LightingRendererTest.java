@@ -12,6 +12,7 @@ import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
+import domain.usecase.item.Flashlight;
 import org.junit.jupiter.api.Test;
 
 /** Draws the light of the hour over a white screen and looks at the pixels. */
@@ -43,9 +44,9 @@ class LightingRendererTest {
         assertEquals(Color.white.getRGB(), screen.getRGB(5, 5));
     }
 
-    // At night the corners are dark and the player carries some light
+    // At night, without a flashlight, it is dark even where the player stands
     @Test
-    void atNightTheWorldIsDarkExceptAroundThePlayer() {
+    void atNightWithoutAFlashlightEverythingIsDark() {
         game.clock().advance(15 * 60);
 
         BufferedImage screen = whiteScreenWithLight();
@@ -53,6 +54,19 @@ class LightingRendererTest {
         int corner = brightness(screen, 5, 5);
         int player = brightness(screen, game.player().screenX + 24, game.player().screenY + 24);
         assertTrue(corner < 3 * 255 / 2, "the corner should be dark: " + corner);
+        assertEquals(corner, player, "no light around the player");
+    }
+
+    // With a flashlight the player's surroundings are lit
+    @Test
+    void atNightTheFlashlightLightsAroundThePlayer() {
+        game.player().inventory().add(new Flashlight(game));
+        game.clock().advance(15 * 60);
+
+        BufferedImage screen = whiteScreenWithLight();
+
+        int corner = brightness(screen, 5, 5);
+        int player = brightness(screen, game.player().screenX + 24, game.player().screenY + 24);
         assertTrue(player > corner + 200, "the player should be lit: " + player + " vs " + corner);
     }
 

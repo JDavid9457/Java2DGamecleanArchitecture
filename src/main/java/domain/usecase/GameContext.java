@@ -3,6 +3,7 @@ package domain.usecase;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
@@ -26,6 +27,9 @@ import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.WorldSave;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.time.GameClock;
+import domain.usecase.time.RainSounds;
+import domain.usecase.time.Weather;
+import domain.usecase.world.NightShift;
 import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.EventHandler;
@@ -74,6 +78,9 @@ public final class GameContext {
     private Player player;
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
+    private final Weather weather = new Weather(new Random());
+    private final RainSounds rainSounds;
+    private final NightShift nightShift = new NightShift(this, new Random());
     private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
@@ -89,6 +96,7 @@ public final class GameContext {
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
         this.pathFinder = new PathFinder(dimensions, tileMap, world);
         this.tileBreaker = new TileBreaker(tileMap, this::loadAllMaps);
+        this.rainSounds = new RainSounds(weather, events, this::isOutside);
     }
 
     /**
@@ -141,6 +149,35 @@ public final class GameContext {
         return playTime;
     }
 
+    /** The weather of the world: clear or raining. */
+    /** @return who goes home and which zombies rise at night */
+    public NightShift nightShift() {
+        return nightShift;
+    }
+
+    public Weather weather() {
+        return weather;
+    }
+
+    /** @return true if it is raining where the player is (indoors it never rains) */
+    public boolean isRainingHere() {
+        return weather.isRaining() && isOutside();
+    }
+
+    /** @return true if it is night (or dark enough) where the player is: indoors it never is */
+    public boolean isDarkHere() {
+        return isOutside() && clock.daylight().playerLightShows();
+    }
+
+    /** @return true if the player's flashlight is lit: it is dark and they carry one */
+    public boolean isFlashlightOn() {
+        return isDarkHere() && player.hasFlashlight();
+    }
+
+    private boolean isOutside() {
+        return world.currentMap() == GameMap.WORLD.ordinal();
+    }
+
     /** The time of day in the game's world. */
     public GameClock clock() {
         return clock;
@@ -159,6 +196,7 @@ public final class GameContext {
 
     /** Places every item, NPC, monster and interactive tile of every map. */
     public void placeAllEntities() {
+        nightShift.reset();
         assetSetter.placeObjects();
         assetSetter.placeNpcs();
         assetSetter.placeMonsters();
@@ -188,6 +226,7 @@ public final class GameContext {
         placeAllEntities();
         playTime.reset();
         clock.reset();
+        weather.reset();
     }
 
     /** One frame of game logic while playing. */
@@ -195,6 +234,8 @@ public final class GameContext {
         player.update();
         playTime.tick();
         clock.tick();
+        rainSounds.update();
+        nightShift.update();
         ui.update();
         world.update();
     }

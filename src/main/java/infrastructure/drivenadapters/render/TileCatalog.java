@@ -52,21 +52,35 @@ public final class TileCatalog {
         for (int i = 0; i <= LAST_PLACEHOLDER; i++) {
             tiles.add(new TileDefinition(i, PLACEHOLDER_IMAGE, WALKABLE));
         }
-        addSeries(tiles, new Series(FIRST_WATER, WATER, WATER_IMAGES, SOLID));
-        addSeries(tiles, new Series(FIRST_ROAD, ROAD, ROAD_IMAGES, WALKABLE));
+        addSeries(tiles, new Series(FIRST_WATER, WATER, WATER_IMAGES, Ground.WATER));
+        addSeries(tiles, new Series(FIRST_ROAD, ROAD, ROAD_IMAGES, Ground.WALKABLE));
         tiles.addAll(SINGLE_TILES);
         tiles.sort(Comparator.comparingInt(TileDefinition::number));
         return List.copyOf(tiles);
     }
 
     /** Tiles whose images are named prefix00, prefix01, ... and get consecutive numbers from firstNumber. */
-    private record Series(int firstNumber, String prefix, int count, boolean solid) {
+    private record Series(int firstNumber, String prefix, int count, Ground ground) {
+    }
+
+    /** What a series of tiles is like to walk on: water blocks, but the player can swim in it. */
+    private enum Ground {
+        WATER(SOLID, true),
+        WALKABLE(TileCatalog.WALKABLE, false);
+
+        private final boolean solid;
+        private final boolean water;
+
+        Ground(boolean solid, boolean water) {
+            this.solid = solid;
+            this.water = water;
+        }
     }
 
     private static void addSeries(List<TileDefinition> tiles, Series series) {
         for (int n = 0; n < series.count(); n++) {
             tiles.add(new TileDefinition(series.firstNumber() + n, NUMBERED_IMAGE.formatted(series.prefix(), n),
-                    series.solid()));
+                    series.ground().solid, series.ground().water));
         }
     }
 }

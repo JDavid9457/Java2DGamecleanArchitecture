@@ -6,7 +6,10 @@ import java.awt.Graphics2D;
 
 import domain.usecase.GameContext;
 
-/** During normal play: life/mana, the clock, the weapon in hand, the money and the pick-up messages ("You got a Key!"). */
+/**
+ * During normal play: life/mana, the clock, the weapon in hand, the money and
+ * the pick-up messages ("You got a Key!"); under them, red edges when badly hurt.
+ */
 public class PlayScreen implements Screen {
 
     private static final float FONT_SIZE = 32f;
@@ -19,15 +22,18 @@ public class PlayScreen implements Screen {
     private final GameContext game;
     private final PlayerStatusHud hud;
     private final TopRightHud corner;
+    private final DamageVignette damage;
 
     public PlayScreen(GameContext game, PlayerStatusHud hud, TopRightHud corner) {
         this.game = game;
         this.hud = hud;
         this.corner = corner;
+        this.damage = new DamageVignette(game);
     }
 
     @Override
     public void draw(Graphics2D g2) {
+        damage.draw(g2);
         int hudBottom = hud.draw(g2);
         corner.draw(g2);
         drawMessages(g2, hudBottom);

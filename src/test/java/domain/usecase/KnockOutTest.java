@@ -9,7 +9,7 @@ import domain.model.game.GridSize;
 import domain.usecase.monster.GreenSlime;
 import org.junit.jupiter.api.Test;
 
-/** A knocked out monster sleeps where it is; a dizzy one staggers; neither hurts the player. */
+/** A knocked out or dizzy monster stays where it is and does not hurt the player. */
 class KnockOutTest {
 
     private static final int TILE = 48;
@@ -39,7 +39,7 @@ class KnockOutTest {
     }
 
     @Test
-    void aDizzyMonsterStaggersAround() {
+    void aDizzyMonsterStaysStillLikeAStunnedOne() {
         nextToThePlayer().makeDizzy(120);
         slime.worldX += 3 * TILE;
         int x = slime.worldX;
@@ -50,8 +50,8 @@ class KnockOutTest {
         }
 
         assertTrue(slime.isDazed());
-        boolean moved = slime.worldX != x || slime.worldY != y;
-        assertTrue(moved);
+        assertEquals(x, slime.worldX);
+        assertEquals(y, slime.worldY);
     }
 
     @Test

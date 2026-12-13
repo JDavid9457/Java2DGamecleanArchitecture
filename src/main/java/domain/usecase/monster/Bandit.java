@@ -1,0 +1,106 @@
+package domain.usecase.monster;
+
+import domain.model.game.SoundId;
+import domain.model.geometry.Box;
+import domain.usecase.GameContext;
+import domain.usecase.entity.Player;
+import domain.usecase.item.AmmoBox;
+import domain.usecase.item.Axe;
+import domain.usecase.item.Banknote;
+import domain.usecase.item.BronzeCoin;
+import domain.usecase.item.CashBundle;
+import domain.usecase.item.Flashlight;
+import domain.usecase.item.Medkit;
+import domain.usecase.item.RedPotion;
+import domain.usecase.text.GameText;
+
+/**
+ * Quick and greedy: it goes after the player and, when it lands a hit, steals
+ * some of their money and runs off with it. Beat it and it drops all it took.
+ */
+public class Bandit extends Monster {
+
+    /** The most it takes in one go. */
+    public static final int MOST_STOLEN = 50;
+
+    private static final String SPRITES = "monster/bandit";
+    private static final int SPEED = 3;
+    private static final int MAX_LIFE = 6;
+    private static final int ATTACK = 1;
+    private static final int DEFENSE = 0;
+    private static final int EXP_REWARD = 5;
+    private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
+    // It spots the player 6 tiles away, gives up at 12, throws nothing, never flees while hunting
+    private static final HunterSenses SENSES = new HunterSenses(6, 12, 0, 0);
+    // With the money, it runs until it is this far from the player
+    private static final double SAFE_TILES = 12;
+    private static final int NEVER = Integer.MAX_VALUE;
+    // It steals in $5 coins and $20 bills, which it drops when beaten
+    private static final int COIN = 5;
+    private static final int BILL = 20;
+    // What it carries besides what it stole; one in six also carries $200 to $1000 in $100 wads
+    private static final LootTable LOOT = new LootTable()
+            .add(3, BronzeCoin::new)
+            .add(3, LootTable.money(Banknote::new, 2, 1, RANDOM))
+            .add(2, RedPotion::new)
+            .add(2, AmmoBox::new)
+            .add(2, Medkit::new)
+            .add(1, Flashlight::new)
+            .add(1, Axe::new)
+            .jackpot(6, LootTable.money(CashBundle::new, 5, 2, RANDOM));
+
+    private int stolen;
+
+    public Bandit(GameContext game) {
+        super(game, new ThiefBrain(new HunterBrain(SENSES, new WanderBrain(RANDOM, NEVER)), SAFE_TILES));
+        name = GameText.BANDIT;
+        defaultSpeed = SPEED;
+        speed = defaultSpeed;
+        life().resetTo(MAX_LIFE);
+        attack = ATTACK;
+        defense = DEFENSE;
+        exp = EXP_REWARD;
+        solidArea = SOLID_AREA;
+        useWalkSprites(SPRITES);
+    }
+
+    /** @return the money it carries, stolen from the player */
+    public int stolen() {
+        return stolen;
+    }
+
+    @Override
+    public boolean carriesLoot() {
+        return stolen > 0;
+    }
+
+    // A hit that lands takes up to $50, in whole $5 coins; it only steals once
+    @Override
+    public void landedHitOn(Player player) {
+        if (carriesLoot()) {
+            return;
+        }
+        int coins = player.wallet().coins();
+        int take = Math.min(MOST_STOLEN, coins - coins % COIN);
+        if (take == 0) {
+            return;
+        }
+        player.wallet().spend(take);
+        stolen = take;
+        events().playSound(SoundId.COIN);
+        events().showMessage(GameText.MONEY_STOLEN.formatted(take));
+    }
+
+    // Gives back what it stole, in bills and coins, and leaves what it carried
+    @Override
+    public void dropLoot() {
+        int left = stolen;
+        for (; left >= BILL; left -= BILL) {
+            dropItem(new Banknote(game));
+        }
+        for (; left >= COIN; left -= COIN) {
+            dropItem(new BronzeCoin(game));
+        }
+        dropFrom(LOOT);
+    }
+}

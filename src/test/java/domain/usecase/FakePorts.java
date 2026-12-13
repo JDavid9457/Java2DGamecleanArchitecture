@@ -207,7 +207,7 @@ public final class FakePorts {
         final List<String> messages = new ArrayList<>();
         final List<String> dialogues = new ArrayList<>();
         final List<String> notices = new ArrayList<>();
-        final List<SoundId> sounds = new ArrayList<>();
+        public final List<SoundId> sounds = new ArrayList<>();
         boolean gameOver;
 
         @Override

@@ -19,6 +19,7 @@ public abstract class Item extends Entity {
 
     protected int price;
     protected String description = "";
+    private int amount = 1;
 
     protected Item(GameContext game) {
         super(game);
@@ -30,6 +31,27 @@ public abstract class Item extends Entity {
      *         and turned back into an item by the ItemCatalog; never null
      */
     public abstract ItemId id();
+
+    /** @return true if alike items share one inventory slot (potions, medkits); by default they do not */
+    public boolean stacks() {
+        return false;
+    }
+
+    /** @return how many of it this slot holds, &gt;= 1 (more than 1 only for items that stack) */
+    public int amount() {
+        return amount;
+    }
+
+    /**
+     * @param amount how many of it this slot holds, &gt;= 1
+     * @throws IllegalArgumentException if amount is less than 1
+     */
+    public void setAmount(int amount) {
+        if (amount < 1) {
+            throw new IllegalArgumentException("amount must be >= 1 but was " + amount);
+        }
+        this.amount = amount;
+    }
 
     /** What the merchant asks for it, in coins. */
     public int price() {
@@ -49,7 +71,7 @@ public abstract class Item extends Entity {
      * @throws BusinessException INVENTORY_FULL if the player cannot carry it; nothing changes then
      */
     public boolean pickUp(Player player) {
-        player.inventory().add(this);
+        ItemBag.store(player.inventory(), this);
         events().playSound(SoundId.COIN);
         events().showMessage(GameText.GOT_ITEM.formatted(name));
         return true;

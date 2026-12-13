@@ -18,6 +18,7 @@ import domain.usecase.entity.Player;
  * on the side they face; facing up, it peeks over their head from behind.
  * A tool that is too hot (the chainsaw) has a little flame by their hand.
  * With a speed tonic, see-through copies of them trail behind as they run.
+ * In the water only their head and shoulders are seen.
  */
 public class PlayerRenderer implements EntityRenderer {
 
@@ -33,6 +34,7 @@ public class PlayerRenderer implements EntityRenderer {
 
     private final GameContext game;
     private final SpriteRepository sprites;
+    private final SwimmingLook swimming;
     private long frames;
     // Where the player was in the last frames, for the speed trail
     private final Deque<Point> trail = new ArrayDeque<>();
@@ -43,10 +45,19 @@ public class PlayerRenderer implements EntityRenderer {
     public PlayerRenderer(GameContext game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
+        this.swimming = new SwimmingLook(game.dimensions.tileSize());
     }
 
     @Override
     public void draw(Graphics2D g2, Entity entity) {
+        if (game.player().isSwimming()) {
+            drawSwimming(g2, entity, new Point(game.player().screenX, game.player().screenY));
+        } else {
+            drawOnLand(g2, entity);
+        }
+    }
+
+    private void drawOnLand(Graphics2D g2, Entity entity) {
         int x = game.player().screenX;
         int y = game.player().screenY;
         Sprite sprite = Sprites.walkFrame(entity);
@@ -76,6 +87,14 @@ public class PlayerRenderer implements EntityRenderer {
         }
         Sprites.setOpacity(g2, 1f);
         drawFlameIfHot(g2, entity.direction);
+    }
+
+    // Only head and shoulders out of the water
+    private void drawSwimming(Graphics2D g2, Entity entity, Point at) {
+        frames++;
+        Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
+        swimming.draw(g2, sprites.image(Sprites.walkFrame(entity)), at, frames);
+        Sprites.setOpacity(g2, 1f);
     }
 
     // See-through copies where the player was a few frames ago (only while the tonic works)

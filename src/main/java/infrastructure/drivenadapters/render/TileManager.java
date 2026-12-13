@@ -41,6 +41,7 @@ public class TileManager {
             checkFits(tile);
             images[tile.number()] = loader.load(TILE_FOLDER, tile.image(), tileSize, tileSize);
             game.tileMap.setSolid(tile.number(), tile.solid());
+            game.tileMap.setWater(tile.number(), tile.water());
         }
     }
 

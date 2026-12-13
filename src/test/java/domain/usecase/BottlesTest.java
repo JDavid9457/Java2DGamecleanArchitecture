@@ -76,6 +76,26 @@ class BottlesTest {
     }
 
     @Test
+    void aDizzyMonsterStandsStillForFiveSeconds() {
+        GreenSlime slime = twoTilesRight(new GreenSlime(game));
+        game.world.monstersHere()[0] = slime;
+        player.pouch().add(Ammo.BOTTLE, 1);
+        throwRight();
+        int x = slime.worldX;
+        int y = slime.worldY;
+        int frame = slime.spriteFrame;
+
+        for (int i = 0; i < 4 * 60; i++) {
+            slime.update();
+        }
+
+        assertEquals(x, slime.worldX);
+        assertEquals(y, slime.worldY);
+        assertEquals(frame, slime.spriteFrame, "not even its legs move");
+        assertTrue(slime.isDazed());
+    }
+
+    @Test
     void aBottleMakesAPersonDizzyToo() {
         OldMan oldMan = twoTilesRight(new OldMan(game));
         game.world.npcsHere()[0] = oldMan;

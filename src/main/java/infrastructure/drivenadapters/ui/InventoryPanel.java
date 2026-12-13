@@ -2,6 +2,7 @@ package infrastructure.drivenadapters.ui;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -34,6 +35,10 @@ public class InventoryPanel {
     private static final int DESCRIPTION_HEIGHT = 3;
     // The name and two lines of text fit in the description box
     private static final int DESCRIPTION_LINES = 3;
+    // The count of a stack of alike items
+    private static final float AMOUNT_FONT_SIZE = 22f;
+    private static final int AMOUNT_MARGIN = 2;
+    private static final int AMOUNT_EDGE = 2;
 
     private final GameContext game;
     private final SpriteRepository sprites;
@@ -74,7 +79,28 @@ public class InventoryPanel {
                 g2.fillRoundRect(slot.x, slot.y, game.dimensions.tileSize(), game.dimensions.tileSize(), ROUNDING, ROUNDING);
             }
             g2.drawImage(sprites.image(item.down1), slot.x, slot.y, null);
+            drawAmount(g2, item.amount(), slot);
         }
+    }
+
+    // How many share the slot, small in its bottom-right corner, with a dark edge so it reads on any picture
+    private void drawAmount(Graphics2D g2, int amount, Point slot) {
+        if (amount < 2) {
+            return;
+        }
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, AMOUNT_FONT_SIZE));
+        String text = String.valueOf(amount);
+        int tile = game.dimensions.tileSize();
+        int x = slot.x + tile - g2.getFontMetrics().stringWidth(text) - AMOUNT_MARGIN;
+        int y = slot.y + tile - AMOUNT_MARGIN;
+        g2.setColor(Color.black);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                g2.drawString(text, x + dx * AMOUNT_EDGE, y + dy * AMOUNT_EDGE);
+            }
+        }
+        g2.setColor(Color.white);
+        g2.drawString(text, x, y);
     }
 
     private void drawCursor(Graphics2D g2, Rectangle frame, Point slot) {

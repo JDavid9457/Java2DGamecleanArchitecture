@@ -4,6 +4,8 @@ import java.util.Objects;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.Cash;
+import domain.usecase.item.Item;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
@@ -108,6 +110,25 @@ public abstract class Monster extends Entity {
         face(away);
     }
 
+    /** Stays where it is this frame (it may still turn). */
+    public void holdStill() {
+        standStill = true;
+    }
+
+    /**
+     * It has the player in its sight: it faces them and shoots. By default it
+     * throws its projectile, if it has one ready.
+     */
+    public void aimAtPlayer() {
+        facePlayer();
+        shoot();
+    }
+
+    /** The player is out of sight: a gun goes back. By default nothing happens. */
+    public void lowerWeapon() {
+        // Nothing to put away
+    }
+
     /** Turns to face the player. */
     public void facePlayer() {
         face(Direction.toward(playerDx(), playerDy()));
@@ -144,6 +165,33 @@ public abstract class Monster extends Entity {
     // ------------------------------------------------------------------
     // What a brain can sense
     // ------------------------------------------------------------------
+
+    /**
+     * Leaves money where it stands.
+     *
+     * @param cash  what is dropped, not null
+     * @param units how many of its unit it stands for, &gt;= 1
+     */
+    protected void dropMoney(Cash cash, int units) {
+        cash.setAmount(units);
+        dropItem(cash);
+    }
+
+    /**
+     * Leaves one or two things from its table where it stands, and the jackpot if it comes up.
+     *
+     * @param table what it may carry, not null
+     */
+    protected void dropFrom(LootTable table) {
+        for (Item item : table.roll(game, RANDOM)) {
+            dropItem(item);
+        }
+    }
+
+    /** @return true if it carries something it stole from the player (a thief then runs away) */
+    public boolean carriesLoot() {
+        return false;
+    }
 
     /** @return true if its life is at or below that part of the maximum, from 0 to 100 */
     public boolean lifeAtOrBelow(int percent) {
@@ -187,6 +235,16 @@ public abstract class Monster extends Entity {
             }
         }
         return true;
+    }
+
+    /**
+     * @param tiles how far it can see, &gt; 0
+     * @return true if the player is in front of it (the way it faces), lined up with it, that close
+     *         and with no wall between
+     */
+    public boolean seesPlayer(double tiles) {
+        boolean ahead = direction == Direction.toward(playerDx(), playerDy());
+        return ahead && tilesToPlayer() <= tiles && playerInClearLine();
     }
 
     /** @return straight-line distance to the player, in tiles */

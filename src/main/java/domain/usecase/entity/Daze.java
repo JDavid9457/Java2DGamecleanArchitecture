@@ -2,8 +2,8 @@ package domain.usecase.entity;
 
 /**
  * How an entity is dazed, and for how long: knocked out (asleep, it does not
- * move or attack: a stone or a parry) or dizzy (it staggers around and does
- * not attack: a bottle). A new daze replaces the one it had.
+ * move or attack: a stone or a parry) or dizzy (it stands still too, with its
+ * head spinning: a bottle). A new daze replaces the one it had.
  */
 public final class Daze {
 

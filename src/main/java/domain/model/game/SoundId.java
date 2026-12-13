@@ -24,5 +24,8 @@ public enum SoundId {
     CHAINSAW,
     GLASS,
     GUNSHOT,
-    DRY_FIRE
+    DRY_FIRE,
+    RAIN,
+    SPLASH,
+    BITE
 }

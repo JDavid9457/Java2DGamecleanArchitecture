@@ -135,6 +135,15 @@ public final class GameText {
             "Well, good luck on you!");
     public static final String MERCHANT_GREETING = "You found me! He he. \nI have some good stuff. \nDo you want to trade?";
     public static final String GREEN_SLIME = "Green Slime";
+    public static final String ZOMBIE = "Zombie";
+    public static final String ROBOT = "Robot";
+    public static final String BANDIT = "Bandit";
+    public static final String SOLDIER = "Soldier";
+    public static final String SWIMMING = "You are swimming: no weapons in the water.";
+    public static final String RAIN_STARTS = "It starts to rain.";
+    public static final String RAIN_STOPS = "The rain stops.";
+    public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
+    public static final String MONEY_STOLEN = "The bandit stole $%d!";
 
     // ------------------------------------------------------------------
     // Items: name and description
@@ -178,6 +187,13 @@ public final class GameText {
     /** %d seconds the speed lasts. */
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
+    public static final String FLASHLIGHT = "Flashlight";
+    public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
+    public static final String MEDKIT = "Medkit";
+    public static final String MONEY_CARD = "Money Card";
+    public static final String MEDKIT_DESCRIPTION = "Heals your life by %d.";
+    public static final String MEDKIT_USED = "You use the medkit!\nYour life has been recovered by %d.";
+    public static final String LIFE_ALREADY_FULL_MEDKIT = "Your health is fine!\nKeep the medkit for later.";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
     public static final String SAVE_POINT = "Old Computer";
@@ -204,6 +220,7 @@ public final class GameText {
     public static final String MANA_CRYSTAL = "Mana Crystal";
     public static final String FIREBALL = "Fireball";
     public static final String ROCK = "Rock";
+    public static final String LASER = "Laser";
 
     /** @return the inventory description: the name in brackets, then the text on the next line */
     public static String itemDescription(String name, String text) {

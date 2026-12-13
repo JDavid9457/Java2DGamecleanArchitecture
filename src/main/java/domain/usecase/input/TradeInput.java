@@ -6,6 +6,7 @@ import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Pickup;
 import domain.usecase.text.GameText;
 import domain.usecase.trade.TradeUseCase;
@@ -24,10 +25,12 @@ public class TradeInput extends StateInput {
     public static final int LEAVE_OPTION = 2;
 
     private final TradeUseCase trade;
+    private final ItemCatalog catalog;
 
     public TradeInput(GameContext game) {
         super(game);
         this.trade = new TradeUseCase(game.tradeRules);
+        this.catalog = new ItemCatalog(game);
     }
 
     @Override
@@ -83,7 +86,8 @@ public class TradeInput extends StateInput {
             if (item instanceof Pickup supplies) {
                 trade.buyAndUse(player.wallet(), supplies, player);
             } else {
-                trade.buy(player.wallet(), player.inventory(), item);
+                // A new one of its kind: the merchant keeps showing the one on sale
+                trade.buy(player.wallet(), player.inventory(), catalog.create(item.id()));
             }
         } catch (BusinessException e) {
             rejectTrade(e.getMessage());

@@ -1,0 +1,188 @@
+package domain.usecase.world;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.random.RandomGenerator;
+
+import domain.model.game.GameMap;
+import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
+import domain.usecase.monster.Zombie;
+
+/**
+ * What changes in the open when it gets dark. Everyone but the zombies goes
+ * home (soldiers, robots, the old man...) and comes back at dawn; zombies
+ * rise near the player, just out of sight, and go back under at dawn. Nobody
+ * vanishes or appears in front of the player: only off screen.
+ */
+public class NightShift {
+
+    /** The most zombies that rise in one night at the same time. */
+    public static final int MOST_RISEN = 6;
+    /** A zombie rises every this many frames while there are fewer than {@link #MOST_RISEN}. */
+    public static final int RISE_EVERY_FRAMES = 4 * 60;
+    private static final int WORLD = GameMap.WORLD.ordinal();
+    // They rise 11 or 12 tiles from the player: out of sight, but close enough to notice them
+    private static final int NEAREST_RISE_TILES = 11;
+    private static final int MORE_RISE_TILES = 2;
+    private static final int RISE_TRIES = 20;
+
+    // Someone gone home, and the place it left
+    private record Away(Entity[] slots, int index, Entity who) {
+    }
+
+    private final GameContext game;
+    private final RandomGenerator random;
+    private final List<Away> away = new ArrayList<>();
+    private final List<Zombie> risen = new ArrayList<>();
+    private int framesToRise = RISE_EVERY_FRAMES;
+
+    /**
+     * @param game   the game, not null
+     * @param random where zombies rise, not null
+     */
+    public NightShift(GameContext game, RandomGenerator random) {
+        this.game = Objects.requireNonNull(game, "game");
+        this.random = Objects.requireNonNull(random, "random");
+    }
+
+    /** One frame: at night sends people home and raises zombies; by day brings everything back. */
+    public void update() {
+        risen.removeIf(zombie -> !zombie.alive);
+        if (game.clock().daylight().playerLightShows()) {
+            sendHome(game.world.npcs[WORLD]);
+            sendHome(game.world.monsters[WORLD]);
+            riseZombies();
+        } else {
+            bringBack();
+            putRisenToRest();
+        }
+    }
+
+    /** Forgets the night: the world has just been placed again (new game, loaded game). */
+    public void reset() {
+        away.clear();
+        risen.clear();
+        framesToRise = RISE_EVERY_FRAMES;
+    }
+
+    /** @return how many zombies that rose tonight are still up */
+    public int risenCount() {
+        return risen.size();
+    }
+
+    /** @return how many have gone home for the night */
+    public int awayCount() {
+        return away.size();
+    }
+
+    private void sendHome(Entity[] slots) {
+        for (int i = 0; i < slots.length; i++) {
+            Entity who = slots[i];
+            if (who != null && !who.comesOutAtNight() && !who.dying && !onScreen(who)) {
+                away.add(new Away(slots, i, who));
+                slots[i] = null;
+            }
+        }
+    }
+
+    private void bringBack() {
+        for (Iterator<Away> it = away.iterator(); it.hasNext();) {
+            Away gone = it.next();
+            if (!onScreen(gone.who())) {
+                int index = gone.slots()[gone.index()] == null ? gone.index() : freeSlot(gone.slots());
+                if (index >= 0) {
+                    gone.slots()[index] = gone.who();
+                }
+                it.remove();
+            }
+        }
+    }
+
+    private void putRisenToRest() {
+        Entity[] monsters = game.world.monsters[WORLD];
+        risen.removeIf(zombie -> {
+            if (onScreen(zombie)) {
+                return false;
+            }
+            for (int i = 0; i < monsters.length; i++) {
+                if (monsters[i] == zombie) {
+                    monsters[i] = null;
+                }
+            }
+            return true;
+        });
+    }
+
+    private void riseZombies() {
+        if (game.world.currentMap() != WORLD || --framesToRise > 0) {
+            return;
+        }
+        framesToRise = RISE_EVERY_FRAMES;
+        Entity[] monsters = game.world.monsters[WORLD];
+        int slot = freeSlot(monsters);
+        if (risen.size() >= MOST_RISEN || slot < 0) {
+            return;
+        }
+        Zombie zombie = new Zombie(game);
+        if (placeOutOfSight(zombie)) {
+            monsters[slot] = zombie;
+            risen.add(zombie);
+        }
+    }
+
+    // A free tile around the player, just off the screen
+    private boolean placeOutOfSight(Entity zombie) {
+        int tile = game.dimensions.tileSize();
+        int playerCol = game.player().worldX / tile;
+        int playerRow = game.player().worldY / tile;
+        for (int i = 0; i < RISE_TRIES; i++) {
+            double angle = random.nextDouble() * 2 * Math.PI;
+            int tiles = NEAREST_RISE_TILES + random.nextInt(MORE_RISE_TILES);
+            int col = playerCol + (int) Math.round(Math.cos(angle) * tiles);
+            int row = playerRow + (int) Math.round(Math.sin(angle) * tiles);
+            zombie.worldX = col * tile;
+            zombie.worldY = row * tile;
+            if (isFree(col, row) && !onScreen(zombie)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isFree(int col, int row) {
+        if (!game.tileMap.contains(WORLD, col, row) || game.tileMap.isSolid(WORLD, col, row)) {
+            return false;
+        }
+        int tile = game.dimensions.tileSize();
+        for (Entity breakable : game.world.interactiveTiles[WORLD]) {
+            if (breakable != null && breakable.worldX / tile == col && breakable.worldY / tile == row) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // On the world map and within the screen, with a tile to spare
+    private boolean onScreen(Entity who) {
+        if (game.world.currentMap() != WORLD) {
+            return false;
+        }
+        int tile = game.dimensions.tileSize();
+        int halfWidth = (game.dimensions.screen().columns() / 2 + 1) * tile;
+        int halfHeight = (game.dimensions.screen().rows() / 2 + 1) * tile;
+        return Math.abs(who.worldX - game.player().worldX) <= halfWidth
+                && Math.abs(who.worldY - game.player().worldY) <= halfHeight;
+    }
+
+    private static int freeSlot(Entity[] slots) {
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}

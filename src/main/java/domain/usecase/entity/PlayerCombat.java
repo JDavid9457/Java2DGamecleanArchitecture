@@ -76,6 +76,7 @@ public class PlayerCombat {
         player.events().playSound(SoundId.RECEIVE_DAMAGE);
         player.life().drain(game.combatRules.damage(attacker.attack(), player.defense()));
         player.invincible = true;
+        attacker.landedHitOn(player);
         return false;
     }
 

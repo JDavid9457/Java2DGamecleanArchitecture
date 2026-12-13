@@ -77,6 +77,8 @@ public class Entity {
     public boolean collisionOn = false;
     public boolean invincible = false;
     public boolean attacking = false;
+    // Set by setAction() to stay where it is this frame (for example, to aim)
+    protected boolean standStill;
     public boolean alive = true;
     public boolean dying = false;
     public boolean healthBarVisible = false;
@@ -93,8 +95,6 @@ public class Entity {
     int knockBackCounter = 0;
     // Knocked out (parry, stone) or dizzy (bottle) for a while
     private final Daze daze = new Daze();
-    // A dizzy entity changes where it staggers this often
-    private static final int STAGGER_FRAMES = 20;
 
     // CHARACTER ATTRIBUTES
     protected String name;
@@ -186,6 +186,29 @@ public class Entity {
     public void damageReaction() {
     }
 
+    /**
+     * @return true if it stays out in the open at night; the others are gone
+     *         from the world map while it is dark. Only zombies do
+     */
+    public boolean comesOutAtNight() {
+        return false;
+    }
+
+    /** @return true if it can swim: water does not stop it. Only the player can */
+    public boolean canSwim() {
+        return false;
+    }
+
+    /**
+     * Its touch or its projectile has just hurt the player (the shield did not
+     * stop it). Nothing more happens by default; a bandit steals.
+     *
+     * @param player the player that was hurt, not null
+     */
+    public void landedHitOn(Player player) {
+        // Only the hurt
+    }
+
     /** Item left behind when this monster dies. */
     public void dropLoot() {
     }
@@ -202,20 +225,21 @@ public class Entity {
     public void update() {
         if (knockBack) {
             updateKnockBack();
-        } else if (daze.kind() == Daze.Kind.KNOCKED_OUT) {
+        } else if (daze.isDazed()) {
+            // Knocked out or dizzy, it stays where it is, without even moving its legs
             daze.tick();
-        } else if (daze.kind() == Daze.Kind.DIZZY) {
-            daze.tick();
-            stagger();
         } else {
             setAction();
             checkCollision();
-            if (!collisionOn) {
+            if (!collisionOn && !standStill) {
                 moveForward(direction);
             }
+            standStill = false;
         }
 
-        animateWalk(WALK_ANIMATION_FRAMES);
+        if (!daze.isDazed()) {
+            animateWalk(WALK_ANIMATION_FRAMES);
+        }
         updateInvincibility(INVINCIBLE_FRAMES);
         updateHealthBar();
         tickShotCooldown();
@@ -233,19 +257,6 @@ public class Entity {
         knockBackCounter++;
         if (knockBackCounter == KNOCK_BACK_FRAMES) {
             stopKnockBack();
-        }
-    }
-
-    // Dizzy: it walks a few steps one way, then another, at random
-    private void stagger() {
-        actionLockCounter++;
-        if (actionLockCounter >= STAGGER_FRAMES) {
-            direction = Direction.random(RANDOM);
-            actionLockCounter = 0;
-        }
-        checkCollision();
-        if (!collisionOn) {
-            moveForward(direction);
         }
     }
 
@@ -267,8 +278,8 @@ public class Entity {
     }
 
     /**
-     * Makes it dizzy: it staggers around and does not attack or throw
-     * anything for a while.
+     * Makes it dizzy: like a stone's knock out, it stands still and does not
+     * attack or throw anything for a while; only its look is different.
      *
      * @param frames how long, &gt;= 0
      * @throws IllegalArgumentException if frames is negative

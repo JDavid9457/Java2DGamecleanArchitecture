@@ -6,19 +6,21 @@ import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.tile.InteractiveTile;
 
-/** Draws the current map: tiles first, then interactive tiles, then the entities, then the light of the hour. */
+/** Draws the current map: tiles first, then interactive tiles, then the entities, the rain and the light of the hour. */
 public class WorldRenderer {
 
     private final GameContext game;
     private final RenderSystem renderSystem;
     private final TileManager tileManager;
     private final LightingRenderer lighting;
+    private final RainRenderer rain;
 
     public WorldRenderer(GameContext game, TileManager tileManager, SpriteRepository sprites) {
         this.game = game;
         this.tileManager = tileManager;
         this.renderSystem = new RenderSystem(game, sprites);
         this.lighting = new LightingRenderer(game);
+        this.rain = new RainRenderer(game);
     }
 
     public void draw(Graphics2D g2) {
@@ -34,6 +36,7 @@ public class WorldRenderer {
             renderSystem.draw(g2, entity);
         }
 
+        rain.draw(g2);
         lighting.draw(g2);
     }
 }
