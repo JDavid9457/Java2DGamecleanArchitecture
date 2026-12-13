@@ -33,6 +33,7 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.BLOCK, "chipwall");
         FILES.put(SoundId.PARRY, "parry");
         FILES.put(SoundId.CHAINSAW, "chainsaw");
+        FILES.put(SoundId.GLASS, "glass");
     }
 
     private final SoundChannel music = new SoundChannel(Volume.DEFAULT);

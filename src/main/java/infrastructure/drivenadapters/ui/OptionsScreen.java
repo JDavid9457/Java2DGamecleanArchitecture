@@ -26,7 +26,7 @@ public class OptionsScreen implements Screen {
     private static final int BOTTOM_BACK_ROW = 9;
     private static final int CONTROLS_FIRST_ROW = 2;
     // The controls are closer together than a tile, so that all of them fit above Back
-    private static final int CONTROLS_LINE_HEIGHT = 38;
+    private static final int CONTROLS_LINE_HEIGHT = 34;
     private static final int CONFIRMATION_GAP = 3;
     // Columns inside the window, in tiles from its left
     private static final int KEY_COL = 7;

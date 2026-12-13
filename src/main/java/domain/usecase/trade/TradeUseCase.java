@@ -9,7 +9,9 @@ import domain.model.exceptions.BusinessException;
 import domain.model.rules.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
+import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
+import domain.usecase.item.Pickup;
 
 /**
  * Buying from and selling to a merchant. Checks the trade rules first, so
@@ -48,6 +50,25 @@ public class TradeUseCase {
         }
         wallet.spend(item.price());
         inventory.add(item);
+    }
+
+    /**
+     * The buyer pays and gets what is bought at once (bottles, bullets): it
+     * does not take a slot in the inventory.
+     *
+     * @param wallet   the buyer's coins, not null
+     * @param supplies what the merchant sells, not null
+     * @param buyer    who gets it, not null
+     * @throws NullPointerException if an argument is null
+     * @throws BusinessException    NOT_ENOUGH_COINS; nothing changes then
+     */
+    public void buyAndUse(Wallet wallet, Pickup supplies, Player buyer) {
+        Objects.requireNonNull(buyer, "buyer");
+        if (rules.checkPurchase(supplies.price(), wallet.coins(), 1) == PurchaseResult.NOT_ENOUGH_COINS) {
+            throw new BusinessException(BusinessErrorMessage.NOT_ENOUGH_COINS);
+        }
+        wallet.spend(supplies.price());
+        supplies.pickUp(buyer);
     }
 
     /**

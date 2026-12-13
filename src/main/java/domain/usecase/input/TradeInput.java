@@ -5,6 +5,8 @@ import domain.model.game.GameAction;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.item.Item;
+import domain.usecase.item.Pickup;
 import domain.usecase.text.GameText;
 import domain.usecase.trade.TradeUseCase;
 
@@ -77,7 +79,12 @@ public class TradeInput extends StateInput {
             return; // Empty slot
         }
         try {
-            trade.buy(player.wallet(), player.inventory(), merchant.inventory().get(itemIndex));
+            Item item = merchant.inventory().get(itemIndex);
+            if (item instanceof Pickup supplies) {
+                trade.buyAndUse(player.wallet(), supplies, player);
+            } else {
+                trade.buy(player.wallet(), player.inventory(), item);
+            }
         } catch (BusinessException e) {
             rejectTrade(e.getMessage());
         }

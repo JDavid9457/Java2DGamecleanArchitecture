@@ -4,7 +4,10 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.EnumMap;
+import java.util.Map;
 
+import domain.model.game.Ammo;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -14,7 +17,7 @@ import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
  * Hearts (life) and crystals (mana) in the top-left corner and, under them,
- * the small stones carried (only when there are some).
+ * the stones, bottles and bullets carried (only those there are some of).
  */
 public class PlayerStatusHud {
 
@@ -28,7 +31,11 @@ public class PlayerStatusHud {
     private static final double STONES_ROW = 2.3;
     private static final float STONES_FONT = 26f;
     private static final int TEXT_SHADOW = 2;
-    private static final Sprite STONE = Sprite.tile("projectile/stone");
+    private static final double SUPPLY_ROW_HEIGHT = 0.8;
+    private static final Map<Ammo, Sprite> PICTURES = Map.of(
+            Ammo.STONE, Sprite.tile("projectile/stone"),
+            Ammo.BOTTLE, Sprite.tile("objects/bottle"),
+            Ammo.BULLET, Sprite.tile("objects/bullets"));
 
     private final GameContext game;
     private final SpriteRepository sprites;
@@ -37,7 +44,7 @@ public class PlayerStatusHud {
     private final BufferedImage heartBlank;
     private final BufferedImage crystalFull;
     private final BufferedImage crystalBlank;
-    private final BufferedImage stone;
+    private final Map<Ammo, BufferedImage> pictures = new EnumMap<>(Ammo.class);
 
     public PlayerStatusHud(GameContext game, SpriteRepository sprites) {
         this.game = game;
@@ -51,25 +58,32 @@ public class PlayerStatusHud {
         Entity crystal = new ManaCrystal(game);
         crystalFull = sprites.image(crystal.image);
         crystalBlank = sprites.image(crystal.image2);
-        stone = sprites.image(STONE);
+        PICTURES.forEach((kind, sprite) -> pictures.put(kind, sprites.image(sprite)));
     }
 
     public void draw(Graphics2D g2) {
         drawLife(g2);
         drawMana(g2);
-        drawStones(g2);
+        drawSupplies(g2);
     }
 
-    // The stone picture and how many: "x 12"
-    private void drawStones(Graphics2D g2) {
-        int count = game.player().stones();
-        if (count == 0) {
-            return;
+    // One row for each thing carried that there is some of: its picture and "x 12"
+    private void drawSupplies(Graphics2D g2) {
+        int tile = game.dimensions.tileSize();
+        int y = (int) (tile * STONES_ROW);
+        for (Ammo kind : Ammo.values()) {
+            int count = game.player().pouch().count(kind);
+            if (count > 0) {
+                drawSupply(g2, kind, count, y);
+                y += (int) (tile * SUPPLY_ROW_HEIGHT);
+            }
         }
+    }
+
+    private void drawSupply(Graphics2D g2, Ammo kind, int count, int y) {
         int tile = game.dimensions.tileSize();
         int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
-        int y = (int) (tile * STONES_ROW);
-        g2.drawImage(stone, x, y, null);
+        g2.drawImage(pictures.get(kind), x, y, null);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, STONES_FONT));
         String text = "x " + count;
         int textX = x + tile;

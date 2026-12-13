@@ -23,5 +23,7 @@ public enum ItemId {
     SAVE_POINT,
     WOOD_SHIELD,
     PICKAXE,
-    CHAINSAW
+    CHAINSAW,
+    EMPTY_BOTTLE,
+    BOTTLE_PACK
 }

@@ -2,6 +2,8 @@ package domain.usecase.entity;
 
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
+import domain.model.character.Pouch;
+import domain.model.game.Ammo;
 import domain.model.character.Experience;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessException;
@@ -19,6 +21,7 @@ import domain.usecase.item.Shield;
 import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
+import domain.usecase.projectile.Bottle;
 import domain.usecase.projectile.Fireball;
 import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
@@ -38,7 +41,6 @@ public class Player extends Entity {
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
     private static final int START_COINS = 800;
-    private static final int MAX_STONES = 99;
     private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
@@ -57,9 +59,10 @@ public class Player extends Entity {
     private final ShieldGuard guard = new ShieldGuard();
     // Each swing of the weapon gets a new number: a tree takes one hit per swing
     private int swings;
-    // Small stones carried, thrown with G
-    private int stones;
+    // Stones (G), bottles (B) and bullets carried
+    private final Pouch pouch = new Pouch();
     private final Stone stone;
+    private final Bottle bottle;
 
     public Player(GameContext game) {
         super(game);
@@ -71,6 +74,7 @@ public class Player extends Entity {
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
         stone = new Stone(game);
+        bottle = new Bottle(game);
 
         setDefaultValues();
         useWalkSprites(WALK_SPRITES);
@@ -97,7 +101,7 @@ public class Player extends Entity {
         wallet = new Wallet(START_COINS);
         equipment = new Equipment(new NormalSword(game), new WoodShield(game));
         projectile = new Fireball(game);
-        stones = 0;
+        pouch.clear();
         guard.lower();
         attack = calculateAttack();
         defense = calculateDefense();
@@ -164,7 +168,8 @@ public class Player extends Entity {
 
         coolTools();
         tryShootProjectile();
-        tryThrowStone();
+        tryThrow(GameAction.THROW, stone);
+        tryThrow(GameAction.THROW_BOTTLE, bottle);
         updateInvincibility(INVINCIBLE_FRAMES);
         tickShotCooldown();
         checkGameOver();
@@ -251,12 +256,13 @@ public class Player extends Entity {
         }
     }
 
-    private void tryThrowStone() {
-        boolean ready = !stone.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        boolean wantsToThrow = game.input.isHeld(GameAction.THROW) && !guard.isUp();
-        if (wantsToThrow && ready && stone.haveResource(this)) {
-            fireProjectile(stone);
-            stone.subtractResource(this);
+    // G throws a stone, B a bottle: one at a time, sharing the wait with the fireball
+    private void tryThrow(GameAction key, Projectile thrown) {
+        boolean ready = !thrown.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        boolean wantsToThrow = game.input.isHeld(key) && !guard.isUp();
+        if (wantsToThrow && ready && thrown.haveResource(this)) {
+            fireProjectile(thrown);
+            thrown.subtractResource(this);
             events().playSound(SoundId.SWING_WEAPON);
         }
     }
@@ -435,9 +441,14 @@ public class Player extends Entity {
         return equipment;
     }
 
+    /** @return the stones, bottles and bullets carried */
+    public Pouch pouch() {
+        return pouch;
+    }
+
     /** @return small stones carried, 0..99 */
     public int stones() {
-        return stones;
+        return pouch.count(Ammo.STONE);
     }
 
     /**
@@ -447,10 +458,7 @@ public class Player extends Entity {
      * @throws IllegalArgumentException if amount is negative
      */
     public void addStones(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Stones must not be negative: " + amount);
-        }
-        stones = Math.min(MAX_STONES, stones + amount);
+        pouch.add(Ammo.STONE, amount);
     }
 
     /**
@@ -460,10 +468,7 @@ public class Player extends Entity {
      * @throws IllegalArgumentException if amount is negative or more than carried
      */
     public void useStones(int amount) {
-        if (amount < 0 || amount > stones) {
-            throw new IllegalArgumentException("Cannot use " + amount + " of " + stones + " stones");
-        }
-        stones -= amount;
+        pouch.use(Ammo.STONE, amount);
     }
 
     /** The coins the player carries. */

@@ -63,6 +63,7 @@ public final class GameText {
             List.of("Shoot/Cast", "F"),
             List.of("Guard (hold)", "SPACE"),
             List.of("Throw Stone", "G"),
+            List.of("Throw Bottle", "B"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
@@ -146,6 +147,11 @@ public final class GameText {
     public static final String CHAINSAW_OVERHEATED = "The chainsaw overheated!";
     public static final String CHAINSAW_HOT = "Too hot! Let it cool down.";
     public static final String STONE = "Stone";
+    public static final String BOTTLE = "Empty Bottle";
+    public static final String BOTTLES_GAINED = "Got %d empty bottles!";
+    public static final String BOTTLE_GAINED = "Got an empty bottle!";
+    public static final String BOTTLE_PACK = "Bottle Pack";
+    public static final String BOTTLE_PACK_DESCRIPTION = "Five empty bottles. \nThrow one (B) to make \nsomeone dizzy.";
     public static final String STONES_GAINED = "Got %d stones!";
     public static final String BLUE_SHIELD = "Blue Shield";
     public static final String BLUE_SHIELD_DESCRIPTION = "A shiny blue shield.";

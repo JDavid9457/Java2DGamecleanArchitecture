@@ -63,3 +63,9 @@ TILE    DRY_TREE      60  50
 TILE    DRY_TREE      41  58
 TILE    DRY_TREE      40  58
 TILE    DRY_TREE      39  58
+
+# Empty bottles around the village, to throw (B) and make someone dizzy
+ITEM    EMPTY_BOTTLE  50  50
+ITEM    EMPTY_BOTTLE  55  52
+ITEM    EMPTY_BOTTLE  58  57
+ITEM    EMPTY_BOTTLE  60  49

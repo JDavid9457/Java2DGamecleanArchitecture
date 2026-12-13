@@ -8,6 +8,7 @@ import domain.usecase.GameContext;
 import domain.usecase.item.Axe;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.BlueShield;
+import domain.usecase.item.BottlePack;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.item.Key;
 import domain.usecase.item.Pickaxe;
@@ -41,6 +42,7 @@ public class Merchant extends Entity {
         inventory().add(new Axe(game));
         inventory().add(new Pickaxe(game));
         inventory().add(new Chainsaw(game));
+        inventory().add(new BottlePack(game));
         inventory().add(new WoodShield(game));
         inventory().add(new BlueShield(game));
     }

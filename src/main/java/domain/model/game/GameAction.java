@@ -14,6 +14,7 @@ public enum GameAction {
     SHOOT,       // F
     GUARD,       // Space (held: the shield is up)
     THROW,       // G (throw a small stone)
+    THROW_BOTTLE, // B (throw an empty bottle)
     PAUSE,       // P
     CHARACTER,   // C
     MENU,        // Escape

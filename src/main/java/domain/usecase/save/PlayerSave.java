@@ -1,5 +1,6 @@
 package domain.usecase.save;
 
+import domain.model.game.Ammo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -46,7 +47,6 @@ public class PlayerSave implements Saveable {
     private static final String MANA = "mana";
     private static final String MAX_MANA = "maxMana";
     private static final String COINS = "coins";
-    private static final String STONES = "stones";
     private static final String INVENTORY = "inventory";
     private static final String ITEM_ID = "id";
     private static final String WEAPON_SLOT = "weaponSlot";
@@ -82,7 +82,9 @@ public class PlayerSave implements Saveable {
         writeGauge(out, player.life(), LIFE, MAX_LIFE);
         writeGauge(out, player.mana(), MANA, MAX_MANA);
         out.putInt(COINS, player.wallet().coins());
-        out.putInt(STONES, player.stones());
+        for (Ammo kind : Ammo.values()) {
+            out.putInt(keyOf(kind), player.pouch().count(kind));
+        }
         writeInventory(out, player);
     }
 
@@ -97,8 +99,19 @@ public class PlayerSave implements Saveable {
         readGauge(in, player.life(), LIFE, MAX_LIFE);
         readGauge(in, player.mana(), MANA, MAX_MANA);
         player.setCoins(in.getInt(COINS, player.wallet().coins()));
-        player.addStones(Math.max(0, in.getInt(STONES, 0)));
+        for (Ammo kind : Ammo.values()) {
+            player.pouch().add(kind, Math.max(0, in.getInt(keyOf(kind), 0)));
+        }
         readInventory(in, player);
+    }
+
+    // The names in the file: they must never change, or old saves lose what they carried
+    private static String keyOf(Ammo kind) {
+        return switch (kind) {
+            case STONE -> "stones";
+            case BOTTLE -> "bottles";
+            case BULLET -> "bullets";
+        };
     }
 
     // Older saves only have the tile: the player may then be inside what they were facing

@@ -21,5 +21,6 @@ public enum SoundId {
     STAIRS,
     BLOCK,
     PARRY,
-    CHAINSAW
+    CHAINSAW,
+    GLASS
 }
