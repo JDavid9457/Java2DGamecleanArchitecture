@@ -16,6 +16,7 @@ import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameSettings;
+import domain.model.game.Placement;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
@@ -30,6 +31,7 @@ import domain.model.gateways.SaveGameRepository;
 import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.usecase.input.UiState;
+import infrastructure.drivenadapters.map.ResourceMapLoader;
 
 /**
  * Test doubles of every port: the whole game runs in memory, without a window.
@@ -92,10 +94,18 @@ public final class FakePorts {
     }
 
     /** Every map is all tile 0. */
+    /** All-zero tiles; what is on each map comes from the real content files of the game. */
     public static final class Maps implements MapLoader {
+        private static final ResourceMapLoader REAL = new ResourceMapLoader();
+
         @Override
         public int[][] load(GameMap map, int columns, int rows) {
             return new int[columns][rows];
+        }
+
+        @Override
+        public List<Placement> placements(GameMap map) {
+            return REAL.placements(map);
         }
     }
 

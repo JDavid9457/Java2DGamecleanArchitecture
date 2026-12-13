@@ -1,0 +1,84 @@
+package domain.usecase.world;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+
+import domain.model.exceptions.TechnicalErrorMessage;
+import domain.model.exceptions.TechnicalException;
+import domain.model.game.ItemId;
+import domain.model.game.Placement;
+import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.Merchant;
+import domain.usecase.entity.OldMan;
+import domain.usecase.item.ItemCatalog;
+import domain.usecase.monster.GreenSlime;
+import domain.usecase.tile.DryTree;
+
+/**
+ * Creates what the maps' content files name (a factory): "NPC OLD_MAN" gives
+ * an old man. A new kind of NPC, monster or breakable tile is one line here
+ * plus its class; items come from the {@link ItemCatalog}.
+ */
+public class EntityCatalog {
+
+    // Breakable tiles need their tile when they are created
+    private interface TileFactory {
+        Entity create(GameContext game, int col, int row);
+    }
+
+    private static final Map<String, Function<GameContext, Entity>> NPCS = Map.of(
+            "OLD_MAN", OldMan::new,
+            "MERCHANT", Merchant::new);
+    private static final Map<String, Function<GameContext, Entity>> MONSTERS = Map.of(
+            "GREEN_SLIME", GreenSlime::new);
+    private static final Map<String, TileFactory> TILES = Map.of(
+            "DRY_TREE", DryTree::new);
+
+    private final GameContext game;
+    private final ItemCatalog items;
+
+    /** @throws NullPointerException if game is null */
+    public EntityCatalog(GameContext game) {
+        this.game = Objects.requireNonNull(game, "game");
+        this.items = new ItemCatalog(game);
+    }
+
+    /**
+     * @param placement what to create, not null
+     * @return a new entity, already in the placement's tile
+     * @throws TechnicalException MAP_INVALID if no entity of that kind has that name
+     */
+    public Entity create(Placement placement) {
+        Entity entity = switch (placement.kind()) {
+            case ITEM -> items.create(itemId(placement));
+            case NPC -> known(NPCS.get(placement.name()), placement).apply(game);
+            case MONSTER -> known(MONSTERS.get(placement.name()), placement).apply(game);
+            case TILE -> known(TILES.get(placement.name()), placement).create(game, placement.col(), placement.row());
+        };
+        entity.worldX = placement.col() * game.dimensions.tileSize();
+        entity.worldY = placement.row() * game.dimensions.tileSize();
+        return entity;
+    }
+
+    private static ItemId itemId(Placement placement) {
+        try {
+            return ItemId.valueOf(placement.name());
+        } catch (IllegalArgumentException e) {
+            throw unknown(placement);
+        }
+    }
+
+    private static <T> T known(T factory, Placement placement) {
+        if (factory == null) {
+            throw unknown(placement);
+        }
+        return factory;
+    }
+
+    private static TechnicalException unknown(Placement placement) {
+        return new TechnicalException(TechnicalErrorMessage.MAP_INVALID,
+                "No " + placement.kind() + " is called " + placement.name());
+    }
+}
