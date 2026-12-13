@@ -17,7 +17,8 @@ import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
  * Hearts (life) and crystals (mana) in the top-left corner and, under them,
- * the stones, bottles and bullets carried (only those there are some of).
+ * the stones, bottles and bullets carried (only those there are some of)
+ * and, while a speed tonic works, a lightning with the time it has left.
  */
 public class PlayerStatusHud {
 
@@ -32,6 +33,10 @@ public class PlayerStatusHud {
     private static final float STONES_FONT = 26f;
     private static final int TEXT_SHADOW = 2;
     private static final double SUPPLY_ROW_HEIGHT = 0.8;
+    private static final Sprite HASTE = Sprite.tile("objects/haste");
+    private static final Color HASTE_COLOR = new Color(70, 170, 255);
+    private static final int HASTE_BAR_WIDTH = 90;
+    private static final int HASTE_BAR_HEIGHT = 10;
     private static final Map<Ammo, Sprite> PICTURES = Map.of(
             Ammo.STONE, Sprite.tile("projectile/stone"),
             Ammo.BOTTLE, Sprite.tile("objects/bottle"),
@@ -45,6 +50,7 @@ public class PlayerStatusHud {
     private final BufferedImage crystalFull;
     private final BufferedImage crystalBlank;
     private final Map<Ammo, BufferedImage> pictures = new EnumMap<>(Ammo.class);
+    private final BufferedImage hasteIcon;
 
     public PlayerStatusHud(GameContext game, SpriteRepository sprites) {
         this.game = game;
@@ -59,16 +65,34 @@ public class PlayerStatusHud {
         crystalFull = sprites.image(crystal.image);
         crystalBlank = sprites.image(crystal.image2);
         PICTURES.forEach((kind, sprite) -> pictures.put(kind, sprites.image(sprite)));
+        hasteIcon = sprites.image(HASTE);
     }
 
     public void draw(Graphics2D g2) {
         drawLife(g2);
         drawMana(g2);
-        drawSupplies(g2);
+        int y = drawSupplies(g2);
+        drawHaste(g2, y);
+    }
+
+    // The lightning of the speed tonic and a bar of the time it has left
+    private void drawHaste(Graphics2D g2, int y) {
+        if (!game.player().haste().isActive()) {
+            return;
+        }
+        int tile = game.dimensions.tileSize();
+        int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
+        g2.drawImage(hasteIcon, x, y, null);
+        int barX = x + tile;
+        int barY = y + (tile - HASTE_BAR_HEIGHT) / 2;
+        g2.setColor(Color.black);
+        g2.fillRect(barX - 1, barY - 1, HASTE_BAR_WIDTH + 2, HASTE_BAR_HEIGHT + 2);
+        g2.setColor(HASTE_COLOR);
+        g2.fillRect(barX, barY, (int) Math.round(HASTE_BAR_WIDTH * game.player().haste().left()), HASTE_BAR_HEIGHT);
     }
 
     // One row for each thing carried that there is some of: its picture and "x 12"
-    private void drawSupplies(Graphics2D g2) {
+    private int drawSupplies(Graphics2D g2) {
         int tile = game.dimensions.tileSize();
         int y = (int) (tile * STONES_ROW);
         for (Ammo kind : Ammo.values()) {
@@ -78,6 +102,7 @@ public class PlayerStatusHud {
                 y += (int) (tile * SUPPLY_ROW_HEIGHT);
             }
         }
+        return y;
     }
 
     private void drawSupply(Graphics2D g2, Ammo kind, int count, int y) {

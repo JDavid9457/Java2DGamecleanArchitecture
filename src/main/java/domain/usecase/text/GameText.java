@@ -119,8 +119,8 @@ public final class GameText {
     public static final String MANA_GAINED = "Mana +%d";
     /** %s potion name, %d life recovered. */
     /** %s the potion, %d mana. */
-    public static final String MANA_POTION_DRUNK = "You drink the %s!\nYour mana has been recovered by %d.";
-    public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.";
+    public static final String HASTE_DRUNK = "You drink the %s!\nYou run twice as fast for %d seconds.\nYou keep the empty bottle.";
+    public static final String POTION_DRUNK = "You drink the %s!\nYour life has been recovered by %d.\nYou keep the empty bottle.";
     public static final String FELL_INTO_PIT = "You fall into a pit!";
     public static final String HEALING_POOL = "You drink the water. \nYour life and mana have been recovered.";
 
@@ -174,8 +174,8 @@ public final class GameText {
     /** %d life it heals. */
     public static final String RED_POTION_DESCRIPTION = "Heals your life by %d.";
     public static final String BLUE_POTION = "Blue Potion";
-    /** %d mana it gives back. */
-    public static final String BLUE_POTION_DESCRIPTION = "Gives back %d mana.";
+    /** %d seconds the speed lasts. */
+    public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";

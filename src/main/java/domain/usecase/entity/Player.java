@@ -3,6 +3,7 @@ package domain.usecase.entity;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Pouch;
+import domain.model.character.TimedEffect;
 import domain.model.game.Ammo;
 import domain.model.character.Experience;
 import domain.model.character.Wallet;
@@ -43,6 +44,8 @@ public class Player extends Entity {
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
     private static final int START_COINS = 150;
+    // A speed tonic doubles the walking speed
+    private static final int HASTE_BONUS = 4;
     private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
@@ -63,6 +66,8 @@ public class Player extends Entity {
     private int swings;
     // Stones (G), bottles (B) and bullets carried
     private final Pouch pouch = new Pouch();
+    // A speed tonic (blue potion) at work
+    private final TimedEffect haste = new TimedEffect();
     private final Stone stone;
     private final Bottle bottle;
 
@@ -104,6 +109,7 @@ public class Player extends Entity {
         equipment = new Equipment(new NormalSword(game), new WoodShield(game));
         projectile = new Fireball(game);
         pouch.clear();
+        haste.stop();
         guard.lower();
         attack = calculateAttack();
         defense = calculateDefense();
@@ -169,6 +175,8 @@ public class Player extends Entity {
         }
 
         coolTools();
+        haste.tick();
+        updateSpeed();
         keepShootingIfAutomatic();
         tryShootProjectile();
         tryThrow(GameAction.THROW, stone);
@@ -449,7 +457,7 @@ public class Player extends Entity {
     /** Takes this weapon in hand: attack, reach and swing images change. */
     public void equip(Weapon weapon) {
         equipment.equip(weapon);
-        speed = defaultSpeed - weapon.slowdown();
+        updateSpeed();
         attack = calculateAttack();
         useAttackSprites();
     }
@@ -473,6 +481,27 @@ public class Player extends Entity {
     /** The weapon and shield in hand. */
     public Equipment equipment() {
         return equipment;
+    }
+
+    /**
+     * A speed tonic: the player runs twice as fast for a while.
+     *
+     * @param frames how long, &gt;= 1 (60 a second)
+     * @throws IllegalArgumentException if frames is less than 1
+     */
+    public void hasten(int frames) {
+        haste.start(frames);
+        updateSpeed();
+    }
+
+    /** @return the speed tonic: whether it is at work and how much of it is left */
+    public TimedEffect haste() {
+        return haste;
+    }
+
+    // Heavy weapons slow the player down; a speed tonic makes them faster
+    private void updateSpeed() {
+        speed = defaultSpeed - equipment.weapon().slowdown() + (haste.isActive() ? HASTE_BONUS : 0);
     }
 
     /** @return the stones, bottles and bullets carried */

@@ -7,25 +7,25 @@ import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.text.GameText;
 
-/** Consumable: a blue bottle that gives back some mana when used from the inventory. */
-public class BluePotion extends Consumable {
+/** A speed tonic: for fifteen seconds the player runs twice as fast. */
+public class BluePotion extends Potion {
 
     private static final String IMAGE = "objects/potion_blue";
-    private static final int MANA = 2;
-    private static final int PRICE = 20;
+    private static final int SECONDS = 15;
+    private static final int PRICE = 45;
 
     public BluePotion(GameContext game) {
         super(game);
         name = GameText.BLUE_POTION;
         down1 = Sprite.tile(IMAGE);
-        description = GameText.itemDescription(name, GameText.BLUE_POTION_DESCRIPTION.formatted(MANA));
+        description = GameText.itemDescription(name, GameText.BLUE_POTION_DESCRIPTION.formatted(SECONDS));
         price = PRICE;
     }
 
     @Override
-    protected void consume(Player player) {
-        events().showDialogue(GameText.MANA_POTION_DRUNK.formatted(name, MANA));
-        player.mana().restore(MANA);
+    protected void drink(Player player) {
+        events().showDialogue(GameText.HASTE_DRUNK.formatted(name, SECONDS));
+        player.hasten(SECONDS * 60);
         events().playSound(SoundId.POWER_UP);
     }
 
