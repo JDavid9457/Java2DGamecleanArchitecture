@@ -17,6 +17,9 @@ import domain.usecase.world.World;
  * still lying on every map (so taken ones and opened doors stay gone) and
  * the trees already cut. NPCs and monsters are not saved: they come back
  * when a game is loaded.
+ * <p>
+ * A save made on an older drawing of the world ({@link #LAYOUT}) keeps
+ * nothing of the world: places from another map would put things in the water.
  */
 public class WorldSave implements Saveable {
 
@@ -24,6 +27,12 @@ public class WorldSave implements Saveable {
     public static final String KEY = "world";
     /** Also read by the list of saved games. */
     public static final String MAP = "map";
+    /** Also written by the player's part: which drawing of the world the save was made on. */
+    public static final String LAYOUT = "layout";
+    /** The world as it is drawn now; 1 was the first 50x50 island. */
+    public static final int CURRENT_LAYOUT = 2;
+    // Saves made before the layout was written
+    private static final int FIRST_LAYOUT = 1;
     private static final String OBJECTS = "objects";
     private static final String BROKEN_TILES = "brokenTiles";
     private static final String ITEM_ID = "id";
@@ -48,6 +57,7 @@ public class WorldSave implements Saveable {
 
     @Override
     public void writeTo(SaveSection out) {
+        out.putInt(LAYOUT, CURRENT_LAYOUT);
         out.putInt(MAP, game.world.currentMap());
         out.putSections(OBJECTS, savedObjects());
         out.putSections(BROKEN_TILES, brokenTiles());
@@ -60,11 +70,23 @@ public class WorldSave implements Saveable {
     @Override
     public void readFrom(SaveSection in) {
         game.placeAllEntities();
+        if (!isCurrentLayout(in)) {
+            game.world.goToMap(0);
+            return;
+        }
         game.world.goToMap(Math.clamp(in.getInt(MAP, 0), 0, World.MAX_MAPS - 1));
         if (in.has(OBJECTS)) {
             restoreObjects(in.getSections(OBJECTS));
         }
         in.getSections(BROKEN_TILES).forEach(this::breakTile);
+    }
+
+    /**
+     * @param in a part of a save, not null
+     * @return true if it was saved on the world as it is drawn now
+     */
+    public static boolean isCurrentLayout(SaveSection in) {
+        return in.getInt(LAYOUT, FIRST_LAYOUT) == CURRENT_LAYOUT;
     }
 
     private List<SaveSection> savedObjects() {

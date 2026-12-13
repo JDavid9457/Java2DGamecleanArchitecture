@@ -25,8 +25,8 @@ class TileManagerTest {
 
     private static final int TILE = 48;
     private static final int MAP = 0;
-    private static final int COLUMNS = 50;
-    private static final int ROWS = 50;
+    private static final int COLUMNS = 100;
+    private static final int ROWS = 100;
     // Middle of a tile, away from the borders that neighbouring tiles may share
     private static final int INSIDE = TILE / 2;
     private static final int GRASS = 0;
