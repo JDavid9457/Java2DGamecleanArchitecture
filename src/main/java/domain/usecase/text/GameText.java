@@ -143,6 +143,8 @@ public final class GameText {
     public static final String PICKAXE_DESCRIPTION = "Breaks rocks into \nsmall stones.";
     public static final String CHAINSAW = "Chainsaw";
     public static final String CHAINSAW_DESCRIPTION = "Loud and fast: \ntrees fall in no time.";
+    public static final String CHAINSAW_OVERHEATED = "The chainsaw overheated!";
+    public static final String CHAINSAW_HOT = "Too hot! Let it cool down.";
     public static final String STONE = "Stone";
     public static final String STONES_GAINED = "Got %d stones!";
     public static final String BLUE_SHIELD = "Blue Shield";

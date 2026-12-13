@@ -6,6 +6,7 @@ import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
+import domain.usecase.item.Overheat;
 import domain.usecase.text.GameText;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.world.BreakableTiles;
@@ -156,6 +157,7 @@ public class PlayerCombat {
         player.generateParticle(tile, tile);
         if (tile.life().isEmpty()) {
             tiles[index] = tile.getDestroyedForm();
+            treeFell();
         }
     }
 
@@ -183,9 +185,21 @@ public class PlayerCombat {
             player.events().playSound(what.material() == Material.WOOD ? weaponWoodSound() : SoundId.BLOCK);
             chipsFrom(col, row, what.material());
         }
+        if (result == TileBreaker.Result.BROKEN && what.material() == Material.WOOD) {
+            treeFell();
+        }
         if (result == TileBreaker.Result.BROKEN && what.stones() > 0) {
             player.addStones(what.stones());
             player.events().showMessage(GameText.STONES_GAINED.formatted(what.stones()));
+        }
+    }
+
+    // A tool that gets hot (the chainsaw) counts the trees it cuts
+    private void treeFell() {
+        boolean overheated = player.equipment().weapon().overheat().map(Overheat::treeCut).orElse(false);
+        if (overheated) {
+            player.events().showMessage(GameText.CHAINSAW_OVERHEATED);
+            player.events().playSound(SoundId.BURNING);
         }
     }
 

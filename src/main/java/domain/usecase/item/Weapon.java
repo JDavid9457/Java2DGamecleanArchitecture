@@ -3,6 +3,7 @@ package domain.usecase.item;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
+import java.util.Optional;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 
@@ -49,6 +50,26 @@ public abstract class Weapon extends Item {
     /** @return the sound of this tool cutting wood */
     public SoundId woodSound() {
         return SoundId.CUT_TREE;
+    }
+
+    /** @return how long a swing takes; heavy tools are slower */
+    public SwingTiming swingTiming() {
+        return SwingTiming.NORMAL;
+    }
+
+    /** @return how much slower the player walks with it in hand, in pixels a frame, &gt;= 0 */
+    public int slowdown() {
+        return 0;
+    }
+
+    /** @return its heat, if cutting makes it hot (the chainsaw) */
+    public Optional<Overheat> overheat() {
+        return Optional.empty();
+    }
+
+    /** True if it is too hot to use now. */
+    public final boolean isHot() {
+        return overheat().map(Overheat::isHot).orElse(false);
     }
 
     /** True if it can cut trees. */

@@ -14,7 +14,9 @@ import domain.usecase.GameContext;
 import domain.usecase.item.Item;
 import domain.usecase.item.Key;
 import domain.usecase.item.NormalSword;
+import domain.usecase.item.Overheat;
 import domain.usecase.item.Shield;
+import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
@@ -27,8 +29,6 @@ public class Player extends Entity {
     private static final String WALK_SPRITES = "player/boy";
     private static final int WALK_ANIMATION_FRAMES = 13;
     private static final int INVINCIBLE_FRAMES = 60;
-    private static final int ATTACK_WIND_UP_FRAMES = 5;
-    private static final int ATTACK_END_FRAME = 25;
 
     // Where a new game starts (world map tile)
     private static final int START_COL = 49;
@@ -162,6 +162,7 @@ public class Player extends Entity {
             }
         }
 
+        coolTools();
         tryShootProjectile();
         tryThrowStone();
         updateInvincibility(INVINCIBLE_FRAMES);
@@ -218,7 +219,9 @@ public class Player extends Entity {
     }
 
     private void startAttackIfRequested() {
-        if (enterPressed && !attackCanceled) {
+        if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
+            events().showMessage(GameText.CHAINSAW_HOT);
+        } else if (enterPressed && !attackCanceled) {
             events().playSound(SoundId.SWING_WEAPON);
             attacking = true;
             swings++;
@@ -226,6 +229,16 @@ public class Player extends Entity {
         }
         attackCanceled = false;
         enterPressed = false;
+    }
+
+    // Hot tools cool down, in hand or in the bag
+    private void coolTools() {
+        equipment.weapon().overheat().ifPresent(Overheat::tick);
+        for (Item item : inventory().items()) {
+            if (item instanceof Weapon weapon && weapon != equipment.weapon()) {
+                weapon.overheat().ifPresent(Overheat::tick);
+            }
+        }
     }
 
     private void tryShootProjectile() {
@@ -255,15 +268,17 @@ public class Player extends Entity {
     }
 
     /**
-     * One swing of the weapon: frames 1-5 wind up, frames 6-25 hit everything
-     * in front of the player, then the attack ends.
+     * One swing of the weapon: it winds up, then hits everything in front of
+     * the player until the swing ends. Heavy weapons take longer (see
+     * {@link Weapon#swingTiming()}).
      */
     public void updateAttack() {
         spriteCounter++;
+        SwingTiming timing = equipment.weapon().swingTiming();
 
-        if (spriteCounter <= ATTACK_WIND_UP_FRAMES) {
+        if (spriteCounter <= timing.windUpFrames()) {
             spriteFrame = FIRST_FRAME;
-        } else if (spriteCounter <= ATTACK_END_FRAME) {
+        } else if (spriteCounter <= timing.endFrame()) {
             spriteFrame = SECOND_FRAME;
             hitWithWeapon();
         } else {
@@ -394,6 +409,7 @@ public class Player extends Entity {
     /** Takes this weapon in hand: attack, reach and swing images change. */
     public void equip(Weapon weapon) {
         equipment.equip(weapon);
+        speed = defaultSpeed - weapon.slowdown();
         attack = calculateAttack();
         useAttackSprites();
     }
