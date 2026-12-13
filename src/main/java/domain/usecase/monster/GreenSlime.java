@@ -8,7 +8,10 @@ import domain.usecase.item.ManaCrystal;
 import domain.usecase.projectile.Rock;
 import domain.usecase.text.GameText;
 
-/** Slow monster that wanders around and sometimes throws rocks. */
+/**
+ * Slow monster that wanders around and sometimes throws rocks; when the
+ * player comes close it goes after them.
+ */
 public class GreenSlime extends Monster {
 
     private static final String GREEN_SLIME_SPRITES = "monster/greenslime";
@@ -19,8 +22,10 @@ public class GreenSlime extends Monster {
     private static final int EXP_REWARD = 2;
     private static final Box SOLID_AREA = new Box(3, 18, 42, 30);
 
-    // One chance in this many, each frame, of throwing a rock
+    // One chance in this many, each frame, of throwing a rock while it wanders
     private static final int ROCK_ONE_IN = 100;
+    // It notices the player 5 tiles away and gives up the chase at 9
+    private static final HunterSenses SENSES = new HunterSenses(5, 9);
 
     // Loot: a roll from 1 to 100. Below 50 a coin, below 75 a heart, below 100 a crystal, 100 nothing
     private static final int ROLL_SIDES = 100;
@@ -29,7 +34,7 @@ public class GreenSlime extends Monster {
     private static final int CRYSTAL_BELOW = 100;
 
     public GreenSlime(GameContext game) {
-        super(game, new WanderBrain(RANDOM, ROCK_ONE_IN));
+        super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, ROCK_ONE_IN)));
         name = GameText.GREEN_SLIME;
         defaultSpeed = SPEED;
         speed = defaultSpeed;

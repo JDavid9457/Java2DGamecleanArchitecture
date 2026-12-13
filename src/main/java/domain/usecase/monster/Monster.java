@@ -15,7 +15,13 @@ import domain.usecase.entity.EntityType;
  */
 public abstract class Monster extends Entity {
 
+    // Looking for a path is costly: it is done again only every few frames, or when it bumps into something
+    private static final int PATH_REFRESH_FRAMES = 15;
+    // Closer than this it just walks straight at the player
+    private static final double STRAIGHT_AT_TILES = 1.5;
+
     private MonsterBrain brain;
+    private int framesToNextPath;
 
     /** @throws NullPointerException if brain is null */
     protected Monster(GameContext game, MonsterBrain brain) {
@@ -61,6 +67,25 @@ public abstract class Monster extends Entity {
     public void runWithThePush() {
         face(game.player().direction);
         actionLockCounter = 0;
+    }
+
+    /**
+     * Walks towards the player along the shortest way around walls, or
+     * straight at them when they are very close.
+     */
+    public void chasePlayer() {
+        if (tilesToPlayer() <= STRAIGHT_AT_TILES) {
+            face(Direction.toward(playerDx(), playerDy()));
+            return;
+        }
+        if (framesToNextPath > 0 && !collisionOn) {
+            framesToNextPath--;
+            return;
+        }
+        framesToNextPath = PATH_REFRESH_FRAMES;
+        Box player = game.player().solidBoxInWorld();
+        int tile = game.dimensions.tileSize();
+        searchPath((player.x() + player.width() / 2) / tile, (player.y() + player.height() / 2) / tile);
     }
 
     /**
