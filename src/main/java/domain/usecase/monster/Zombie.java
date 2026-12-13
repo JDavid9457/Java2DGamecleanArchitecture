@@ -7,7 +7,7 @@ import domain.usecase.entity.Entity;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Banknote;
-import domain.usecase.item.Heart;
+import domain.usecase.item.Medkit;
 import domain.usecase.text.GameText;
 
 /**
@@ -34,7 +34,7 @@ public class Zombie extends Monster {
     private static final int NEVER = Integer.MAX_VALUE;
     private static final int ROLL_SIDES = 100;
     private static final int BANKNOTE_BELOW = 40;
-    private static final int HEART_BELOW = 70;
+    private static final int MEDKIT_BELOW = 70;
 
     // Blood of a bite: big dark drops and small bright ones
     private static final ParticleStyle BIG_BLOOD = new ParticleStyle(0x8A0B0B, 11, 2, 30);
@@ -122,8 +122,8 @@ public class Zombie extends Monster {
         int roll = RANDOM.nextInt(ROLL_SIDES);
         if (roll < BANKNOTE_BELOW) {
             dropItem(new Banknote(game));
-        } else if (roll < HEART_BELOW) {
-            dropItem(new Heart(game));
+        } else if (roll < MEDKIT_BELOW) {
+            dropItem(new Medkit(game));
         }
     }
 }

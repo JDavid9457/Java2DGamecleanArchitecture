@@ -189,6 +189,10 @@ public final class GameText {
     public static final String BOOTS = "Boots";
     public static final String FLASHLIGHT = "Flashlight";
     public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
+    public static final String MEDKIT = "Medkit";
+    public static final String MEDKIT_DESCRIPTION = "Heals your life by %d.";
+    public static final String MEDKIT_USED = "You use the medkit!\nYour life has been recovered by %d.";
+    public static final String LIFE_ALREADY_FULL_MEDKIT = "Your health is fine!\nKeep the medkit for later.";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
     public static final String SAVE_POINT = "Old Computer";
