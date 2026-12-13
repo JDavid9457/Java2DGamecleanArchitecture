@@ -278,7 +278,15 @@ public class Player extends Entity {
     }
 
     // Hot tools cool down, in hand or in the bag
+    // Hot tools cool down; in the rain, twice as fast
     private void coolTools() {
+        int ticks = game.isRainingHere() ? 2 : 1;
+        for (int i = 0; i < ticks; i++) {
+            coolToolsOnce();
+        }
+    }
+
+    private void coolToolsOnce() {
         equipment.weapon().overheat().ifPresent(Overheat::tick);
         for (Item item : inventory().items()) {
             if (item instanceof Weapon weapon && weapon != equipment.weapon()) {

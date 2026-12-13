@@ -13,6 +13,10 @@ public class PlayInput extends StateInput {
 
     private static final int MINUTES_PER_DEBUG_JUMP = 60;
 
+    // A debug shower lasts a minute
+
+    private static final int DEBUG_RAIN_FRAMES = 60 * 60;
+
     public PlayInput(GameContext game) {
         super(game);
     }
@@ -40,8 +44,20 @@ public class PlayInput extends StateInput {
                 // Debug helper: see the whole day without waiting 24 minutes
                 game.clock().advance(MINUTES_PER_DEBUG_JUMP);
                 break;
+            case TOGGLE_RAIN:
+                toggleRain();
+                break;
             default:
                 break;
+        }
+    }
+
+    // Debug helper: see the rain without waiting for it
+    private void toggleRain() {
+        if (game.weather().isRaining()) {
+            game.weather().stopRain();
+        } else {
+            game.weather().startRain(DEBUG_RAIN_FRAMES);
         }
     }
 

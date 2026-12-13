@@ -138,6 +138,8 @@ public final class GameText {
     public static final String ZOMBIE = "Zombie";
     public static final String ROBOT = "Robot";
     public static final String BANDIT = "Bandit";
+    public static final String RAIN_STARTS = "It starts to rain.";
+    public static final String RAIN_STOPS = "The rain stops.";
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
     public static final String MONEY_STOLEN = "The bandit stole $%d!";
 

@@ -3,6 +3,7 @@ package domain.usecase;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
@@ -26,6 +27,8 @@ import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.WorldSave;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.time.GameClock;
+import domain.usecase.time.RainSounds;
+import domain.usecase.time.Weather;
 import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.EventHandler;
@@ -74,6 +77,8 @@ public final class GameContext {
     private Player player;
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
+    private final Weather weather = new Weather(new Random());
+    private final RainSounds rainSounds;
     private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
@@ -89,6 +94,7 @@ public final class GameContext {
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
         this.pathFinder = new PathFinder(dimensions, tileMap, world);
         this.tileBreaker = new TileBreaker(tileMap, this::loadAllMaps);
+        this.rainSounds = new RainSounds(weather, events, this::isOutside);
     }
 
     /**
@@ -141,6 +147,20 @@ public final class GameContext {
         return playTime;
     }
 
+    /** The weather of the world: clear or raining. */
+    public Weather weather() {
+        return weather;
+    }
+
+    /** @return true if it is raining where the player is (indoors it never rains) */
+    public boolean isRainingHere() {
+        return weather.isRaining() && isOutside();
+    }
+
+    private boolean isOutside() {
+        return world.currentMap() == GameMap.WORLD.ordinal();
+    }
+
     /** The time of day in the game's world. */
     public GameClock clock() {
         return clock;
@@ -188,6 +208,7 @@ public final class GameContext {
         placeAllEntities();
         playTime.reset();
         clock.reset();
+        weather.reset();
     }
 
     /** One frame of game logic while playing. */
@@ -195,6 +216,7 @@ public final class GameContext {
         player.update();
         playTime.tick();
         clock.tick();
+        rainSounds.update();
         ui.update();
         world.update();
     }
