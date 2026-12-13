@@ -41,9 +41,9 @@ public class EventHandler {
 
     private static final int WORLD = GameMap.WORLD.ordinal();
     private static final int INTERIOR = GameMap.INTERIOR.ordinal();
-    private static final TileLocation PIT = new TileLocation(WORLD, 27, 16);
-    private static final TileLocation HEALING_POOL = new TileLocation(WORLD, 23, 12);
-    private static final TileLocation STAIRS_OUTSIDE = new TileLocation(WORLD, 10, 39);
+    private static final TileLocation PIT = new TileLocation(WORLD, 49, 30);
+    private static final TileLocation HEALING_POOL = new TileLocation(WORLD, 49, 19);
+    private static final TileLocation STAIRS_OUTSIDE = new TileLocation(WORLD, 43, 48);
     private static final TileLocation STAIRS_INSIDE = new TileLocation(INTERIOR, 12, 13);
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);

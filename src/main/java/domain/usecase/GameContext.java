@@ -81,7 +81,7 @@ public final class GameContext {
         this.mapLoader = ports.storage().maps();
         this.settings = new SettingsUseCase(ports.settings(), ports.audio());
         this.display = ports.settings().display();
-        this.tileMap = new TileMap(dimensions.world(), World.MAX_MAPS, TILE_KINDS);
+        this.tileMap = new TileMap(World.MAX_MAPS, TILE_KINDS);
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
         this.pathFinder = new PathFinder(dimensions, tileMap, world);
     }
@@ -139,7 +139,7 @@ public final class GameContext {
 
     /** (Re)reads the tile layout of a map through the MapLoader port. */
     public void loadMap(GameMap map) {
-        tileMap.setLayout(map.ordinal(), mapLoader.load(map, dimensions.world().columns(), dimensions.world().rows()));
+        tileMap.setLayout(map.ordinal(), mapLoader.load(map));
     }
 
     /** Places every item, NPC, monster and interactive tile of every map. */

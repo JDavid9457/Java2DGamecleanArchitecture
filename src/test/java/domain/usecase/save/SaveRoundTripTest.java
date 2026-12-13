@@ -31,7 +31,12 @@ class SaveRoundTripTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)));
+    // Slot of the axe in world.content.txt
+    private static final int AXE_SLOT = 1;
+    // The village computer in world.content.txt
+    private static final int COMPUTER_COL = 52;
+    private static final int COMPUTER_ROW = 52;
+    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final ItemCatalog catalog = new ItemCatalog(game);
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
@@ -49,9 +54,9 @@ class SaveRoundTripTest {
         player.setCoins(77);
         player.life().drain(2);
         player.mana().drain(1);
-        // Took the axe (first object of the world), equipped it and the blue shield, bought a potion
-        Item axe = game.world.objects[0][0];
-        game.world.objects[0][0] = null;
+        // Took the axe (second object of the world, after the computer), equipped it and the blue shield, bought a potion
+        Item axe = game.world.objects[0][AXE_SLOT];
+        game.world.objects[0][AXE_SLOT] = null;
         player.inventory().add(axe);
         player.inventory().add(catalog.create(ItemId.BLUE_SHIELD));
         player.inventory().add(catalog.create(ItemId.RED_POTION));
@@ -111,11 +116,11 @@ class SaveRoundTripTest {
     @Test
     void anOlderSaveWithoutTheWorldLoadsANewWorld() {
         repository.save(1, new SaveGame(1, Map.of("player", new SaveSection().putInt("coins", 5))));
-        game.world.objects[0][0] = null;
+        game.world.objects[0][AXE_SLOT] = null;
 
         saves.load(1);
 
-        assertEquals(ItemId.AXE, game.world.objects[0][0].id());
+        assertEquals(ItemId.AXE, game.world.objects[0][AXE_SLOT].id());
         assertEquals(5, game.player().wallet().coins());
         assertEquals(ItemId.NORMAL_SWORD, game.player().equipment().weapon().id());
     }
@@ -133,18 +138,52 @@ class SaveRoundTripTest {
 
     // The first saves kept only the tile: facing the computer, that tile is the computer's
     @Test
-    void anOlderSaveInsideTheComputerMovesThePlayerOut() {
-        SaveSection old = new SaveSection().putInt("col", 25).putInt("row", 19).putString("direction", "UP");
-        repository.save(1, new SaveGame(1, Map.of("player", old)));
+    void aSaveInsideTheComputerMovesThePlayerOut() {
+        SaveSection inside = new SaveSection().putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT)
+                .putInt("col", COMPUTER_COL).putInt("row", COMPUTER_ROW).putString("direction", "UP");
+        repository.save(1, new SaveGame(1, Map.of("player", inside)));
 
         saves.load(1);
 
         Player loaded = game.player();
-        assertEquals(25 * TILE, loaded.worldX);
-        assertEquals(20 * TILE, loaded.worldY);
-        boolean inside = Arrays.stream(game.world.objects[0])
+        assertEquals(COMPUTER_COL * TILE, loaded.worldX);
+        assertEquals((COMPUTER_ROW + 1) * TILE, loaded.worldY);
+        boolean stillInside = Arrays.stream(game.world.objects[0])
                 .anyMatch(item -> item != null && item.collision
                         && item.solidBoxInWorld().intersects(loaded.solidBoxInWorld()));
-        assertFalse(inside);
+        assertFalse(stillInside);
+    }
+
+    // A save from the first, smaller island: its places mean nothing on the new world
+    @Test
+    void aSaveFromTheOldWorldStartsAtTheVillageWithANewWorld() {
+        SaveSection player = new SaveSection().putInt("x", 5 * TILE).putInt("y", 5 * TILE).putInt("coins", 7);
+        SaveSection world = new SaveSection().putInt("map", 0).putSections("objects", List.of());
+        repository.save(1, new SaveGame(1, Map.of("player", player, "world", world)));
+
+        saves.load(1);
+
+        GameContext fresh = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+        assertEquals(fresh.player().worldX, game.player().worldX);
+        assertEquals(fresh.player().worldY, game.player().worldY);
+        assertEquals(ItemId.AXE, game.world.objects[0][AXE_SLOT].id());
+        assertEquals(7, game.player().wallet().coins());
+    }
+
+    // Saved in a place that is now water or a wall: back to the start
+    @Test
+    void aSaveOnASolidTileStartsAtTheVillage() {
+        int[][] layout = new int[120][120];
+        layout[5][5] = 1;
+        game.tileMap.setLayout(0, layout);
+        game.tileMap.setSolid(1, true);
+        SaveSection player = new SaveSection().putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT)
+                .putInt("x", 5 * TILE).putInt("y", 5 * TILE);
+        repository.save(1, new SaveGame(1, Map.of("player", player)));
+
+        saves.load(1);
+
+        assertEquals(49 * TILE, game.player().worldX);
+        assertEquals(55 * TILE, game.player().worldY);
     }
 }

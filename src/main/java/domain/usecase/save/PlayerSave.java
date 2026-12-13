@@ -8,6 +8,7 @@ import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.character.Gauge;
+import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
 import domain.usecase.GameContext;
@@ -70,6 +71,7 @@ public class PlayerSave implements Saveable {
     @Override
     public void writeTo(SaveSection out) {
         Player player = game.player();
+        out.putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT);
         out.putInt(X, player.worldX).putInt(Y, player.worldY).putString(DIRECTION, player.direction.name());
         Experience experience = player.progress().experience();
         CoreStats stats = player.progress().stats();
@@ -86,7 +88,9 @@ public class PlayerSave implements Saveable {
     public void readFrom(SaveSection in) {
         Player player = game.player();
         player.setDefaultValues();
-        readPosition(in, player);
+        if (WorldSave.isCurrentLayout(in)) {
+            readPosition(in, player);
+        }
         player.setProgress(progressOf(in, player));
         readGauge(in, player.life(), LIFE, MAX_LIFE);
         readGauge(in, player.mana(), MANA, MAX_MANA);
@@ -104,6 +108,22 @@ public class PlayerSave implements Saveable {
             player.worldX -= player.direction.dx() * tile;
             player.worldY -= player.direction.dy() * tile;
         }
+        // In the water, in a wall or outside the map: back to where a new game starts
+        if (onSolidTile(player)) {
+            player.setDefaultPositions();
+        }
+    }
+
+    private boolean onSolidTile(Player player) {
+        Box box = player.solidBoxInWorld();
+        int tile = game.dimensions.tileSize();
+        int map = game.world.currentMap();
+        int right = box.x() + box.width() - 1;
+        int bottom = box.y() + box.height() - 1;
+        return game.tileMap.isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(box.y(), tile))
+                || game.tileMap.isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(box.y(), tile))
+                || game.tileMap.isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(bottom, tile))
+                || game.tileMap.isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(bottom, tile));
     }
 
     // Objects of the map the player is on; the world is read before the player when loading

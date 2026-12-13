@@ -57,7 +57,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     private static final int ORIGINAL_TILE_SIZE = 16;
     private static final int SCALE = 3;
     private static final GameDimensions DIMENSIONS = new GameDimensions(ORIGINAL_TILE_SIZE * SCALE,
-            new GridSize(20, 12), new GridSize(50, 50));
+            new GridSize(20, 12));
 
     private static final int FPS = 60;
     // Saved settings, next to where the game is started from

@@ -16,11 +16,11 @@ class CollisionCheckerTest {
     private static final int TILE = 48;
     private static final int WALL = 1;
 
-    private final TileMap tileMap = new TileMap(new GridSize(10, 10), 1, 2);
+    private final TileMap tileMap = new TileMap(1, 2);
     private final World world = new World();
     private final Entity player = walker(5, 5, Direction.DOWN);
     private final CollisionChecker checker = new CollisionChecker(
-            new GameDimensions(TILE, new GridSize(5, 5), new GridSize(10, 10)), tileMap, world, () -> player);
+            new GameDimensions(TILE, new GridSize(5, 5)), tileMap, world, () -> player);
 
     private static Entity walker(int col, int row, Direction direction) {
         Entity entity = new Entity(null);
@@ -46,6 +46,7 @@ class CollisionCheckerTest {
 
     @Test
     void walkingOnFloorIsFree() {
+        tileMap.setLayout(0, new int[10][10]);
         Entity entity = walker(2, 2, Direction.RIGHT);
         checker.checkTile(entity);
         assertFalse(entity.collisionOn);

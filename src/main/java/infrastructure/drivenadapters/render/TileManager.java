@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+import domain.model.game.GridSize;
 import domain.model.exceptions.TechnicalException;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.GameContext;
@@ -50,15 +51,19 @@ public class TileManager {
         }
     }
 
+    // Only the tiles around the player: a big map costs the same as a small one
     public void draw(Graphics2D g2) {
         int map = game.world.currentMap();
-        for (int col = 0; col < game.dimensions.world().columns(); col++) {
-            for (int row = 0; row < game.dimensions.world().rows(); row++) {
-                int worldX = col * game.dimensions.tileSize();
-                int worldY = row * game.dimensions.tileSize();
-                if (camera.isVisible(worldX, worldY)) {
-                    g2.drawImage(images[game.tileMap.tileAt(map, col, row)], camera.toScreenX(worldX), camera.toScreenY(worldY), null);
-                }
+        int tile = game.dimensions.tileSize();
+        GridSize size = game.tileMap.size(map);
+        int firstCol = Math.max(0, (game.player().worldX - game.player().screenX) / tile - 1);
+        int firstRow = Math.max(0, (game.player().worldY - game.player().screenY) / tile - 1);
+        int lastCol = Math.min(size.columns() - 1, firstCol + game.dimensions.screen().columns() + 2);
+        int lastRow = Math.min(size.rows() - 1, firstRow + game.dimensions.screen().rows() + 2);
+        for (int col = firstCol; col <= lastCol; col++) {
+            for (int row = firstRow; row <= lastRow; row++) {
+                g2.drawImage(images[game.tileMap.tileAt(map, col, row)],
+                        camera.toScreenX(col * tile), camera.toScreenY(row * tile), null);
             }
         }
         if (drawPath) {

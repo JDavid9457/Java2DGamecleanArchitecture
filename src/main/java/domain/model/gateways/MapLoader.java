@@ -9,15 +9,14 @@ import domain.model.game.Placement;
 public interface MapLoader {
 
     /**
-     * @param map     which map to read, not null
-     * @param columns number of columns the map must have, &gt;= 1
-     * @param rows    number of rows the map must have, &gt;= 1
-     * @return tile numbers indexed as [column][row]; never null
-     * @throws NullPointerException     if map is null
-     * @throws IllegalArgumentException if columns or rows is less than 1
+     * Each map is as big as its file says.
+     *
+     * @param map which map to read, not null
+     * @return tile numbers indexed as [column][row]: a rectangle of at least 1x1; never null
+     * @throws NullPointerException if map is null
      * @throws domain.model.exceptions.TechnicalException MAP_NOT_FOUND, MAP_NOT_READABLE or MAP_INVALID
      */
-    int[][] load(GameMap map, int columns, int rows);
+    int[][] load(GameMap map);
 
     /**
      * What is on the map when a new game starts: items, NPCs, monsters and

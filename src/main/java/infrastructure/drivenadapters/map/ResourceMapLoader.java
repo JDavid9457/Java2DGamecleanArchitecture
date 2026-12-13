@@ -25,12 +25,12 @@ public class ResourceMapLoader implements MapLoader {
             TechnicalErrorMessage.MAP_NOT_FOUND, TechnicalErrorMessage.MAP_NOT_READABLE);
 
     @Override
-    public int[][] load(GameMap map, int columns, int rows) {
+    public int[][] load(GameMap map) {
         Objects.requireNonNull(map, "map");
         String path = MAP_FOLDER + map.fileName() + MAP_EXTENSION;
         // ClasspathResource closes the stream, and with it the reader on top
         return ClasspathResource.read(path, ERRORS,
-                stream -> MapParser.parse(new InputStreamReader(stream, StandardCharsets.UTF_8), columns, rows));
+                stream -> MapParser.parse(new InputStreamReader(stream, StandardCharsets.UTF_8)));
     }
 
     // A map without a content file has nothing on it

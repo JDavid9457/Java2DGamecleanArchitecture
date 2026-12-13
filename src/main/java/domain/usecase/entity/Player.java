@@ -30,8 +30,8 @@ public class Player extends Entity {
     private static final int ATTACK_END_FRAME = 25;
 
     // Where a new game starts (world map tile)
-    private static final int START_COL = 23;
-    private static final int START_ROW = 21;
+    private static final int START_COL = 49;
+    private static final int START_ROW = 55;
     private static final int SPEED = 4;
     private static final int START_MAX_LIFE = 6;
     private static final int START_MAX_MANA = 4;

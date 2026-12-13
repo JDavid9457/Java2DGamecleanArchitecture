@@ -32,7 +32,9 @@ public final class TileCatalog {
             new TileDefinition(41, "tree", SOLID),
             new TileDefinition(42, "hut", WALKABLE),
             new TileDefinition(43, "floor01", WALKABLE),
-            new TileDefinition(44, "table01", SOLID));
+            new TileDefinition(44, "table01", SOLID),
+            new TileDefinition(45, "rock_grass", SOLID),
+            new TileDefinition(46, "rock_sand", SOLID));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 

@@ -25,7 +25,7 @@ class LoadGameTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Saves saves = new FakePorts.Saves();
     private final GameContext game = GameContext.create(
-            new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)),
+            new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, new FakePorts.Thumbnails()),
                     input, new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), new FakePorts.Events());

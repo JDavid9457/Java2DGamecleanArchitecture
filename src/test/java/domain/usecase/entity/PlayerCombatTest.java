@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class PlayerCombatTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)));
+    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final Player player = game.player();
     private final PlayerCombat combat = player.combat();
 

@@ -21,17 +21,17 @@ import org.junit.jupiter.api.Test;
 class AssetSetterTest {
 
     private static final int TILE = 48;
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)));
+    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
 
     @Test
     void everythingIsPlacedInTheTileItsContentFileSays() {
         game.placeAllEntities();
 
-        Item axe = game.world.objects[0][0];
+        Item axe = game.world.objects[0][1];
         assertEquals(ItemId.AXE, axe.id());
-        assertEquals(33 * TILE, axe.worldX);
-        assertEquals(21 * TILE, axe.worldY);
-        assertEquals(24 * TILE, game.world.monsters[0][2].worldX);
+        assertEquals(63 * TILE, axe.worldX);
+        assertEquals(55 * TILE, axe.worldY);
+        assertEquals(26 * TILE, game.world.monsters[0][2].worldY);
         assertEquals(12 * TILE, game.world.npcs[1][0].worldX);
     }
 
@@ -39,11 +39,11 @@ class AssetSetterTest {
     @Test
     void placingAgainEmptiesWhatWasThere() {
         game.placeAllEntities();
-        game.world.objects[0][10] = new ItemCatalog(game).create(ItemId.BRONZE_COIN);
+        game.world.objects[0][World.MAX_OBJECTS - 1] = new ItemCatalog(game).create(ItemId.BRONZE_COIN);
 
         game.assetSetter().placeObjects();
 
-        assertNull(game.world.objects[0][10]);
+        assertNull(game.world.objects[0][World.MAX_OBJECTS - 1]);
     }
 
     @Test
