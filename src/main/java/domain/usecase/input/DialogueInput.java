@@ -2,9 +2,8 @@ package domain.usecase.input;
 
 import domain.model.game.GameAction;
 import domain.usecase.GameContext;
-import domain.usecase.GameState;
 
-/** A dialogue box is open: Enter closes it. */
+/** A dialogue box is open: Enter closes it (a notice also closes by itself). */
 public class DialogueInput extends StateInput {
 
     public DialogueInput(GameContext game) {
@@ -14,7 +13,7 @@ public class DialogueInput extends StateInput {
     @Override
     public void handle(GameAction action) {
         if (action == GameAction.CONFIRM) {
-            game.ui.gameState = GameState.PLAY;
+            game.ui.closeDialogue();
         }
     }
 }

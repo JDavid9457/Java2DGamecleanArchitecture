@@ -53,8 +53,9 @@ public class UiRenderer {
         screens.put(GameState.GAME_OVER, new GameOverScreen(game));
         screens.put(GameState.TRANSITION, new TransitionScreen(game));
         screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
-        screens.put(GameState.SAVE, new SaveScreen(game, dialogue));
-        screens.put(GameState.SLOTS, new SlotsScreen(game, thumbnails));
+        SlotsScreen slots = new SlotsScreen(game, thumbnails);
+        screens.put(GameState.SLOTS, slots);
+        screens.put(GameState.SAVE, new SaveScreen(game, slots));
     }
 
     // Without its font the UI cannot be drawn: a missing font stops the game with a clear error

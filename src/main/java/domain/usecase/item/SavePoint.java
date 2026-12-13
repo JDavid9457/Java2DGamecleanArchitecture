@@ -4,11 +4,13 @@ import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.input.SlotsInput;
 import domain.usecase.text.GameText;
 
 /**
  * An old computer fixed to the map, where the player saves the game: facing
- * it and pressing Enter asks whether to save. It is solid and cannot be taken.
+ * it and pressing Enter opens the list of slots to choose where. It is solid
+ * and cannot be taken.
  */
 public class SavePoint extends Item {
 
@@ -26,10 +28,10 @@ public class SavePoint extends Item {
         return false;
     }
 
-    /** Asks the player whether to save the game. */
+    /** Opens the list of slots to choose where to save. */
     @Override
     public boolean interact(Player player) {
-        events().openSaveMenu();
+        SlotsInput.openToSave(game);
         return true;
     }
 

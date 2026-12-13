@@ -40,6 +40,11 @@ public class UiState {
     // The list of saved games: what each slot has, and whether a slot is being chosen to save in (or to load)
     public List<SlotSummary> slots = List.of();
     public boolean choosingSlotToSave;
+    // The slot chosen to save in, while the player confirms it
+    public int slotToSave;
+
+    // Frames until the dialogue box closes by itself; 0: it waits for Enter
+    private int dialogueFramesLeft;
 
     private final List<Message> messages = new ArrayList<>();
     // The bar being dragged with the mouse, or null if none
@@ -115,6 +120,36 @@ public class UiState {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Opens the dialogue box.
+     *
+     * @param text       what to show, not null
+     * @param closeAfter frames until it closes by itself and the game goes on; 0 to wait for Enter
+     * @throws NullPointerException     if text is null
+     * @throws IllegalArgumentException if closeAfter is negative
+     */
+    public void openDialogue(String text, int closeAfter) {
+        if (closeAfter < 0) {
+            throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
+        }
+        currentDialogue = Objects.requireNonNull(text, "text");
+        dialogueFramesLeft = closeAfter;
+        gameState = GameState.DIALOGUE;
+    }
+
+    /** Closes the dialogue box and goes back to playing. */
+    public void closeDialogue() {
+        dialogueFramesLeft = 0;
+        gameState = GameState.PLAY;
+    }
+
+    /** Called once per frame while the dialogue box is open: a notice closes when its time is over. */
+    public void updateDialogue() {
+        if (dialogueFramesLeft > 0 && --dialogueFramesLeft == 0) {
+            closeDialogue();
+        }
     }
 
     /** Index in the inventory list of the item at this grid position. */

@@ -27,6 +27,16 @@ public interface GameEvents {
     void showDialogue(String text);
 
     /**
+     * Opens the dialogue box with a short notice ("Checkpoint saved.") that
+     * closes by itself after a moment, so the player goes on playing; Enter
+     * closes it sooner.
+     *
+     * @param text what to show, not null
+     * @throws NullPointerException if text is null
+     */
+    void showNotice(String text);
+
+    /**
      * Plays a short sound once.
      *
      * @param sound the sound, not null
@@ -39,7 +49,4 @@ public interface GameEvents {
 
     /** Opens the trade screen with the merchant the player is talking to. */
     void openTrade();
-
-    /** Asks the player whether to save the game (they are at a save point). */
-    void openSaveMenu();
 }
