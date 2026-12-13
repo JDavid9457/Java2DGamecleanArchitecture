@@ -15,7 +15,8 @@ public class PlayInput extends StateInput {
 
     // A debug shower lasts a minute
 
-    private static final int DEBUG_RAIN_FRAMES = 60 * 60;
+    // The test shower (key Y) lasts 3 minutes, like a short natural one
+    private static final int DEBUG_RAIN_FRAMES = 3 * 60 * 60;
 
     public PlayInput(GameContext game) {
         super(game);

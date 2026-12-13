@@ -36,7 +36,7 @@ public class KeyHandler implements KeyListener {
             Map.entry(KeyEvent.VK_ESCAPE, GameAction.MENU),
             Map.entry(KeyEvent.VK_R, GameAction.RELOAD_MAP),
             Map.entry(KeyEvent.VK_T, GameAction.ADVANCE_TIME),
-            Map.entry(KeyEvent.VK_L, GameAction.TOGGLE_RAIN));
+            Map.entry(KeyEvent.VK_Y, GameAction.TOGGLE_RAIN));
 
     // Keys currently held down (used for walking and shooting)
     private final Set<GameAction> held = ConcurrentHashMap.newKeySet();
