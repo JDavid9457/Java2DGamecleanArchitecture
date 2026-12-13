@@ -4,6 +4,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.util.Objects;
@@ -50,7 +51,8 @@ public class ClockHud {
         outlinedText(g2, text, x, y);
 
         int icon = Math.round(tile * ICON_TILES);
-        drawIcon(g2, time.period(), x - ICON_GAP - icon, y - g2.getFontMetrics().getAscent() / 2 - icon / 2, icon);
+        drawIcon(g2, time.period(),
+                new Rectangle(x - ICON_GAP - icon, y - g2.getFontMetrics().getAscent() / 2 - icon / 2, icon, icon));
     }
 
     private static void outlinedText(Graphics2D g2, String text, int x, int y) {
@@ -65,7 +67,10 @@ public class ClockHud {
     }
 
     // A round sun by day (orange at dawn and dusk), a crescent moon at night
-    private static void drawIcon(Graphics2D g2, DayPeriod period, int x, int y, int size) {
+    private static void drawIcon(Graphics2D g2, DayPeriod period, Rectangle where) {
+        int x = where.x;
+        int y = where.y;
+        int size = where.width;
         Area shape = new Area(new Ellipse2D.Float(x, y, size, size));
         Color color = period == DayPeriod.DAY ? SUN : DUSK_SUN;
         if (period == DayPeriod.NIGHT) {
