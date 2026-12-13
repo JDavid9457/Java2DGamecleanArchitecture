@@ -39,12 +39,13 @@ public class UiRenderer {
         this.maruMonica = loadFont();
 
         PlayerStatusHud hud = new PlayerStatusHud(game, sprites);
+        ClockHud clock = new ClockHud(game);
         InventoryPanel inventory = new InventoryPanel(game, sprites);
         DialogueScreen dialogue = new DialogueScreen(game);
 
         screens.put(GameState.TITLE, new TitleScreen(game, sprites));
-        screens.put(GameState.PLAY, new PlayScreen(game, hud));
-        screens.put(GameState.PAUSE, new PauseScreen(game, hud));
+        screens.put(GameState.PLAY, new PlayScreen(game, hud, clock));
+        screens.put(GameState.PAUSE, new PauseScreen(game, hud, clock));
         screens.put(GameState.DIALOGUE, dialogue);
         screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
         screens.put(GameState.OPTIONS, new OptionsScreen(game));

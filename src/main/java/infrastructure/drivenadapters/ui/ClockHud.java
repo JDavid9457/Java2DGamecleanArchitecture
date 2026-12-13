@@ -1,0 +1,82 @@
+package infrastructure.drivenadapters.ui;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+import java.util.Objects;
+
+import domain.model.time.DayPeriod;
+import domain.model.time.TimeOfDay;
+import domain.usecase.GameContext;
+
+/**
+ * The digital clock in the top right corner, white with a black outline,
+ * with a sun by day and a moon at night.
+ */
+public class ClockHud {
+
+    private static final float FONT_SIZE = 44f;
+    private static final int OUTLINE = 2;
+    // Distance from the right and top edges, in tiles
+    private static final float MARGIN_TILES = 0.4f;
+    private static final float ICON_TILES = 0.7f;
+    private static final int ICON_GAP = 10;
+    private static final Color SUN = new Color(255, 205, 60);
+    private static final Color DUSK_SUN = new Color(255, 140, 50);
+    private static final Color MOON = new Color(225, 230, 255);
+    private static final float ICON_BORDER = 2f;
+    // How much of the moon the dark circle covers
+    private static final float MOON_BITE = 0.35f;
+
+    private final GameContext game;
+
+    /** @throws NullPointerException if game is null */
+    public ClockHud(GameContext game) {
+        this.game = Objects.requireNonNull(game, "game");
+    }
+
+    public void draw(Graphics2D g2) {
+        TimeOfDay time = game.clock().time();
+        String text = time.toString();
+        int tile = game.dimensions.tileSize();
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
+        int textWidth = g2.getFontMetrics().stringWidth(text);
+        int margin = Math.round(tile * MARGIN_TILES);
+        int x = game.dimensions.screenWidth() - margin - textWidth;
+        int y = margin + g2.getFontMetrics().getAscent();
+        outlinedText(g2, text, x, y);
+
+        int icon = Math.round(tile * ICON_TILES);
+        drawIcon(g2, time.period(), x - ICON_GAP - icon, y - g2.getFontMetrics().getAscent() / 2 - icon / 2, icon);
+    }
+
+    private static void outlinedText(Graphics2D g2, String text, int x, int y) {
+        g2.setColor(Color.black);
+        for (int dx = -OUTLINE; dx <= OUTLINE; dx += OUTLINE) {
+            for (int dy = -OUTLINE; dy <= OUTLINE; dy += OUTLINE) {
+                g2.drawString(text, x + dx, y + dy);
+            }
+        }
+        g2.setColor(Color.white);
+        g2.drawString(text, x, y);
+    }
+
+    // A round sun by day (orange at dawn and dusk), a crescent moon at night
+    private static void drawIcon(Graphics2D g2, DayPeriod period, int x, int y, int size) {
+        Area shape = new Area(new Ellipse2D.Float(x, y, size, size));
+        Color color = period == DayPeriod.DAY ? SUN : DUSK_SUN;
+        if (period == DayPeriod.NIGHT) {
+            shape.subtract(new Area(new Ellipse2D.Float(x + size * MOON_BITE, y - size * MOON_BITE / 2, size, size)));
+            color = MOON;
+        }
+        g2.setColor(color);
+        g2.fill(shape);
+        g2.setColor(Color.black);
+        g2.setStroke(new BasicStroke(ICON_BORDER));
+        g2.draw(shape);
+        g2.setStroke(new BasicStroke());
+    }
+}
