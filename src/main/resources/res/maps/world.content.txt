@@ -103,3 +103,6 @@ MONSTER SOLDIER       30  17
 MONSTER SOLDIER       42  17
 MONSTER SOLDIER       70  52
 MONSTER SOLDIER       74  40
+# Two more close to the village, so they are met early
+MONSTER SOLDIER       63  47
+MONSTER SOLDIER       53  63

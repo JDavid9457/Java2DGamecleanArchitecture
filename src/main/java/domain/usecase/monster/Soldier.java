@@ -23,9 +23,9 @@ public class Soldier extends Monster {
     /** Frames of rest after each burst. */
     public static final int REST_FRAMES = 50;
 
-    private static final String SPRITES = "monster/trooper";
-    private static final String AIM_SPRITES = "monster/trooper_mgun";
-    private static final int GUN_SPRITE_TILES = 2;
+    private static final String SPRITES = "monster/soldier";
+    private static final String AIM_SPRITES = "monster/soldier_aim";
+    private static final int AIM_SPRITE_TILES = 2;
     private static final int SPEED = 2;
     private static final int MAX_LIFE = 8;
     private static final int ATTACK = 1;
@@ -58,16 +58,16 @@ public class Soldier extends Monster {
         useGunSprites();
     }
 
-    // Up and down the gun makes the picture taller than a tile, left and right wider
+    // With the gun raised the barrel reaches into the next tile: up and down two tiles tall, left and right two wide
     private void useGunSprites() {
-        attackUp1 = new Sprite(AIM_SPRITES + UP_1, 1, GUN_SPRITE_TILES);
-        attackUp2 = new Sprite(AIM_SPRITES + UP_2, 1, GUN_SPRITE_TILES);
-        attackDown1 = new Sprite(AIM_SPRITES + DOWN_1, 1, GUN_SPRITE_TILES);
-        attackDown2 = new Sprite(AIM_SPRITES + DOWN_2, 1, GUN_SPRITE_TILES);
-        attackLeft1 = new Sprite(AIM_SPRITES + LEFT_1, GUN_SPRITE_TILES, 1);
-        attackLeft2 = new Sprite(AIM_SPRITES + LEFT_2, GUN_SPRITE_TILES, 1);
-        attackRight1 = new Sprite(AIM_SPRITES + RIGHT_1, GUN_SPRITE_TILES, 1);
-        attackRight2 = new Sprite(AIM_SPRITES + RIGHT_2, GUN_SPRITE_TILES, 1);
+        attackUp1 = new Sprite(AIM_SPRITES + UP_1, 1, AIM_SPRITE_TILES);
+        attackUp2 = new Sprite(AIM_SPRITES + UP_2, 1, AIM_SPRITE_TILES);
+        attackDown1 = new Sprite(AIM_SPRITES + DOWN_1, 1, AIM_SPRITE_TILES);
+        attackDown2 = new Sprite(AIM_SPRITES + DOWN_2, 1, AIM_SPRITE_TILES);
+        attackLeft1 = new Sprite(AIM_SPRITES + LEFT_1, AIM_SPRITE_TILES, 1);
+        attackLeft2 = new Sprite(AIM_SPRITES + LEFT_2, AIM_SPRITE_TILES, 1);
+        attackRight1 = new Sprite(AIM_SPRITES + RIGHT_1, AIM_SPRITE_TILES, 1);
+        attackRight2 = new Sprite(AIM_SPRITES + RIGHT_2, AIM_SPRITE_TILES, 1);
     }
 
     /** Stands still with the gun raised, facing the player, and fires its bursts. */
