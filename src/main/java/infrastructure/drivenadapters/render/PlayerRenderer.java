@@ -1,14 +1,26 @@
 package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 
-/** The player is always drawn at the center of the screen. */
+/**
+ * The player is always drawn at the center of the screen. With the shield up
+ * (Space) they stand still and the shield in hand is drawn in front of them,
+ * on the side they face; facing up, it peeks over their head from behind.
+ */
 public class PlayerRenderer implements EntityRenderer {
+
+    // Size of the raised shield, and how far down the body it is held, as parts of a tile
+    private static final float SHIELD_SIZE = 0.6f;
+    private static final float SHIELD_HEIGHT = 0.38f;
+    private static final float SHIELD_HEIGHT_UP = -0.3f;
+    // How far the shield sticks out past the body when facing left or right
+    private static final float SHIELD_OUT = 0.1f;
 
     private final GameContext game;
     private final SpriteRepository sprites;
@@ -23,6 +35,7 @@ public class PlayerRenderer implements EntityRenderer {
         int x = game.player().screenX;
         int y = game.player().screenY;
         Sprite sprite = Sprites.walkFrame(entity);
+        boolean shieldUp = game.player().guard().isUp() && !entity.attacking;
 
         if (entity.attacking) {
             sprite = Sprites.attackFrame(entity);
@@ -32,10 +45,40 @@ public class PlayerRenderer implements EntityRenderer {
             } else if (entity.direction == Direction.LEFT) {
                 x -= game.dimensions.tileSize();
             }
+        } else if (shieldUp) {
+            sprite = Sprites.standingFrame(entity);
         }
 
         Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
+        boolean shieldBehind = shieldUp && entity.direction == Direction.UP;
+        if (shieldBehind) {
+            drawShield(g2, entity.direction);
+        }
         g2.drawImage(sprites.image(sprite), x, y, null);
+        if (shieldUp && !shieldBehind) {
+            drawShield(g2, entity.direction);
+        }
         Sprites.setOpacity(g2, 1f);
+    }
+
+    private void drawShield(Graphics2D g2, Direction facing) {
+        int tile = game.dimensions.tileSize();
+        int size = Math.round(tile * SHIELD_SIZE);
+        int out = Math.round(tile * SHIELD_OUT);
+        int x = game.player().screenX;
+        int y = game.player().screenY + Math.round(tile * (facing == Direction.UP ? SHIELD_HEIGHT_UP : SHIELD_HEIGHT));
+        switch (facing) {
+            case LEFT:
+                x -= out;
+                break;
+            case RIGHT:
+                x += tile - size + out;
+                break;
+            default:
+                x += (tile - size) / 2;
+                break;
+        }
+        BufferedImage shield = sprites.image(game.player().equipment().shield().down1);
+        g2.drawImage(shield, x, y, size, size, null);
     }
 }
