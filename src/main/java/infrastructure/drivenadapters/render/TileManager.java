@@ -5,7 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-import domain.model.game.GridSize;
+import domain.model.game.GameMap;
 import domain.model.exceptions.TechnicalException;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.GameContext;
@@ -23,6 +23,8 @@ public class TileManager {
     private final Camera camera;
     // Index = tile number in the map files
     private final BufferedImage[] images = new BufferedImage[GameContext.TILE_KINDS];
+    // Beyond the edge of the world map the sea goes on; beyond the edge of a house, darkness
+    private BufferedImage sea;
     // Debug aid: paints in red the last path an NPC found
     boolean drawPath = true;
 
@@ -42,6 +44,9 @@ public class TileManager {
             images[tile.number()] = loader.load(TILE_FOLDER, tile.image(), tileSize, tileSize);
             game.tileMap.setSolid(tile.number(), tile.solid());
             game.tileMap.setWater(tile.number(), tile.water());
+            if (tile.water() && sea == null) {
+                sea = images[tile.number()];
+            }
         }
     }
 
@@ -53,18 +58,25 @@ public class TileManager {
     }
 
     // Only the tiles around the player: a big map costs the same as a small one
+    // Every pixel is painted again each frame, even past the edge of the map, so nothing of the
+    // last frame (a closed menu...) stays on the screen
     public void draw(Graphics2D g2) {
         int map = game.world.currentMap();
         int tile = game.dimensions.tileSize();
-        GridSize size = game.tileMap.size(map);
-        int firstCol = Math.max(0, (game.player().worldX - game.player().screenX) / tile - 1);
-        int firstRow = Math.max(0, (game.player().worldY - game.player().screenY) / tile - 1);
-        int lastCol = Math.min(size.columns() - 1, firstCol + game.dimensions.screen().columns() + 2);
-        int lastRow = Math.min(size.rows() - 1, firstRow + game.dimensions.screen().rows() + 2);
+        g2.setColor(Color.BLACK);
+        g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+        BufferedImage beyond = map == GameMap.WORLD.ordinal() ? sea : null;
+        int firstCol = Math.floorDiv(game.player().worldX - game.player().screenX, tile) - 1;
+        int firstRow = Math.floorDiv(game.player().worldY - game.player().screenY, tile) - 1;
+        int lastCol = firstCol + game.dimensions.screen().columns() + 2;
+        int lastRow = firstRow + game.dimensions.screen().rows() + 2;
         for (int col = firstCol; col <= lastCol; col++) {
             for (int row = firstRow; row <= lastRow; row++) {
-                g2.drawImage(images[game.tileMap.tileAt(map, col, row)],
-                        camera.toScreenX(col * tile), camera.toScreenY(row * tile), null);
+                BufferedImage image = game.tileMap.contains(map, col, row)
+                        ? images[game.tileMap.tileAt(map, col, row)] : beyond;
+                if (image != null) {
+                    g2.drawImage(image, camera.toScreenX(col * tile), camera.toScreenY(row * tile), null);
+                }
             }
         }
         if (drawPath) {
