@@ -12,6 +12,7 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.game.Placement;
+import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
@@ -66,6 +67,19 @@ class NewEnemiesTest {
         killFully(zombie);
 
         assertFalse(zombie.alive);
+    }
+
+    @Test
+    void aZombieBiteMakesThePlayerBleed() {
+        Zombie zombie = new Zombie(game);
+        standNextToPlayer(zombie, 1);
+        int life = player.life().current();
+
+        player.combat().takeHit(zombie);
+
+        assertTrue(player.life().current() < life);
+        assertTrue(((FakePorts.Events) game.events).sounds.contains(SoundId.BITE));
+        assertEquals(8, game.world.particles.size(), "big and small drops of blood");
     }
 
     @Test

@@ -3,14 +3,17 @@ package domain.usecase.monster;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.ParticleStyle;
+import domain.usecase.entity.Player;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.Heart;
 import domain.usecase.text.GameText;
 
 /**
- * Slow and tough: it smells the player from afar and never stops coming. The
- * first time it falls it gets back up with half its life; only the second
- * time is it gone for good.
+ * Slow and tough: it smells the player from afar and never stops coming, and
+ * when it reaches them it bites, and blood flies. The first time it falls it
+ * gets back up with half its life; only the second time is it gone for good.
  */
 public class Zombie extends Monster {
 
@@ -28,6 +31,10 @@ public class Zombie extends Monster {
     private static final int ROLL_SIDES = 100;
     private static final int BANKNOTE_BELOW = 40;
     private static final int HEART_BELOW = 70;
+
+    // Blood of a bite: big dark drops and small bright ones
+    private static final ParticleStyle BIG_BLOOD = new ParticleStyle(0x8A0B0B, 8, 2, 28);
+    private static final ParticleStyle SMALL_BLOOD = new ParticleStyle(0xD21E1E, 5, 3, 22);
 
     private boolean gotUp;
 
@@ -67,6 +74,24 @@ public class Zombie extends Monster {
         brain().hurt(this);
         events().playSound(SoundId.RECEIVE_DAMAGE);
         events().showMessage(GameText.ZOMBIE_GETS_UP);
+    }
+
+    // Each bite that gets through makes the player bleed
+    @Override
+    public void landedHitOn(Player player) {
+        events().playSound(SoundId.BITE);
+        bleed(player, BIG_BLOOD);
+        bleed(player, SMALL_BLOOD);
+    }
+
+    private void bleed(Player player, ParticleStyle blood) {
+        Entity drops = new Entity(game) {
+            @Override
+            public ParticleStyle getParticleStyle() {
+                return blood;
+            }
+        };
+        generateParticle(drops, player);
     }
 
     @Override
