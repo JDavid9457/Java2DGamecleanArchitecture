@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
@@ -28,5 +29,10 @@ public class Heart extends Pickup {
         events().playSound(SoundId.POWER_UP);
         events().showMessage(GameText.LIFE_GAINED.formatted(LIFE));
         player.life().restore(LIFE);
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.HEART;
     }
 }

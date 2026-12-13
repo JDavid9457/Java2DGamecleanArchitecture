@@ -25,7 +25,7 @@ class GameContextTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final GameContext game = GameContext.create(
             new GameDimensions(TILE, new GridSize(20, 12), new GridSize(50, 50)),
-            new GamePorts(new FakePorts.Audio(), new FakePorts.Maps(), input,
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
             new UiState(), events);
 

@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
@@ -16,5 +17,10 @@ public class Key extends Item {
         down1 = Sprite.tile(KEY_IMAGE);
         description = GameText.itemDescription(name, GameText.KEY_DESCRIPTION);
         price = PRICE;
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.KEY;
     }
 }

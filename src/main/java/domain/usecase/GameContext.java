@@ -1,5 +1,7 @@
 package domain.usecase;
 
+import java.time.Clock;
+import java.util.List;
 import java.util.Objects;
 
 import domain.model.game.GameDimensions;
@@ -13,9 +15,14 @@ import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
+import domain.usecase.item.ItemCatalog;
 import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
+import domain.usecase.save.PlayTime;
+import domain.usecase.save.PlayerSave;
+import domain.usecase.save.SaveGameUseCase;
+import domain.usecase.save.WorldSave;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
@@ -60,6 +67,8 @@ public final class GameContext {
     private EventHandler eventHandler;
     private AssetSetter assetSetter;
     private Player player;
+    private final PlayTime playTime = new PlayTime();
+    private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
         this.dimensions = Objects.requireNonNull(dimensions, "dimensions");
@@ -67,7 +76,7 @@ public final class GameContext {
         this.events = Objects.requireNonNull(events, "events");
         this.audio = ports.audio();
         this.input = ports.input();
-        this.mapLoader = ports.maps();
+        this.mapLoader = ports.storage().maps();
         this.settings = new SettingsUseCase(ports.settings(), ports.audio());
         this.tileMap = new TileMap(dimensions.world(), World.MAX_MAPS, TILE_KINDS);
         this.collisionChecker = new CollisionChecker(dimensions, tileMap, world, this::player);
@@ -92,7 +101,15 @@ public final class GameContext {
         game.eventHandler = new EventHandler(game);
         game.assetSetter = new AssetSetter(game);
         game.player = new Player(game);
+        game.saves = game.createSaves(ports.storage());
         return game;
+    }
+
+    // Every part of the game that is kept in saved games; the world first: the player is placed in it
+    private SaveGameUseCase createSaves(StoragePorts storage) {
+        ItemCatalog catalog = new ItemCatalog(this);
+        return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
+                List.of(new WorldSave(this, catalog), new PlayerSave(this, catalog), playTime), Clock.systemDefaultZone());
     }
 
     public Player player() {
@@ -105,6 +122,16 @@ public final class GameContext {
 
     public AssetSetter assetSetter() {
         return assetSetter;
+    }
+
+    /** Saving the game in a slot and loading it back. */
+    public SaveGameUseCase saves() {
+        return saves;
+    }
+
+    /** How long the current game has been played. */
+    public PlayTime playTime() {
+        return playTime;
     }
 
     /** (Re)reads the tile layout of a map through the MapLoader port. */
@@ -135,11 +162,13 @@ public final class GameContext {
         player.restoreLifeAndMana();
         player.setItems();
         placeAllEntities();
+        playTime.reset();
     }
 
     /** One frame of game logic while playing. */
     public void updateWorld() {
         player.update();
+        playTime.tick();
         ui.update();
         world.update();
     }

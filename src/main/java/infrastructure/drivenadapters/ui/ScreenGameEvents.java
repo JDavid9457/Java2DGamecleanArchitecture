@@ -7,6 +7,7 @@ import domain.model.gateways.AudioPort;
 import domain.model.gateways.GameEvents;
 import domain.usecase.GameState;
 import domain.usecase.input.UiState;
+import domain.usecase.text.GameText;
 
 /** Shows the game events on screen (through the UI state) and plays them through the audio port. */
 public class ScreenGameEvents implements GameEvents {
@@ -52,5 +53,13 @@ public class ScreenGameEvents implements GameEvents {
     @Override
     public void openTrade() {
         ui.gameState = GameState.TRADE;
+    }
+
+    // The question goes in the dialogue box; "Yes" is selected first
+    @Override
+    public void openSaveMenu() {
+        ui.currentDialogue = GameText.SAVE_QUESTION;
+        ui.selectedOption = 0;
+        ui.gameState = GameState.SAVE;
     }
 }
