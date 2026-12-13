@@ -9,7 +9,8 @@ import domain.model.geometry.Direction;
  * they come close (or hurt it) it chases them along the shortest path, and it
  * gives up when they get far enough away. While chasing, if the player is in
  * the same row or column, in range and with no wall in between, it turns and
- * throws its projectile at them, then goes on along its way.
+ * throws its projectile at them, then goes on along its way. Badly hurt, it
+ * runs from the player instead, until they are far.
  */
 public class HunterBrain implements MonsterBrain {
 
@@ -30,6 +31,11 @@ public class HunterBrain implements MonsterBrain {
     @Override
     public void think(Monster monster) {
         double distance = monster.tilesToPlayer();
+        if (isBadlyHurt(monster) && distance <= senses.giveUpTiles()) {
+            chasing = false;
+            monster.fleeFromPlayer();
+            return;
+        }
         if (distance <= senses.sightTiles()) {
             chasing = true;
         } else if (distance > senses.giveUpTiles()) {
@@ -42,6 +48,10 @@ public class HunterBrain implements MonsterBrain {
         } else {
             idle.think(monster);
         }
+    }
+
+    private boolean isBadlyHurt(Monster monster) {
+        return senses.fleeAtPercent() > 0 && monster.lifeAtOrBelow(senses.fleeAtPercent());
     }
 
     // A projectile flies straight, so it is only worth throwing at a player lined up with it

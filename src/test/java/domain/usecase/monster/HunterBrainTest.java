@@ -17,7 +17,7 @@ class HunterBrainTest {
     private static final int TILE = 48;
 
     private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final HunterBrain brain = new HunterBrain(new HunterSenses(5, 9, 6), new MonsterBrain() {
+    private final HunterBrain brain = new HunterBrain(new HunterSenses(5, 9, 6, 25), new MonsterBrain() {
         @Override
         public void think(Monster monster) {
             // stands still while idle, so only the chase moves it
@@ -151,9 +151,39 @@ class HunterBrainTest {
     }
 
     @Test
+    void withItsLastLifePointItRunsAway() {
+        GreenSlime slime = slimeTilesAway(-2, 1);
+        slime.life().drain(slime.life().max() - 1);
+        double before = slime.tilesToPlayer();
+
+        frames(slime, 60);
+
+        assertFalse(brain.isChasing());
+        assertTrue(slime.tilesToPlayer() > before + 0.5, "it should get away");
+    }
+
+    @Test
+    void runningAwayItGoesAroundAWall() {
+        int[][] layout = new int[120][120];
+        int playerCol = game.player().worldX / TILE;
+        int playerRow = game.player().worldY / TILE;
+        layout[playerCol + 3][playerRow] = 1; // right behind the slime
+        game.tileMap.setLayout(game.world.currentMap(), layout);
+        game.tileMap.setSolid(1, true);
+        GreenSlime slime = slimeTilesAway(2, 0);
+        slime.life().drain(slime.life().max() - 1);
+        double before = slime.tilesToPlayer();
+
+        frames(slime, 90);
+
+        assertTrue(slime.tilesToPlayer() > before + 0.5, "it should slip past the wall, but is at " + slime.tilesToPlayer());
+    }
+
+    @Test
     void sensesMustMakeSense() {
-        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(0, 5, 0));
-        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(6, 5, 0));
-        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(5, 9, -1));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(0, 5, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(6, 5, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(5, 9, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new HunterSenses(5, 9, 6, 101));
     }
 }

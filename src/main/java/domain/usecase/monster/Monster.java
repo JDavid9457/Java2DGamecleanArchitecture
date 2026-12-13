@@ -88,6 +88,26 @@ public abstract class Monster extends Entity {
         searchPath((player.x() + player.width() / 2) / tile, (player.y() + player.height() / 2) / tile);
     }
 
+    /**
+     * Runs from the player: straight away from them, or to one side if a wall
+     * is in the way.
+     */
+    public void fleeFromPlayer() {
+        Direction away = Direction.toward(-playerDx(), -playerDy());
+        boolean vertical = away == Direction.UP || away == Direction.DOWN;
+        Direction[] tries = vertical
+                ? new Direction[] { away, Direction.LEFT, Direction.RIGHT }
+                : new Direction[] { away, Direction.UP, Direction.DOWN };
+        for (Direction way : tries) {
+            face(way);
+            checkCollision();
+            if (!collisionOn) {
+                return;
+            }
+        }
+        face(away);
+    }
+
     /** Turns to face the player. */
     public void facePlayer() {
         face(Direction.toward(playerDx(), playerDy()));
