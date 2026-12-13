@@ -30,6 +30,12 @@ public class Zombie extends Monster {
     // In the dark, without a flashlight: it spots the player 12 tiles away, gives up at 20
     private static final HunterSenses NIGHT_SENSES = new HunterSenses(12, 20, 0, 0);
     private static final int NIGHT_SPEED = 4;
+    // With the player's flashlight lit it walks round them, 4 tiles away, at the edge of the light
+    private static final double LIGHT_EDGE_TILES = 4;
+    private static final int STALK_SPEED = 2;
+    // At night it is stronger: it bites harder and takes hits better
+    private static final int NIGHT_ATTACK = 5;
+    private static final int NIGHT_DEFENSE = 2;
     // It has nothing to throw: the idle brain only wanders
     private static final int NEVER = Integer.MAX_VALUE;
     private static final int ROLL_SIDES = 100;
@@ -44,6 +50,8 @@ public class Zombie extends Monster {
 
     private final MonsterBrain dayBrain = brain();
     private final MonsterBrain nightBrain = new HunterBrain(NIGHT_SENSES, new WanderBrain(RANDOM, NEVER));
+    private final MonsterBrain stalkerBrain = new StalkerBrain(LIGHT_EDGE_TILES, NIGHT_SENSES.giveUpTiles(),
+            RANDOM, new WanderBrain(RANDOM, NEVER));
     private boolean gotUp;
 
     public Zombie(GameContext game) {
@@ -64,16 +72,39 @@ public class Zombie extends Monster {
         return game.isDarkHere() && !game.isFlashlightOn();
     }
 
+    /** @return true while it walks round the player's light, waiting to rush in */
+    public boolean stalksTheLight() {
+        return game.isFlashlightOn();
+    }
+
+    // By day it shambles; at night it is stronger, and hunts fast in the dark or stalks the light
     @Override
     public void setAction() {
-        boolean hunting = huntsInTheDark();
-        defaultSpeed = hunting ? NIGHT_SPEED : SPEED;
+        boolean night = game.isDarkHere();
+        attack = night ? NIGHT_ATTACK : ATTACK;
+        defense = night ? NIGHT_DEFENSE : DEFENSE;
+        if (huntsInTheDark()) {
+            behave(nightBrain, NIGHT_SPEED);
+        } else if (stalksTheLight()) {
+            behave(stalkerBrain, STALK_SPEED);
+        } else {
+            behave(dayBrain, SPEED);
+        }
+        super.setAction();
+    }
+
+    private void behave(MonsterBrain wanted, int wantedSpeed) {
+        defaultSpeed = wantedSpeed;
         speed = defaultSpeed;
-        MonsterBrain wanted = hunting ? nightBrain : dayBrain;
         if (brain() != wanted) {
             useBrain(wanted);
         }
-        super.setAction();
+    }
+
+    // The only ones out at night
+    @Override
+    public boolean comesOutAtNight() {
+        return true;
     }
 
     /** @return true once it has fallen and got back up (the next fall is the last) */

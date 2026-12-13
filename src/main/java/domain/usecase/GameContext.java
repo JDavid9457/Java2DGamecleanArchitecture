@@ -29,6 +29,7 @@ import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.time.GameClock;
 import domain.usecase.time.RainSounds;
 import domain.usecase.time.Weather;
+import domain.usecase.world.NightShift;
 import domain.usecase.world.AssetSetter;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.EventHandler;
@@ -79,6 +80,7 @@ public final class GameContext {
     private final GameClock clock = new GameClock();
     private final Weather weather = new Weather(new Random());
     private final RainSounds rainSounds;
+    private final NightShift nightShift = new NightShift(this, new Random());
     private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
@@ -148,6 +150,11 @@ public final class GameContext {
     }
 
     /** The weather of the world: clear or raining. */
+    /** @return who goes home and which zombies rise at night */
+    public NightShift nightShift() {
+        return nightShift;
+    }
+
     public Weather weather() {
         return weather;
     }
@@ -189,6 +196,7 @@ public final class GameContext {
 
     /** Places every item, NPC, monster and interactive tile of every map. */
     public void placeAllEntities() {
+        nightShift.reset();
         assetSetter.placeObjects();
         assetSetter.placeNpcs();
         assetSetter.placeMonsters();
@@ -227,6 +235,7 @@ public final class GameContext {
         playTime.tick();
         clock.tick();
         rainSounds.update();
+        nightShift.update();
         ui.update();
         world.update();
     }

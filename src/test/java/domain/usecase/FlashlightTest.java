@@ -2,6 +2,7 @@ package domain.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.model.game.GameDimensions;
@@ -10,6 +11,7 @@ import domain.model.game.GridSize;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Flashlight;
+import domain.usecase.monster.StalkerBrain;
 import domain.usecase.monster.Zombie;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +60,7 @@ class FlashlightTest {
     }
 
     @Test
-    void withTheFlashlightZombiesStaySlow() {
+    void withTheFlashlightZombiesStalkTheLightSlowly() {
         Zombie zombie = new Zombie(game);
         player.inventory().add(new Flashlight(game));
         game.clock().advance(NIGHT);
@@ -66,7 +68,23 @@ class FlashlightTest {
         zombie.setAction();
 
         assertFalse(zombie.huntsInTheDark());
-        assertEquals(1, zombie.speed);
+        assertTrue(zombie.stalksTheLight());
+        assertInstanceOf(StalkerBrain.class, zombie.brain());
+        assertEquals(2, zombie.speed);
+    }
+
+    @Test
+    void atNightZombiesBiteHarderAndTakeHitsBetter() {
+        Zombie zombie = new Zombie(game);
+        zombie.setAction();
+        int dayAttack = zombie.attack();
+        int dayDefense = zombie.defense();
+
+        game.clock().advance(NIGHT);
+        zombie.setAction();
+
+        assertTrue(zombie.attack() > dayAttack);
+        assertTrue(zombie.defense() > dayDefense);
     }
 
     @Test

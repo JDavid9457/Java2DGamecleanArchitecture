@@ -186,6 +186,14 @@ public class Entity {
     public void damageReaction() {
     }
 
+    /**
+     * @return true if it stays out in the open at night; the others are gone
+     *         from the world map while it is dark. Only zombies do
+     */
+    public boolean comesOutAtNight() {
+        return false;
+    }
+
     /** @return true if it can swim: water does not stop it. Only the player can */
     public boolean canSwim() {
         return false;
