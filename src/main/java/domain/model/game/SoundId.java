@@ -18,5 +18,7 @@ public enum SoundId {
     BURNING,
     CUT_TREE,
     GAME_OVER,
-    STAIRS
+    STAIRS,
+    BLOCK,
+    PARRY
 }

@@ -5,11 +5,11 @@ import domain.model.game.Sprite;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
 
-/** A shield sold by the merchant. */
+/** A shield sold by the merchant: it defends twice as much as the wooden one. */
 public class BlueShield extends Shield {
 
     private static final String SHIELD_BLUE_IMAGE = "objects/shield_blue";
-    private static final int DEFENSE_VALUE = 1;
+    private static final int DEFENSE_VALUE = 2;
     private static final int PRICE = 250;
 
     public BlueShield(GameContext game) {

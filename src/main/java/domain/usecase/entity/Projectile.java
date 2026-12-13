@@ -59,13 +59,13 @@ public class Projectile extends Entity {
         alive = false;
     }
 
-    // A monster's projectile damages the player
+    // A monster's projectile hurts the player, or breaks against the shield
     private void hitPlayer() {
         boolean contactPlayer = game.collisionChecker.checkPlayer(this);
         if (game.player().invincible || !contactPlayer) {
             return;
         }
-        damagePlayer(attack);
+        game.player().combat().takeHit(this);
         generateParticle(user.projectile, game.player());
         alive = false;
     }

@@ -3,6 +3,7 @@ package domain.usecase.entity;
 import java.util.Objects;
 
 import domain.model.game.SoundId;
+import domain.model.geometry.Direction;
 import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
 import domain.usecase.tile.InteractiveTile;
@@ -10,11 +11,18 @@ import domain.usecase.world.CollisionChecker;
 
 /**
  * What happens when the player and something hit each other: the player
- * hurts monsters, cuts trees and stops projectiles, and monsters hurt the
- * player. Every method takes the index the collision checker returned, and
- * does nothing for {@link CollisionChecker#NO_HIT}.
+ * hurts monsters, cuts trees and stops projectiles, and monsters and their
+ * projectiles hurt the player, unless the shield stops them. The methods that
+ * take an index use the one the collision checker returned, and do nothing
+ * for {@link CollisionChecker#NO_HIT}.
  */
 public class PlayerCombat {
+
+    // How hard a monster that hits the shield is pushed back
+    private static final int BLOCK_KNOCK_BACK = 5;
+    // A parried monster is pushed harder and stays dazed for two seconds
+    private static final int PARRY_KNOCK_BACK = 10;
+    private static final int PARRY_STUN_FRAMES = 120;
 
     private final GameContext game;
     private final Player player;
@@ -26,20 +34,64 @@ public class PlayerCombat {
     }
 
     /**
-     * A monster touching the player hurts them, unless the player has just
-     * been hurt or the monster is dying.
+     * The player walks into a monster: the same as the monster touching them.
      *
      * @param index slot of the monster on the current map, or NO_HIT
+     * @see #takeHit(Entity)
      */
     public void contactMonster(int index) {
-        if (index == CollisionChecker.NO_HIT) {
+        if (index != CollisionChecker.NO_HIT) {
+            takeHit(game.world.monstersHere()[index]);
+        }
+    }
+
+    /**
+     * A monster touches the player, or a monster's projectile reaches them.
+     * With the shield up and facing it, the hit is blocked: no damage, and a
+     * monster is pushed back; with the shield raised just in time it is a
+     * parry, and the monster is also left dazed. Otherwise the player is hurt,
+     * unless they have just been hurt or the monster is dying or dazed.
+     *
+     * @param attacker the monster or the projectile, not null
+     * @return true if the shield stopped it
+     * @throws NullPointerException if attacker is null
+     */
+    public boolean takeHit(Entity attacker) {
+        Objects.requireNonNull(attacker, "attacker");
+        if (player.invincible || attacker.dying || attacker.isStunned()) {
+            return false;
+        }
+        if (player.guard().blocks(player.direction, comesFrom(attacker))) {
+            block(attacker);
+            return true;
+        }
+        player.events().playSound(SoundId.RECEIVE_DAMAGE);
+        player.life().drain(game.combatRules.damage(attacker.attack(), player.defense()));
+        player.invincible = true;
+        return false;
+    }
+
+    // A projectile comes from where it flies from; a monster, from where it stands
+    private Direction comesFrom(Entity attacker) {
+        if (attacker instanceof Projectile) {
+            return attacker.direction.opposite();
+        }
+        return Direction.toward(attacker.worldX - player.worldX, attacker.worldY - player.worldY);
+    }
+
+    // A monster already pushed back is not blocked again until it stops
+    private void block(Entity attacker) {
+        if (attacker.knockBack) {
             return;
         }
-        Entity monster = game.world.monstersHere()[index];
-        if (!player.invincible && !monster.dying) {
-            player.events().playSound(SoundId.RECEIVE_DAMAGE);
-            player.life().drain(game.combatRules.damage(monster.attack(), player.defense()));
-            player.invincible = true;
+        boolean parry = player.guard().isParryTime();
+        player.events().playSound(parry ? SoundId.PARRY : SoundId.BLOCK);
+        if (parry) {
+            player.events().showMessage(GameText.PARRY);
+        }
+        if (attacker.type == EntityType.MONSTER) {
+            knockBack(attacker, parry ? PARRY_KNOCK_BACK : BLOCK_KNOCK_BACK);
+            attacker.stun(parry ? PARRY_STUN_FRAMES : 0);
         }
     }
 

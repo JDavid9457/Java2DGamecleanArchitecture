@@ -61,6 +61,7 @@ public final class GameText {
             List.of("Move", "WASD"),
             List.of("Confirm/Attack", "ENTER"),
             List.of("Shoot/Cast", "F"),
+            List.of("Guard (hold)", "SPACE"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
@@ -103,6 +104,7 @@ public final class GameText {
     public static final String DAMAGE_DEALT = "%d damage!";
     /** %s monster name. */
     public static final String KILLED = "Killed the %s!";
+    public static final String PARRY = "Parry!";
     /** %d experience points. */
     public static final String EXP_GAINED = "Exp + %d";
     /** %d new level. */

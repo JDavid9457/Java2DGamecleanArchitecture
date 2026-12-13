@@ -52,6 +52,7 @@ public class Player extends Entity {
     private Item refusedItem;
     private Wallet wallet;
     private final PlayerCombat combat;
+    private final ShieldGuard guard = new ShieldGuard();
 
     public Player(GameContext game) {
         super(game);
@@ -88,6 +89,7 @@ public class Player extends Entity {
         wallet = new Wallet(START_COINS);
         equipment = new Equipment(new NormalSword(game), new WoodShield(game));
         projectile = new Fireball(game);
+        guard.lower();
         attack = calculateAttack();
         defense = calculateDefense();
     }
@@ -142,8 +144,13 @@ public class Player extends Entity {
     public void update() {
         if (attacking) {
             updateAttack();
-        } else if (isMoveOrActionRequested()) {
-            moveOrAct();
+        } else if (game.input.isHeld(GameAction.GUARD)) {
+            holdShield();
+        } else {
+            guard.lower();
+            if (isMoveOrActionRequested()) {
+                moveOrAct();
+            }
         }
 
         tryShootProjectile();
@@ -169,6 +176,13 @@ public class Player extends Entity {
 
         startAttackIfRequested();
         animateWalk(WALK_ANIMATION_FRAMES);
+    }
+
+    // Space held: the shield stays up and the player stands still, but can turn to face a monster
+    private void holdShield() {
+        guard.hold();
+        updateDirectionFromKeys();
+        enterPressed = false;
     }
 
     private void updateDirectionFromKeys() {
@@ -205,7 +219,8 @@ public class Player extends Entity {
 
     private void tryShootProjectile() {
         boolean ready = !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        if (game.input.isHeld(GameAction.SHOOT) && ready && projectile.haveResource(this)) {
+        boolean wantsToShoot = game.input.isHeld(GameAction.SHOOT) && !guard.isUp();
+        if (wantsToShoot && ready && projectile.haveResource(this)) {
             fireProjectile();
             projectile.subtractResource(this);
             events().playSound(SoundId.BURNING);
@@ -355,6 +370,11 @@ public class Player extends Entity {
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
+    }
+
+    /** The shield raised with Space: blocks what comes from the front. */
+    public ShieldGuard guard() {
+        return guard;
     }
 
     /** How the player hurts things and gets hurt. */
