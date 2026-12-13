@@ -12,6 +12,7 @@ public enum GameAction {
     RIGHT,       // D
     CONFIRM,     // Enter
     SHOOT,       // F
+    GUARD,       // Space (held: the shield is up)
     PAUSE,       // P
     CHARACTER,   // C
     MENU,        // Escape

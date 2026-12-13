@@ -5,7 +5,6 @@ import java.util.Random;
 
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
-import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
@@ -364,17 +363,8 @@ public class Entity {
         boolean contactPlayer = game.collisionChecker.checkPlayer(this);
 
         if (this.type == EntityType.MONSTER && contactPlayer) {
-            damagePlayer(attack);
+            game.player().combat().takeHit(this);
         }
-    }
-
-    public void damagePlayer(int attack) {
-        if (game.player().invincible) {
-            return;
-        }
-        events().playSound(SoundId.RECEIVE_DAMAGE);
-        game.player().life().drain(game.combatRules.damage(attack, game.player().defense));
-        game.player().invincible = true;
     }
 
     // ------------------------------------------------------------------
