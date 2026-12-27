@@ -12,7 +12,7 @@ import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Smoke;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
-import domain.usecase.hack.Hackable;
+import domain.model.hack.Hackable;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;

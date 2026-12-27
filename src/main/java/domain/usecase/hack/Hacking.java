@@ -9,13 +9,14 @@ import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
-import domain.model.game.Ammo;
 import domain.model.character.Pouch;
+import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
+import domain.model.hack.Hackable;
 import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.PuzzleStatus;
 import domain.model.hack.SignalPuzzle;

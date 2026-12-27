@@ -7,7 +7,11 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 /**
  * The dependency rule of the clean architecture (Bancolombia scaffold layout),
@@ -67,6 +71,22 @@ class ArchitectureTest {
             .that().implement(com.tngtech.archunit.base.DescribedPredicate.describe("a gateway",
                     (com.tngtech.archunit.core.domain.JavaClass type) -> type.getPackageName().startsWith("domain.model.gateways")))
             .should().resideInAPackage("infrastructure..");
+
+    @ArchTest
+    static final ArchRule contractsThatOnlyNeedTheModelLiveInIt = classes()
+            .that().resideInAPackage("domain.usecase..").and().areInterfaces().and().areTopLevelClasses()
+            .should(new ArchCondition<JavaClass>("need something of the use cases") {
+                @Override
+                public void check(JavaClass contract, ConditionEvents events) {
+                    boolean needed = contract.getDirectDependenciesFromSelf().stream()
+                            .map(dependency -> dependency.getTargetClass())
+                            .anyMatch(other -> !other.equals(contract)
+                                    && other.getPackageName().startsWith("domain.usecase"));
+                    events.add(new SimpleConditionEvent(contract, needed,
+                            contract.getName() + " only needs the model: it belongs there"));
+                }
+            })
+            .because("a contract stays in the use cases only if it talks about players, monsters, items...");
 
     @ArchTest
     static final ArchRule exceptionsLiveInTheModel = classes()

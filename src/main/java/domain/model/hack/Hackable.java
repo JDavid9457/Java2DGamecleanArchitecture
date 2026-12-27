@@ -1,6 +1,5 @@
-package domain.usecase.hack;
+package domain.model.hack;
 
-import domain.model.hack.HackOrder;
 import domain.model.pathfinding.GridPoint;
 
 /** A machine that a phone can get into. */
@@ -22,7 +21,7 @@ public interface Hackable {
      */
     void disconnect(boolean alarmed);
 
-    /** The phone is in: it is on the player's side for a while, and begins by protecting them. */
+    /** The phone is in: it is on the player's side for good, and begins by protecting them. */
     void takeOver();
 
     /** @return true while it does what the phone says */
