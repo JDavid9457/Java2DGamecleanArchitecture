@@ -167,6 +167,14 @@ public final class GameText {
     public static final String HACK_HELP = "[Enter] when it is in the middle";
     /** %d: how many mistakes are still forgiven. */
     public static final String HACK_TRIES = "Mistakes left: %d";
+    public static final String PASSWORD_TITLE = "GUESS THE PASSWORD";
+    public static final String PASSWORD_HELP = "Number: letters in their place";
+    /** Letters in their place, of all the letters. */
+    public static final String PASSWORD_MATCH = "%d/%d";
+    /** Five letters each, like one another, so each wrong one tells something. */
+    public static final List<String> PASSWORDS = List.of("LASER", "LAYER", "LATER", "WATER", "POWER", "TOWER", "TIGER",
+            "RIVER", "ROBOT", "MOTOR", "METAL", "MEDAL", "PEDAL", "PANEL", "CABLE", "TABLE", "PLATE", "SLATE",
+            "STATE", "STONE", "PHONE", "SPARK", "SHARK", "START");
     public static final String HACK_CHOOSE = "HACKED - ORDERS";
     public static final String HACK_PLACE_HELP = "[WASD] Choose the place   [Enter] Go   [Esc] Cancel";
     public static final Map<HackOrder, String> HACK_ORDERS = Map.of(
@@ -224,20 +232,26 @@ public final class GameText {
     public static final String KEY = "Key";
     public static final String KEY_DESCRIPTION = "It opens a door.";
     public static final String RED_POTION = "Red Potion";
-    /** %d life it heals. */
-    public static final String RED_POTION_DESCRIPTION = "Heals your life by %d.";
+    /** %d hearts it fills. */
+    public static final String RED_POTION_DESCRIPTION = "Fills %d hearts.";
     public static final String BLUE_POTION = "Blue Potion";
     /** %d seconds the speed lasts. */
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
+    public static final String VEST = "Bulletproof Vest";
+    /** %d shots it stops. */
+    public static final String VEST_DESCRIPTION = "Put it on: it stops \n%d shots.";
+    public static final String VEST_TORN = "Your vest is torn apart!";
+    public static final String VEST_REPLACED = "Vest torn: you put on another one.";
     public static final String PHONE = "Phone";
     public static final String PHONE_DESCRIPTION = "Go up to a robot from \nbehind and press [H].";
     public static final String FLASHLIGHT = "Flashlight";
     public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
     public static final String MEDKIT = "Medkit";
     public static final String MONEY_CARD = "Money Card";
-    public static final String MEDKIT_DESCRIPTION = "Heals your life by %d.";
-    public static final String MEDKIT_USED = "You use the medkit!\nYour life has been recovered by %d.";
+    public static final String MEDKIT_DESCRIPTION = "Fills all your hearts.";
+    public static final String LIFE_FILLED = "Life full!";
+    public static final String MEDKIT_USED = "You use the medkit!\nYour life is full again.";
     public static final String LIFE_ALREADY_FULL_MEDKIT = "Your health is fine!\nKeep the medkit for later.";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";

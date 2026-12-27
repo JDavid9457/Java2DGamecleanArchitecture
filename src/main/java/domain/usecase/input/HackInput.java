@@ -46,6 +46,7 @@ public class HackInput extends StateInput {
     private void move(GameAction action) {
         switch (hacking.phase()) {
             case MENU -> moveMenuCursor(action, MENU_LAST, true);
+            case GUESSING -> moveOverWords(action);
             case CHOOSING -> moveMenuCursor(action, ORDERS.length - 1, true);
             case PLACING -> {
                 if (ARROWS.containsKey(action)) {
@@ -62,6 +63,7 @@ public class HackInput extends StateInput {
         switch (hacking.phase()) {
             case MENU -> chooseInMenu();
             case ALIGNING -> stopPiece();
+            case GUESSING -> tryWord();
             case CHOOSING -> giveOrder();
             case PLACING -> hacking.send();
             default -> {
@@ -75,6 +77,22 @@ public class HackInput extends StateInput {
             hacking.hack();
         } else {
             hacking.cancel();
+        }
+    }
+
+    // Two columns: up and down go through all the words, left and right change the column
+    private void moveOverWords(GameAction action) {
+        if (action == GameAction.LEFT || action == GameAction.RIGHT) {
+            selectOption((ui.selectedOption + Hacking.WORDS / 2) % Hacking.WORDS, true);
+        } else {
+            moveMenuCursor(action, Hacking.WORDS - 1, true);
+        }
+    }
+
+    private void tryWord() {
+        hacking.guess(ui.selectedOption);
+        if (hacking.phase() != HackPhase.GUESSING) {
+            ui.selectedOption = 0;
         }
     }
 
@@ -104,7 +122,8 @@ public class HackInput extends StateInput {
         if (phase == HackPhase.PLACING) {
             hacking.pointMark(event.x(), event.y());
         }
-        boolean overOption = phase == HackPhase.MENU || phase == HackPhase.CHOOSING;
+        boolean overOption = phase == HackPhase.MENU || phase == HackPhase.GUESSING
+                || phase == HackPhase.CHOOSING;
         boolean clicked = overOption ? pointAtOption(event, true) : event.isClick();
         if (clicked) {
             confirm();

@@ -8,6 +8,8 @@ public enum HackPhase {
     MENU,
     /** Lining up the signal. */
     ALIGNING,
+    /** Guessing the password. */
+    GUESSING,
     /** The robot is under control: what it has to do. */
     CHOOSING,
     /** Where it has to go. */

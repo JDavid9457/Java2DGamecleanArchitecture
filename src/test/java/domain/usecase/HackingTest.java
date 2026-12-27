@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.stream.IntStream;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +19,7 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
+import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
@@ -55,6 +58,68 @@ class HackingTest {
         robot.moveTo(player.worldX() + 2 * TILE, player.worldY());
         robot.face(Direction.RIGHT);
         game.world().monstersHere()[0] = robot;
+        // The two ways in take turns: put the password away, and the next one is the signal
+        game.hacking().start();
+        game.hacking().hack();
+        game.hacking().cancel();
+        events.sounds.clear();
+    }
+
+    private void beginGuessing() {
+        beginHacking();
+        tap(GameAction.HACK);
+        beginHacking();
+    }
+
+    private int word(boolean right) {
+        PasswordPuzzle puzzle = game.hacking().password().orElseThrow();
+        return IntStream.range(0, Hacking.WORDS)
+                .filter(i -> !puzzle.isTried(i) && puzzle.matches(i) == puzzle.words().get(i).length() == right)
+                .findFirst().orElseThrow();
+    }
+
+    private void tryWord(boolean right) {
+        int word = word(right);
+        while (ui.selectedOption != word) {
+            tap(GameAction.DOWN);
+        }
+        tap(GameAction.CONFIRM);
+    }
+
+    @Test
+    void thePasswordAlsoOpensTheRobot() {
+        beginGuessing();
+        assertEquals(HackPhase.GUESSING, game.hacking().phase());
+
+        tryWord(false);
+        tryWord(true);
+
+        assertEquals(HackPhase.CHOOSING, game.hacking().phase());
+        assertEquals(0, ui.selectedOption);
+        assertTrue(robot.isUnderControl());
+    }
+
+    @Test
+    void threeWrongWordsRaiseTheAlarm() {
+        beginGuessing();
+
+        tryWord(false);
+        tryWord(false);
+        tryWord(false);
+
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.isOnGuard());
+    }
+
+    @Test
+    void rightChangesTheColumnOfWordsAndComesBack() {
+        beginGuessing();
+
+        tap(GameAction.RIGHT);
+        assertEquals(Hacking.WORDS / 2, ui.selectedOption);
+
+        tap(GameAction.RIGHT);
+        assertEquals(0, ui.selectedOption);
     }
 
     private void frame() {

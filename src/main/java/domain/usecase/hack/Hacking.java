@@ -16,6 +16,8 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
+import domain.model.hack.PasswordPuzzle;
+import domain.model.hack.PuzzleStatus;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
@@ -25,8 +27,8 @@ import domain.usecase.text.GameText;
 
 /**
  * The phone: it gets into a robot the player has come up to without being
- * noticed, by lining up its signal, and then tells it what to do. Two mistakes
- * raise the alarm and lock the phone for a while. The world does not stop
+ * noticed, by guessing its password or lining up its signal (they take turns),
+ * and then tells it what to do. Too many mistakes raise the alarm and lock the phone for a while. The world does not stop
  * meanwhile.
  */
 public class Hacking {
@@ -35,6 +37,8 @@ public class Hacking {
     public static final double REACH_TILES = 2.5;
     /** Frames each piece of the signal takes to go and come back: each line is faster. */
     public static final List<Integer> SIGNAL = List.of(170, 135, 105);
+    /** Words to choose from when guessing the password. */
+    public static final int WORDS = 8;
     /** Charges of the laser gun that a repair takes. */
     public static final int REPAIR_CHARGES = 5;
     /** Mistakes that do not raise the alarm. */
@@ -48,6 +52,9 @@ public class Hacking {
     private HackPhase phase = HackPhase.OFF;
     private Entity robot;
     private SignalPuzzle signal;
+    private PasswordPuzzle password;
+    // The two ways in take turns
+    private boolean signalNext;
     private PlaceMarker marker;
     private int lockFrames;
     // Enter is still down since it last counted: the keyboard repeats a held key, and that is not another press
@@ -139,7 +146,7 @@ public class Hacking {
 
     /** The player puts the phone away. A robot that was not hacked yet does not notice; the others go on as they were. */
     public void cancel() {
-        if (phase == HackPhase.MENU || phase == HackPhase.ALIGNING) {
+        if (phase == HackPhase.MENU || phase == HackPhase.ALIGNING || phase == HackPhase.GUESSING) {
             target().disconnect(false);
         }
         end();
@@ -149,6 +156,7 @@ public class Hacking {
         phase = HackPhase.OFF;
         robot = null;
         signal = null;
+        password = null;
         marker = null;
     }
 
@@ -195,11 +203,29 @@ public class Hacking {
     // Hacking
     // ------------------------------------------------------------------
 
-    /** The player chooses to hack the robot: there comes its signal. Only from the menu. */
+    /** The player chooses to hack the robot: there comes its password or its signal. Only from the menu. */
     public void hack() {
-        if (phase == HackPhase.MENU) {
+        if (phase != HackPhase.MENU) {
+            return;
+        }
+        if (signalNext) {
             signal = new SignalPuzzle(SIGNAL, FORGIVEN, random);
             phase = HackPhase.ALIGNING;
+        } else {
+            password = new PasswordPuzzle(GameText.PASSWORDS, WORDS, FORGIVEN, random);
+            phase = HackPhase.GUESSING;
+        }
+        signalNext = !signalNext;
+    }
+
+    /**
+     * The player tries a word as the password. Only while guessing it.
+     *
+     * @param word its place in the list shown
+     */
+    public void guess(int word) {
+        if (phase == HackPhase.GUESSING) {
+            goOn(password.guess(word), false);
         }
     }
 
@@ -209,16 +235,21 @@ public class Hacking {
             return;
         }
         int before = signal.aligned();
-        SignalPuzzle.Status status = signal.stop();
-        if (status == SignalPuzzle.Status.FAILED) {
+        PuzzleStatus status = signal.stop();
+        goOn(status, signal.aligned() > before);
+    }
+
+    // The way in is open, closed for good, or still being tried
+    private void goOn(PuzzleStatus status, boolean closer) {
+        if (status == PuzzleStatus.FAILED) {
             raiseAlarm();
-        } else if (status == SignalPuzzle.Status.SOLVED) {
+        } else if (status == PuzzleStatus.SOLVED) {
             game.events().playSound(SoundId.UNLOCK);
             game.events().showMessage(GameText.HACK_DONE);
             target().takeOver();
             phase = HackPhase.CHOOSING;
         } else {
-            game.events().playSound(signal.aligned() > before ? SoundId.CURSOR : SoundId.BLOCK);
+            game.events().playSound(closer ? SoundId.CURSOR : SoundId.BLOCK);
         }
     }
 
@@ -325,6 +356,11 @@ public class Hacking {
     /** @return the signal to line up; empty if it is not being done */
     public Optional<SignalPuzzle> signal() {
         return phase == HackPhase.ALIGNING ? Optional.of(signal) : Optional.empty();
+    }
+
+    /** @return the password to guess; empty if it is not being done */
+    public Optional<PasswordPuzzle> password() {
+        return Optional.ofNullable(password).filter(puzzle -> phase == HackPhase.GUESSING);
     }
 
     /** @return the tile the player is pointing at; empty if they are not choosing a place */

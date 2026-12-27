@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import domain.model.hack.HackOrder;
+import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.SignalPuzzle;
 import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
@@ -38,6 +39,12 @@ public class HackScreen implements Screen {
     private static final int OPTIONS_BOTTOM = 26;
     private static final int CURSOR_OFFSET = 26;
 
+    private static final Color TRIED = new Color(70, 125, 100);
+    private static final Color MATCH = new Color(255, 205, 70);
+    private static final int WORD_COLUMNS = 2;
+    private static final int WORDS_LEFT = 60;
+    private static final int WORD_WIDTH = 190;
+    private static final int MATCH_LEFT = 90;
     private static final int SIGNAL_HEIGHT = 196;
     private static final int LINES_TOP = 54;
     private static final int HELP_BASELINE = 172;
@@ -65,6 +72,7 @@ public class HackScreen implements Screen {
         switch (game.hacking().phase()) {
             case MENU -> drawMenu(g2, GameText.HACK_MENU_TITLE, GameText.HACK_MENU);
             case ALIGNING -> game.hacking().signal().ifPresent(signal -> drawSignal(g2, signal));
+            case GUESSING -> game.hacking().password().ifPresent(password -> drawPassword(g2, password));
             case CHOOSING -> drawMenu(g2, GameText.HACK_CHOOSE,
                     Arrays.stream(HackOrder.values()).map(GameText.HACK_ORDERS::get).toList());
             case PLACING -> drawHelpStrip(g2);
@@ -108,6 +116,35 @@ public class HackScreen implements Screen {
         g2.setColor(TEXT);
         String help = GameText.HACK_HELP + "   " + GameText.HACK_TRIES.formatted(signal.mistakesLeft());
         g2.drawString(help, UiDraw.centeredX(g2, help, game.dimensions().screenWidth()), corner.y + HELP_BASELINE);
+    }
+
+    private void drawPassword(Graphics2D g2, PasswordPuzzle password) {
+        int rows = Math.ceilDiv(password.words().size(), WORD_COLUMNS);
+        int helpBaseline = OPTIONS_BASELINE + rows * OPTION_HEIGHT;
+        Point corner = drawPhone(g2, GameText.PASSWORD_TITLE, helpBaseline + OPTIONS_BOTTOM);
+        for (int i = 0; i < password.words().size(); i++) {
+            Point at = new Point(corner.x + WORDS_LEFT + i / rows * WORD_WIDTH,
+                    corner.y + OPTIONS_BASELINE + i % rows * OPTION_HEIGHT);
+            drawWord(g2, password, i, at);
+        }
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, HELP_SIZE));
+        g2.setColor(TEXT);
+        String help = GameText.PASSWORD_HELP + "   " + GameText.HACK_TRIES.formatted(password.mistakesLeft());
+        g2.drawString(help, UiDraw.centeredX(g2, help, game.dimensions().screenWidth()), corner.y + helpBaseline);
+    }
+
+    // A word already tried is dim, with how many letters it has in their place
+    private void drawWord(Graphics2D g2, PasswordPuzzle password, int word, Point at) {
+        boolean selected = game.ui().selectedOption == word;
+        String text = password.words().get(word);
+        Color normal = password.isTried(word) ? TRIED : TEXT;
+        g2.setColor(selected ? SELECTED : normal);
+        cursor.option(g2, text, at, selected);
+        game.ui().addOptionArea(word, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
+        if (password.isTried(word)) {
+            g2.setColor(MATCH);
+            g2.drawString(GameText.PASSWORD_MATCH.formatted(password.matches(word), text.length()), at.x + MATCH_LEFT, at.y);
+        }
     }
 
     private void drawHelpStrip(Graphics2D g2) {
