@@ -18,6 +18,18 @@ class StandardCombatRulesTest {
         assertEquals(expected, rules.damage(attack, defense));
     }
 
+    @ParameterizedTest(name = "attack {0} vs player defense {1} -> {2} damage")
+    @CsvSource({ "5, 1, 4", "3, 1, 2", "2, 1, 1", "2, 7, 1", "3, 14, 2", "5, 14, 3", "1, 1, 1", "0, 7, 0" })
+    void thePlayersDefenseStopsHalfOfTheHitAtMost(int attack, int defense, int expected) {
+        assertEquals(expected, rules.damageToPlayer(attack, defense));
+    }
+
+    @Test
+    void damageToPlayerRejectsNegativeValues() {
+        assertThrows(IllegalArgumentException.class, () -> rules.damageToPlayer(-1, 0));
+        assertThrows(IllegalArgumentException.class, () -> rules.damageToPlayer(0, -1));
+    }
+
     @Test
     void damageRejectsNegativeValues() {
         assertThrows(IllegalArgumentException.class, () -> rules.damage(-1, 0));
