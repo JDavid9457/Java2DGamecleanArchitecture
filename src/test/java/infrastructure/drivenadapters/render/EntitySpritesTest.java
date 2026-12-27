@@ -41,6 +41,7 @@ import domain.usecase.projectile.Fireball;
 import domain.usecase.projectile.Laser;
 import domain.usecase.projectile.Rock;
 import domain.usecase.projectile.Stone;
+import domain.usecase.villager.Gunsmith;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
 import domain.usecase.villager.Villager;
@@ -54,7 +55,7 @@ class EntitySpritesTest {
     private final SpriteRepository sprites = new SpriteRepository(48);
 
     static Stream<Function<Surroundings, Entity>> entities() {
-        return Stream.of(Fireball::new, Rock::new, Stone::new, Bottle::new, Laser::new, Merchant::new, OldMan::new,
+        return Stream.of(Fireball::new, Rock::new, Stone::new, Bottle::new, Laser::new, Merchant::new, OldMan::new, Gunsmith::new,
                 game -> new Villager(game, Neighbour.ELENA), game -> new Villager(game, Neighbour.NICO),
                 game -> new Villager(game, Neighbour.RAMON), game -> new Villager(game, Neighbour.ANA),
                 game -> new Villager(game, Neighbour.BRUNO),
@@ -82,6 +83,9 @@ class EntitySpritesTest {
         Stream.of("soldier", "bandit", "robot", "robot_ally")
                 .forEach(who -> assertExists(Sprite.tile("monster/" + who + "_fallen")));
         assertExists(Sprite.tile("objects/machine_gun"));
+        Stream.of("hollow", "fire", "blast", "shock").forEach(kind -> SpriteSet.walking("projectile/bullet_" + kind).all()
+                .forEach(this::assertExists));
+        SpriteSet.swinging("player/boy_shotgun", 2).all().forEach(this::assertExists);
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
         SpriteSet.swinging("player/boy_laser", 2).all().forEach(this::assertExists);
         SpriteSet.walking("monster/robot_ally").all().forEach(this::assertExists);

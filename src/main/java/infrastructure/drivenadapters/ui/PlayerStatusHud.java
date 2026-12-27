@@ -38,14 +38,6 @@ public class PlayerStatusHud {
     private static final Color HASTE_COLOR = new Color(70, 170, 255);
     private static final int HASTE_BAR_WIDTH = 90;
     private static final int HASTE_BAR_HEIGHT = 10;
-    private static final Map<Ammo, Sprite> PICTURES = Map.of(
-            Ammo.STONE, Sprite.tile("projectile/stone"),
-            Ammo.BOTTLE, Sprite.tile("objects/bottle"),
-            Ammo.BULLET, Sprite.tile("objects/bullets"),
-            Ammo.BATTERY, Sprite.tile("objects/battery"),
-            Ammo.GRENADE, Sprite.tile("projectile/grenade_1"),
-            Ammo.MOLOTOV, Sprite.tile("projectile/molotov_1"));
-
     private final ScreenView game;
     private final SpriteRepository sprites;
     private final BufferedImage heartFull;
@@ -66,7 +58,9 @@ public class PlayerStatusHud {
 
         crystalFull = sprites.image(ManaCrystal.FULL);
         crystalBlank = sprites.image(ManaCrystal.BLANK);
-        PICTURES.forEach((kind, sprite) -> pictures.put(kind, sprites.image(sprite)));
+        for (Ammo kind : Ammo.values()) {
+            pictures.put(kind, sprites.image(AmmoPictures.of(kind)));
+        }
         hasteIcon = sprites.image(HASTE);
     }
 
@@ -106,7 +100,8 @@ public class PlayerStatusHud {
         int y = (int) (tile * STONES_ROW);
         for (Ammo kind : Ammo.values()) {
             int count = game.player().pouch().count(kind);
-            if (count > 0) {
+            // The special rounds are shown with the gun, when they are loaded
+            if (count > 0 && !kind.isSpecialRound()) {
                 drawSupply(g2, pictures.get(kind), count, y);
                 y += (int) (tile * SUPPLY_ROW_HEIGHT);
             }

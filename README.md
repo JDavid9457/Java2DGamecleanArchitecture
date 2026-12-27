@@ -13,6 +13,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 **World**
 
 - A big outdoor map with a small village: the merchant's house and three more to go into, with neighbours who give advice, stroll by day and sleep at home at night.
+- Vera, the gunsmith of the workshop: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and kits that improve any weapon up to +3.
 - Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
 - A clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
 - Trees and rocks break with the right tool, and the water can be swum (without weapons).

@@ -55,6 +55,11 @@ public abstract class Item extends WorldObject {
         return image;
     }
 
+    /** @return a short mark shown on its picture ("+2" on an improved weapon), empty for most things */
+    public String mark() {
+        return "";
+    }
+
     /** Where to report what happens (messages, dialogues, sounds). */
     protected GameEvents events() {
         return events;

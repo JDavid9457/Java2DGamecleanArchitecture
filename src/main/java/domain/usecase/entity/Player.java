@@ -5,6 +5,7 @@ import java.util.List;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
+import domain.model.character.Magazine;
 import domain.model.character.Pouch;
 import domain.model.character.TimedEffect;
 import domain.model.character.Wallet;
@@ -73,6 +74,7 @@ public class Player extends Entity implements ItemUser {
     private int swings;
     // Stones (G), bottles (B) and bullets carried
     private final Pouch pouch = new Pouch();
+    private final Magazine magazine = new Magazine();
     // A speed tonic (blue potion) at work
     private boolean swimming;
     private final TimedEffect haste = new TimedEffect();
@@ -116,6 +118,7 @@ public class Player extends Entity implements ItemUser {
         equipment = new Equipment(new NormalSword(events()), new WoodShield(events()));
         projectile = new Fireball(game);
         pouch.clear();
+        magazine.clear();
         haste.stop();
         guard.lower();
         attack = calculateAttack();
@@ -461,6 +464,30 @@ public class Player extends Entity implements ItemUser {
     }
 
     /** Takes this shield in hand: defense changes. */
+    @Override
+    public Weapon weapon() {
+        return equipment.weapon();
+    }
+
+    /** Chooses other bullets for the gun in hand, among the special ones carried, and says which. */
+    public void changeRounds() {
+        if (!(equipment.weapon() instanceof Gun gun) || !gun.takesSpecialRounds()) {
+            events().showMessage(GameText.NO_ROUNDS_FOR_IT);
+            return;
+        }
+        magazine.next(pouch);
+        events().playSound(SoundId.CURSOR);
+        events().showMessage(GameText.roundsLoaded(loadedRound(gun)));
+    }
+
+    /**
+     * @param gun the gun, not null
+     * @return what it would fire now: the special rounds chosen while there are some, or its usual ones
+     */
+    public Ammo loadedRound(Gun gun) {
+        return gun.takesSpecialRounds() ? magazine.special(pouch).orElse(gun.ammo()) : gun.ammo();
+    }
+
     @Override
     public void equip(Shield shield) {
         equipment.equip(shield);

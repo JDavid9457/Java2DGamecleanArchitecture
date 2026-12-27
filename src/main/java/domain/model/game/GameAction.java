@@ -18,6 +18,7 @@ public enum GameAction {
     THROW_GRENADE, // E (throw a grenade)
     THROW_MOLOTOV, // Q (throw a molotov cocktail)
     HACK,        // H (take out the phone near a robot)
+    CHANGE_ROUNDS, // X (choose other bullets for the gun)
     PAUSE,       // P
     CHARACTER,   // C
     MENU,        // Escape

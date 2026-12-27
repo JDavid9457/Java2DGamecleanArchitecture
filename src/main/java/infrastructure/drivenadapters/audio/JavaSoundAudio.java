@@ -43,6 +43,7 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.EXPLOSION, "explosion");
         FILES.put(SoundId.ALARM, "alarm");
         FILES.put(SoundId.LASER, "laser");
+        FILES.put(SoundId.SHOTGUN, "shotgun");
     }
 
     // Opening a sound takes longer than a whole frame: each channel works on its own thread, so the game never waits

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 
 import domain.model.character.BodyPart;
+import domain.model.game.Ammo;
 import domain.model.game.GameMap;
 import domain.model.hack.HackOrder;
 
@@ -68,6 +69,7 @@ public final class GameText {
             List.of("Guard (hold)", "SPACE"),
             List.of("Stone / Bottle", "G / B"),
             List.of("Grenade / Molotov", "E / Q"),
+            List.of("Change Bullets", "X"),
             List.of("Phone", "H"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
@@ -259,6 +261,28 @@ public final class GameText {
     public static final String BATTERY = "Battery";
     public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
     public static final String CHARGES_GAINED = "Got %d laser charges!";
+    public static final String SHOTGUN = "Shotgun";
+    public static final String SHOTGUN_DESCRIPTION = "Five pellets at once. \nOnly good up close.";
+    public static final String SHELLS = "Shells";
+    public static final String SHELLS_DESCRIPTION = "12 for the shotgun.";
+    public static final String HOLLOW_ROUNDS = "Hollow Points";
+    public static final String HOLLOW_ROUNDS_DESCRIPTION = "15 deadlier bullets. \nChoose them with X.";
+    public static final String FIRE_ROUNDS = "Fire Bullets";
+    public static final String FIRE_ROUNDS_DESCRIPTION = "10 that set things on \nfire. Press X.";
+    public static final String BLAST_ROUNDS = "Blast Bullets";
+    public static final String BLAST_ROUNDS_DESCRIPTION = "6 that blow up. Keep \nyour distance! Press X.";
+    public static final String SHOCK_ROUNDS = "Shock Bullets";
+    public static final String SHOCK_ROUNDS_DESCRIPTION = "10 that stun. Bad for \nrobots. Press X.";
+    public static final String ROUNDS_GAINED = "Got %d %s!";
+    public static final String COMMON_ROUNDS = "common bullets";
+    public static final String ROUNDS_LOADED = "Loaded: %s";
+    public static final String NO_ROUNDS_FOR_IT = "That takes no other bullets.";
+    public static final String WEAPON_KIT = "Weapon Kit";
+    public static final String WEAPON_KIT_DESCRIPTION = "Improves the weapon \nin hand, up to +3.";
+    public static final String WEAPON_IMPROVED = "Parts, oil and patience...\nYour %s is now %s!";
+    public static final String WEAPON_AT_ITS_BEST = "Your %s cannot get any better.\nTry with another weapon in hand.";
+    public static final String VERA = "Vera";
+    public static final String VERA_GREETING = "Name's Vera. I fix guns, and I make\nthem meaner. Mind the red bullets:\nthey do not care who is close.";
     public static final String AMMO_BOX = "Ammo Box";
     public static final String AMMO_BOX_DESCRIPTION = "%d bullets for the \npistol or machine gun.";
     public static final String BULLETS_GAINED = "Got %d bullets!";
@@ -373,6 +397,8 @@ public final class GameText {
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
+    public static final List<String> NO_SHELLS_LINES = List.of("No shells left!", "Damn! The shotgun is empty!",
+            "Click... I need shells!");
     public static final List<String> NO_CHARGE_LINES = List.of("Out of battery!", "The laser is dead!",
             "I need a battery... a robot should have one.");
     public static final List<String> LAST_ONE_LINES = List.of("Damn, that was the last one!",
@@ -401,5 +427,20 @@ public final class GameText {
     /** @return the name of the map with that index, as the list of saved games shows it */
     public static String mapName(int map) {
         return map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR;
+    }
+
+    /**
+     * @param round the bullets just chosen, not null
+     * @return the message that says so
+     */
+    public static String roundsLoaded(Ammo round) {
+        return ROUNDS_LOADED.formatted(switch (round) {
+            case SHELL -> SHELLS;
+            case HOLLOW_POINT -> HOLLOW_ROUNDS;
+            case INCENDIARY -> FIRE_ROUNDS;
+            case EXPLOSIVE -> BLAST_ROUNDS;
+            case SHOCK -> SHOCK_ROUNDS;
+            default -> COMMON_ROUNDS;
+        });
     }
 }

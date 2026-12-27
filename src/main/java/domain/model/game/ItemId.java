@@ -41,5 +41,12 @@ public enum ItemId {
     GRENADES,
     MOLOTOVS,
     LAPTOP,
-    MAGIC_BOOK
+    MAGIC_BOOK,
+    SHOTGUN,
+    SHELLS,
+    HOLLOW_ROUNDS,
+    FIRE_ROUNDS,
+    BLAST_ROUNDS,
+    SHOCK_ROUNDS,
+    WEAPON_KIT
 }

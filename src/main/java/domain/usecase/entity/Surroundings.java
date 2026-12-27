@@ -53,5 +53,5 @@ public interface Surroundings {
      *
      * @param merchant who sells, not null
      */
-    void openTradeWith(Merchant merchant);
+    void openTradeWith(Trader merchant);
 }

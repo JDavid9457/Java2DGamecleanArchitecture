@@ -20,6 +20,7 @@ import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
 import domain.usecase.villager.BottlesErrand;
+import domain.usecase.villager.Gunsmith;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
 import domain.usecase.villager.Villager;
@@ -39,6 +40,7 @@ public class EntityCatalog {
     private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.of(
             "OLD_MAN", OldMan::new,
             "MERCHANT", Merchant::new,
+            "VERA", Gunsmith::new,
             "ELENA", game -> new Villager(game, Neighbour.ELENA),
             "NICO", game -> new Villager(game, Neighbour.NICO),
             "RAMON", game -> new Villager(game, Neighbour.RAMON),

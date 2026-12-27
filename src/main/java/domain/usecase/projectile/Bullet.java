@@ -22,13 +22,18 @@ public class Bullet extends Projectile {
      * @param knockBack how far it pushes, &gt;= 0
      */
     public Bullet(Surroundings game, int attack, int knockBack) {
+        this(game, attack, knockBack, BULLET_IMAGES);
+    }
+
+    /** @param images its own look: the special bullets have another colour */
+    protected Bullet(Surroundings game, int attack, int knockBack, String images) {
         super(game);
         name = GameText.BULLET;
         speed = SPEED;
         lifetimeFrames = LIFETIME_FRAMES;
         this.attack = attack;
         knockBackPower = knockBack;
-        useWalkSprites(BULLET_IMAGES);
+        useWalkSprites(images);
     }
 
     @Override

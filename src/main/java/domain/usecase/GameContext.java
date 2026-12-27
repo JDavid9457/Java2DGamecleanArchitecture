@@ -22,10 +22,10 @@ import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerSurroundings;
 import domain.usecase.entity.Surroundings;
+import domain.usecase.entity.Trader;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.GameControls;
 import domain.usecase.input.SlotsInput;
@@ -250,7 +250,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     }
 
     @Override
-    public void openTradeWith(Merchant merchant) {
+    public void openTradeWith(Trader merchant) {
         ui.merchant = Objects.requireNonNull(merchant, "merchant");
         ui.subState = TradeInput.SELECT;
         ui.selectedOption = TradeInput.BUY_OPTION;

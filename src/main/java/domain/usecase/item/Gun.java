@@ -35,6 +35,16 @@ public abstract class Gun extends Weapon {
     /** True if holding Enter keeps it shooting (the machine gun). */
     public abstract boolean isAutomatic();
 
+    /** @return false if it only works with its own ammunition (the laser gun) */
+    public boolean takesSpecialRounds() {
+        return true;
+    }
+
+    /** @return how many pellets fly on each side of the main one, &gt;= 0; most guns fire just one bullet */
+    public int sidePellets() {
+        return 0;
+    }
+
     @Override
     public final boolean hitsUpClose() {
         return false;

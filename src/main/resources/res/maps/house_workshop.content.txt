@@ -1,5 +1,6 @@
-# The house with the green roof: the workshop of Bruno.
+# The house with the green roof: the workshop of Bruno and Vera, the gunsmith.
 # One thing per line: KIND NAME COL ROW (the tile, counted from 0).
 
 ITEM    LAPTOP        7  3
 NPC     BRUNO         3  3
+NPC     VERA          1  4

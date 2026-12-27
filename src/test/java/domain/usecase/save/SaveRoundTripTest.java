@@ -116,6 +116,22 @@ class SaveRoundTripTest {
     }
 
     @Test
+    void theImprovedWeaponAndItsBulletsComeBack() {
+        player.weapon().setUpgrades(2);
+        player.equip(player.weapon());
+        int attack = player.attack();
+        player.pouch().add(Ammo.SHELL, 7);
+        player.pouch().add(Ammo.EXPLOSIVE, 3);
+
+        saveAndStartAgain();
+
+        assertEquals("+2", player.weapon().mark());
+        assertEquals(attack, player.attack());
+        assertEquals(7, player.pouch().count(Ammo.SHELL));
+        assertEquals(3, player.pouch().count(Ammo.EXPLOSIVE));
+    }
+
+    @Test
     void aStackOfPotionsComesBackWithItsCount() {
         player.inventory().items().get(5).setAmount(4);
 

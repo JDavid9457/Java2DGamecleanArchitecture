@@ -50,6 +50,9 @@ public interface ItemUser {
      */
     void equip(Weapon weapon);
 
+    /** @return the weapon in hand, never null */
+    Weapon weapon();
+
     /**
      * Takes this shield in hand.
      *
