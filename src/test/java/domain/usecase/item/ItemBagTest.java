@@ -29,8 +29,8 @@ class ItemBagTest {
     void twoAlikePotionsShareOneSlot() {
         int slots = player.inventory().size();
 
-        new RedPotion(game).pickUp(player);
-        new RedPotion(game).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
 
         assertEquals(slots + 1, player.inventory().size());
         assertEquals(2, lastSlot().amount());
@@ -40,8 +40,8 @@ class ItemBagTest {
     void differentPotionsTakeTheirOwnSlots() {
         int slots = player.inventory().size();
 
-        new RedPotion(game).pickUp(player);
-        new BluePotion(game).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
+        new BluePotion(game.events()).pickUp(player);
 
         assertEquals(slots + 2, player.inventory().size());
     }
@@ -50,8 +50,8 @@ class ItemBagTest {
     void weaponsDoNotStack() {
         int slots = player.inventory().size();
 
-        new Axe(game).pickUp(player);
-        new Axe(game).pickUp(player);
+        new Axe(game.events()).pickUp(player);
+        new Axe(game.events()).pickUp(player);
 
         assertEquals(slots + 2, player.inventory().size());
     }
@@ -60,8 +60,8 @@ class ItemBagTest {
     void drinkingOneLeavesTheRestAndTheLastEmptiesTheSlot() {
         player.life().drain(10);
         int slots = player.inventory().size();
-        new RedPotion(game).pickUp(player);
-        new RedPotion(game).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
         Item stack = lastSlot();
 
         stack.useFromInventory(player);
@@ -74,19 +74,19 @@ class ItemBagTest {
 
     @Test
     void aFullInventoryStillTakesOneMoreOfAStack() {
-        new RedPotion(game).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
         while (!player.inventory().isFull()) {
-            player.inventory().add(new Axe(game));
+            player.inventory().add(new Axe(game.events()));
         }
 
-        assertTrue(ItemBag.hasRoomFor(player.inventory(), new RedPotion(game)));
-        assertFalse(ItemBag.hasRoomFor(player.inventory(), new BluePotion(game)));
+        assertTrue(ItemBag.hasRoomFor(player.inventory(), new RedPotion(game.events())));
+        assertFalse(ItemBag.hasRoomFor(player.inventory(), new BluePotion(game.events())));
     }
 
     @Test
     void sellingFromAStackSellsOne() {
-        new RedPotion(game).pickUp(player);
-        new RedPotion(game).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
         Item stack = lastSlot();
         int index = player.inventory().size() - 1;
 
@@ -100,7 +100,7 @@ class ItemBagTest {
         Merchant merchant = new Merchant(game);
         Item onSale = merchant.inventory().get(0);
         TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
-        ItemCatalog catalog = new ItemCatalog(game);
+        ItemCatalog catalog = new ItemCatalog(game.events());
         player.setCoins(500);
 
         trade.buy(player.wallet(), player.inventory(), catalog.create(onSale.id()));

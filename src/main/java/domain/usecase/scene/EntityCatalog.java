@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.scene;
 
 import java.util.Map;
 import java.util.Objects;
@@ -8,16 +8,17 @@ import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.ItemId;
 import domain.model.game.Placement;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.OldMan;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.monster.Bandit;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
+import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
 
 /**
@@ -29,13 +30,13 @@ public class EntityCatalog {
 
     // Breakable tiles need their tile when they are created
     private interface TileFactory {
-        Entity create(GameContext game, int col, int row);
+        Entity create(Surroundings game, int col, int row);
     }
 
-    private static final Map<String, Function<GameContext, Entity>> NPCS = Map.of(
+    private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.of(
             "OLD_MAN", OldMan::new,
             "MERCHANT", Merchant::new);
-    private static final Map<String, Function<GameContext, Entity>> MONSTERS = Map.of(
+    private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(
             "GREEN_SLIME", GreenSlime::new,
             "ZOMBIE", Zombie::new,
             "ROBOT", Robot::new,
@@ -44,13 +45,13 @@ public class EntityCatalog {
     private static final Map<String, TileFactory> TILES = Map.of(
             "DRY_TREE", DryTree::new);
 
-    private final GameContext game;
+    private final Surroundings game;
     private final ItemCatalog items;
 
     /** @throws NullPointerException if game is null */
-    public EntityCatalog(GameContext game) {
+    public EntityCatalog(Surroundings game) {
         this.game = Objects.requireNonNull(game, "game");
-        this.items = new ItemCatalog(game);
+        this.items = new ItemCatalog(game.events());
     }
 
     /**
@@ -58,15 +59,14 @@ public class EntityCatalog {
      * @return a new entity, already in the placement's tile
      * @throws TechnicalException MAP_INVALID if no entity of that kind has that name
      */
-    public Entity create(Placement placement) {
-        Entity entity = switch (placement.kind()) {
+    public WorldObject create(Placement placement) {
+        WorldObject entity = switch (placement.kind()) {
             case ITEM -> items.create(itemId(placement));
             case NPC -> known(NPCS.get(placement.name()), placement).apply(game);
             case MONSTER -> known(MONSTERS.get(placement.name()), placement).apply(game);
             case TILE -> known(TILES.get(placement.name()), placement).create(game, placement.col(), placement.row());
         };
-        entity.worldX = placement.col() * game.dimensions.tileSize();
-        entity.worldY = placement.row() * game.dimensions.tileSize();
+        entity.moveTo(placement.col() * game.dimensions().tileSize(), placement.row() * game.dimensions().tileSize());
         return entity;
     }
 

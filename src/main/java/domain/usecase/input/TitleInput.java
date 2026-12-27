@@ -1,10 +1,11 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
 
 /**
  * Title screen: New Game / Load Game / Options / Quit. Works with the keys
@@ -18,8 +19,11 @@ public class TitleInput extends StateInput {
     public static final int OPTIONS = 2;
     public static final int QUIT = 3;
 
-    public TitleInput(GameContext game) {
-        super(game);
+    private final GameSession game;
+
+    public TitleInput(MenuDesk desk, GameSession game) {
+        super(desk);
+        this.game = Objects.requireNonNull(game, "game");
     }
 
     @Override
@@ -28,7 +32,7 @@ public class TitleInput extends StateInput {
         skipLoadWithoutSaves(action);
 
         if (action == GameAction.CONFIRM) {
-            choose(game.ui.selectedOption);
+            choose(ui.selectedOption);
         }
     }
 
@@ -44,7 +48,7 @@ public class TitleInput extends StateInput {
         switch (option) {
             case NEW_GAME -> startGame();
             case LOAD_GAME -> openLoadList();
-            case OPTIONS -> OptionsInput.open(game.ui, GameState.TITLE);
+            case OPTIONS -> OptionsInput.open(ui, GameState.TITLE);
             case QUIT -> game.quit();
             default -> {
                 // No other options
@@ -54,21 +58,21 @@ public class TitleInput extends StateInput {
 
     // Without saved games LOAD GAME is gray: the cursor jumps over it
     private void skipLoadWithoutSaves(GameAction action) {
-        if (game.ui.selectedOption == LOAD_GAME && !game.saves().anySaved()) {
+        if (ui.selectedOption == LOAD_GAME && !game.saves().anySaved()) {
             moveMenuCursor(action, QUIT, false);
         }
     }
 
     private void openLoadList() {
         if (game.saves().anySaved()) {
-            SlotsInput.openToLoad(game);
+            SlotsInput.openToLoad(ui, game.saves());
         }
     }
 
     // A new game always starts from zero, also after ending or failing to load another one
     private void startGame() {
         game.restart();
-        game.ui.changeState(GameState.PLAY);
-        game.audio.playMusic(SoundId.MAIN_THEME);
+        ui.changeState(GameState.PLAY);
+        audio.playMusic(SoundId.MAIN_THEME);
     }
 }

@@ -10,6 +10,9 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameDimensions;
@@ -17,8 +20,7 @@ import domain.model.game.GridSize;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import domain.usecase.map.TileMap;
 
 /** Loads real tile images and draws a real game, kept in memory, on an image instead of a window. */
 class TileManagerTest {
@@ -43,22 +45,22 @@ class TileManagerTest {
     @BeforeEach
     void newGame() {
         game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-        playerCol = game.player().worldX / TILE;
-        playerRow = game.player().worldY / TILE;
+        playerCol = game.player().worldX() / TILE;
+        playerRow = game.player().worldY() / TILE;
     }
 
     @Test
     void tellsTheTileMapWhichTilesAreSolid() {
         new TileManager(game, TILES);
-        game.tileMap.setLayout(MAP, grassWithWallAt(5, 5));
+        game.tileMap().setLayout(MAP, grassWithWallAt(5, 5));
 
-        assertTrue(game.tileMap.isSolid(MAP, 5, 5));
-        assertFalse(game.tileMap.isSolid(MAP, 6, 5));
+        assertTrue(game.tileMap().isSolid(MAP, 5, 5));
+        assertFalse(game.tileMap().isSolid(MAP, 6, 5));
     }
 
     @Test
     void aTileNumberThatDoesNotFitInTheTileMapIsRejected() {
-        List<TileDefinition> tooBig = List.of(new TileDefinition(GameContext.TILE_KINDS, "wall", true));
+        List<TileDefinition> tooBig = List.of(new TileDefinition(TileMap.TILE_KINDS, "wall", true));
 
         assertThrows(IllegalArgumentException.class, () -> new TileManager(game, tooBig));
     }
@@ -76,7 +78,7 @@ class TileManagerTest {
     void drawsTheImageOfEachTileWhereTheMapSaysIt() {
         TileManager tiles = new TileManager(game, TILES);
         tiles.drawPath = false;
-        game.tileMap.setLayout(MAP, grassWithWallAt(playerCol, playerRow));
+        game.tileMap().setLayout(MAP, grassWithWallAt(playerCol, playerRow));
         int wall = pixelOf("wall");
         int grass = pixelOf("grass00");
         assertNotEquals(wall, grass, "the test needs two tiles that look different");
@@ -90,8 +92,8 @@ class TileManagerTest {
     @Test
     void paintsTheLastPathFoundOverTheTiles() {
         TileManager tiles = new TileManager(game, TILES);
-        game.tileMap.setLayout(MAP, new int[COLUMNS][ROWS]);
-        List<GridPoint> path = game.pathFinder.findPath(
+        game.tileMap().setLayout(MAP, new int[COLUMNS][ROWS]);
+        List<GridPoint> path = game.pathFinder().findPath(
                 new GridPoint(playerCol, playerRow), new GridPoint(playerCol + 2, playerRow));
         assertFalse(path.isEmpty());
 
@@ -107,10 +109,10 @@ class TileManagerTest {
         int sea = 2;
         TileManager tiles = new TileManager(game, List.of(new TileDefinition(GRASS, "grass00", false),
                 new TileDefinition(sea, "water00", true, true)));
-        game.tileMap.setLayout(MAP, new int[COLUMNS][ROWS]);
-        game.player().worldX = (COLUMNS - 1) * TILE;
+        game.tileMap().setLayout(MAP, new int[COLUMNS][ROWS]);
+        game.player().moveTo((COLUMNS - 1) * TILE, game.player().worldY());
         BufferedImage screen = new BufferedImage(
-                game.dimensions.screenWidth(), game.dimensions.screenHeight(), BufferedImage.TYPE_INT_RGB);
+                game.dimensions().screenWidth(), game.dimensions().screenHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = screen.createGraphics();
         g2.setColor(java.awt.Color.MAGENTA);
         g2.fillRect(0, 0, screen.getWidth(), screen.getHeight());
@@ -129,7 +131,7 @@ class TileManagerTest {
 
     private BufferedImage draw(TileManager tiles) {
         BufferedImage screen = new BufferedImage(
-                game.dimensions.screenWidth(), game.dimensions.screenHeight(), BufferedImage.TYPE_INT_RGB);
+                game.dimensions().screenWidth(), game.dimensions().screenHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = screen.createGraphics();
         tiles.draw(g2);
         g2.dispose();

@@ -2,7 +2,6 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
-import domain.usecase.GameContext;
 import domain.usecase.world.CollisionChecker;
 
 /** Something thrown or cast (fireball, rock) that flies straight until it hits or expires. */
@@ -16,7 +15,7 @@ public class Projectile extends Entity {
 
     private Entity user;
 
-    public Projectile(GameContext game) {
+    public Projectile(Surroundings game) {
         super(game);
     }
 
@@ -28,9 +27,9 @@ public class Projectile extends Entity {
      */
     public void launchFrom(Entity user) {
         this.user = Objects.requireNonNull(user, "user");
-        this.worldX = user.worldX;
-        this.worldY = user.worldY;
-        this.direction = user.direction;
+        this.worldX = user.worldX();
+        this.worldY = user.worldY();
+        this.direction = user.direction();
         this.alive = true;
         framesLeft = lifetimeFrames;
     }
@@ -55,12 +54,12 @@ public class Projectile extends Entity {
         if (!alive) {
             return;
         }
-        int monsterIndex = game.collisionChecker.checkEntity(this, game.world.monsters);
+        int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters);
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }
         affectMonster(monsterIndex);
-        generateParticle(this, game.world.monstersHere()[monsterIndex]);
+        generateParticle(this, game.world().monstersHere()[monsterIndex]);
         alive = false;
     }
 
@@ -68,11 +67,11 @@ public class Projectile extends Entity {
         if (!alive || !affectsNpcs()) {
             return;
         }
-        int npcIndex = game.collisionChecker.checkEntity(this, game.world.npcs);
+        int npcIndex = game.collisionChecker().checkEntity(this, game.world().npcs);
         if (npcIndex == CollisionChecker.NO_HIT) {
             return;
         }
-        Entity npc = game.world.npcsHere()[npcIndex];
+        Entity npc = game.world().npcsHere()[npcIndex];
         affectNpc(npc);
         generateParticle(this, npc);
         alive = false;
@@ -98,8 +97,8 @@ public class Projectile extends Entity {
 
     // A monster's projectile hurts the player, or breaks against the shield
     private void hitPlayer() {
-        boolean contactPlayer = game.collisionChecker.checkPlayer(this);
-        if (game.player().invincible || !contactPlayer) {
+        boolean contactPlayer = game.collisionChecker().checkPlayer(this);
+        if (game.player().isInvincible() || !contactPlayer) {
             return;
         }
         game.player().combat().takeHit(this);
@@ -112,12 +111,12 @@ public class Projectile extends Entity {
         if (!alive || !stopsAtWalls()) {
             return;
         }
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int col = Math.floorDiv(worldX + tile / 2, tile);
         int row = Math.floorDiv(worldY + tile / 2, tile);
         // It flies over water
-        int map = game.world.currentMap();
-        if (game.tileMap.isSolid(map, col, row) && !game.tileMap.isWater(map, col, row)) {
+        int map = game.world().currentMap();
+        if (game.tileMap().isSolid(map, col, row) && !game.tileMap().isWater(map, col, row)) {
             alive = false;
         }
     }

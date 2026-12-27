@@ -12,7 +12,7 @@ import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.text.GameText;
-import domain.usecase.world.BreakableTiles;
+import domain.usecase.map.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
 /** The chainsaw is heavy and gets hot after three trees. */
@@ -25,23 +25,23 @@ class HeavyChainsawTest {
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             FakePorts.ports(), new UiState(), events);
     private final Player player = game.player();
-    private final Chainsaw chainsaw = new Chainsaw(game);
-    private final int col = player.worldX / TILE;
-    private final int row = player.worldY / TILE;
+    private final Chainsaw chainsaw = new Chainsaw(game.events());
+    private final int col = player.worldX() / TILE;
+    private final int row = player.worldY() / TILE;
 
     private void treeInFront() {
         int[][] layout = new int[120][120];
         layout[col + 1][row] = BreakableTiles.TREE;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        player.direction = Direction.RIGHT;
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        player.face(Direction.RIGHT);
     }
 
     // Frames one swing takes
     private int swing() {
-        player.enterPressed = true;
+        player.pressEnter();
         player.update();
         int frames = 1;
-        while (player.attacking) {
+        while (player.isAttacking()) {
             player.update();
             frames++;
         }
@@ -56,7 +56,7 @@ class HeavyChainsawTest {
 
     @Test
     void aChainsawSwingIsSlowerThanAnAxeSwing() {
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
         int axe = swing();
         player.equip(chainsaw);
 
@@ -65,12 +65,12 @@ class HeavyChainsawTest {
 
     @Test
     void thePlayerWalksSlowerWithTheChainsaw() {
-        int normal = player.speed;
+        int normal = player.speed();
         player.equip(chainsaw);
-        assertEquals(normal - 1, player.speed);
+        assertEquals(normal - 1, player.speed());
 
-        player.equip(new Axe(game));
-        assertEquals(normal, player.speed);
+        player.equip(new Axe(game.events()));
+        assertEquals(normal, player.speed());
     }
 
     @Test
@@ -84,9 +84,9 @@ class HeavyChainsawTest {
         assertTrue(events.messages.contains(GameText.CHAINSAW_OVERHEATED));
 
         treeInFront();
-        player.enterPressed = true;
+        player.pressEnter();
         player.update();
-        assertFalse(player.attacking);
+        assertFalse(player.isAttacking());
         assertTrue(events.messages.contains(GameText.CHAINSAW_HOT));
     }
 
@@ -97,7 +97,7 @@ class HeavyChainsawTest {
         cutATree();
         cutATree();
         player.inventory().add(chainsaw);
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
 
         for (int frame = 0; frame < COOLING_FRAMES; frame++) {
             player.update();
@@ -108,6 +108,6 @@ class HeavyChainsawTest {
         treeInFront();
         swing();
         swing();
-        assertEquals(BreakableTiles.STUMP, game.tileMap.tileAt(game.world.currentMap(), col + 1, row));
+        assertEquals(BreakableTiles.STUMP, game.tileMap().tileAt(game.world().currentMap(), col + 1, row));
     }
 }

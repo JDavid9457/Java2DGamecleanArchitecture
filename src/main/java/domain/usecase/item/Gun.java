@@ -1,6 +1,6 @@
 package domain.usecase.item;
 
-import domain.usecase.GameContext;
+import domain.model.gateways.GameEvents;
 
 /**
  * A firearm: with it in hand Enter shoots a bullet instead of swinging (one
@@ -11,12 +11,12 @@ import domain.usecase.GameContext;
 public abstract class Gun extends Weapon {
 
     /**
-     * @param game          the game
+     * @param events         the game
      * @param stats         attack value of each bullet, reach (unused) and how far a bullet pushes
      * @param attackSprites base name of the player's shooting images with this gun
      */
-    protected Gun(GameContext game, WeaponStats stats, String attackSprites) {
-        super(game, stats, attackSprites);
+    protected Gun(GameEvents events, WeaponStats stats, String attackSprites) {
+        super(events, stats, attackSprites);
     }
 
     /** True if holding Enter keeps it shooting (the machine gun). */

@@ -5,7 +5,7 @@ import java.util.Objects;
 import domain.model.game.SoundId;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.GameEvents;
-import domain.usecase.GameState;
+import domain.model.game.GameState;
 import domain.usecase.input.UiState;
 
 /** Shows the game events on screen (through the UI state) and plays them through the audio port. */

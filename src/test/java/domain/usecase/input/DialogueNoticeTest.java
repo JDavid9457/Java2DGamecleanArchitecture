@@ -3,7 +3,7 @@ package domain.usecase.input;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import domain.usecase.GameState;
+import domain.model.game.GameState;
 import org.junit.jupiter.api.Test;
 
 /** A notice ("Checkpoint saved.") closes by itself; a normal dialogue waits for Enter. */

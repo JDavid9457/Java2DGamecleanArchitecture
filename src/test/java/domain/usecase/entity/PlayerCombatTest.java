@@ -20,7 +20,7 @@ class PlayerCombatTest {
 
     private Entity slimeInSlot(int slot) {
         Entity slime = new GreenSlime(game);
-        game.world.monstersHere()[slot] = slime;
+        game.world().monstersHere()[slot] = slime;
         return slime;
     }
 
@@ -32,15 +32,15 @@ class PlayerCombatTest {
         combat.damageMonster(0, new PlayerCombat.Hit(3, 2));
 
         assertTrue(slime.life().current() < life);
-        assertTrue(slime.invincible);
-        assertTrue(slime.knockBack);
-        assertEquals(player.direction, slime.direction);
+        assertTrue(slime.isInvincible());
+        assertTrue(slime.isPushedBack());
+        assertEquals(player.direction(), slime.direction());
     }
 
     @Test
     void aMonsterThatHasJustBeenHitIsNotHurtAgain() {
         Entity slime = slimeInSlot(0);
-        slime.invincible = true;
+        slime.becomeInvincible();
         int life = slime.life().current();
 
         combat.damageMonster(0, new PlayerCombat.Hit(10, 0));
@@ -54,7 +54,7 @@ class PlayerCombatTest {
 
         combat.damageMonster(0, new PlayerCombat.Hit(100, 0));
 
-        assertTrue(slime.dying);
+        assertTrue(slime.isDying());
         assertEquals(slime.exp(), player.exp());
     }
 
@@ -81,6 +81,6 @@ class PlayerCombatTest {
         combat.damageProjectile(CollisionChecker.NO_HIT);
 
         assertEquals(life, player.life().current());
-        assertFalse(player.invincible);
+        assertFalse(player.isInvincible());
     }
 }

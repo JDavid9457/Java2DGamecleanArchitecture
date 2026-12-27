@@ -27,9 +27,8 @@ class HunterBrainTest {
     private GreenSlime slimeTilesAway(int cols, int rows) {
         GreenSlime slime = new GreenSlime(game);
         slime.useBrain(brain);
-        slime.worldX = game.player().worldX + cols * TILE;
-        slime.worldY = game.player().worldY + rows * TILE;
-        game.world.monstersHere()[0] = slime;
+        slime.moveTo(game.player().worldX() + cols * TILE, game.player().worldY() + rows * TILE);
+        game.world().monstersHere()[0] = slime;
         return slime;
     }
 
@@ -63,13 +62,13 @@ class HunterBrainTest {
     @Test
     void itGoesAroundAWall() {
         int[][] layout = new int[120][120];
-        int wallCol = game.player().worldX / TILE + 2;
-        int playerRow = game.player().worldY / TILE;
+        int wallCol = game.player().worldX() / TILE + 2;
+        int playerRow = game.player().worldY() / TILE;
         for (int row = playerRow - 3; row <= playerRow + 3; row++) {
             layout[wallCol][row] = 1;
         }
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(1, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(4, 0);
 
         frames(slime, 900);
@@ -82,7 +81,7 @@ class HunterBrainTest {
         GreenSlime slime = slimeTilesAway(0, 4);
         frames(slime, 1);
 
-        game.player().worldY -= 8 * TILE; // the player runs away
+        game.player().moveBy(0, -8 * TILE); // the player runs away
         frames(slime, 1);
 
         assertFalse(brain.isChasing());
@@ -93,7 +92,7 @@ class HunterBrainTest {
         GreenSlime slime = slimeTilesAway(0, 4);
         frames(slime, 1);
 
-        game.player().worldY -= 3 * TILE; // 7 tiles: too far to notice, not enough to escape
+        game.player().moveBy(0, -3 * TILE); // 7 tiles: too far to notice, not enough to escape
         frames(slime, 1);
 
         assertTrue(brain.isChasing());
@@ -114,8 +113,8 @@ class HunterBrainTest {
         GreenSlime slime = slimeTilesAway(0, -4); // above the player
         frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
 
-        assertTrue(slime.projectile.alive);
-        assertEquals(Direction.DOWN, slime.projectile.direction);
+        assertTrue(slime.projectile().isAlive());
+        assertEquals(Direction.DOWN, slime.projectile().direction());
     }
 
     @Test
@@ -123,31 +122,31 @@ class HunterBrainTest {
         GreenSlime slime = slimeTilesAway(3, -3);
         frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
 
-        assertFalse(slime.projectile.alive);
+        assertFalse(slime.projectile().isAlive());
     }
 
     @Test
     void noRockIsThrownThroughAWall() {
         int[][] layout = new int[120][120];
-        layout[game.player().worldX / TILE][game.player().worldY / TILE - 2] = 1;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(1, true);
+        layout[game.player().worldX() / TILE][game.player().worldY() / TILE - 2] = 1;
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(0, -4);
 
         frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
 
-        assertFalse(slime.projectile.alive);
+        assertFalse(slime.projectile().isAlive());
     }
 
     @Test
     void aPlayerOutOfRangeGetsNoRock() {
         GreenSlime slime = slimeTilesAway(0, -4);
         frames(slime, 1); // it starts chasing
-        game.player().worldY += 4 * TILE; // 8 tiles away, still chased but out of range
+        game.player().moveBy(0, 4 * TILE); // 8 tiles away, still chased but out of range
         frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
 
         assertTrue(brain.isChasing());
-        assertFalse(slime.projectile.alive);
+        assertFalse(slime.projectile().isAlive());
     }
 
     @Test
@@ -165,11 +164,11 @@ class HunterBrainTest {
     @Test
     void runningAwayItGoesAroundAWall() {
         int[][] layout = new int[120][120];
-        int playerCol = game.player().worldX / TILE;
-        int playerRow = game.player().worldY / TILE;
+        int playerCol = game.player().worldX() / TILE;
+        int playerRow = game.player().worldY() / TILE;
         layout[playerCol + 3][playerRow] = 1; // right behind the slime
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(1, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(2, 0);
         slime.life().drain(slime.life().max() - 1);
         double before = slime.tilesToPlayer();

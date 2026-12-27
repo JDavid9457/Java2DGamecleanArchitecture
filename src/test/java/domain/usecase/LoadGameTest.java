@@ -6,8 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
+import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
@@ -16,8 +20,9 @@ import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.input.TitleInput;
 import domain.usecase.input.UiState;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.ports.StoragePorts;
 
 /** LOAD GAME on the title screen, used with the keys as a player would. */
 class LoadGameTest {
@@ -34,7 +39,7 @@ class LoadGameTest {
     @BeforeEach
     void startOnTheTitle() {
         game.placeAllEntities();
-        game.ui.changeState(GameState.TITLE);
+        game.ui().changeState(GameState.TITLE);
     }
 
     private void press(GameAction... actions) {
@@ -48,7 +53,7 @@ class LoadGameTest {
     void withoutSavedGamesTheCursorJumpsOverLoadGame() {
         press(GameAction.DOWN);
 
-        assertEquals(TitleInput.OPTIONS, game.ui.selectedOption);
+        assertEquals(TitleInput.OPTIONS, game.ui().selectedOption);
         assertFalse(game.saves().anySaved());
     }
 
@@ -59,13 +64,13 @@ class LoadGameTest {
         game.restart();
 
         press(GameAction.DOWN, GameAction.CONFIRM);
-        assertEquals(GameState.SLOTS, game.ui.state());
-        assertEquals(1, game.ui.selectedOption);
-        assertEquals(SlotSummary.Status.SAVED, game.ui.slots.get(1).status());
+        assertEquals(GameState.SLOTS, game.ui().state());
+        assertEquals(1, game.ui().selectedOption);
+        assertEquals(SlotSummary.Status.SAVED, game.ui().slots.get(1).status());
 
         press(GameAction.CONFIRM);
 
-        assertEquals(GameState.PLAY, game.ui.state());
+        assertEquals(GameState.PLAY, game.ui().state());
         assertEquals(55, game.player().wallet().coins());
     }
 
@@ -75,8 +80,8 @@ class LoadGameTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.UP, GameAction.CONFIRM);
 
-        assertEquals(GameState.SLOTS, game.ui.state());
-        assertEquals(SlotSummary.Status.FREE, game.ui.slots.get(0).status());
+        assertEquals(GameState.SLOTS, game.ui().state());
+        assertEquals(SlotSummary.Status.FREE, game.ui().slots.get(0).status());
     }
 
     // The checksum was fine but a value is impossible: the game starts clean and the slot is marked
@@ -87,8 +92,8 @@ class LoadGameTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.CONFIRM);
 
-        assertEquals(GameState.SLOTS, game.ui.state());
-        assertEquals(SlotSummary.Status.DAMAGED, game.ui.slots.get(0).status());
+        assertEquals(GameState.SLOTS, game.ui().state());
+        assertEquals(SlotSummary.Status.DAMAGED, game.ui().slots.get(0).status());
         assertTrue(game.player().wallet().coins() != 3);
     }
 
@@ -98,14 +103,14 @@ class LoadGameTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.MENU);
 
-        assertEquals(GameState.TITLE, game.ui.state());
-        assertEquals(TitleInput.LOAD_GAME, game.ui.selectedOption);
-        assertFalse(game.ui.choosingSlotToSave);
+        assertEquals(GameState.TITLE, game.ui().state());
+        assertEquals(TitleInput.LOAD_GAME, game.ui().selectedOption);
+        assertFalse(game.ui().choosingSlotToSave);
 
         // Over the title the list has no world behind it
-        SlotsInput.openToLoad(game);
-        assertTrue(game.ui.menuOverTitle());
-        assertFalse(game.ui.showsWorld());
+        SlotsInput.openToLoad(game.ui(), game.saves());
+        assertTrue(game.ui().menuOverTitle());
+        assertFalse(game.ui().showsWorld());
     }
 
     @Test
@@ -114,7 +119,7 @@ class LoadGameTest {
 
         press(GameAction.CONFIRM);
 
-        assertEquals(GameState.PLAY, game.ui.state());
+        assertEquals(GameState.PLAY, game.ui().state());
         assertTrue(game.player().wallet().coins() != 999);
     }
 }

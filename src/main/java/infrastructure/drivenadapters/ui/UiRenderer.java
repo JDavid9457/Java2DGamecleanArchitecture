@@ -8,8 +8,8 @@ import java.util.Map;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.model.game.GameState;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.resource.ClasspathResource;
 import infrastructure.drivenadapters.save.ThumbnailFiles;
@@ -24,7 +24,7 @@ public class UiRenderer {
     private static final ClasspathResource.Errors FONT_ERRORS = new ClasspathResource.Errors(
             TechnicalErrorMessage.FONT_NOT_FOUND, TechnicalErrorMessage.FONT_NOT_LOADED);
 
-    private final GameContext game;
+    private final ScreenView game;
     private final Font maruMonica;
     private final Map<GameState, Screen> screens = new EnumMap<>(GameState.class);
 
@@ -34,7 +34,7 @@ public class UiRenderer {
      * @param thumbnails the pictures of the saved games, not null
      * @throws TechnicalException FONT_NOT_FOUND or FONT_NOT_LOADED if the font cannot be loaded
      */
-    public UiRenderer(GameContext game, SpriteRepository sprites, ThumbnailFiles thumbnails) {
+    public UiRenderer(ScreenView game, SpriteRepository sprites, ThumbnailFiles thumbnails) {
         this.game = game;
         this.maruMonica = loadFont();
 
@@ -68,18 +68,18 @@ public class UiRenderer {
 
     public void draw(Graphics2D g2) {
         // Each screen tells again where its options are; old ones must not catch the mouse
-        game.ui.clearMenuAreas();
+        game.ui().clearMenuAreas();
         g2.setFont(maruMonica);
         g2.setColor(Color.white);
 
         // Menus opened from the title screen have no world behind them: start from black
-        if (game.ui.menuOverTitle()) {
+        if (game.ui().menuOverTitle()) {
             g2.setColor(Color.black);
-            g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+            g2.fillRect(0, 0, game.dimensions().screenWidth(), game.dimensions().screenHeight());
             g2.setColor(Color.white);
         }
 
-        Screen screen = screens.get(game.ui.state());
+        Screen screen = screens.get(game.ui().state());
         if (screen != null) {
             screen.draw(g2);
         }

@@ -26,7 +26,7 @@ class WeaponHudTest {
     private final Rectangle clock = new Rectangle(830, 19, 110, 70);
 
     private int[] insideTheBox() {
-        BufferedImage screen = new BufferedImage(game.dimensions.screenWidth(), game.dimensions.screenHeight(),
+        BufferedImage screen = new BufferedImage(game.dimensions().screenWidth(), game.dimensions().screenHeight(),
                 BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = screen.createGraphics();
         hud.draw(g2, clock);
@@ -43,7 +43,7 @@ class WeaponHudTest {
         assertTrue(box.x + box.width < clock.x);
         assertEquals(clock.y, box.y);
         assertEquals(clock.y + clock.height, box.y + box.height);
-        assertTrue(box.x > game.dimensions.screenWidth() / 2);
+        assertTrue(box.x > game.dimensions().screenWidth() / 2);
     }
 
     // The sword and the axe look different, so the box shows which one is in hand
@@ -51,7 +51,7 @@ class WeaponHudTest {
     void theBoxChangesWhenAnotherWeaponIsEquipped() {
         int[] sword = insideTheBox();
 
-        game.player().equip(new Axe(game));
+        game.player().equip(new Axe(game.events()));
         int[] axe = insideTheBox();
 
         assertTrue(Arrays.stream(sword).distinct().count() > 2, "the sword picture should be drawn");

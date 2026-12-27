@@ -4,9 +4,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.usecase.trade.TradeUseCase;
 
 /**
  * Runs on the game thread at the start of every frame: takes the key
@@ -15,39 +15,40 @@ import domain.usecase.GameState;
  */
 public class InputDispatcher {
 
-    private final GameContext game;
+    private final GameControls game;
     private final Map<GameState, StateInput> handlers = new EnumMap<>(GameState.class);
 
-    public InputDispatcher(GameContext game) {
+    public InputDispatcher(GameControls game) {
         this.game = game;
 
-        handlers.put(GameState.TITLE, new TitleInput(game));
-        handlers.put(GameState.PLAY, new PlayInput(game));
-        handlers.put(GameState.PAUSE, new PauseInput(game));
-        handlers.put(GameState.DIALOGUE, new DialogueInput(game));
-        handlers.put(GameState.CHARACTER, new CharacterInput(game));
-        handlers.put(GameState.OPTIONS, new OptionsInput(game));
-        handlers.put(GameState.GRAPHICS, new GraphicsInput(game));
-        handlers.put(GameState.SOUND, new SoundInput(game));
-        handlers.put(GameState.GAME_OVER, new GameOverInput(game));
-        handlers.put(GameState.TRADE, new TradeInput(game));
-        handlers.put(GameState.SAVE, new SaveInput(game));
-        handlers.put(GameState.SLOTS, new SlotsInput(game));
+        MenuDesk desk = new MenuDesk(game.ui(), game.audio());
+        handlers.put(GameState.TITLE, new TitleInput(desk, game));
+        handlers.put(GameState.PLAY, new PlayInput(desk, game));
+        handlers.put(GameState.PAUSE, new PauseInput(desk));
+        handlers.put(GameState.DIALOGUE, new DialogueInput(desk));
+        handlers.put(GameState.CHARACTER, new CharacterInput(desk, game.player(), game.events()));
+        handlers.put(GameState.OPTIONS, new OptionsInput(desk));
+        handlers.put(GameState.GRAPHICS, new GraphicsInput(desk, game.settings()));
+        handlers.put(GameState.SOUND, new SoundInput(desk, game.settings()));
+        handlers.put(GameState.GAME_OVER, new GameOverInput(desk, game));
+        handlers.put(GameState.TRADE, new TradeInput(desk, game.player(), new TradeUseCase(game.tradeRules()), game.events()));
+        handlers.put(GameState.SAVE, new SaveInput(desk, game.saves(), game.events()));
+        handlers.put(GameState.SLOTS, new SlotsInput(desk, game));
         // TRANSITION ignores input on purpose (the screen is fading)
     }
 
     public void processPendingInput() {
         GameAction action;
-        while ((action = game.input.pollPressed()) != null) {
+        while ((action = game.input().pollPressed()) != null) {
             // Look the handler up for every action: an action can change the state
-            StateInput handler = handlers.get(game.ui.state());
+            StateInput handler = handlers.get(game.ui().state());
             if (handler != null) {
                 handler.handle(action);
             }
         }
         PointerEvent event;
-        while ((event = game.input.pollPointer()) != null) {
-            StateInput handler = handlers.get(game.ui.state());
+        while ((event = game.input().pollPointer()) != null) {
+            StateInput handler = handlers.get(game.ui().state());
             if (handler != null) {
                 handler.handlePointer(event);
             }

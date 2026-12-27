@@ -1,4 +1,4 @@
-package domain.usecase;
+package domain.model.game;
 
 /**
  * The screens or modes the game can be in. Each one has its own input

@@ -8,7 +8,7 @@ import domain.model.game.WindowSize;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
 import domain.model.gateways.DisplayPort;
-import domain.usecase.SettingsPorts;
+import domain.usecase.ports.SettingsPorts;
 
 /**
  * Full screen, window size and volumes: loaded at start, saved every time

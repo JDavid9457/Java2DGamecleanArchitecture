@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
-import domain.usecase.GameContext;
+import domain.usecase.view.ScreenView;
 
 /**
  * During normal play: life/mana, the clock, the weapon in hand, the money and
@@ -19,12 +19,12 @@ public class PlayScreen implements Screen {
     private static final int FIRST_MESSAGE_ROW = 4;
     private static final int MESSAGE_GAP = 8;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final PlayerStatusHud hud;
     private final TopRightHud corner;
     private final DamageVignette damage;
 
-    public PlayScreen(GameContext game, PlayerStatusHud hud, TopRightHud corner) {
+    public PlayScreen(ScreenView game, PlayerStatusHud hud, TopRightHud corner) {
         this.game = game;
         this.hud = hud;
         this.corner = corner;
@@ -41,12 +41,12 @@ public class PlayScreen implements Screen {
 
     // Under everything on the left (hearts, mana, stones...), never on top of it
     private void drawMessages(Graphics2D g2, int hudBottom) {
-        int x = game.dimensions.tileSize();
+        int x = game.dimensions().tileSize();
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
-        int y = Math.max(game.dimensions.tileSize() * FIRST_MESSAGE_ROW,
+        int y = Math.max(game.dimensions().tileSize() * FIRST_MESSAGE_ROW,
                 hudBottom + MESSAGE_GAP + g2.getFontMetrics().getAscent());
 
-        for (String message : game.ui.getMessages()) {
+        for (String message : game.ui().getMessages()) {
             // Text with a small black shadow
             g2.setColor(Color.black);
             g2.drawString(message, x + SHADOW_OFFSET, y + SHADOW_OFFSET);

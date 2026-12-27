@@ -4,8 +4,8 @@ import java.util.List;
 
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Banknote;
@@ -53,7 +53,7 @@ public class Bandit extends Monster {
 
     private int stolen;
 
-    public Bandit(GameContext game) {
+    public Bandit(Surroundings game) {
         super(game, new ThiefBrain(new HunterBrain(SENSES, new WanderBrain(RANDOM, NEVER)), SAFE_TILES));
         name = GameText.BANDIT;
         defaultSpeed = SPEED;
@@ -99,10 +99,10 @@ public class Bandit extends Monster {
     public void dropLoot() {
         int left = stolen;
         for (; left >= BILL; left -= BILL) {
-            dropItem(new Banknote(game));
+            dropItem(new Banknote(events()));
         }
         for (; left >= COIN; left -= COIN) {
-            dropItem(new BronzeCoin(game));
+            dropItem(new BronzeCoin(events()));
         }
         dropFrom(LOOT);
     }

@@ -17,6 +17,7 @@ import domain.model.gateways.SaveGameRepository;
 import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
+import domain.model.save.Saveable;
 import domain.model.save.SlotSummary;
 
 /**

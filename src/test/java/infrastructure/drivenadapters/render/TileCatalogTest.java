@@ -10,13 +10,14 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import domain.model.game.GameMap;
-import domain.usecase.GameContext;
-import infrastructure.drivenadapters.map.ResourceMapLoader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import domain.model.game.GameMap;
+import domain.usecase.map.TileMap;
+import infrastructure.drivenadapters.map.ResourceMapLoader;
 
 class TileCatalogTest {
 
@@ -33,7 +34,7 @@ class TileCatalogTest {
 
     @Test
     void everyNumberFitsInTheTileMap() {
-        assertTrue(TILES.stream().allMatch(tile -> tile.number() < GameContext.TILE_KINDS));
+        assertTrue(TILES.stream().allMatch(tile -> tile.number() < TileMap.TILE_KINDS));
     }
 
     @Test

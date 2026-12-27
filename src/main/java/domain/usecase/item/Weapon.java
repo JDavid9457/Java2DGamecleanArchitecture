@@ -1,29 +1,41 @@
 package domain.usecase.item;
 
+import java.util.Optional;
+
 import domain.model.game.Material;
 import domain.model.game.SoundId;
+import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
-import java.util.Optional;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
 
 /** Held in the weapon hand. Selecting it in the inventory equips it. */
 public abstract class Weapon extends Item {
 
     private final int attackValue;
     private final String attackSprites;
+    private final Box attackArea;
+    private final int knockBackPower;
 
     /**
-     * @param game     the game
+     * @param events    the game
      * @param stats         attack value, reach in pixels and knock back power
      * @param attackSprites base name of the player's swing images with this weapon
      */
-    protected Weapon(GameContext game, WeaponStats stats, String attackSprites) {
-        super(game);
+    protected Weapon(GameEvents events, WeaponStats stats, String attackSprites) {
+        super(events);
         this.attackValue = stats.attackValue();
         this.attackSprites = attackSprites;
-        attackArea = new Box(0, 0, stats.reach(), stats.reach());
-        knockBackPower = stats.knockBackPower();
+        this.attackArea = new Box(0, 0, stats.reach(), stats.reach());
+        this.knockBackPower = stats.knockBackPower();
+    }
+
+    /** @return how far it reaches in front of whoever holds it */
+    public Box attackArea() {
+        return attackArea;
+    }
+
+    /** @return how far a hit pushes a monster back, &gt;= 0 */
+    public int knockBackPower() {
+        return knockBackPower;
     }
 
     /** Multiplied by the player's strength to get the attack. */
@@ -83,7 +95,7 @@ public abstract class Weapon extends Item {
     }
 
     @Override
-    public void useFromInventory(Player player) {
-        player.equip(this);
+    public void useFromInventory(ItemUser user) {
+        user.equip(this);
     }
 }

@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
-import org.junit.jupiter.api.Test;
+import domain.usecase.map.TileMap;
 
 /** Collisions are pure logic now: a tile map, a world and entities, no game window. */
 class CollisionCheckerTest {
@@ -24,10 +26,8 @@ class CollisionCheckerTest {
 
     private static Entity walker(int col, int row, Direction direction) {
         Entity entity = new Entity(null);
-        entity.worldX = col * TILE;
-        entity.worldY = row * TILE;
-        entity.direction = direction;
-        entity.speed = 4;
+        entity.moveTo(col * TILE, row * TILE);
+        entity.pushBack(direction, 4);
         return entity;
     }
 
@@ -41,7 +41,7 @@ class CollisionCheckerTest {
 
         checker.checkTile(entity);
 
-        assertTrue(entity.collisionOn);
+        assertTrue(entity.isBlocked());
     }
 
     @Test
@@ -49,14 +49,14 @@ class CollisionCheckerTest {
         tileMap.setLayout(0, new int[10][10]);
         Entity entity = walker(2, 2, Direction.RIGHT);
         checker.checkTile(entity);
-        assertFalse(entity.collisionOn);
+        assertFalse(entity.isBlocked());
     }
 
     @Test
     void nobodyWalksOffTheMap() {
         Entity entity = walker(0, 4, Direction.LEFT);
         checker.checkTile(entity);
-        assertTrue(entity.collisionOn);
+        assertTrue(entity.isBlocked());
     }
 
     @Test
@@ -65,7 +65,7 @@ class CollisionCheckerTest {
         Entity entity = walker(2, 2, Direction.RIGHT);
 
         assertEquals(7, checker.checkEntity(entity, world.monsters));
-        assertTrue(entity.collisionOn);
+        assertTrue(entity.isBlocked());
     }
 
     @Test

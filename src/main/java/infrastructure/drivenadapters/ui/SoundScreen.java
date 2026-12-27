@@ -6,10 +6,10 @@ import java.awt.Point;
 import java.awt.Rectangle;
 
 import domain.model.game.Volume;
-import domain.usecase.GameContext;
 import domain.usecase.input.MenuArea;
 import domain.usecase.input.SoundInput;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 
 /**
  * Sound page: a volume bar for the music and one for the sound effects.
@@ -33,21 +33,21 @@ public class SoundScreen implements Screen {
     // Column of the bars, in tiles from the left of the window
     private static final int BAR_COL = 4;
 
-    private final GameContext game;
+    private final ScreenView game;
 
-    public SoundScreen(GameContext game) {
+    public SoundScreen(ScreenView game) {
         this.game = game;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(FONT_SIZE));
 
         Point frame = new Point(tile * FRAME_COL, tile);
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
-        g2.drawString(GameText.SOUND, UiDraw.centeredX(g2, GameText.SOUND, game.dimensions.screenWidth()),
+        g2.drawString(GameText.SOUND, UiDraw.centeredX(g2, GameText.SOUND, game.dimensions().screenWidth()),
                 frame.y + tile);
 
         int y = frame.y + tile * FIRST_OPTION_ROW;
@@ -58,21 +58,21 @@ public class SoundScreen implements Screen {
 
     // Name on the left, bar on the right resting on the same baseline; the bar works with the mouse
     private void drawVolumeRow(Graphics2D g2, Point rowStart, int row, String name) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         option(g2, name, new Point(rowStart.x + tile, rowStart.y), row);
 
         Point bar = new Point(rowStart.x + tile * BAR_COL, rowStart.y - BAR_HEIGHT);
         VolumeBar.draw(g2, bar, volumeOf(row));
-        game.ui.addMenuArea(MenuArea.slider(row, VolumeBar.area(bar)));
+        game.ui().addMenuArea(MenuArea.slider(row, VolumeBar.area(bar)));
     }
 
     private Volume volumeOf(int row) {
-        return row == SoundInput.MUSIC_ROW ? game.settings.musicVolume() : game.settings.soundEffectVolume();
+        return row == SoundInput.MUSIC_ROW ? game.settings().musicVolume() : game.settings().soundEffectVolume();
     }
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
-        CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
-        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
+        CURSOR.option(g2, text, at, game.ui().selectedOption == optionIndex);
+        game.ui().addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
     }
 }

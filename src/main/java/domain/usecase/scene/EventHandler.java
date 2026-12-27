@@ -1,17 +1,18 @@
-package domain.usecase.world;
+package domain.usecase.scene;
 
 import java.util.List;
 import java.util.Objects;
 
 import domain.model.game.GameMap;
+import domain.model.game.GameState;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
 import domain.usecase.entity.Entity;
+import domain.usecase.entity.Surroundings;
+import domain.usecase.input.UiState;
 import domain.usecase.text.GameText;
 
 /**
@@ -48,7 +49,9 @@ public class EventHandler {
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);
 
-    private final GameContext game;
+    private final Surroundings game;
+    private final UiState ui;
+    private final Runnable bringMonstersBack;
     private final GameEvents events;
     private final List<MapEvent> mapEvents;
 
@@ -58,24 +61,26 @@ public class EventHandler {
     private TileLocation teleportTarget;
     private int transitionCounter = 0;
 
-    public EventHandler(GameContext game) {
+    public EventHandler(Surroundings game, UiState ui, Runnable bringMonstersBack) {
         this.game = game;
-        this.events = game.events;
+        this.ui = Objects.requireNonNull(ui, "ui");
+        this.bringMonstersBack = Objects.requireNonNull(bringMonstersBack, "bringMonstersBack");
+        this.events = game.events();
         // Checked in this order; only the first one that matches happens
         mapEvents = List.of(
                 new MapEvent(PIT, Direction.RIGHT, this::damagePit),
                 new MapEvent(HEALING_POOL, Direction.UP, this::healingPool),
                 new MapEvent(STAIRS_OUTSIDE, null, () -> teleport(STAIRS_INSIDE)),
                 new MapEvent(STAIRS_INSIDE, null, () -> teleport(STAIRS_OUTSIDE)),
-                new MapEvent(MERCHANT_COUNTER, Direction.UP, () -> speak(game.world.npcs[INTERIOR][0])));
+                new MapEvent(MERCHANT_COUNTER, Direction.UP, () -> speak(game.world().npcs[INTERIOR][0])));
     }
 
     /** Called every frame while playing: runs the event under the player, if any. */
     public void checkEvent() {
         // After an event, the player must move one tile away before it can happen again
-        int distance = Math.max(Math.abs(game.player().worldX - previousEventX),
-                Math.abs(game.player().worldY - previousEventY));
-        if (distance > game.dimensions.tileSize()) {
+        int distance = Math.max(Math.abs(game.player().worldX() - previousEventX),
+                Math.abs(game.player().worldY() - previousEventY));
+        if (distance > game.dimensions().tileSize()) {
             canTouchEvent = true;
         }
         if (!canTouchEvent) {
@@ -83,8 +88,8 @@ public class EventHandler {
         }
         for (MapEvent event : mapEvents) {
             if (isTriggered(event)) {
-                previousEventX = game.player().worldX;
-                previousEventY = game.player().worldY;
+                previousEventX = game.player().worldX();
+                previousEventY = game.player().worldY();
                 event.action().run();
                 return;
             }
@@ -93,14 +98,14 @@ public class EventHandler {
 
     private boolean isTriggered(MapEvent event) {
         TileLocation where = event.where();
-        if (where.map() != game.world.currentMap()) {
+        if (where.map() != game.world().currentMap()) {
             return false;
         }
-        if (event.facing() != null && event.facing() != game.player().direction) {
+        if (event.facing() != null && event.facing() != game.player().direction()) {
             return false;
         }
-        Box trigger = new Box(where.col() * game.dimensions.tileSize() + TRIGGER_OFFSET,
-                where.row() * game.dimensions.tileSize() + TRIGGER_OFFSET, TRIGGER_SIZE, TRIGGER_SIZE);
+        Box trigger = new Box(where.col() * game.dimensions().tileSize() + TRIGGER_OFFSET,
+                where.row() * game.dimensions().tileSize() + TRIGGER_OFFSET, TRIGGER_SIZE, TRIGGER_SIZE);
         return game.player().solidBoxInWorld().intersects(trigger);
     }
 
@@ -112,26 +117,26 @@ public class EventHandler {
     }
 
     private void healingPool() {
-        if (game.player().enterPressed) {
-            game.player().attackCanceled = true;
+        if (game.player().isEnterPressed()) {
+            game.player().cancelAttack();
             events.playSound(SoundId.POWER_UP);
             events.showDialogue(GameText.HEALING_POOL);
             game.player().life().refill();
             game.player().mana().refill();
-            game.assetSetter().placeMonsters();
+            bringMonstersBack.run();
         }
     }
 
     private void teleport(TileLocation target) {
-        game.ui.changeState(GameState.TRANSITION);
+        ui.changeState(GameState.TRANSITION);
         teleportTarget = target;
         canTouchEvent = false;
         events.playSound(SoundId.STAIRS);
     }
 
     private void speak(Entity entity) {
-        if (game.player().enterPressed) {
-            game.player().attackCanceled = true;
+        if (game.player().isEnterPressed()) {
+            game.player().cancelAttack();
             entity.speak();
         }
     }
@@ -145,12 +150,11 @@ public class EventHandler {
         transitionCounter = 0;
         TileLocation target = Objects.requireNonNull(teleportTarget, "transition without a target");
 
-        game.ui.changeState(GameState.PLAY);
-        game.world.goToMap(target.map());
-        game.player().worldX = game.dimensions.tileSize() * target.col();
-        game.player().worldY = game.dimensions.tileSize() * target.row();
-        previousEventX = game.player().worldX;
-        previousEventY = game.player().worldY;
+        ui.changeState(GameState.PLAY);
+        game.world().goToMap(target.map());
+        game.player().moveTo(game.dimensions().tileSize() * target.col(), game.dimensions().tileSize() * target.row());
+        previousEventX = game.player().worldX();
+        previousEventY = game.player().worldY();
     }
 
     /** Opacity (0-255) of the black fade for the current transition frame. */

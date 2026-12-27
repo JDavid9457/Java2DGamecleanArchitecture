@@ -2,7 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /**
@@ -18,10 +18,10 @@ public class MachineGun extends Gun {
     private static final int SLOWDOWN = 1;
     private static final int PRICE = 900;
 
-    public MachineGun(GameContext game) {
-        super(game, STATS, SHOOT_IMAGES);
+    public MachineGun(GameEvents events) {
+        super(events, STATS, SHOOT_IMAGES);
         name = GameText.MACHINE_GUN;
-        down1 = Sprite.tile(MACHINE_GUN_IMAGE);
+        image = Sprite.tile(MACHINE_GUN_IMAGE);
         description = GameText.itemDescription(name, GameText.MACHINE_GUN_DESCRIPTION);
         price = PRICE;
     }

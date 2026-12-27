@@ -18,40 +18,39 @@ class KnockOutTest {
     private final GreenSlime slime = new GreenSlime(game);
 
     private GreenSlime nextToThePlayer() {
-        slime.worldX = game.player().worldX + TILE;
-        slime.worldY = game.player().worldY;
-        game.world.monstersHere()[0] = slime;
+        slime.moveTo(game.player().worldX() + TILE, game.player().worldY());
+        game.world().monstersHere()[0] = slime;
         return slime;
     }
 
     @Test
     void aKnockedOutMonsterDoesNotMoveUntilItWakesUp() {
         nextToThePlayer().stun(60);
-        int x = slime.worldX;
-        int y = slime.worldY;
+        int x = slime.worldX();
+        int y = slime.worldY();
 
         for (int frame = 0; frame < 60; frame++) {
             slime.update();
         }
-        assertEquals(x, slime.worldX);
-        assertEquals(y, slime.worldY);
+        assertEquals(x, slime.worldX());
+        assertEquals(y, slime.worldY());
         assertFalse(slime.isDazed());
     }
 
     @Test
     void aDizzyMonsterStaysStillLikeAStunnedOne() {
         nextToThePlayer().makeDizzy(120);
-        slime.worldX += 3 * TILE;
-        int x = slime.worldX;
-        int y = slime.worldY;
+        slime.moveBy(3 * TILE, 0);
+        int x = slime.worldX();
+        int y = slime.worldY();
 
         for (int frame = 0; frame < 60; frame++) {
             slime.update();
         }
 
         assertTrue(slime.isDazed());
-        assertEquals(x, slime.worldX);
-        assertEquals(y, slime.worldY);
+        assertEquals(x, slime.worldX());
+        assertEquals(y, slime.worldY());
     }
 
     @Test

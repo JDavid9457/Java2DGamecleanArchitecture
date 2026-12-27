@@ -5,7 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.usecase.GameContext;
+import domain.usecase.view.ScreenView;
 
 /** The dialogue box at the top of the screen, showing ui.dialogue(). */
 public class DialogueScreen implements Screen {
@@ -16,20 +16,20 @@ public class DialogueScreen implements Screen {
     private static final int SIDE_MARGIN = 3;
     private static final int HEIGHT = 4;
 
-    private final GameContext game;
+    private final ScreenView game;
 
-    public DialogueScreen(GameContext game) {
+    public DialogueScreen(ScreenView game) {
         this.game = game;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int margin = tile * SIDE_MARGIN;
-        Rectangle box = new Rectangle(margin, tile / 2, game.dimensions.screenWidth() - margin * 2, tile * HEIGHT);
+        Rectangle box = new Rectangle(margin, tile / 2, game.dimensions().screenWidth() - margin * 2, tile * HEIGHT);
         UiDraw.subWindow(g2, box);
 
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
-        UiDraw.lines(g2, game.ui.dialogue(), new Point(box.x + tile, box.y + tile), LINE_HEIGHT);
+        UiDraw.lines(g2, game.ui().dialogue(), new Point(box.x + tile, box.y + tile), LINE_HEIGHT);
     }
 }

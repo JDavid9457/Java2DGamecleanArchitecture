@@ -25,14 +25,14 @@ class FlashlightTest {
 
     @Test
     void byDayItStaysOff() {
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
 
         assertFalse(game.isFlashlightOn());
     }
 
     @Test
     void atNightOutsideItLightsItself() {
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
         game.clock().advance(NIGHT);
 
         assertTrue(game.isFlashlightOn());
@@ -40,9 +40,9 @@ class FlashlightTest {
 
     @Test
     void indoorsItIsNeverDark() {
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
         game.clock().advance(NIGHT);
-        game.world.goToMap(GameMap.values()[1].ordinal());
+        game.world().goToMap(GameMap.values()[1].ordinal());
 
         assertFalse(game.isDarkHere());
         assertFalse(game.isFlashlightOn());
@@ -56,13 +56,13 @@ class FlashlightTest {
         zombie.setAction();
 
         assertTrue(zombie.huntsInTheDark());
-        assertEquals(player.speed, zombie.speed);
+        assertEquals(player.speed(), zombie.speed());
     }
 
     @Test
     void withTheFlashlightZombiesStalkTheLightSlowly() {
         Zombie zombie = new Zombie(game);
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
         game.clock().advance(NIGHT);
 
         zombie.setAction();
@@ -70,7 +70,7 @@ class FlashlightTest {
         assertFalse(zombie.huntsInTheDark());
         assertTrue(zombie.stalksTheLight());
         assertInstanceOf(StalkerBrain.class, zombie.brain());
-        assertEquals(2, zombie.speed);
+        assertEquals(2, zombie.speed());
     }
 
     @Test

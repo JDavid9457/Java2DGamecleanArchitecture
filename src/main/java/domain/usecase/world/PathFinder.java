@@ -7,6 +7,7 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
+import domain.usecase.map.TileMap;
 import domain.usecase.pathfinding.AStarPathSearch;
 import domain.usecase.tile.InteractiveTile;
 
@@ -59,8 +60,8 @@ public class PathFinder {
             }
         }
         for (InteractiveTile tile : world.interactiveTilesHere()) {
-            if (tile != null && tile.destructible) {
-                solid[tile.worldX / dimensions.tileSize()][tile.worldY / dimensions.tileSize()] = true;
+            if (tile != null && tile.isDestructible()) {
+                solid[tile.worldX() / dimensions.tileSize()][tile.worldY() / dimensions.tileSize()] = true;
             }
         }
         return solid;

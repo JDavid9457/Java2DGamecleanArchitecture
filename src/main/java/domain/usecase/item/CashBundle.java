@@ -1,7 +1,7 @@
 package domain.usecase.item;
 
 import domain.model.game.ItemId;
-import domain.usecase.GameContext;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** A wad of bills worth $100, hidden in out-of-the-way places. */
@@ -9,8 +9,8 @@ public class CashBundle extends Cash {
 
     private static final int AMOUNT = 100;
 
-    public CashBundle(GameContext game) {
-        super(game, AMOUNT, "objects/cash_bundle");
+    public CashBundle(GameEvents events) {
+        super(events, AMOUNT, "objects/cash_bundle");
         name = GameText.CASH_BUNDLE;
     }
 

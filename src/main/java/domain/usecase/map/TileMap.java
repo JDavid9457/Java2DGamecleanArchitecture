@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.map;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -12,6 +12,9 @@ import domain.model.game.GridSize;
  * Pure data: the images of the tiles belong to the presentation layer.
  */
 public class TileMap {
+
+    /** Tile numbers that exist; the tile table of the presentation says which ones are solid. */
+    public static final int TILE_KINDS = 50;
 
     private static final int[][] EMPTY = new int[1][1];
 

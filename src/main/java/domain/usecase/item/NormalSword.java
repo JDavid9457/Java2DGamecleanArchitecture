@@ -2,7 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** The weapon the player starts with. */
@@ -13,10 +13,10 @@ public class NormalSword extends Weapon {
     private static final WeaponStats STATS = new WeaponStats(1, 34, 10);
     private static final int PRICE = 35;
 
-    public NormalSword(GameContext game) {
-        super(game, STATS, SWING_IMAGES);
+    public NormalSword(GameEvents events) {
+        super(events, STATS, SWING_IMAGES);
         name = GameText.NORMAL_SWORD;
-        down1 = Sprite.tile(SWORD_NORMAL_IMAGE);
+        image = Sprite.tile(SWORD_NORMAL_IMAGE);
         description = GameText.itemDescription(name, GameText.NORMAL_SWORD_DESCRIPTION);
         price = PRICE;
     }

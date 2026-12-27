@@ -1,6 +1,5 @@
 package domain.usecase.save;
 
-import domain.model.game.Ammo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -9,17 +8,18 @@ import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.character.Gauge;
+import domain.model.game.Ammo;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
-import domain.usecase.rules.StandardLevelingRules;
-import domain.usecase.GameContext;
+import domain.model.save.Saveable;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
+import domain.usecase.rules.StandardLevelingRules;
 
 /**
  * The player's part of a saved game: where they stand, their stats, coins,
@@ -56,13 +56,13 @@ public class PlayerSave implements Saveable {
     private static final String SHIELD_SLOT = "shieldSlot";
     private static final int NONE = -1;
 
-    private final GameContext game;
+    private final WorldToSave game;
     private final ItemCatalog catalog;
 
     /**
      * @throws NullPointerException if an argument is null
      */
-    public PlayerSave(GameContext game, ItemCatalog catalog) {
+    public PlayerSave(WorldToSave game, ItemCatalog catalog) {
         this.game = Objects.requireNonNull(game, "game");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
     }
@@ -76,7 +76,7 @@ public class PlayerSave implements Saveable {
     public void writeTo(SaveSection out) {
         Player player = game.player();
         out.putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT);
-        out.putInt(X, player.worldX).putInt(Y, player.worldY).putString(DIRECTION, player.direction.name());
+        out.putInt(X, player.worldX()).putInt(Y, player.worldY()).putString(DIRECTION, player.direction().name());
         Experience experience = player.progress().experience();
         CoreStats stats = player.progress().stats();
         out.putInt(LEVEL, experience.level()).putInt(EXP, experience.exp())
@@ -119,13 +119,12 @@ public class PlayerSave implements Saveable {
 
     // Older saves only have the tile: the player may then be inside what they were facing
     private void readPosition(SaveSection in, Player player) {
-        int tile = game.dimensions.tileSize();
-        player.worldX = in.getInt(X, in.getInt(COL, player.worldX / tile) * tile);
-        player.worldY = in.getInt(Y, in.getInt(ROW, player.worldY / tile) * tile);
-        player.direction = directionOf(in.getString(DIRECTION, Direction.DOWN.name()));
+        int tile = game.dimensions().tileSize();
+        player.moveTo(in.getInt(X, in.getInt(COL, player.worldX() / tile) * tile),
+                in.getInt(Y, in.getInt(ROW, player.worldY() / tile) * tile));
+        player.face(directionOf(in.getString(DIRECTION, Direction.DOWN.name())));
         for (int step = 0; step < MAX_STEPS_BACK && insideSolidObject(player); step++) {
-            player.worldX -= player.direction.dx() * tile;
-            player.worldY -= player.direction.dy() * tile;
+            player.moveBy(-player.direction().dx() * tile, -player.direction().dy() * tile);
         }
         // In the water, in a wall or outside the map: back to where a new game starts
         if (onSolidTile(player)) {
@@ -135,20 +134,20 @@ public class PlayerSave implements Saveable {
 
     private boolean onSolidTile(Player player) {
         Box box = player.solidBoxInWorld();
-        int tile = game.dimensions.tileSize();
-        int map = game.world.currentMap();
+        int tile = game.dimensions().tileSize();
+        int map = game.world().currentMap();
         int right = box.x() + box.width() - 1;
         int bottom = box.y() + box.height() - 1;
-        return game.tileMap.isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(box.y(), tile))
-                || game.tileMap.isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(box.y(), tile))
-                || game.tileMap.isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(bottom, tile))
-                || game.tileMap.isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(bottom, tile));
+        return game.tileMap().isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(box.y(), tile))
+                || game.tileMap().isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(box.y(), tile))
+                || game.tileMap().isSolid(map, Math.floorDiv(box.x(), tile), Math.floorDiv(bottom, tile))
+                || game.tileMap().isSolid(map, Math.floorDiv(right, tile), Math.floorDiv(bottom, tile));
     }
 
     // Objects of the map the player is on; the world is read before the player when loading
     private boolean insideSolidObject(Player player) {
-        for (Item item : game.world.objectsHere()) {
-            if (item != null && item.collision && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
+        for (Item item : game.world().objectsHere()) {
+            if (item != null && item.isSolid() && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
                 return true;
             }
         }

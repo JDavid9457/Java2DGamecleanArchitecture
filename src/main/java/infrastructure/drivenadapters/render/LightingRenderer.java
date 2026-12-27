@@ -10,7 +10,7 @@ import java.util.Objects;
 import domain.model.game.GameMap;
 import domain.model.geometry.Direction;
 import domain.model.time.Daylight;
-import domain.usecase.GameContext;
+import domain.usecase.view.WorldView;
 
 /**
  * The light of the time of day over the world map: a colored veil that is
@@ -36,23 +36,23 @@ public class LightingRenderer {
     private record Look(Daylight daylight, boolean flashlight, Direction facing) {
     }
 
-    private final GameContext game;
+    private final WorldView game;
     private Look drawnFor;
     private BufferedImage veil;
 
     /** @throws NullPointerException if game is null */
-    public LightingRenderer(GameContext game) {
+    public LightingRenderer(WorldView game) {
         this.game = Objects.requireNonNull(game, "game");
     }
 
     /** Draws the veil of the current time over whatever was drawn before. */
     public void draw(Graphics2D g2) {
         Daylight daylight = game.clock().daylight();
-        if (game.world.currentMap() != GameMap.WORLD.ordinal() || daylight.darkness() == 0f) {
+        if (game.world().currentMap() != GameMap.WORLD.ordinal() || daylight.darkness() == 0f) {
             return;
         }
         boolean flashlight = game.isFlashlightOn();
-        Look look = new Look(daylight, flashlight, flashlight ? game.player().direction : Direction.DOWN);
+        Look look = new Look(daylight, flashlight, flashlight ? game.player().direction() : Direction.DOWN);
         if (!look.equals(drawnFor)) {
             veil = paintVeil(look);
             drawnFor = look;
@@ -62,8 +62,8 @@ public class LightingRenderer {
 
     private BufferedImage paintVeil(Look look) {
         Daylight daylight = look.daylight();
-        int width = game.dimensions.screenWidth();
-        int height = game.dimensions.screenHeight();
+        int width = game.dimensions().screenWidth();
+        int height = game.dimensions().screenHeight();
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = image.createGraphics();
         Color dark = withAlpha(daylight.rgb(), daylight.darkness());
@@ -81,7 +81,7 @@ public class LightingRenderer {
     // The camera keeps the player in the middle of the screen; the light goes ahead of them
     private RadialGradientPaint playerLight(Look look, Color dark) {
         Daylight daylight = look.daylight();
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         float ahead = FLASHLIGHT_AHEAD_TILES * tile;
         float centerX = game.player().screenX + tile / 2f + look.facing().dx() * ahead;
         float centerY = game.player().screenY + tile / 2f + look.facing().dy() * ahead;

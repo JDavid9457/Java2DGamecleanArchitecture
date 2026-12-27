@@ -25,8 +25,7 @@ class StalkerBrainTest {
 
     private Zombie zombieTilesRightOfThePlayer(int tiles) {
         Zombie zombie = new Zombie(game);
-        zombie.worldX = player.worldX + tiles * TILE;
-        zombie.worldY = player.worldY;
+        zombie.moveTo(player.worldX() + tiles * TILE, player.worldY());
         return zombie;
     }
 
@@ -36,7 +35,7 @@ class StalkerBrainTest {
 
         brain.think(zombie);
 
-        assertTrue(zombie.direction == Direction.UP || zombie.direction == Direction.DOWN);
+        assertTrue(zombie.direction() == Direction.UP || zombie.direction() == Direction.DOWN);
         assertFalse(brain.isRushing());
     }
 
@@ -46,7 +45,7 @@ class StalkerBrainTest {
 
         brain.think(zombie);
 
-        assertEquals(Direction.RIGHT, zombie.direction);
+        assertEquals(Direction.RIGHT, zombie.direction());
     }
 
     @Test

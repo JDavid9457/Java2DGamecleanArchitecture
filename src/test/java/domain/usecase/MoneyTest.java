@@ -30,16 +30,16 @@ class MoneyTest {
 
     @Test
     void coinsBillsAndWadsAddTheirValue() {
-        new BronzeCoin(game).pickUp(player);
-        new Banknote(game).pickUp(player);
-        new CashBundle(game).pickUp(player);
+        new BronzeCoin(game.events()).pickUp(player);
+        new Banknote(game.events()).pickUp(player);
+        new CashBundle(game.events()).pickUp(player);
 
         assertEquals(START_MONEY + 5 + 20 + 100, player.wallet().coins());
     }
 
     @Test
     void buyingTakesThePriceAndSellingGivesHalfBack() {
-        Pickaxe pickaxe = new Pickaxe(game);
+        Pickaxe pickaxe = new Pickaxe(game.events());
         trade.buy(player.wallet(), player.inventory(), pickaxe);
         assertEquals(START_MONEY - pickaxe.price(), player.wallet().coins());
 
@@ -50,7 +50,7 @@ class MoneyTest {
 
     @Test
     void cashIsNeverWorthNothing() {
-        assertThrows(IllegalArgumentException.class, () -> new domain.usecase.item.Cash(game, 0, "objects/banknote") {
+        assertThrows(IllegalArgumentException.class, () -> new domain.usecase.item.Cash(game.events(), 0, "objects/banknote") {
             @Override
             public domain.model.game.ItemId id() {
                 return domain.model.game.ItemId.BANKNOTE;

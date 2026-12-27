@@ -1,0 +1,27 @@
+package domain.usecase.view;
+
+import domain.model.rules.TradeRules;
+import domain.usecase.input.UiState;
+import domain.usecase.save.SaveGameUseCase;
+import domain.usecase.settings.SettingsUseCase;
+
+/**
+ * What the menus and the panels on the screen show.
+ */
+public interface ScreenView extends GameView {
+
+    /** @return current screen, menus and cursors */
+    UiState ui();
+
+    /** @return volumes, full screen and window size */
+    SettingsUseCase settings();
+
+    /** @return the saved games */
+    SaveGameUseCase saves();
+
+    /** @return the prices */
+    TradeRules tradeRules();
+
+    /** @return how black the screen is while going through a door, 0 (nothing) to 255 */
+    int transitionAlpha();
+}

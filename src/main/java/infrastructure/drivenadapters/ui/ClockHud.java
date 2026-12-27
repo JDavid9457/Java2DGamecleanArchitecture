@@ -12,7 +12,7 @@ import java.util.Objects;
 
 import domain.model.time.DayPeriod;
 import domain.model.time.TimeOfDay;
-import domain.usecase.GameContext;
+import domain.usecase.view.ScreenView;
 
 /**
  * The digital clock in the top right corner, white with a black outline,
@@ -36,10 +36,10 @@ public class ClockHud {
     // How much of the moon the dark circle covers
     private static final float MOON_BITE = 0.35f;
 
-    private final GameContext game;
+    private final ScreenView game;
 
     /** @throws NullPointerException if game is null */
-    public ClockHud(GameContext game) {
+    public ClockHud(ScreenView game) {
         this.game = Objects.requireNonNull(game, "game");
     }
 
@@ -51,13 +51,13 @@ public class ClockHud {
     public Rectangle draw(Graphics2D g2) {
         TimeOfDay time = game.clock().time();
         String text = time.toString();
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, FONT_SIZE));
         int textWidth = g2.getFontMetrics().stringWidth(text);
         // The top of the digits themselves (not of the font's line) touches the top of the row
         int digitsTop = (int) Math.floor(new TextLayout(text, g2.getFont(), g2.getFontRenderContext()).getBounds().getY());
         int margin = Math.round(tile * MARGIN_TILES);
-        int x = game.dimensions.screenWidth() - margin - textWidth;
+        int x = game.dimensions().screenWidth() - margin - textWidth;
         outlinedText(g2, text, x, margin - digitsTop);
 
         int row = Math.round(tile * ROW_TILES);

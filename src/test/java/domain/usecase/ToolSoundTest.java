@@ -11,7 +11,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Chainsaw;
-import domain.usecase.world.BreakableTiles;
+import domain.usecase.map.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
 /** The chainsaw sounds like a chainsaw; the axe, like an axe. */
@@ -26,19 +26,19 @@ class ToolSoundTest {
 
     private void swingAtATree() {
         int[][] layout = new int[120][120];
-        layout[player.worldX / TILE + 1][player.worldY / TILE] = BreakableTiles.TREE;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        player.direction = Direction.RIGHT;
-        player.enterPressed = true;
+        layout[player.worldX() / TILE + 1][player.worldY() / TILE] = BreakableTiles.TREE;
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        player.face(Direction.RIGHT);
+        player.pressEnter();
         player.update();
-        while (player.attacking) {
+        while (player.isAttacking()) {
             player.update();
         }
     }
 
     @Test
     void theChainsawRoars() {
-        player.equip(new Chainsaw(game));
+        player.equip(new Chainsaw(game.events()));
 
         swingAtATree();
 
@@ -48,7 +48,7 @@ class ToolSoundTest {
 
     @Test
     void theAxeChops() {
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
 
         swingAtATree();
 

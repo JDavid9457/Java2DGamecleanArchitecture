@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.scene;
 
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -9,10 +9,12 @@ import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameMap;
 import domain.model.game.Placement;
-import domain.usecase.GameContext;
+import domain.model.gateways.MapLoader;
 import domain.usecase.entity.Entity;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Item;
 import domain.usecase.tile.InteractiveTile;
+import domain.usecase.world.World;
 
 /**
  * Puts the items, characters, monsters and breakable tiles of every map in
@@ -29,11 +31,11 @@ public class AssetSetter {
     /**
      * @throws domain.model.exceptions.TechnicalException MAP_INVALID if a content file is badly written
      */
-    public AssetSetter(GameContext game) {
-        this.world = game.world;
+    public AssetSetter(Surroundings game, MapLoader mapLoader) {
+        this.world = game.world();
         this.catalog = new EntityCatalog(game);
         for (GameMap map : GameMap.values()) {
-            content.put(map, game.mapLoader.placements(map));
+            content.put(map, mapLoader.placements(map));
         }
     }
 

@@ -8,9 +8,9 @@ import java.util.Deque;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.view.WorldView;
 
 /**
  * The player is always drawn at the center of the screen. With the shield up
@@ -20,7 +20,7 @@ import domain.usecase.entity.Player;
  * With a speed tonic, see-through copies of them trail behind as they run.
  * In the water only their head and shoulders are seen.
  */
-public class PlayerRenderer implements EntityRenderer {
+public class PlayerRenderer implements EntityRenderer<Player> {
 
     // Size of the raised shield, and how far down the body it is held, as parts of a tile
     private static final float SHIELD_SIZE = 0.6f;
@@ -32,7 +32,7 @@ public class PlayerRenderer implements EntityRenderer {
     private static final float FLAME_SIZE = 0.5f;
     private static final float FLAME_HEIGHT = 0.3f;
 
-    private final GameContext game;
+    private final WorldView game;
     private final SpriteRepository sprites;
     private final SwimmingLook swimming;
     private long frames;
@@ -42,65 +42,65 @@ public class PlayerRenderer implements EntityRenderer {
     private static final int[] GHOSTS = { 4, 8 };
     private static final float[] GHOST_OPACITY = { 0.35f, 0.15f };
 
-    public PlayerRenderer(GameContext game, SpriteRepository sprites) {
+    public PlayerRenderer(WorldView game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
-        this.swimming = new SwimmingLook(game.dimensions.tileSize());
+        this.swimming = new SwimmingLook(game.dimensions().tileSize());
     }
 
     @Override
-    public void draw(Graphics2D g2, Entity entity) {
+    public void draw(Graphics2D g2, Player entity) {
         if (game.player().isSwimming()) {
             drawSwimming(g2, entity, new Point(game.player().screenX, game.player().screenY));
         } else {
             drawOnLand(g2, entity);
+            drawFlameIfHot(g2, entity.direction());
         }
     }
 
     private void drawOnLand(Graphics2D g2, Entity entity) {
         int x = game.player().screenX;
         int y = game.player().screenY;
-        Sprite sprite = Sprites.walkFrame(entity);
-        boolean shieldUp = game.player().guard().isUp() && !entity.attacking;
+        Sprite sprite = entity.walkFrame();
+        boolean shieldUp = game.player().guard().isUp() && !entity.isAttacking();
 
-        if (entity.attacking) {
-            sprite = Sprites.attackFrame(entity);
+        if (entity.isAttacking()) {
+            sprite = entity.attackFrame();
             // Attack images facing up or left are twice as big towards that side
-            if (entity.direction == Direction.UP) {
-                y -= game.dimensions.tileSize();
-            } else if (entity.direction == Direction.LEFT) {
-                x -= game.dimensions.tileSize();
+            if (entity.direction() == Direction.UP) {
+                y -= game.dimensions().tileSize();
+            } else if (entity.direction() == Direction.LEFT) {
+                x -= game.dimensions().tileSize();
             }
         } else if (shieldUp) {
-            sprite = Sprites.standingFrame(entity);
+            sprite = entity.standingFrame();
         }
 
         drawSpeedTrail(g2, sprite, new Point(x, y));
-        Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
-        boolean shieldBehind = shieldUp && entity.direction == Direction.UP;
+        Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
+        boolean shieldBehind = shieldUp && entity.direction() == Direction.UP;
         if (shieldBehind) {
-            drawShield(g2, entity.direction);
+            drawShield(g2, entity.direction());
         }
         g2.drawImage(sprites.image(sprite), x, y, null);
         if (shieldUp && !shieldBehind) {
-            drawShield(g2, entity.direction);
+            drawShield(g2, entity.direction());
         }
         Sprites.setOpacity(g2, 1f);
-        drawFlameIfHot(g2, entity.direction);
     }
 
     // Only head and shoulders out of the water
     private void drawSwimming(Graphics2D g2, Entity entity, Point at) {
         frames++;
-        Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
-        swimming.draw(g2, sprites.image(Sprites.walkFrame(entity)), at, frames);
+        Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
+        swimming.draw(g2, sprites.image(entity.walkFrame()), at, frames);
         Sprites.setOpacity(g2, 1f);
     }
 
     // See-through copies where the player was a few frames ago (only while the tonic works)
     private void drawSpeedTrail(Graphics2D g2, Sprite sprite, Point screen) {
         Player player = game.player();
-        trail.addFirst(new Point(player.worldX, player.worldY));
+        trail.addFirst(new Point(player.worldX(), player.worldY()));
         while (trail.size() > TRAIL_LENGTH) {
             trail.removeLast();
         }
@@ -112,8 +112,8 @@ public class PlayerRenderer implements EntityRenderer {
             if (GHOSTS[ghost] < past.length) {
                 Point then = past[GHOSTS[ghost]];
                 Sprites.setOpacity(g2, GHOST_OPACITY[ghost]);
-                g2.drawImage(sprites.image(sprite), screen.x + then.x - player.worldX,
-                        screen.y + then.y - player.worldY, null);
+                g2.drawImage(sprites.image(sprite), screen.x + then.x - player.worldX(),
+                        screen.y + then.y - player.worldY(), null);
             }
         }
         Sprites.setOpacity(g2, 1f);
@@ -124,7 +124,7 @@ public class PlayerRenderer implements EntityRenderer {
         if (!game.player().equipment().weapon().isHot()) {
             return;
         }
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int size = Math.round(tile * FLAME_SIZE);
         int x = game.player().screenX + (facing == Direction.LEFT ? -size / 2 : tile - size / 2);
         int y = game.player().screenY + Math.round(tile * FLAME_HEIGHT);
@@ -132,7 +132,7 @@ public class PlayerRenderer implements EntityRenderer {
     }
 
     private void drawShield(Graphics2D g2, Direction facing) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int size = Math.round(tile * SHIELD_SIZE);
         int out = Math.round(tile * SHIELD_OUT);
         int x = game.player().screenX;
@@ -148,7 +148,7 @@ public class PlayerRenderer implements EntityRenderer {
                 x += (tile - size) / 2;
                 break;
         }
-        BufferedImage shield = sprites.image(game.player().equipment().shield().down1);
+        BufferedImage shield = sprites.image(game.player().equipment().shield().image());
         g2.drawImage(shield, x, y, size, size, null);
     }
 }

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
@@ -17,8 +19,9 @@ import domain.usecase.item.AmmoBox;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.Pistol;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
-import org.junit.jupiter.api.Test;
 
 /** With a gun in hand Enter shoots bullets: the pistol once per press, the machine gun while held. */
 class GunsTest {
@@ -36,8 +39,8 @@ class GunsTest {
 
     private int bulletsFlying() {
         int flying = 0;
-        for (Entity shot : game.world.projectilesHere()) {
-            if (shot != null && shot.alive) {
+        for (Entity shot : game.world().projectilesHere()) {
+            if (shot != null && shot.isAlive()) {
                 flying++;
             }
         }
@@ -45,13 +48,13 @@ class GunsTest {
     }
 
     private void pressEnter() {
-        player.enterPressed = true;
+        player.pressEnter();
         player.update();
     }
 
     @Test
     void thePistolShootsOneBulletPerPress() {
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 10);
 
         pressEnter();
@@ -62,7 +65,7 @@ class GunsTest {
 
     @Test
     void holdingEnterWithThePistolDoesNotKeepShooting() {
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 10);
         input.held.add(GameAction.CONFIRM);
 
@@ -76,7 +79,7 @@ class GunsTest {
 
     @Test
     void theMachineGunKeepsShootingWhileEnterIsHeld() {
-        player.equip(new MachineGun(game));
+        player.equip(new MachineGun(game.events()));
         player.pouch().add(Ammo.BULLET, 100);
         input.held.add(GameAction.CONFIRM);
 
@@ -90,12 +93,12 @@ class GunsTest {
 
     @Test
     void withoutBulletsTheGunClicksAndThePlayerSwears() {
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
 
         pressEnter();
 
         assertEquals(0, bulletsFlying());
-        assertFalse(player.attacking);
+        assertFalse(player.isAttacking());
         assertTrue(GameText.NO_BULLETS_LINES.contains(player.speech().line().orElse("")), "the player swears");
         assertTrue(events.sounds.contains(SoundId.DRY_FIRE));
     }
@@ -103,17 +106,16 @@ class GunsTest {
     @Test
     void aBulletHurtsAMonster() {
         GreenSlime slime = new GreenSlime(game);
-        slime.worldX = player.worldX + 3 * TILE;
-        slime.worldY = player.worldY;
-        game.world.monstersHere()[0] = slime;
-        player.direction = Direction.RIGHT;
-        player.equip(new Pistol(game));
+        slime.moveTo(player.worldX() + 3 * TILE, player.worldY());
+        game.world().monstersHere()[0] = slime;
+        player.face(Direction.RIGHT);
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 1);
         int life = slime.life().current();
 
         pressEnter();
-        Entity bullet = game.world.projectilesHere()[0];
-        for (int frame = 0; frame < 20 && bullet.alive; frame++) {
+        Entity bullet = game.world().projectilesHere()[0];
+        for (int frame = 0; frame < 20 && bullet.isAlive(); frame++) {
             bullet.update();
         }
 
@@ -123,28 +125,28 @@ class GunsTest {
     @Test
     void aBulletStopsAtAWall() {
         int[][] layout = new int[120][120];
-        int col = player.worldX / TILE;
-        int row = player.worldY / TILE;
+        int col = player.worldX() / TILE;
+        int row = player.worldY() / TILE;
         layout[col + 2][row] = WALL;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(WALL, true);
-        player.direction = Direction.RIGHT;
-        player.equip(new Pistol(game));
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(WALL, true);
+        player.face(Direction.RIGHT);
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 1);
 
         pressEnter();
-        Entity bullet = game.world.projectilesHere()[0];
-        for (int frame = 0; frame < 10 && bullet.alive; frame++) {
+        Entity bullet = game.world().projectilesHere()[0];
+        for (int frame = 0; frame < 10 && bullet.isAlive(); frame++) {
             bullet.update();
         }
 
-        assertFalse(bullet.alive);
-        assertTrue(bullet.worldX < (col + 3) * TILE);
+        assertFalse(bullet.isAlive());
+        assertTrue(bullet.worldX() < (col + 3) * TILE);
     }
 
     @Test
     void anAmmoBoxGivesThirtyBullets() {
-        new AmmoBox(game).pickUp(player);
+        new AmmoBox(game.events()).pickUp(player);
 
         assertEquals(30, player.pouch().count(Ammo.BULLET));
     }

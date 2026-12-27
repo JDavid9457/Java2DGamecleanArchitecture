@@ -6,8 +6,8 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.Objects;
 
-import domain.usecase.GameContext;
 import domain.usecase.item.Weapon;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.Flame;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
@@ -29,12 +29,12 @@ public class WeaponHud {
     private static final int HEAT_BAR_HEIGHT = 5;
     private static final int HEAT_BAR_MARGIN = 6;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final SpriteRepository sprites;
     private long frames;
 
     /** @throws NullPointerException if an argument is null */
-    public WeaponHud(GameContext game, SpriteRepository sprites) {
+    public WeaponHud(ScreenView game, SpriteRepository sprites) {
         this.game = Objects.requireNonNull(game, "game");
         this.sprites = Objects.requireNonNull(sprites, "sprites");
     }
@@ -52,8 +52,8 @@ public class WeaponHud {
         g2.setStroke(new BasicStroke());
 
         Weapon weapon = game.player().equipment().weapon();
-        int tile = game.dimensions.tileSize();
-        g2.drawImage(sprites.image(weapon.down1), box.x + (box.width - tile) / 2, box.y + (box.height - tile) / 2,
+        int tile = game.dimensions().tileSize();
+        g2.drawImage(sprites.image(weapon.image()), box.x + (box.width - tile) / 2, box.y + (box.height - tile) / 2,
                 tile, tile, null);
         frames++;
         weapon.overheat().filter(heat -> heat.isHot()).ifPresent(heat -> drawHeat(g2, box, heat.heatLeft()));

@@ -33,8 +33,7 @@ class WanderBrainTest {
     private GreenSlime slimeWith(MonsterBrain brain) {
         GreenSlime slime = new GreenSlime(game);
         slime.useBrain(brain);
-        slime.worldX = game.player().worldX + 3 * TILE;
-        slime.worldY = game.player().worldY;
+        slime.moveTo(game.player().worldX() + 3 * TILE, game.player().worldY());
         for (int frame = 0; frame < Monster.SHOT_COOLDOWN_FRAMES; frame++) {
             slime.update(); // the first shot becomes ready
         }
@@ -48,7 +47,7 @@ class WanderBrainTest {
 
         slime.setAction();
 
-        assertTrue(slime.projectile.alive);
+        assertTrue(slime.projectile().isAlive());
     }
 
     @Test
@@ -57,17 +56,17 @@ class WanderBrainTest {
 
         slime.setAction();
 
-        assertFalse(slime.projectile.alive);
+        assertFalse(slime.projectile().isAlive());
     }
 
     @Test
     void whenHurtItRunsOffTheWayTheHitPushedIt() {
         GreenSlime slime = slimeWith(new WanderBrain(rolling(1), 100));
-        game.player().direction = Direction.RIGHT;
+        game.player().face(Direction.RIGHT);
 
         slime.damageReaction();
 
-        assertEquals(Direction.RIGHT, slime.direction);
+        assertEquals(Direction.RIGHT, slime.direction());
     }
 
     @Test

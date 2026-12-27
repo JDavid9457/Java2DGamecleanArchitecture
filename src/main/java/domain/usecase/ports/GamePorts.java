@@ -1,4 +1,4 @@
-package domain.usecase;
+package domain.usecase.ports;
 
 import java.util.Objects;
 

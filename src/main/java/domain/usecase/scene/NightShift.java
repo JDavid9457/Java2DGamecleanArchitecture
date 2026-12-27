@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.scene;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -7,9 +7,10 @@ import java.util.Objects;
 import java.util.random.RandomGenerator;
 
 import domain.model.game.GameMap;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.monster.Zombie;
+import domain.usecase.time.GameClock;
 
 /**
  * What changes in the open when it gets dark. Everyone but the zombies goes
@@ -33,7 +34,8 @@ public class NightShift {
     private record Away(Entity[] slots, int index, Entity who) {
     }
 
-    private final GameContext game;
+    private final Surroundings game;
+    private final GameClock clock;
     private final RandomGenerator random;
     private final List<Away> away = new ArrayList<>();
     private final List<Zombie> risen = new ArrayList<>();
@@ -43,17 +45,18 @@ public class NightShift {
      * @param game   the game, not null
      * @param random where zombies rise, not null
      */
-    public NightShift(GameContext game, RandomGenerator random) {
+    public NightShift(Surroundings game, GameClock clock, RandomGenerator random) {
         this.game = Objects.requireNonNull(game, "game");
+        this.clock = Objects.requireNonNull(clock, "clock");
         this.random = Objects.requireNonNull(random, "random");
     }
 
     /** One frame: at night sends people home and raises zombies; by day brings everything back. */
     public void update() {
-        risen.removeIf(zombie -> !zombie.alive);
-        if (game.clock().daylight().playerLightShows()) {
-            sendHome(game.world.npcs[WORLD]);
-            sendHome(game.world.monsters[WORLD]);
+        risen.removeIf(zombie -> !zombie.isAlive());
+        if (clock.daylight().playerLightShows()) {
+            sendHome(game.world().npcs[WORLD]);
+            sendHome(game.world().monsters[WORLD]);
             riseZombies();
         } else {
             bringBack();
@@ -81,7 +84,7 @@ public class NightShift {
     private void sendHome(Entity[] slots) {
         for (int i = 0; i < slots.length; i++) {
             Entity who = slots[i];
-            if (who != null && !who.comesOutAtNight() && !who.dying && !onScreen(who)) {
+            if (who != null && !who.comesOutAtNight() && !who.isDying() && !onScreen(who)) {
                 away.add(new Away(slots, i, who));
                 slots[i] = null;
             }
@@ -102,7 +105,7 @@ public class NightShift {
     }
 
     private void putRisenToRest() {
-        Entity[] monsters = game.world.monsters[WORLD];
+        Entity[] monsters = game.world().monsters[WORLD];
         risen.removeIf(zombie -> {
             if (onScreen(zombie)) {
                 return false;
@@ -117,11 +120,11 @@ public class NightShift {
     }
 
     private void riseZombies() {
-        if (game.world.currentMap() != WORLD || --framesToRise > 0) {
+        if (game.world().currentMap() != WORLD || --framesToRise > 0) {
             return;
         }
         framesToRise = RISE_EVERY_FRAMES;
-        Entity[] monsters = game.world.monsters[WORLD];
+        Entity[] monsters = game.world().monsters[WORLD];
         int slot = freeSlot(monsters);
         if (risen.size() >= MOST_RISEN || slot < 0) {
             return;
@@ -135,16 +138,15 @@ public class NightShift {
 
     // A free tile around the player, just off the screen
     private boolean placeOutOfSight(Entity zombie) {
-        int tile = game.dimensions.tileSize();
-        int playerCol = game.player().worldX / tile;
-        int playerRow = game.player().worldY / tile;
+        int tile = game.dimensions().tileSize();
+        int playerCol = game.player().worldX() / tile;
+        int playerRow = game.player().worldY() / tile;
         for (int i = 0; i < RISE_TRIES; i++) {
             double angle = random.nextDouble() * 2 * Math.PI;
             int tiles = NEAREST_RISE_TILES + random.nextInt(MORE_RISE_TILES);
             int col = playerCol + (int) Math.round(Math.cos(angle) * tiles);
             int row = playerRow + (int) Math.round(Math.sin(angle) * tiles);
-            zombie.worldX = col * tile;
-            zombie.worldY = row * tile;
+            zombie.moveTo(col * tile, row * tile);
             if (isFree(col, row) && !onScreen(zombie)) {
                 return true;
             }
@@ -153,12 +155,12 @@ public class NightShift {
     }
 
     private boolean isFree(int col, int row) {
-        if (!game.tileMap.contains(WORLD, col, row) || game.tileMap.isSolid(WORLD, col, row)) {
+        if (!game.tileMap().contains(WORLD, col, row) || game.tileMap().isSolid(WORLD, col, row)) {
             return false;
         }
-        int tile = game.dimensions.tileSize();
-        for (Entity breakable : game.world.interactiveTiles[WORLD]) {
-            if (breakable != null && breakable.worldX / tile == col && breakable.worldY / tile == row) {
+        int tile = game.dimensions().tileSize();
+        for (Entity breakable : game.world().interactiveTiles[WORLD]) {
+            if (breakable != null && breakable.worldX() / tile == col && breakable.worldY() / tile == row) {
                 return false;
             }
         }
@@ -167,14 +169,14 @@ public class NightShift {
 
     // On the world map and within the screen, with a tile to spare
     private boolean onScreen(Entity who) {
-        if (game.world.currentMap() != WORLD) {
+        if (game.world().currentMap() != WORLD) {
             return false;
         }
-        int tile = game.dimensions.tileSize();
-        int halfWidth = (game.dimensions.screen().columns() / 2 + 1) * tile;
-        int halfHeight = (game.dimensions.screen().rows() / 2 + 1) * tile;
-        return Math.abs(who.worldX - game.player().worldX) <= halfWidth
-                && Math.abs(who.worldY - game.player().worldY) <= halfHeight;
+        int tile = game.dimensions().tileSize();
+        int halfWidth = (game.dimensions().screen().columns() / 2 + 1) * tile;
+        int halfHeight = (game.dimensions().screen().rows() / 2 + 1) * tile;
+        return Math.abs(who.worldX() - game.player().worldX()) <= halfWidth
+                && Math.abs(who.worldY() - game.player().worldY()) <= halfHeight;
     }
 
     private static int freeSlot(Entity[] slots) {

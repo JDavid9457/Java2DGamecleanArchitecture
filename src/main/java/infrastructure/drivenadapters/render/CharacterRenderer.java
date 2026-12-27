@@ -6,16 +6,16 @@ import java.awt.Point;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
+import domain.usecase.view.WorldView;
 
 /**
  * Default renderer: NPCs, monsters, items and projectiles. Draws the walking
  * frame (or the gun raised, for a monster that aims), the monster health bar, the hit / dying effects, and stars or a
  * spiral over the head of a knocked out or dizzy entity.
  */
-public class CharacterRenderer implements EntityRenderer {
+public class CharacterRenderer implements EntityRenderer<Entity> {
 
     // An entity that was just hit is drawn semi-transparent
     static final float HIT_OPACITY = 0.4f;
@@ -29,11 +29,11 @@ public class CharacterRenderer implements EntityRenderer {
     private static final Color HP_BAR_BACKGROUND = new Color(35, 35, 35);
     private static final Color HP_BAR_FILL = new Color(255, 0, 30);
 
-    private final GameContext game;
+    private final WorldView game;
     private final SpriteRepository sprites;
     private final Camera camera;
 
-    public CharacterRenderer(GameContext game, Camera camera, SpriteRepository sprites) {
+    public CharacterRenderer(WorldView game, Camera camera, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
         this.camera = camera;
@@ -45,39 +45,39 @@ public class CharacterRenderer implements EntityRenderer {
             return;
         }
 
-        int x = camera.toScreenX(entity.worldX);
-        int y = camera.toScreenY(entity.worldY);
+        int x = camera.toScreenX(entity.worldX());
+        int y = camera.toScreenY(entity.worldY());
 
-        if (entity.type == EntityType.MONSTER && entity.healthBarVisible) {
+        if (entity.type() == EntityType.MONSTER && entity.isHealthBarVisible()) {
             drawHealthBar(g2, entity, x, y);
         }
 
         Sprites.setOpacity(g2, opacity(entity));
         drawBody(g2, entity, new Point(x, y));
         Sprites.setOpacity(g2, VISIBLE);
-        if (entity.isDazed() && !entity.dying) {
-            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions.tileSize());
+        if (entity.isDazed() && !entity.isDying()) {
+            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions().tileSize());
         }
     }
 
     // A monster with its gun raised; a picture longer than a tile reaches out towards where it aims
     private void drawBody(Graphics2D g2, Entity entity, Point at) {
-        if (!entity.attacking || entity.attackRight1 == null) {
-            g2.drawImage(sprites.image(Sprites.walkFrame(entity)), at.x, at.y, null);
+        if (!entity.isAttacking() || !entity.hasAttackSprites()) {
+            g2.drawImage(sprites.image(entity.walkFrame()), at.x, at.y, null);
             return;
         }
-        Sprite aim = Sprites.attackFrame(entity);
-        int tile = game.dimensions.tileSize();
-        int x = entity.direction == Direction.LEFT ? at.x - (aim.width() - 1) * tile : at.x;
-        int y = entity.direction == Direction.UP ? at.y - (aim.height() - 1) * tile : at.y;
+        Sprite aim = entity.attackFrame();
+        int tile = game.dimensions().tileSize();
+        int x = entity.direction() == Direction.LEFT ? at.x - (aim.width() - 1) * tile : at.x;
+        int y = entity.direction() == Direction.UP ? at.y - (aim.height() - 1) * tile : at.y;
         g2.drawImage(sprites.image(aim), x, y, null);
     }
 
     private void drawHealthBar(Graphics2D g2, Entity monster, int x, int y) {
-        double pixelsPerLife = (double) game.dimensions.tileSize() / monster.life().max();
+        double pixelsPerLife = (double) game.dimensions().tileSize() / monster.life().max();
 
         g2.setColor(HP_BAR_BACKGROUND);
-        g2.fillRect(x - BAR_BORDER, y - BAR_OFFSET - BAR_BORDER, game.dimensions.tileSize() + BAR_BORDER * 2, BAR_HEIGHT + BAR_BORDER * 2);
+        g2.fillRect(x - BAR_BORDER, y - BAR_OFFSET - BAR_BORDER, game.dimensions().tileSize() + BAR_BORDER * 2, BAR_HEIGHT + BAR_BORDER * 2);
 
         g2.setColor(HP_BAR_FILL);
         g2.fillRect(x, y - BAR_OFFSET, (int) (pixelsPerLife * monster.life().current()), BAR_HEIGHT);
@@ -85,10 +85,10 @@ public class CharacterRenderer implements EntityRenderer {
 
     // Dying entities blink every few frames; entities that were just hit are see-through
     private float opacity(Entity entity) {
-        if (entity.dying) {
+        if (entity.isDying()) {
             int blink = (entity.dyingCounter() - 1) / Entity.DYING_BLINK_FRAMES;
             return blink % 2 == 0 ? INVISIBLE : VISIBLE;
         }
-        return entity.invincible ? HIT_OPACITY : VISIBLE;
+        return entity.isInvincible() ? HIT_OPACITY : VISIBLE;
     }
 }

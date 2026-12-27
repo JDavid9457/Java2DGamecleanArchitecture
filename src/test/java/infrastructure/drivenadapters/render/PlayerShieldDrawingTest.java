@@ -22,7 +22,7 @@ class PlayerShieldDrawingTest {
 
     // The pixels around the player
     private int[] drawn() {
-        BufferedImage screen = new BufferedImage(game.dimensions.screenWidth(), game.dimensions.screenHeight(),
+        BufferedImage screen = new BufferedImage(game.dimensions().screenWidth(), game.dimensions().screenHeight(),
                 BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = screen.createGraphics();
         renderer.draw(g2, game.player());
@@ -35,7 +35,7 @@ class PlayerShieldDrawingTest {
     @Test
     void theRaisedShieldShowsInEveryDirection() {
         for (Direction facing : Direction.values()) {
-            game.player().direction = facing;
+            game.player().face(facing);
             game.player().guard().lower();
             int[] lowered = drawn();
 
@@ -50,7 +50,7 @@ class PlayerShieldDrawingTest {
         game.player().guard().hold();
         int[] wood = drawn();
 
-        game.player().equip(new BlueShield(game));
+        game.player().equip(new BlueShield(game.events()));
 
         assertNotEquals(Arrays.hashCode(wood), Arrays.hashCode(drawn()));
     }

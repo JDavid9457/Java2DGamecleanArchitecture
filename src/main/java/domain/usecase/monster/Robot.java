@@ -3,7 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.geometry.Box;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.ManaCrystal;
@@ -39,7 +39,7 @@ public class Robot extends Monster {
             .add(1, ManaCrystal::new)
             .jackpot(5, LootTable.money(MoneyCard::new, 5, 4, RANDOM));
 
-    public Robot(GameContext game) {
+    public Robot(Surroundings game) {
         super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN)));
         name = GameText.ROBOT;
         defaultSpeed = SPEED;

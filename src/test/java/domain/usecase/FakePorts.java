@@ -2,8 +2,8 @@ package domain.usecase;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,6 +31,9 @@ import domain.model.gateways.SaveGameRepository;
 import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.usecase.input.UiState;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.ports.StoragePorts;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 
 /**

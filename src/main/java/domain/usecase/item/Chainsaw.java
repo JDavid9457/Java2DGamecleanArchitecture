@@ -1,12 +1,13 @@
 package domain.usecase.item;
 
+import java.util.Optional;
+
 import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
-import java.util.Optional;
 
 /**
  * Cuts trees much faster than the axe: each hit counts as three. It is heavy
@@ -27,10 +28,10 @@ public class Chainsaw extends Weapon {
 
     private final Overheat heat = new Overheat(TREES_TO_OVERHEAT, COOLING_FRAMES);
 
-    public Chainsaw(GameContext game) {
-        super(game, STATS, SWING_IMAGES);
+    public Chainsaw(GameEvents events) {
+        super(events, STATS, SWING_IMAGES);
         name = GameText.CHAINSAW;
-        down1 = Sprite.tile(CHAINSAW_IMAGE);
+        image = Sprite.tile(CHAINSAW_IMAGE);
         description = GameText.itemDescription(name, GameText.CHAINSAW_DESCRIPTION);
         price = PRICE;
     }

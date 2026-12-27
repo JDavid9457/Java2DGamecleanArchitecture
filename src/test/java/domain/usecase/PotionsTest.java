@@ -29,13 +29,13 @@ class PotionsTest {
 
     @Test
     void withFullLifeTheRedPotionIsKeptForLater() {
-        RedPotion potion = new RedPotion(game);
+        RedPotion potion = new RedPotion(game.events());
 
         drink(potion);
 
         assertTrue(player.inventory().items().contains(potion));
         assertEquals(0, player.pouch().count(Ammo.BOTTLE));
-        assertTrue(((FakePorts.Events) game.events).dialogues.contains(GameText.LIFE_ALREADY_FULL));
+        assertTrue(((FakePorts.Events) game.events()).dialogues.contains(GameText.LIFE_ALREADY_FULL));
     }
 
     @Test
@@ -43,7 +43,7 @@ class PotionsTest {
         player.life().drain(4);
         int life = player.life().current();
 
-        drink(new RedPotion(game));
+        drink(new RedPotion(game.events()));
 
         assertTrue(player.life().current() > life);
         assertEquals(1, player.pouch().count(Ammo.BOTTLE));
@@ -51,32 +51,32 @@ class PotionsTest {
 
     @Test
     void theBluePotionDoublesTheSpeedForFifteenSeconds() {
-        int normal = player.speed;
+        int normal = player.speed();
 
-        drink(new BluePotion(game));
-        assertEquals(2 * normal, player.speed);
+        drink(new BluePotion(game.events()));
+        assertEquals(2 * normal, player.speed());
         assertEquals(1, player.pouch().count(Ammo.BOTTLE));
 
         for (int frame = 0; frame < FIFTEEN_SECONDS; frame++) {
             player.update();
         }
         assertFalse(player.haste().isActive());
-        assertEquals(normal, player.speed);
+        assertEquals(normal, player.speed());
     }
 
     @Test
     void aHeavyWeaponStillSlowsTheTonicDown() {
-        int normal = player.speed;
-        player.equip(new MachineGun(game));
+        int normal = player.speed();
+        player.equip(new MachineGun(game.events()));
 
-        drink(new BluePotion(game));
+        drink(new BluePotion(game.events()));
 
-        assertEquals(2 * normal - 1, player.speed);
+        assertEquals(2 * normal - 1, player.speed());
     }
 
     @Test
     void aNewGameHasNoTonicAtWork() {
-        drink(new BluePotion(game));
+        drink(new BluePotion(game.events()));
 
         game.restart();
 

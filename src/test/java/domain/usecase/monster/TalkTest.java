@@ -23,8 +23,7 @@ class TalkTest {
     private final Player player = game.player();
 
     private <T extends Monster> T nextToThePlayer(T monster) {
-        monster.worldX = player.worldX + TILE;
-        monster.worldY = player.worldY;
+        monster.moveTo(player.worldX() + TILE, player.worldY());
         return monster;
     }
 
@@ -77,7 +76,7 @@ class TalkTest {
     @Test
     void drinkingTheLastPotionThePlayerComplains() {
         player.life().drain(4);
-        RedPotion potion = new RedPotion(game);
+        RedPotion potion = new RedPotion(game.events());
         potion.pickUp(player);
 
         potion.useFromInventory(player);
@@ -88,8 +87,8 @@ class TalkTest {
     @Test
     void theFirstOfTwoPotionsSaysNothing() {
         player.life().drain(4);
-        new RedPotion(game).pickUp(player);
-        new RedPotion(game).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
+        new RedPotion(game.events()).pickUp(player);
 
         player.inventory().get(player.inventory().size() - 1).useFromInventory(player);
 

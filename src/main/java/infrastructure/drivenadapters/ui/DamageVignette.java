@@ -6,7 +6,7 @@ import java.awt.RadialGradientPaint;
 import java.util.Objects;
 
 import domain.model.character.Gauge;
-import domain.usecase.GameContext;
+import domain.usecase.view.ScreenView;
 
 /**
  * Red at the edges of the screen when the player is badly hurt, beating like
@@ -28,13 +28,13 @@ public class DamageVignette {
     private static final float CLEAR_PART = 0.45f;
     private static final Color CLEAR = new Color(200, 0, 0, 0);
 
-    private final GameContext game;
+    private final ScreenView game;
     private int lastLife = -1;
     private int flashLeft;
     private long frame;
 
     /** @throws NullPointerException if game is null */
-    public DamageVignette(GameContext game) {
+    public DamageVignette(ScreenView game) {
         this.game = Objects.requireNonNull(game, "game");
     }
 
@@ -79,8 +79,8 @@ public class DamageVignette {
     }
 
     private void paintEdges(Graphics2D g2, int alpha) {
-        int width = game.dimensions.screenWidth();
-        int height = game.dimensions.screenHeight();
+        int width = game.dimensions().screenWidth();
+        int height = game.dimensions().screenHeight();
         float radius = (float) Math.hypot(width, height) / 2;
         Color red = new Color(200, 0, 0, alpha);
         g2.setPaint(new RadialGradientPaint(width / 2f, height / 2f, radius,

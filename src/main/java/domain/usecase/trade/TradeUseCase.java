@@ -9,9 +9,9 @@ import domain.model.exceptions.BusinessException;
 import domain.model.rules.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
-import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
+import domain.usecase.item.ItemUser;
 import domain.usecase.item.Pickup;
 
 /**
@@ -64,7 +64,7 @@ public class TradeUseCase {
      * @throws NullPointerException if an argument is null
      * @throws BusinessException    NOT_ENOUGH_COINS; nothing changes then
      */
-    public void buyAndUse(Wallet wallet, Pickup supplies, Player buyer) {
+    public void buyAndUse(Wallet wallet, Pickup supplies, ItemUser buyer) {
         Objects.requireNonNull(buyer, "buyer");
         if (rules.checkPurchase(supplies.price(), wallet.coins(), 1) == PurchaseResult.NOT_ENOUGH_COINS) {
             throw new BusinessException(BusinessErrorMessage.NOT_ENOUGH_COINS);

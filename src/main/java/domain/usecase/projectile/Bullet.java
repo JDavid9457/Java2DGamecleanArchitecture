@@ -1,9 +1,8 @@
 package domain.usecase.projectile;
 
-import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -21,7 +20,7 @@ public class Bullet extends Projectile {
      * @param attack    how much it hurts, &gt;= 0 (the shooter's attack with the gun)
      * @param knockBack how far it pushes, &gt;= 0
      */
-    public Bullet(GameContext game, int attack, int knockBack) {
+    public Bullet(Surroundings game, int attack, int knockBack) {
         super(game);
         name = GameText.BULLET;
         speed = SPEED;

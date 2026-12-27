@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
+import domain.usecase.object.WorldObject;
 import domain.usecase.tile.InteractiveTile;
 
 /**
@@ -100,13 +101,13 @@ public class World {
             if (monster == null) {
                 continue;
             }
-            if (monster.alive && !monster.dying) {
+            if (monster.isAlive() && !monster.isDying()) {
                 monster.update();
             }
-            if (monster.dying) {
+            if (monster.isDying()) {
                 monster.updateDying();
             }
-            if (!monster.alive) {
+            if (!monster.isAlive()) {
                 monster.dropLoot();
                 slots[i] = null;
             }
@@ -116,10 +117,10 @@ public class World {
     private void updateProjectiles() {
         Entity[] shots = projectiles[currentMap];
         for (int i = 0; i < shots.length; i++) {
-            if (shots[i] != null && shots[i].alive) {
+            if (shots[i] != null && shots[i].isAlive()) {
                 shots[i].update();
             }
-            if (shots[i] != null && !shots[i].alive) {
+            if (shots[i] != null && !shots[i].isAlive()) {
                 shots[i] = null;
             }
         }
@@ -127,11 +128,11 @@ public class World {
 
     private void updateParticles() {
         for (Entity particle : particles) {
-            if (particle.alive) {
+            if (particle.isAlive()) {
                 particle.update();
             }
         }
-        particles.removeIf(particle -> !particle.alive);
+        particles.removeIf(particle -> !particle.isAlive());
     }
 
     /**
@@ -141,20 +142,36 @@ public class World {
      * @param player the player, not null (drawn together with the others)
      * @return a new list; interactive tiles are not included (they are drawn first)
      */
-    public List<Entity> entitiesToDraw(Entity player) {
-        List<Entity> entities = new ArrayList<>();
+    public List<WorldObject> entitiesToDraw(Entity player) {
+        List<WorldObject> entities = new ArrayList<>();
         entities.add(Objects.requireNonNull(player, "player"));
         addPresent(entities, npcs[currentMap]);
         addPresent(entities, objects[currentMap]);
         addPresent(entities, monsters[currentMap]);
         addPresent(entities, projectiles[currentMap]);
         entities.addAll(particles);
-        entities.sort(Comparator.comparingInt(entity -> entity.worldY));
+        entities.sort(Comparator.comparingInt(entity -> entity.worldY()));
         return entities;
     }
 
-    private static void addPresent(List<Entity> target, Entity[] entities) {
-        for (Entity entity : entities) {
+    /**
+     * Who can say something: the player, the NPCs and the monsters of the
+     * current map, sorted from top to bottom.
+     *
+     * @param player the player, not null
+     * @return a new list
+     */
+    public List<Entity> speakers(Entity player) {
+        List<Entity> speakers = new ArrayList<>();
+        speakers.add(Objects.requireNonNull(player, "player"));
+        addPresent(speakers, npcs[currentMap]);
+        addPresent(speakers, monsters[currentMap]);
+        speakers.sort(Comparator.comparingInt(speaker -> speaker.worldY()));
+        return speakers;
+    }
+
+    private static <T> void addPresent(List<? super T> target, T[] entities) {
+        for (T entity : entities) {
             if (entity != null) {
                 target.add(entity);
             }

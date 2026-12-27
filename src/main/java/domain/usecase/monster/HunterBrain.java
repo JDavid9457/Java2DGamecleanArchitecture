@@ -57,7 +57,7 @@ public class HunterBrain implements MonsterBrain {
     // A projectile flies straight, so it is only worth throwing at a player lined up with it
     private void aim(Monster monster, double distance) {
         if (distance <= senses.shootTiles() && monster.canShoot() && monster.playerInClearLine()) {
-            Direction way = monster.direction;
+            Direction way = monster.direction();
             monster.facePlayer();
             monster.shoot();
             monster.face(way);

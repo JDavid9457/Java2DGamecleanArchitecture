@@ -17,7 +17,7 @@ class ShieldDefenseTest {
     void theBlueShieldDefendsMoreThanTheWoodenOne() {
         int withWood = game.player().defense();
 
-        game.player().equip(new BlueShield(game));
+        game.player().equip(new BlueShield(game.events()));
 
         assertTrue(game.player().defense() > withWood);
     }
