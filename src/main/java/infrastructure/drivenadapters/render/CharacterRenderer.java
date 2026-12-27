@@ -83,11 +83,10 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
         g2.fillRect(x, y - BAR_OFFSET, (int) (pixelsPerLife * monster.life().current()), BAR_HEIGHT);
     }
 
-    // Dying entities blink every few frames; entities that were just hit are see-through
+    // Each one dies its own way, some of them blinking; entities that were just hit are see-through
     private float opacity(Entity entity) {
         if (entity.isDying()) {
-            int blink = (entity.dyingCounter() - 1) / Entity.DYING_BLINK_FRAMES;
-            return blink % 2 == 0 ? INVISIBLE : VISIBLE;
+            return entity.isUnseen() ? INVISIBLE : VISIBLE;
         }
         return entity.isInvincible() ? HIT_OPACITY : VISIBLE;
     }

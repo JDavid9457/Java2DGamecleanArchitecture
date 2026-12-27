@@ -72,6 +72,12 @@ class EntitySpritesTest {
         aiming.all().forEach(this::assertExists);
     }
 
+    @Test
+    void thePicturesOfTheDyingRobotAndTheExplosionExist() {
+        SpriteSet.walking("monster/robot_lit").all().forEach(this::assertExists);
+        Stream.of(1, 2, 3, 4).forEach(number -> assertExists(new Sprite("effect/explosion_" + number, 3, 3)));
+    }
+
     // Every mix of lost parts: bit 0 the legs, 1 and 2 the arms, 3 the head
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })
