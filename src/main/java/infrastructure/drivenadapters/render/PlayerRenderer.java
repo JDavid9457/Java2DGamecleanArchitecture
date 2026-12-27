@@ -1,5 +1,6 @@
 package infrastructure.drivenadapters.render;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
@@ -38,6 +39,14 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     private long frames;
     // Where the player was in the last frames, for the speed trail
     private final Deque<Point> trail = new ArrayDeque<>();
+    // Where the mouth is in the pictures, in their pixels
+    private static final int PIXELS_IN_A_TILE = 16;
+    private static final int CIGARETTE_LENGTH = 3;
+    private static final int MOUTH_LEFT = 2;
+    private static final int MOUTH_RIGHT = 11;
+    private static final int MOUTH_FRONT = 8;
+    private static final int MOUTH_HEIGHT = 8;
+    private static final Color EMBER = new Color(255, 110, 30);
     private static final int TRAIL_LENGTH = 9;
     private static final int[] GHOSTS = { 4, 8 };
     private static final float[] GHOST_OPACITY = { 0.35f, 0.15f };
@@ -55,6 +64,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
         } else {
             drawOnLand(g2, entity);
             drawFlameIfHot(g2, entity.direction());
+            drawCigarette(g2, entity);
         }
     }
 
@@ -117,6 +127,27 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             }
         }
         Sprites.setOpacity(g2, 1f);
+    }
+
+    // In the mouth, with the ember alight; it is not seen from behind
+    private void drawCigarette(Graphics2D g2, Player player) {
+        Direction facing = player.direction();
+        if (!player.intoxication().isSmoking() || facing == Direction.UP) {
+            return;
+        }
+        int pixel = game.dimensions().tileSize() / PIXELS_IN_A_TILE;
+        int length = CIGARETTE_LENGTH * pixel;
+        int mouth = switch (facing) {
+            case LEFT -> MOUTH_LEFT;
+            case RIGHT -> MOUTH_RIGHT;
+            default -> MOUTH_FRONT;
+        };
+        int x = player.screenX + mouth * pixel;
+        int y = player.screenY + MOUTH_HEIGHT * pixel;
+        g2.setColor(Color.white);
+        g2.fillRect(x, y, length, pixel);
+        g2.setColor(EMBER);
+        g2.fillRect(facing == Direction.LEFT ? x : x + length - pixel, y, pixel, pixel);
     }
 
     private void drawFlameIfHot(Graphics2D g2, Direction facing) {

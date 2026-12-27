@@ -5,6 +5,7 @@ import java.util.List;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
+import domain.model.character.Intoxication;
 import domain.model.character.Magazine;
 import domain.model.character.Pouch;
 import domain.model.character.TimedEffect;
@@ -69,6 +70,7 @@ public class Player extends Entity implements ItemUser {
     private final RangedAttacks ranged;
     private Wallet wallet;
     private final PlayerCombat combat;
+    private final Vices vices;
     private final ShieldGuard guard = new ShieldGuard();
     // Each swing of the weapon gets a new number: a tree takes one hit per swing
     private int swings;
@@ -90,6 +92,7 @@ public class Player extends Entity implements ItemUser {
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
         ranged = new RangedAttacks(game, this);
+        vices = new Vices(game, this);
         hands = new ItemPicker(game, this);
 
         setDefaultValues();
@@ -119,6 +122,7 @@ public class Player extends Entity implements ItemUser {
         projectile = new Fireball(game);
         pouch.clear();
         magazine.clear();
+        vices.state().clear();
         haste.stop();
         guard.lower();
         attack = calculateAttack();
@@ -163,7 +167,8 @@ public class Player extends Entity implements ItemUser {
     public void update() {
         speech().tick();
         updateSwimming();
-        boolean busy = surroundings.isPlayerBusy();
+        vices.update();
+        boolean busy = surroundings.isPlayerBusy() || vices.state().isSick();
         if (attacking) {
             updateAttack();
         } else if (busy) {
@@ -251,6 +256,9 @@ public class Player extends Entity implements ItemUser {
     // Walk with W/A/S/D; Enter talks, attacks or interacts instead of walking
     private void moveOrAct() {
         updateDirectionFromKeys();
+        if (!enterPressed) {
+            direction = vices.stagger(direction);
+        }
         checkCollisionsAndInteractions();
 
         if (!collisionOn && !enterPressed) {
@@ -533,6 +541,26 @@ public class Player extends Entity implements ItemUser {
      * @param frames how long, &gt;= 1 (60 a second)
      * @throws IllegalArgumentException if frames is less than 1
      */
+    /** @return how drunk they are, what they see and whether they are being sick, never null */
+    public Intoxication intoxication() {
+        return vices.state();
+    }
+
+    @Override
+    public void drinkLiquor() {
+        vices.drink();
+    }
+
+    @Override
+    public void smoke() {
+        vices.smoke();
+    }
+
+    @Override
+    public void hallucinate() {
+        vices.hallucinate();
+    }
+
     @Override
     public void hasten(int frames) {
         haste.start(frames);

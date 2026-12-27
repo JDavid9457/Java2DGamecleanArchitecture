@@ -86,6 +86,7 @@ class EntitySpritesTest {
         Stream.of("hollow", "fire", "blast", "shock").forEach(kind -> SpriteSet.walking("projectile/bullet_" + kind).all()
                 .forEach(this::assertExists));
         SpriteSet.swinging("player/boy_shotgun", 2).all().forEach(this::assertExists);
+        assertExists(Sprite.tile("effect/vomit"));
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
         SpriteSet.swinging("player/boy_laser", 2).all().forEach(this::assertExists);
         SpriteSet.walking("monster/robot_ally").all().forEach(this::assertExists);

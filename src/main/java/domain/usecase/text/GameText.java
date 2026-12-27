@@ -261,6 +261,15 @@ public final class GameText {
     public static final String BATTERY = "Battery";
     public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
     public static final String CHARGES_GAINED = "Got %d laser charges!";
+    public static final String LIQUOR = "Liquor";
+    public static final String LIQUOR_DESCRIPTION = "A heart back... but do \nnot drink too much.";
+    public static final String CIGARETTE = "Cigarette";
+    public static final String CIGARETTE_DESCRIPTION = "+2 mana, for half \na heart.";
+    public static final String MUSHROOM = "Odd Mushroom";
+    public static final String MUSHROOM_DESCRIPTION = "Mana comes back. \nYou will see things...";
+    public static final String THREW_UP = "You drank too much!";
+    public static final String SELL_BOTTLE = "Bottle";
+    public static final String BOTTLE_SOLD = "An empty bottle: $%d.\nYou have %d left.";
     public static final String SHOTGUN = "Shotgun";
     public static final String SHOTGUN_DESCRIPTION = "Five pellets at once. \nOnly good up close.";
     public static final String SHELLS = "Shells";
@@ -397,6 +406,12 @@ public final class GameText {
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
+    public static final List<String> DRUNK_LINES = List.of("*hic* Good stuff!", "The floor... is moving?",
+            "I love you all, *hic*!", "One more and I go home.");
+    public static final List<String> SICK_LINES = List.of("BLUUURGH...", "Never again...", "Oh no, oh no...");
+    public static final List<String> SMOKING_LINES = List.of("I should quit...", "Much better.", "*cough* *cough*");
+    public static final List<String> VISION_LINES = List.of("Whoa... the colours!", "Why is that tree smiling?",
+            "I can hear the grass.");
     public static final List<String> NO_SHELLS_LINES = List.of("No shells left!", "Damn! The shotgun is empty!",
             "Click... I need shells!");
     public static final List<String> NO_CHARGE_LINES = List.of("Out of battery!", "The laser is dead!",

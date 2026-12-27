@@ -55,6 +55,19 @@ public final class LootTable {
     }
 
     /**
+     * @param make  builds one, not null
+     * @param units how many come together, &gt;= 1
+     * @return a maker of that many of them in one stack
+     */
+    public static Function<GameEvents, Item> several(Function<GameEvents, Item> make, int units) {
+        return events -> {
+            Item stack = make.apply(events);
+            stack.setAmount(units);
+            return stack;
+        };
+    }
+
+    /**
      * Money that stands for several of its unit.
      *
      * @param make   builds one, not null

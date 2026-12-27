@@ -54,6 +54,9 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.MAGIC_BOOK, MagicBook::new);
         FACTORIES.put(ItemId.SHOTGUN, Shotgun::new);
         FACTORIES.put(ItemId.WEAPON_KIT, WeaponKit::new);
+        FACTORIES.put(ItemId.LIQUOR, Liquor::new);
+        FACTORIES.put(ItemId.CIGARETTE, Cigarette::new);
+        FACTORIES.put(ItemId.MUSHROOM, Mushroom::new);
         for (Rounds rounds : Rounds.values()) {
             FACTORIES.put(rounds.id(), events -> new RoundsBox(events, rounds));
         }

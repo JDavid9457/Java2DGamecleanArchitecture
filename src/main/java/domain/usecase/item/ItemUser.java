@@ -50,6 +50,15 @@ public interface ItemUser {
      */
     void equip(Weapon weapon);
 
+    /** Drinks strong liquor: it cheers up, and too much of it makes them sick. */
+    void drinkLiquor();
+
+    /** Smokes a cigarette. */
+    void smoke();
+
+    /** Eats something that makes them see what is not there. */
+    void hallucinate();
+
     /** @return the weapon in hand, never null */
     Weapon weapon();
 

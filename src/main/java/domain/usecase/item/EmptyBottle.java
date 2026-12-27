@@ -10,12 +10,16 @@ import domain.usecase.text.GameText;
 /** Lying around: picked up on touch, one more bottle to throw (B). */
 public class EmptyBottle extends Pickup {
 
+    /** What a single empty bottle costs; selling it gives half. */
+    public static final int PRICE = 6;
+
     private static final String BOTTLE_IMAGE = "objects/bottle";
 
     public EmptyBottle(GameEvents events) {
         super(events);
         name = GameText.BOTTLE;
         image = Sprite.tile(BOTTLE_IMAGE);
+        price = PRICE;
     }
 
     @Override

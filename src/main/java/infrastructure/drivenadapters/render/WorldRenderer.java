@@ -16,6 +16,7 @@ public class WorldRenderer {
     private final RainRenderer rain;
     private final SpeechBubbleRenderer bubbles;
     private final PhoneMarksRenderer phone;
+    private final AlteredSight sight;
 
     public WorldRenderer(WorldView game, TileManager tileManager, SpriteRepository sprites) {
         this.game = game;
@@ -25,9 +26,14 @@ public class WorldRenderer {
         this.rain = new RainRenderer(game);
         this.bubbles = new SpeechBubbleRenderer(game);
         this.phone = new PhoneMarksRenderer(game);
+        this.sight = new AlteredSight(game, sprites);
     }
 
     public void draw(Graphics2D g2) {
+        sight.draw(g2, this::drawWorld);
+    }
+
+    private void drawWorld(Graphics2D g2) {
         tileManager.draw(g2);
 
         for (InteractiveTile tile : game.world().interactiveTilesHere()) {

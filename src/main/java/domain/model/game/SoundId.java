@@ -32,5 +32,8 @@ public enum SoundId {
     EXPLOSION,
     ALARM,
     LASER,
-    SHOTGUN
+    SHOTGUN,
+    GULP,
+    VOMIT,
+    LIGHTER
 }

@@ -18,10 +18,10 @@ public class TradeScreen implements Screen {
 
     private static final MenuCursor CURSOR = new MenuCursor(24);
     // Buy/Sell/Leave window, in tiles
-    private static final int MENU_COL = 15;
+    private static final int MENU_COL = 14;
     private static final int MENU_ROW = 4;
-    private static final int MENU_WIDTH = 3;
-    private static final double MENU_HEIGHT = 3.5;
+    private static final int MENU_WIDTH = 4;
+    private static final double MENU_HEIGHT = 4.5;
     // Hint and coins windows at the bottom, in tiles
     private static final int BOTTOM_ROW = 9;
     private static final int BOTTOM_WIDTH = 6;
@@ -85,6 +85,8 @@ public class TradeScreen implements Screen {
         option(g2, GameText.BUY, new Point(x, y), TradeInput.BUY_OPTION);
         y += tile;
         option(g2, GameText.SELL, new Point(x, y), TradeInput.SELL_OPTION);
+        y += tile;
+        option(g2, GameText.SELL_BOTTLE, new Point(x, y), TradeInput.BOTTLES_OPTION);
         y += tile;
         option(g2, GameText.LEAVE, new Point(x, y), TradeInput.LEAVE_OPTION);
     }

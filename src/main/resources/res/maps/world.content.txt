@@ -108,3 +108,13 @@ MONSTER SOLDIER       74  40
 # Two more close to the village, so they are met early
 MONSTER SOLDIER       71  44
 MONSTER SOLDIER       53  63
+
+# Odd mushrooms grow in the damp corners; a bottle and some cigarettes that someone forgot
+ITEM    MUSHROOM      56  39
+ITEM    MUSHROOM      34  17
+ITEM    MUSHROOM      62  80
+ITEM    MUSHROOM      46  75
+ITEM    LIQUOR        15  18
+ITEM    LIQUOR        85  61
+ITEM    CIGARETTE     17  14
+ITEM    CIGARETTE     74  42

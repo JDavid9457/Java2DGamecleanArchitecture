@@ -2,3 +2,4 @@
 # One thing per line: KIND NAME COL ROW (the tile, counted from 0).
 
 ITEM    LAPTOP        7  4
+ITEM    LIQUOR        6  5

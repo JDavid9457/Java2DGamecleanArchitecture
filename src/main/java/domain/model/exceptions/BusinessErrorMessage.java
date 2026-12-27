@@ -10,7 +10,8 @@ public enum BusinessErrorMessage {
     INVENTORY_FULL("B002", "Your inventory is full!"),
     ITEM_EQUIPPED("B003", "You cannot sell an equipped item!"),
     CANNOT_USE("B004", "You cannot use that!"),
-    SAVE_FROM_NEWER_VERSION("B005", "This game was saved by a newer version of the game.");
+    SAVE_FROM_NEWER_VERSION("B005", "This game was saved by a newer version of the game."),
+    NOTHING_TO_SELL("B006", "You have none left to sell!");
 
     private final String code;
     private final String message;

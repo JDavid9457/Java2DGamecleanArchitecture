@@ -9,6 +9,7 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.CashBundle;
+import domain.usecase.item.Cigarette;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.GrenadePack;
 import domain.usecase.item.Medkit;
@@ -60,6 +61,7 @@ public class Soldier extends Monster {
             .add(2, GrenadePack::new)
             .add(1, Pistol::new)
             .add(1, Phone::new)
+            .add(2, LootTable.several(Cigarette::new, 4))
             .add(1, events -> new RoundsBox(events, Rounds.HOLLOW_POINT))
             .add(1, events -> new RoundsBox(events, Rounds.SHOCK))
             .jackpot(4, LootTable.money(CashBundle::new, 5, 2, RANDOM));

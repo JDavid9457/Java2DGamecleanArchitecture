@@ -3,10 +3,13 @@ package domain.usecase.input;
 import java.util.Objects;
 
 import domain.model.exceptions.BusinessException;
+import domain.model.game.Ammo;
 import domain.model.game.GameAction;
+import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.item.EmptyBottle;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Pickup;
@@ -24,7 +27,8 @@ public class TradeInput extends StateInput {
     // Options of the SELECT page (ui.selectedOption)
     public static final int BUY_OPTION = 0;
     public static final int SELL_OPTION = 1;
-    public static final int LEAVE_OPTION = 2;
+    public static final int BOTTLES_OPTION = 2;
+    public static final int LEAVE_OPTION = 3;
 
     private final Player player;
     private final GameEvents events;
@@ -73,10 +77,24 @@ public class TradeInput extends StateInput {
             case SELL_OPTION:
                 ui.subState = SELL;
                 break;
+            case BOTTLES_OPTION:
+                sellBottle();
+                break;
             case LEAVE_OPTION:
                 ui.selectedOption = 0;
                 showDialogue(GameText.COME_AGAIN);
                 break;
+        }
+    }
+
+    // One each time Enter is pressed, so some can be kept to throw
+    private void sellBottle() {
+        try {
+            int paid = trade.sellSupplies(player.wallet(), player.pouch(), Ammo.BOTTLE, EmptyBottle.PRICE);
+            events.playSound(SoundId.COIN);
+            ui.setDialogue(GameText.BOTTLE_SOLD.formatted(paid, player.pouch().count(Ammo.BOTTLE)));
+        } catch (BusinessException e) {
+            ui.setDialogue(e.getMessage());
         }
     }
 

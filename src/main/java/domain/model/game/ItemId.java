@@ -48,5 +48,8 @@ public enum ItemId {
     FIRE_ROUNDS,
     BLAST_ROUNDS,
     SHOCK_ROUNDS,
-    WEAPON_KIT
+    WEAPON_KIT,
+    LIQUOR,
+    CIGARETTE,
+    MUSHROOM
 }
