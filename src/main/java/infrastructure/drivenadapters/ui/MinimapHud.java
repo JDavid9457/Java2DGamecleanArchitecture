@@ -30,6 +30,7 @@ public class MinimapHud {
     private static final int ARROW = 6;
     private static final Color FRAME = new Color(20, 22, 28);
     private static final Color ENEMY = new Color(255, 60, 50);
+    private static final Color ANIMAL = new Color(196, 142, 84);
     private static final Color ALLY = new Color(70, 255, 130);
     private static final Color PERSON = Color.white;
     private static final Color THING = new Color(255, 215, 60);
@@ -77,7 +78,7 @@ public class MinimapHud {
             if (monster != null && monster.isOnPlayersSide()) {
                 drawDot(g2, onTheEdgeIfFar(center, onMap(center, monster)), ALLY);
             } else {
-                drawIfSeen(g2, center, monster, ENEMY);
+                drawIfSeen(g2, center, monster, monster == null || monster.isHostile() ? ENEMY : ANIMAL);
             }
         }
     }

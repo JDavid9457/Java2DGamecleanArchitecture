@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import domain.model.game.ItemId;
+import domain.model.game.Meal;
 import domain.model.game.Ore;
 import domain.model.gateways.GameEvents;
 import domain.model.vehicle.CarPart;
@@ -62,6 +63,10 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.CAR_WHEEL, events -> new TruckPart(events, CarPart.WHEEL));
         FACTORIES.put(ItemId.CAR_ENGINE, events -> new TruckPart(events, CarPart.ENGINE));
         FACTORIES.put(ItemId.FUEL_CAN, events -> new TruckPart(events, CarPart.FUEL));
+        FACTORIES.put(ItemId.PELT, Pelt::new);
+        for (Meal meal : Meal.values()) {
+            FACTORIES.put(meal.item(), events -> new Food(events, meal));
+        }
         for (Ore ore : Ore.values()) {
             FACTORIES.put(ore.item(), events -> new Mineral(events, ore));
         }

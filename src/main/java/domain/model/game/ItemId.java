@@ -57,5 +57,8 @@ public enum ItemId {
     FUEL_CAN,
     GOLD_NUGGET,
     SILVER_ORE,
-    RUBY
+    RUBY,
+    MEAT,
+    EGG,
+    PELT
 }

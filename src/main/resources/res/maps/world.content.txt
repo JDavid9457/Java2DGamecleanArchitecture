@@ -121,3 +121,16 @@ ITEM    CIGARETTE     74  42
 
 # An old pickup truck, abandoned south of the village: it can be repaired (its parts: SpareParts)
 NPC     TRUCK         58  59
+
+# Animals: hens in the village street, deer in the meadows and a pack of wolves by the south-west forest
+MONSTER CHICKEN       56  47
+MONSTER CHICKEN       60  46
+MONSTER CHICKEN       65  47
+MONSTER DEER          38  45
+MONSTER DEER          35  47
+MONSTER DEER          40  42
+MONSTER DEER          60  64
+MONSTER DEER          63  71
+MONSTER WOLF          33  72
+MONSTER WOLF          31  74
+MONSTER WOLF          36  75

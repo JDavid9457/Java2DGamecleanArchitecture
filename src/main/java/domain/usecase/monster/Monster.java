@@ -332,14 +332,19 @@ public abstract class Monster extends Entity {
     @Override
     public void stun(int frames) {
         super.stun(frames);
-        speech().say(GameText.pick(GameText.STUNNED_LINES, RANDOM));
+        complain(GameText.STUNNED_LINES);
     }
 
     // A bottle makes it dizzy: half asleep
     @Override
     public void makeDizzy(int frames) {
         super.makeDizzy(frames);
-        speech().say(GameText.pick(GameText.DIZZY_LINES, RANDOM));
+        complain(GameText.DIZZY_LINES);
+    }
+
+    /** Says one of these when it is knocked out or dizzy; those who cannot talk make their own noise. */
+    protected void complain(List<String> lines) {
+        speech().say(GameText.pick(lines, RANDOM));
     }
 
     /** @return true if it carries something it stole from the player (a thief then runs away) */

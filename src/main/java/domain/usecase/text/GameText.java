@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import domain.model.character.BodyPart;
 import domain.model.game.Ammo;
 import domain.model.game.GameMap;
+import domain.model.game.Meal;
 import domain.model.game.Ore;
 import domain.model.hack.HackOrder;
 import domain.model.vehicle.CarPart;
@@ -269,6 +270,19 @@ public final class GameText {
     public static final String BATTERY = "Battery";
     public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
     public static final String CHARGES_GAINED = "Got %d laser charges!";
+    public static final String DEER = "Deer";
+    public static final String DEER_NOISE = "!";
+    public static final String CHICKEN = "Hen";
+    public static final String CHICKEN_NOISE = "Cluck, cluck!";
+    public static final String WOLF = "Wolf";
+    public static final String WOLF_NOISE = "Awoooooo!";
+    /** %d the life it gives back. */
+    public static final String FOOD_DESCRIPTION = "Something to eat. \nLife +%d.";
+    /** %s what it is, %d the life it gave back. */
+    public static final String FOOD_EATEN = "%s: tasty! \nLife +%d.";
+    public static final String NOT_HUNGRY = "You are not hungry. \nKeep it for later.";
+    public static final String PELT = "Wolf pelt";
+    public static final String PELT_DESCRIPTION = "Warm and thick. Any \nmerchant pays for it.";
     public static final String MAP_MINE = "Gold mine";
     public static final String ORE_DESCRIPTION = "From the mine. Any \nmerchant pays for it.";
     public static final String ROBOT_MINES = "Digging. This is what I was built for!";
@@ -487,6 +501,11 @@ public final class GameText {
             case SHOCK -> SHOCK_ROUNDS;
             default -> COMMON_ROUNDS;
         });
+    }
+
+    /** @return what something to eat is called, never null */
+    public static String mealName(Meal meal) {
+        return meal == Meal.MEAT ? "Meat" : "Egg";
     }
 
     /** @return what a mineral is called, never null */

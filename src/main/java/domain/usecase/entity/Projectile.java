@@ -72,7 +72,7 @@ public class Projectile extends Entity {
             return;
         }
         int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters,
-                Entity::isHostile);
+                Entity::canBeShot);
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }

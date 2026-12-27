@@ -38,5 +38,7 @@ public enum SoundId {
     LIGHTER,
     CLANK,
     ENGINE_START,
-    MOTOR
+    MOTOR,
+    CLUCK,
+    HOWL
 }

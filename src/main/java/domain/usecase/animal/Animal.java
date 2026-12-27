@@ -1,0 +1,54 @@
+package domain.usecase.animal;
+
+import java.util.List;
+import java.util.Objects;
+
+import domain.model.game.Sprite;
+import domain.usecase.entity.Surroundings;
+import domain.usecase.monster.LyingDeath;
+import domain.usecase.monster.Monster;
+import domain.usecase.monster.MonsterBrain;
+
+/** An animal: it does not talk, it lives outdoors day and night, and it falls to the ground when it dies. */
+public abstract class Animal extends Monster {
+
+    private final String noise;
+
+    /**
+     * @param game    the place, not null
+     * @param brain   how it behaves, not null
+     * @param sprites its pictures, not null
+     * @param noise   what is read over its head when it makes itself heard, not null
+     */
+    protected Animal(Surroundings game, MonsterBrain brain, String sprites, String noise) {
+        super(game, brain);
+        this.noise = Objects.requireNonNull(noise, "noise");
+        useWalkSprites(sprites);
+        useDeath(new LyingDeath(Sprite.tile(sprites + "_fallen")));
+    }
+
+    protected final void walkAt(int pace) {
+        defaultSpeed = pace;
+        speed = pace;
+    }
+
+    protected final void makeNoise() {
+        speech().say(noise);
+    }
+
+    @Override
+    protected void complain(List<String> lines) {
+        makeNoise();
+    }
+
+    /** Harmless or not, it can be hunted. */
+    @Override
+    public boolean canBeShot() {
+        return true;
+    }
+
+    @Override
+    public boolean comesOutAtNight() {
+        return true;
+    }
+}

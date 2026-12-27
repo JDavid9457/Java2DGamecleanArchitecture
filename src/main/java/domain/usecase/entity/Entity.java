@@ -315,6 +315,11 @@ public class Entity extends WorldObject {
         return true;
     }
 
+    /** @return true if the player's shots hit it instead of flying past; by default, only its enemies */
+    public boolean canBeShot() {
+        return isHostile();
+    }
+
     /** @return true if it fights for the player: what it shoots hurts monsters, not them */
     public boolean isOnPlayersSide() {
         return false;
