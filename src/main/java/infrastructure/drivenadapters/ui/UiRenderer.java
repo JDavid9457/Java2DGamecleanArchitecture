@@ -46,7 +46,7 @@ public class UiRenderer {
 
         screens.put(GameState.TITLE, new TitleScreen(game, sprites));
         TopRightHud corner = new TopRightHud(clock, weapon, new MoneyHud(game));
-        PlayScreen playing = new PlayScreen(game, hud, corner);
+        PlayScreen playing = new PlayScreen(game, hud, corner, new MinimapHud(game, sprites));
         screens.put(GameState.PLAY, playing);
         screens.put(GameState.HACKING, new HackScreen(game, playing));
         screens.put(GameState.PAUSE, new PauseScreen(game, hud, corner));

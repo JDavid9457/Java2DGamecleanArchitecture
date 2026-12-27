@@ -1,5 +1,6 @@
 package domain.usecase.entity;
 
+import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.gateways.GameEvents;
 import domain.usecase.map.TileMap;
@@ -27,6 +28,9 @@ public interface Surroundings {
 
     /** @return the shortest ways through the current map */
     PathFinder pathFinder();
+
+    /** @return what has been seen of the maps */
+    ExploredMap explored();
 
     /** @return where to report what happens */
     GameEvents events();

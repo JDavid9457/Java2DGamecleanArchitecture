@@ -14,10 +14,12 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.geometry.Direction;
+import domain.model.pathfinding.GridPoint;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
 import domain.usecase.FakePorts;
@@ -48,7 +50,7 @@ class SaveRoundTripTest {
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
             List.of(new WorldSave(game, catalog), new AllySave(game, () -> new Robot(game)),
-                    new PlayerSave(game, catalog)), Clock.systemDefaultZone());
+                    new PlayerSave(game, catalog), new ExplorationSave(game.explored())), Clock.systemDefaultZone());
     private Player player;
 
     @BeforeEach
@@ -222,6 +224,30 @@ class SaveRoundTripTest {
         assertEquals(1, allies.size());
         assertEquals(11 * TILE + 5, allies.getFirst().worldX());
         assertEquals(allies.getFirst().life().max() - 7, allies.getFirst().life().current());
+    }
+
+    @Test
+    void grenadesAndWhatWasExploredComeBack() {
+        player.pouch().add(Ammo.GRENADE, 4);
+        player.pouch().add(Ammo.MOLOTOV, 2);
+        game.explored().reveal(0, new GridPoint(90, 20), 3);
+
+        saveAndStartAgain();
+
+        assertEquals(4, player.pouch().count(Ammo.GRENADE));
+        assertEquals(2, player.pouch().count(Ammo.MOLOTOV));
+        assertTrue(game.explored().isExplored(0, 91, 20));
+        assertFalse(game.explored().isExplored(0, 30, 90));
+    }
+
+    @Test
+    void aDamagedExplorationDoesNotStopTheGameFromLoading() {
+        repository.save(1, new SaveGame(1, Map.of("explored", new SaveSection()
+                .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putString("map0", "not base 64!"))));
+
+        saves.load(1);
+
+        assertFalse(game.explored().isExplored(0, 30, 90));
     }
 
     @Test

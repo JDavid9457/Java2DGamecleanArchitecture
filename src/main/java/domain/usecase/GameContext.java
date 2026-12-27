@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
+import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameState;
@@ -39,6 +40,7 @@ import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
 import domain.usecase.save.AllySave;
+import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.save.SaveGameUseCase;
@@ -70,6 +72,9 @@ import domain.usecase.world.World;
  */
 public final class GameContext implements PlayerSurroundings, WorldToSave, GameControls, WorldView, ScreenView {
 
+    // How far from the player the map is drawn
+    private static final int SIGHT_TILES = 8;
+
     private final GameDimensions dimensions;
     private final World world = new World();
     private final TileMap tileMap;
@@ -95,6 +100,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private EventHandler eventHandler;
     private AssetSetter assetSetter;
     private Player player;
+    private final ExploredMap explored = new ExploredMap();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
     private final Weather weather = new Weather(new Random());
@@ -145,7 +151,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private SaveGameUseCase createSaves(StoragePorts storage) {
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
-                        new PlayerSave(this, items), playTime, clock),
+                        new PlayerSave(this, items), new ExplorationSave(explored), playTime, clock),
                 Clock.systemDefaultZone());
     }
 
@@ -207,6 +213,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public CollisionChecker collisionChecker() {
         return collisionChecker;
+    }
+
+    @Override
+    public ExploredMap explored() {
+        return explored;
     }
 
     @Override
@@ -377,6 +388,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         placeAllEntities();
         playTime.reset();
         clock.reset();
+        explored.clear();
         weather.reset();
         hacking.reset();
     }
@@ -388,6 +400,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
             return;
         }
         player.update();
+        lookAround();
         playTime.tick();
         clock.tick();
         rainSounds.update();
@@ -395,6 +408,13 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         ui.update();
         world.update();
         updateHacking();
+    }
+
+    // What the player sees goes on the map
+    private void lookAround() {
+        int tile = dimensions.tileSize();
+        explored.reveal(world.currentMap(), new GridPoint((player.worldX() + tile / 2) / tile,
+                (player.worldY() + tile / 2) / tile), SIGHT_TILES);
     }
 
     // Another screen on top (a level up, game over) puts the phone away
