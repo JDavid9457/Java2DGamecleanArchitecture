@@ -70,6 +70,8 @@ public class Robot extends Monster implements Hackable {
     private static final String ALLY_SPRITES = "monster/robot_ally";
     // As an ally it hurries to keep up with the player
     private static final int ALLY_SPEED = 3;
+    // and it is repaired and holds out twice as long
+    private static final int ALLY_LIFE = 2 * MAX_LIFE;
     /** Frames it does what the phone says before it starts again as an enemy. */
     public static final int CONTROL_FRAMES = 90 * 60;
     private static final int WARNING_FRAMES = 10 * 60;
@@ -229,6 +231,7 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void takeOver() {
         controlFrames = CONTROL_FRAMES;
+        life().resetTo(ALLY_LIFE);
         useBrain(new GuardBrain());
         walkAt(ALLY_SPEED);
         speech().say(GameText.ROBOT_ALLY);
@@ -284,6 +287,9 @@ public class Robot extends Monster implements Hackable {
     // Its own program starts again
     private void reboot() {
         useBrain(ownBrain);
+        int lost = Math.max(0, MAX_LIFE - life().current());
+        life().resetTo(MAX_LIFE);
+        life().drain(lost);
         walkAt(SPEED);
         speech().say(GameText.ROBOT_REBOOTED);
     }

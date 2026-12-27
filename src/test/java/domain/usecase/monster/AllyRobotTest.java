@@ -156,6 +156,18 @@ class AllyRobotTest {
     }
 
     @Test
+    void itHoldsOutLongerOnlyWhileItIsAnAlly() {
+        int whole = new Robot(game).life().max();
+        assertEquals(2 * whole, robot.life().current());
+        robot.life().drain(robot.life().max() - 3);
+
+        frames(Robot.CONTROL_FRAMES);
+
+        assertEquals(whole, robot.life().max());
+        assertEquals(3, robot.life().current());
+    }
+
+    @Test
     void itDoesNotGoHomeAtNight() {
         assertTrue(robot.comesOutAtNight());
         assertFalse(new Robot(game).comesOutAtNight());

@@ -94,6 +94,7 @@ class MaimedRobotTest {
     @Test
     void withoutLegsItStaysWhereItIsButStillShoots() {
         tearOff(LOW);
+        robot.face(Direction.LEFT); // It sees the player
         int x = robot.worldX();
         int y = robot.worldY();
 
