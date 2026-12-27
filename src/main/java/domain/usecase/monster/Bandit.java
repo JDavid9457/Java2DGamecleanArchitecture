@@ -4,6 +4,7 @@ import java.util.List;
 
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
@@ -12,13 +13,15 @@ import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
 import domain.usecase.item.CashBundle;
 import domain.usecase.item.Flashlight;
+import domain.usecase.item.Item;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.RedPotion;
 import domain.usecase.text.GameText;
 
 /**
  * Quick and greedy: it goes after the player and, when it lands a hit, steals
- * some of their money and runs off with it. Beat it and it drops all it took.
+ * some of their money and runs off with it. Beat it and all it took flies
+ * around it.
  */
 public class Bandit extends Monster {
 
@@ -36,6 +39,8 @@ public class Bandit extends Monster {
     private static final HunterSenses SENSES = new HunterSenses(6, 12, 0, 0);
     // With the money, it runs until it is this far from the player
     private static final double SAFE_TILES = 12;
+    // How far from it the stolen money lands, in pixels
+    private static final int SCATTER = 36;
     private static final int NEVER = Integer.MAX_VALUE;
     // It steals in $5 coins and $20 bills, which it drops when beaten
     private static final int COIN = 5;
@@ -64,6 +69,7 @@ public class Bandit extends Monster {
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
+        useDeath(new CoinShowerDeath());
     }
 
     /** @return the money it carries, stolen from the player */
@@ -94,17 +100,32 @@ public class Bandit extends Monster {
         speech().say(GameText.BANDIT_STOLE);
     }
 
-    // Gives back what it stole, in bills and coins, and leaves what it carried
+    // Gives back what it stole, in bills and coins scattered around it, and leaves what it carried
     @Override
     public void dropLoot() {
         int left = stolen;
+        int pieces = 0;
         for (; left >= BILL; left -= BILL) {
-            dropItem(new Banknote(events()));
+            scatter(new Banknote(events()), pieces++);
         }
         for (; left >= COIN; left -= COIN) {
-            dropItem(new BronzeCoin(events()));
+            scatter(new BronzeCoin(events()), pieces++);
         }
         dropFrom(LOOT);
+    }
+
+    // Each piece to another side, unless there is a wall there
+    private void scatter(Item money, int piece) {
+        dropItem(money);
+        Direction side = Direction.values()[piece % Direction.values().length];
+        int tile = game.dimensions().tileSize();
+        int x = worldX + side.dx() * SCATTER;
+        int y = worldY + side.dy() * SCATTER;
+        int col = (x + tile / 2) / tile;
+        int row = (y + tile / 2) / tile;
+        if (!game.tileMap().isSolid(game.world().currentMap(), col, row)) {
+            money.moveTo(x, y);
+        }
     }
 
     @Override

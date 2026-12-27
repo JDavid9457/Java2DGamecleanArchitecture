@@ -3,6 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.game.SoundId;
+import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
@@ -31,6 +32,8 @@ public class Soldier extends Monster {
 
     private static final String SPRITES = "monster/soldier";
     private static final String AIM_SPRITES = "monster/soldier_aim";
+    private static final Sprite FALLEN = Sprite.tile("monster/soldier_fallen");
+    private static final Sprite GUN = Sprite.tile("objects/machine_gun");
     private static final int AIM_SPRITE_TILES = 2;
     private static final int SPEED = 2;
     private static final int MAX_LIFE = 8;
@@ -68,6 +71,7 @@ public class Soldier extends Monster {
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
         useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
+        useDeath(new FallingDeath(FALLEN, GUN, RANDOM));
     }
     /** Stands still with the gun raised, facing the player, and fires its bursts. */
     @Override

@@ -73,7 +73,9 @@ class EntitySpritesTest {
     }
 
     @Test
-    void thePicturesOfTheDyingRobotAndTheExplosionExist() {
+    void thePicturesOfTheDeathsExist() {
+        assertExists(Sprite.tile("monster/soldier_fallen"));
+        assertExists(Sprite.tile("objects/machine_gun"));
         SpriteSet.walking("monster/robot_lit").all().forEach(this::assertExists);
         Stream.of(1, 2, 3, 4).forEach(number -> assertExists(new Sprite("effect/explosion_" + number, 3, 3)));
     }

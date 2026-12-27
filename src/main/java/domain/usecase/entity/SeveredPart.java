@@ -5,7 +5,7 @@ import java.util.Objects;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 
-/** A part of a body that flies off, lies on the ground for a few seconds, blinks and disappears. */
+/** A part of a body, or what it held, that flies off, lies on the ground for a few seconds, blinks and disappears. */
 public class SeveredPart extends Entity {
 
     private static final int FLIGHT_FRAMES = 12;
@@ -17,7 +17,7 @@ public class SeveredPart extends Entity {
 
     /**
      * @param game    the place where it falls, not null
-     * @param from    whose part it was, not null
+     * @param from    whose it was, not null
      * @param picture how it looks, not null
      * @param way     where it flies, not null
      */
