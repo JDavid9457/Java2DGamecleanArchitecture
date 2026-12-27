@@ -42,6 +42,7 @@ public class Projectile extends Entity {
             hitNpcIfItAffectsThem();
         } else {
             hitPlayer();
+            hitAlly();
         }
 
         moveForward(direction);
@@ -50,13 +51,13 @@ public class Projectile extends Entity {
         animateWalk(ANIMATION_FRAMES);
     }
 
-    // A projectile of the player's side works on the first monster it touches; an ally never hits itself or its own
+    // A projectile of the player's side works on the first enemy it touches, and flies past their robots
     private void hitMonster() {
         if (!alive) {
             return;
         }
         int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters,
-                monster -> user == game.player() || monster.isHostile());
+                Entity::isHostile);
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }
@@ -111,6 +112,21 @@ public class Projectile extends Entity {
         }
         game.player().combat().takeHit(this);
         generateParticle(this, game.player());
+        alive = false;
+    }
+
+    // It also stops at a robot on the player's side
+    private void hitAlly() {
+        if (!alive) {
+            return;
+        }
+        int index = game.collisionChecker().checkEntity(this, game.world().monsters, Entity::isOnPlayersSide);
+        if (index == CollisionChecker.NO_HIT) {
+            return;
+        }
+        Entity ally = game.world().monstersHere()[index];
+        game.player().combat().hurtAlly(ally, new PlayerCombat.Hit(attack, 0, Impact.of(this, edge())));
+        generateParticle(this, ally);
         alive = false;
     }
 

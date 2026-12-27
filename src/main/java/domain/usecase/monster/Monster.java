@@ -141,6 +141,12 @@ public abstract class Monster extends Entity {
         chase(game.player());
     }
 
+    /** The same, but after its prey: the player or a robot on their side. */
+    public void chasePrey() {
+        shout();
+        chase(prey());
+    }
+
     /**
      * Walks towards someone along the shortest way around walls, or straight
      * at them when they are very close.
@@ -223,23 +229,23 @@ public abstract class Monster extends Entity {
     }
 
     /**
-     * It has the player in its sight: it faces them and shoots. By default it
+     * It has its prey in its sight: it faces them and shoots. By default it
      * throws its projectile, if it has one ready.
      */
-    public void aimAtPlayer() {
+    public void aimAtPrey() {
         shout();
-        facePlayer();
+        facePrey();
         shoot();
     }
 
-    /** The player is out of sight: a gun goes back. By default nothing happens. */
+    /** Its prey is out of sight: a gun goes back. By default nothing happens. */
     public void lowerWeapon() {
         // Nothing to put away
     }
 
-    /** Turns to face the player. */
-    public void facePlayer() {
-        faceTowards(game.player());
+    /** Turns to face its prey. */
+    public void facePrey() {
+        faceTowards(prey());
     }
 
     /** Turns to face someone, not null. */
@@ -352,11 +358,11 @@ public abstract class Monster extends Entity {
     }
 
     /**
-     * @return true if the player is in its row or its column (within half a tile) with no solid
+     * @return true if its prey is in its row or its column (within half a tile) with no solid
      *         tile in between: a straight throw would reach them
      */
-    public boolean playerInClearLine() {
-        return inClearLine(game.player());
+    public boolean preyInClearLine() {
+        return inClearLine(prey());
     }
 
     /**
@@ -390,19 +396,36 @@ public abstract class Monster extends Entity {
 
     /**
      * @param tiles how far it can see, &gt; 0
-     * @return true if the player is in front of it (the way it faces), lined up with it, that close
+     * @return true if its prey is in front of it (the way it faces), lined up with it, that close
      *         and with no wall between
      */
-    public boolean seesPlayer(double tiles) {
-        boolean ahead = direction == Direction.toward(playerDx(), playerDy());
-        return ahead && tilesToPlayer() <= tiles && playerInClearLine();
+    public boolean seesPrey(double tiles) {
+        Entity prey = prey();
+        boolean ahead = direction == Direction.toward(dxTo(prey), dyTo(prey));
+        return ahead && tilesTo(prey) <= tiles && inClearLine(prey);
     }
 
-    /** @return true if the player is somewhere ahead of it (not beside nor behind) with no wall in between */
-    public boolean playerInFront() {
-        int ahead = playerDx() * direction.dx() + playerDy() * direction.dy();
-        int aside = Math.abs(playerDx() * direction.dy()) + Math.abs(playerDy() * direction.dx());
-        return ahead > 0 && aside <= ahead && noWallBetween(game.player());
+    /** @return true if its prey is somewhere ahead of it (not beside nor behind) with no wall in between */
+    public boolean preyInFront() {
+        Entity prey = prey();
+        int ahead = dxTo(prey) * direction.dx() + dyTo(prey) * direction.dy();
+        int aside = Math.abs(dxTo(prey) * direction.dy()) + Math.abs(dyTo(prey) * direction.dx());
+        return ahead > 0 && aside <= ahead && noWallBetween(prey);
+    }
+
+    /** @return who it hunts: the player, or a robot on their side that is closer to it */
+    public Entity prey() {
+        Entity player = game.player();
+        double toPlayer = tilesTo(player);
+        return Arrays.stream(game.world().monstersHere())
+                .filter(other -> other != null && other != this && other.isOnPlayersSide() && !other.isDying())
+                .filter(other -> tilesTo(other) < toPlayer)
+                .min(Comparator.comparingDouble(this::tilesTo)).orElse(player);
+    }
+
+    /** @return straight-line distance to its prey, in tiles */
+    public double tilesToPrey() {
+        return tilesTo(prey());
     }
 
     /** @return straight-line distance to the player, in tiles */

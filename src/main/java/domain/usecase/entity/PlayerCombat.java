@@ -130,7 +130,35 @@ public class PlayerCombat {
         player.events().showMessage(GameText.DAMAGE_DEALT.formatted(damage));
         monster.becomeInvincible();
         monster.damageReaction();
-        if (monster.life().isEmpty()) {
+        endIfNoLifeLeft(monster);
+    }
+
+    /**
+     * An enemy hits a robot that is on the player's side: it is hurt, and can
+     * lose parts, like any monster; but nobody gains anything if it breaks.
+     *
+     * @param ally not null
+     * @param hit  strength of the hit and which way it comes, not null
+     */
+    public void hurtAlly(Entity ally, Hit hit) {
+        if (ally.isInvincible() || ally.isDying()) {
+            return;
+        }
+        player.events().playSound(SoundId.HIT_MONSTER);
+        ally.struck(hit.impact(), hit.attack());
+        ally.life().drain(Math.max(1, game.combatRules().damage(hit.attack(), ally.defense())));
+        ally.becomeInvincible();
+        endIfNoLifeLeft(ally);
+    }
+
+    private void endIfNoLifeLeft(Entity monster) {
+        if (!monster.life().isEmpty()) {
+            return;
+        }
+        if (monster.isOnPlayersSide()) {
+            monster.startDying();
+            player.events().showMessage(GameText.ALLY_DESTROYED);
+        } else {
             defeat(monster);
         }
     }

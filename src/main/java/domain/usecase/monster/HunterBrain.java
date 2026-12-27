@@ -5,7 +5,7 @@ import java.util.Objects;
 import domain.model.geometry.Direction;
 
 /**
- * Hunts the player: while they are far it behaves like its idle brain; when
+ * Hunts the player, or a robot on their side that is closer: while they are far it behaves like its idle brain; when
  * they come close (or hurt it) it chases them along the shortest path, and it
  * gives up when they get far enough away. While chasing, if the player is in
  * the same row or column, in range and with no wall in between, it turns and
@@ -42,8 +42,8 @@ public class HunterBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        double distance = monster.tilesToPlayer();
-        if (isBadlyHurt(monster) && distance <= senses.giveUpTiles()) {
+        double distance = monster.tilesToPrey();
+        if (isBadlyHurt(monster) && monster.tilesToPlayer() <= senses.giveUpTiles()) {
             chasing = false;
             monster.fleeFromPlayer();
             return;
@@ -55,7 +55,7 @@ public class HunterBrain implements MonsterBrain {
         }
 
         if (chasing) {
-            monster.chasePlayer();
+            monster.chasePrey();
             aim(monster, distance);
         } else {
             idle.think(monster);
@@ -68,9 +68,9 @@ public class HunterBrain implements MonsterBrain {
 
     // A projectile flies straight, so it is only worth throwing at a player lined up with it
     private void aim(Monster monster, double distance) {
-        if (distance <= senses.shootTiles() && monster.canShoot() && monster.playerInClearLine()) {
+        if (distance <= senses.shootTiles() && monster.canShoot() && monster.preyInClearLine()) {
             Direction way = monster.direction();
-            monster.facePlayer();
+            monster.facePrey();
             monster.shoot();
             monster.face(way);
         }

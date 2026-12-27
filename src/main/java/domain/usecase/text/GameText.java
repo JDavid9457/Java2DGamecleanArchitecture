@@ -152,6 +152,7 @@ public final class GameText {
     public static final String HACK_LOCKED = "Phone locked: %d s";
     public static final String HACK_ON_GUARD = "It has seen you! Knock it out first.";
     public static final String HACK_NOTHING_NEAR = "Get closer to a robot, from behind.";
+    public static final String ALLY_DESTROYED = "Your robot has been destroyed!";
     public static final String HACK_LOST = "Connection lost.";
     public static final String HACK_FAILED = "Access denied!";
     public static final String HACK_DONE = "Hacked!";

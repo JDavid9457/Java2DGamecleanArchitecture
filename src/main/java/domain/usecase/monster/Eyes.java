@@ -13,7 +13,7 @@ public enum Eyes {
     FORWARD {
         @Override
         boolean notice(Monster monster) {
-            return monster.tilesToPlayer() <= HEARING_TILES || monster.playerInFront();
+            return monster.tilesToPrey() <= HEARING_TILES || monster.preyInFront();
         }
     };
 
