@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
-import org.junit.jupiter.api.Test;
+import domain.usecase.map.TileMap;
 
 /** Collisions are pure logic now: a tile map, a world and entities, no game window. */
 class CollisionCheckerTest {

@@ -1,6 +1,4 @@
-package domain.usecase.save;
-
-import domain.model.save.SaveSection;
+package domain.model.save;
 
 /**
  * A part of the game that keeps its own data in saved games (the player,

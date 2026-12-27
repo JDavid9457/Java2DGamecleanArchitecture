@@ -20,7 +20,7 @@ class KnockOutTest {
     private GreenSlime nextToThePlayer() {
         slime.worldX = game.player().worldX + TILE;
         slime.worldY = game.player().worldY;
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         return slime;
     }
 

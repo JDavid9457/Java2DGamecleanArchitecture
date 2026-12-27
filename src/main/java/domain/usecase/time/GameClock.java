@@ -6,7 +6,7 @@ import domain.model.save.SaveSection;
 import domain.model.time.Daylight;
 import domain.model.time.TimeOfDay;
 import domain.usecase.save.PlayTime;
-import domain.usecase.save.Saveable;
+import domain.model.save.Saveable;
 
 /**
  * The clock of the game's world: one second of play is one minute of the

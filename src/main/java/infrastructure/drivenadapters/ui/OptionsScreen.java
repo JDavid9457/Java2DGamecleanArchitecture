@@ -6,9 +6,9 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.List;
 
-import domain.usecase.GameContext;
 import domain.usecase.input.OptionsInput;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 
 /** Options window and its sub-pages (controls, end game). Graphics and Sound have their own screens. */
 public class OptionsScreen implements Screen {
@@ -31,22 +31,22 @@ public class OptionsScreen implements Screen {
     // Columns inside the window, in tiles from its left
     private static final int KEY_COL = 7;
 
-    private final GameContext game;
+    private final ScreenView game;
 
-    public OptionsScreen(GameContext game) {
+    public OptionsScreen(ScreenView game) {
         this.game = game;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(FONT_SIZE));
 
         Point frame = new Point(tile * FRAME_COL, tile);
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
 
-        switch (game.ui.subState) {
+        switch (game.ui().subState) {
             case OptionsInput.TOP_MENU -> drawTopMenu(g2, frame);
             case OptionsInput.CONTROLS -> drawControls(g2, frame);
             case OptionsInput.END_GAME_CONFIRMATION -> drawEndGameConfirmation(g2, frame);
@@ -57,7 +57,7 @@ public class OptionsScreen implements Screen {
     }
 
     private void drawTopMenu(Graphics2D g2, Point frame) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         drawTitle(g2, GameText.OPTIONS, frame);
 
         int x = frame.x + tile;
@@ -72,7 +72,7 @@ public class OptionsScreen implements Screen {
 
     // On the title screen there is no game to end: shown in gray, the cursor skips it
     private void drawEndGameOption(Graphics2D g2, Point at) {
-        if (game.ui.optionsOverTitle()) {
+        if (game.ui().optionsOverTitle()) {
             g2.setColor(Color.gray);
             g2.drawString(GameText.END_GAME, at.x, at.y);
             g2.setColor(Color.white);
@@ -82,7 +82,7 @@ public class OptionsScreen implements Screen {
     }
 
     private void drawControls(Graphics2D g2, Point frame) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         drawTitle(g2, GameText.CONTROL, frame);
 
         int labelX = frame.x + tile;
@@ -98,7 +98,7 @@ public class OptionsScreen implements Screen {
     }
 
     private void drawEndGameConfirmation(Graphics2D g2, Point frame) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int y = UiDraw.lines(g2, GameText.END_GAME_QUESTION,
                 new Point(frame.x + tile, frame.y + tile * FIRST_OPTION_ROW), LINE_HEIGHT);
 
@@ -109,16 +109,16 @@ public class OptionsScreen implements Screen {
     }
 
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {
-        option(g2, text, new Point(UiDraw.centeredX(g2, text, game.dimensions.screenWidth()), y), optionIndex);
+        option(g2, text, new Point(UiDraw.centeredX(g2, text, game.dimensions().screenWidth()), y), optionIndex);
     }
 
     private void drawTitle(Graphics2D g2, String title, Point frame) {
-        g2.drawString(title, UiDraw.centeredX(g2, title, game.dimensions.screenWidth()), frame.y + game.dimensions.tileSize());
+        g2.drawString(title, UiDraw.centeredX(g2, title, game.dimensions().screenWidth()), frame.y + game.dimensions().tileSize());
     }
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
-        CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
-        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
+        CURSOR.option(g2, text, at, game.ui().selectedOption == optionIndex);
+        game.ui().addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
     }
 }

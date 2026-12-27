@@ -7,6 +7,7 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
+import domain.usecase.map.TileMap;
 import domain.usecase.pathfinding.AStarPathSearch;
 import domain.usecase.tile.InteractiveTile;
 

@@ -3,7 +3,6 @@ package domain.usecase.entity;
 import java.util.Objects;
 
 import domain.model.geometry.Velocity;
-import domain.usecase.GameContext;
 
 /** A small square that flies out of something that was hit, then falls and disappears. */
 public class Particle extends Entity {
@@ -23,7 +22,7 @@ public class Particle extends Entity {
      * @param velocity initial direction and strength of the throw, not null
      * @throws NullPointerException if an argument is null
      */
-    public Particle(GameContext game, Entity origin, ParticleStyle style, Velocity velocity) {
+    public Particle(Surroundings game, Entity origin, ParticleStyle style, Velocity velocity) {
         super(game);
         Objects.requireNonNull(origin, "origin");
         this.style = Objects.requireNonNull(style, "style");
@@ -33,7 +32,7 @@ public class Particle extends Entity {
         lifetimeFrames = style.maxLife();
         framesLeft = lifetimeFrames;
 
-        int offset = (game.dimensions.tileSize() / 2) - (style.size() / 2);
+        int offset = (game.dimensions().tileSize() / 2) - (style.size() / 2);
         worldX = origin.worldX + offset;
         worldY = origin.worldY + offset;
     }

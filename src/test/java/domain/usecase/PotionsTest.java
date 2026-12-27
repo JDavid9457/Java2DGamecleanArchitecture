@@ -35,7 +35,7 @@ class PotionsTest {
 
         assertTrue(player.inventory().items().contains(potion));
         assertEquals(0, player.pouch().count(Ammo.BOTTLE));
-        assertTrue(((FakePorts.Events) game.events).dialogues.contains(GameText.LIFE_ALREADY_FULL));
+        assertTrue(((FakePorts.Events) game.events()).dialogues.contains(GameText.LIFE_ALREADY_FULL));
     }
 
     @Test

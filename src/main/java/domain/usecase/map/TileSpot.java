@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.map;
 
 /**
  * One tile of one map.

@@ -4,10 +4,10 @@ import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -21,7 +21,7 @@ public abstract class Item extends Entity {
     protected String description = "";
     private int amount = 1;
 
-    protected Item(GameContext game) {
+    protected Item(Surroundings game) {
         super(game);
         type = EntityType.ITEM;
     }

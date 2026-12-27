@@ -2,7 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -14,7 +14,7 @@ public class Flashlight extends Item {
     private static final String FLASHLIGHT_IMAGE = "objects/flashlight";
     private static final int PRICE = 60;
 
-    public Flashlight(GameContext game) {
+    public Flashlight(Surroundings game) {
         super(game);
         name = GameText.FLASHLIGHT;
         down1 = Sprite.tile(FLASHLIGHT_IMAGE);

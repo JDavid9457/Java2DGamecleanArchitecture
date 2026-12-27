@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.map;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import domain.model.save.SaveSection;
-import domain.usecase.save.Saveable;
-import domain.usecase.world.BreakableTiles.Breakable;
+import domain.model.save.Saveable;
+import domain.usecase.map.BreakableTiles.Breakable;
 
 /**
  * Trees cut down and rocks broken with tools. Counts the hits each tile has

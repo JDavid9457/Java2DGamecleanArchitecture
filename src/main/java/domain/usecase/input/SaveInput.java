@@ -1,12 +1,15 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
+import domain.model.gateways.GameEvents;
 import domain.model.save.SlotSummary;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.text.GameText;
 
 /**
@@ -19,8 +22,13 @@ public class SaveInput extends StateInput {
     public static final int YES = 0;
     public static final int NO = 1;
 
-    public SaveInput(GameContext game) {
-        super(game);
+    private final SaveGameUseCase saves;
+    private final GameEvents events;
+
+    public SaveInput(MenuDesk desk, SaveGameUseCase saves, GameEvents events) {
+        super(desk);
+        this.saves = Objects.requireNonNull(saves, "saves");
+        this.events = Objects.requireNonNull(events, "events");
     }
 
     /**
@@ -62,8 +70,8 @@ public class SaveInput extends StateInput {
     }
 
     private void confirm() {
-        if (game.ui.selectedOption == YES) {
-            save(game.ui.slotToSave);
+        if (ui.selectedOption == YES) {
+            save(ui.slotToSave);
         } else {
             backToList();
         }
@@ -72,16 +80,16 @@ public class SaveInput extends StateInput {
     // If saving fails the player is told (and must read it: it waits for Enter); the old save stays
     private void save(int slot) {
         try {
-            game.saves().save(slot);
-            game.audio.playSoundEffect(SoundId.POWER_UP);
-            game.events.showNotice(GameText.GAME_SAVED);
+            saves.save(slot);
+            audio.playSoundEffect(SoundId.POWER_UP);
+            events.showNotice(GameText.GAME_SAVED);
         } catch (TechnicalException e) {
-            game.events.showDialogue(GameText.SAVE_FAILED);
+            events.showDialogue(GameText.SAVE_FAILED);
         }
     }
 
     private void backToList() {
-        game.ui.selectedOption = game.ui.slotToSave - 1;
-        game.ui.changeState(GameState.SLOTS);
+        ui.selectedOption = ui.slotToSave - 1;
+        ui.changeState(GameState.SLOTS);
     }
 }

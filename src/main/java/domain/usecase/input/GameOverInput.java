@@ -1,9 +1,10 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.SoundId;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
 
 /** Game over screen: Retry / Quit (back to title). */
 public class GameOverInput extends StateInput {
@@ -11,8 +12,11 @@ public class GameOverInput extends StateInput {
     public static final int RETRY = 0;
     public static final int QUIT = 1;
 
-    public GameOverInput(GameContext game) {
-        super(game);
+    private final GameSession game;
+
+    public GameOverInput(MenuDesk desk, GameSession game) {
+        super(desk);
+        this.game = Objects.requireNonNull(game, "game");
     }
 
     @Override
@@ -20,12 +24,12 @@ public class GameOverInput extends StateInput {
         moveMenuCursor(action, QUIT, true);
 
         if (action == GameAction.CONFIRM) {
-            if (game.ui.selectedOption == RETRY) {
-                game.ui.changeState(GameState.PLAY);
+            if (ui.selectedOption == RETRY) {
+                ui.changeState(GameState.PLAY);
                 game.retry();
-                game.audio.playMusic(SoundId.MAIN_THEME);
-            } else if (game.ui.selectedOption == QUIT) {
-                game.ui.changeState(GameState.TITLE);
+                audio.playMusic(SoundId.MAIN_THEME);
+            } else if (ui.selectedOption == QUIT) {
+                ui.changeState(GameState.TITLE);
                 game.restart();
             }
         }

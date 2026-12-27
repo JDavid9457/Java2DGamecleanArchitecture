@@ -5,11 +5,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Particle;
 import domain.usecase.entity.Player;
 import domain.usecase.tile.InteractiveTile;
+import domain.usecase.view.WorldView;
 
 /**
  * Chooses how to draw each entity. A new kind of entity gets its own look by
@@ -20,7 +20,7 @@ public class RenderSystem {
 
     private final Map<Class<?>, EntityRenderer> renderers = new HashMap<>();
 
-    public RenderSystem(GameContext game, SpriteRepository sprites) {
+    public RenderSystem(WorldView game, SpriteRepository sprites) {
         Camera camera = new Camera(game);
         register(Entity.class, new CharacterRenderer(game, camera, sprites));
         register(Player.class, new PlayerRenderer(game, sprites));

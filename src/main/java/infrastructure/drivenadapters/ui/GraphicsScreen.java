@@ -6,11 +6,11 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.usecase.GameContext;
 import domain.model.geometry.Box;
 import domain.usecase.input.GraphicsInput;
 import domain.usecase.input.MenuArea;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 
 /**
  * Graphics page: full screen check box and the window size. Drawn over the
@@ -41,21 +41,21 @@ public class GraphicsScreen implements Screen {
     private static final double CHECK_BOX_COL = 4.5;
     private static final int SIZE_VALUE_COL = 2;
 
-    private final GameContext game;
+    private final ScreenView game;
 
-    public GraphicsScreen(GameContext game) {
+    public GraphicsScreen(ScreenView game) {
         this.game = game;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(FONT_SIZE));
 
         Point frame = new Point(tile * FRAME_COL, tile);
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
-        g2.drawString(GameText.GRAPHICS, UiDraw.centeredX(g2, GameText.GRAPHICS, game.dimensions.screenWidth()),
+        g2.drawString(GameText.GRAPHICS, UiDraw.centeredX(g2, GameText.GRAPHICS, game.dimensions().screenWidth()),
                 frame.y + tile);
 
         int x = frame.x + tile;
@@ -63,7 +63,7 @@ public class GraphicsScreen implements Screen {
         option(g2, GameText.FULL_SCREEN, new Point(x, y), GraphicsInput.FULL_SCREEN_ROW);
         Point checkBox = new Point(frame.x + (int) (tile * CHECK_BOX_COL), y - BOX_SIZE);
         drawCheckBox(g2, checkBox);
-        game.ui.addOptionArea(GraphicsInput.FULL_SCREEN_ROW, new Box(checkBox.x, checkBox.y, BOX_SIZE, BOX_SIZE));
+        game.ui().addOptionArea(GraphicsInput.FULL_SCREEN_ROW, new Box(checkBox.x, checkBox.y, BOX_SIZE, BOX_SIZE));
         option(g2, GameText.WINDOW_SIZE, new Point(x, y + tile), GraphicsInput.WINDOW_SIZE_ROW);
         drawWindowSize(g2, frame);
         option(g2, GameText.BACK, new Point(x, frame.y + tile * BACK_ROW), GraphicsInput.BACK_ROW);
@@ -72,16 +72,16 @@ public class GraphicsScreen implements Screen {
     private void drawCheckBox(Graphics2D g2, Point at) {
         g2.setStroke(new BasicStroke(BOX_STROKE));
         g2.drawRect(at.x, at.y, BOX_SIZE, BOX_SIZE);
-        if (game.settings.fullScreen()) {
+        if (game.settings().fullScreen()) {
             g2.fillRect(at.x, at.y, BOX_SIZE, BOX_SIZE);
         }
     }
 
     // In full screen the size is only kept for later: it is shown in gray with a note
     private void drawWindowSize(Graphics2D g2, Point frame) {
-        int tile = game.dimensions.tileSize();
-        String value = GameText.WINDOW_SIZE_VALUE.formatted(game.settings.windowSize().label());
-        boolean fullScreen = game.settings.fullScreen();
+        int tile = game.dimensions().tileSize();
+        String value = GameText.WINDOW_SIZE_VALUE.formatted(game.settings().windowSize().label());
+        boolean fullScreen = game.settings().fullScreen();
 
         g2.setColor(fullScreen ? Color.gray : Color.white);
         Point at = new Point(frame.x + tile * SIZE_VALUE_COL, frame.y + tile * SIZE_VALUE_ROW);
@@ -100,8 +100,8 @@ public class GraphicsScreen implements Screen {
         Box left = UiDraw.textArea(g2, LEFT_ARROW, at, 0);
         Box right = UiDraw.textArea(g2, RIGHT_ARROW, new Point(whole.right(), at.y), 0)
                 .movedBy(-UiDraw.textArea(g2, RIGHT_ARROW, at, 0).width(), 0);
-        game.ui.addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, widen(left), -1));
-        game.ui.addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, widen(right), 1));
+        game.ui().addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, widen(left), -1));
+        game.ui().addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, widen(right), 1));
     }
 
     private static Box widen(Box arrow) {
@@ -110,7 +110,7 @@ public class GraphicsScreen implements Screen {
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
-        CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
-        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
+        CURSOR.option(g2, text, at, game.ui().selectedOption == optionIndex);
+        game.ui().addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
     }
 }

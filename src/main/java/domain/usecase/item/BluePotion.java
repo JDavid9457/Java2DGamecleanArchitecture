@@ -3,8 +3,8 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** A speed tonic: for fifteen seconds the player runs twice as fast. */
@@ -14,7 +14,7 @@ public class BluePotion extends Potion {
     private static final int SECONDS = 15;
     private static final int PRICE = 45;
 
-    public BluePotion(GameContext game) {
+    public BluePotion(Surroundings game) {
         super(game);
         name = GameText.BLUE_POTION;
         down1 = Sprite.tile(IMAGE);

@@ -1,8 +1,8 @@
 package domain.usecase.projectile;
 
-import domain.usecase.GameContext;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** The robots' red beam: fast, it hurts the player and stops at walls and trees. */
@@ -14,7 +14,7 @@ public class Laser extends Projectile {
     private static final int ATTACK = 3;
     private static final int SPARKS = 0xFF3C3C; // red
 
-    public Laser(GameContext game) {
+    public Laser(Surroundings game) {
         super(game);
         name = GameText.LASER;
         speed = SPEED;

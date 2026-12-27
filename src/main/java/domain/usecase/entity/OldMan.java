@@ -2,7 +2,6 @@ package domain.usecase.entity;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
 
 /** Walks around at random; after talking to him he follows the player. */
@@ -11,7 +10,7 @@ public class OldMan extends Entity {
     private static final String OLDMAN_SPRITES = "npc/oldman";
     private static final Box SOLID_AREA = new Box(8, 16, 32, 32);
 
-    public OldMan(GameContext game) {
+    public OldMan(Surroundings game) {
         super(game);
         type = EntityType.NPC;
         direction = Direction.DOWN;
@@ -31,8 +30,8 @@ public class OldMan extends Entity {
     }
 
     private void followPlayer() {
-        int goalCol = game.player().solidBoxInWorld().x() / game.dimensions.tileSize();
-        int goalRow = game.player().solidBoxInWorld().y() / game.dimensions.tileSize();
+        int goalCol = game.player().solidBoxInWorld().x() / game.dimensions().tileSize();
+        int goalRow = game.player().solidBoxInWorld().y() / game.dimensions().tileSize();
         searchPath(goalCol, goalRow);
     }
 

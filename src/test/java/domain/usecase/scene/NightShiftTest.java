@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -29,8 +29,8 @@ class NightShiftTest {
 
     private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final Player player = game.player();
-    private final Entity[] monsters = game.world.monsters[GameMap.WORLD.ordinal()];
-    private final Entity[] npcs = game.world.npcs[GameMap.WORLD.ordinal()];
+    private final Entity[] monsters = game.world().monsters[GameMap.WORLD.ordinal()];
+    private final Entity[] npcs = game.world().npcs[GameMap.WORLD.ordinal()];
 
     @BeforeEach
     void emptyWorld() {

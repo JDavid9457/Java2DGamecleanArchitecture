@@ -1,0 +1,21 @@
+package domain.usecase.input;
+
+import domain.usecase.save.SaveGameUseCase;
+
+/**
+ * Starting, ending and saving a game, as the menus ask for it.
+ */
+public interface GameSession {
+
+    /** @return saving the game in a slot and loading it back */
+    SaveGameUseCase saves();
+
+    /** Everything starts again from zero. */
+    void restart();
+
+    /** After game over: back to the start with full life; monsters and NPCs come back. */
+    void retry();
+
+    /** Ends the game: closes the window. */
+    void quit();
+}

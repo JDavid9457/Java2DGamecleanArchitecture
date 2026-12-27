@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
@@ -20,10 +22,11 @@ import domain.usecase.item.BottlePack;
 import domain.usecase.item.EmptyBottle;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 import domain.usecase.rules.StandardTradeRules;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.trade.TradeUseCase;
-import org.junit.jupiter.api.Test;
 
 /** Empty bottles: picked up or bought, thrown with B, they make monsters and people dizzy. */
 class BottlesTest {
@@ -46,7 +49,7 @@ class BottlesTest {
         input.held.add(GameAction.THROW_BOTTLE);
         player.update();
         input.held.remove(GameAction.THROW_BOTTLE);
-        Entity bottle = game.world.projectilesHere()[0];
+        Entity bottle = game.world().projectilesHere()[0];
         for (int frame = 0; frame < 30 && bottle != null && bottle.alive; frame++) {
             bottle.update();
         }
@@ -62,7 +65,7 @@ class BottlesTest {
     @Test
     void aBottleMakesAMonsterDizzyWithoutHurtingIt() {
         GreenSlime slime = twoTilesRight(new GreenSlime(game));
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         int life = slime.life().current();
         player.pouch().add(Ammo.BOTTLE, 2);
 
@@ -78,7 +81,7 @@ class BottlesTest {
     @Test
     void aDizzyMonsterStandsStillForFiveSeconds() {
         GreenSlime slime = twoTilesRight(new GreenSlime(game));
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         player.pouch().add(Ammo.BOTTLE, 1);
         throwRight();
         int x = slime.worldX;
@@ -98,7 +101,7 @@ class BottlesTest {
     @Test
     void aBottleMakesAPersonDizzyToo() {
         OldMan oldMan = twoTilesRight(new OldMan(game));
-        game.world.npcsHere()[0] = oldMan;
+        game.world().npcsHere()[0] = oldMan;
         player.pouch().add(Ammo.BOTTLE, 1);
 
         throwRight();

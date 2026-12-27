@@ -8,7 +8,7 @@ import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Pickaxe;
-import domain.usecase.world.BreakableTiles;
+import domain.usecase.map.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
 /** The pickaxe breaks rocks; the axe does not, and the pickaxe does not cut trees. */
@@ -26,7 +26,7 @@ class BreakRockTest {
     private void tileRightOfPlayer(int number) {
         int[][] layout = new int[120][120];
         layout[col + 1][row] = number;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
         player.direction = Direction.RIGHT;
     }
 
@@ -41,7 +41,7 @@ class BreakRockTest {
     }
 
     private int tileRight() {
-        return game.tileMap.tileAt(game.world.currentMap(), col + 1, row);
+        return game.tileMap().tileAt(game.world().currentMap(), col + 1, row);
     }
 
     @Test

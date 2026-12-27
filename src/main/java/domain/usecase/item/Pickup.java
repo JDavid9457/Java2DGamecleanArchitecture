@@ -1,12 +1,12 @@
 package domain.usecase.item;
 
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 
 /** Works as soon as it is touched and never goes to the inventory (coins, hearts...). */
 public abstract class Pickup extends Item {
 
-    protected Pickup(GameContext game) {
+    protected Pickup(Surroundings game) {
         super(game);
     }
 

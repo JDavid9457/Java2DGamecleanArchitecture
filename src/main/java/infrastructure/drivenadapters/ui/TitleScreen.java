@@ -5,9 +5,9 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.usecase.GameContext;
 import domain.usecase.input.TitleInput;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Title screen: game name, the hero and the main menu. */
@@ -23,28 +23,28 @@ public class TitleScreen implements Screen {
     // The hero is drawn at double size
     private static final int HERO_SCALE = 2;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final SpriteRepository sprites;
     private final MenuCursor cursor;
 
-    public TitleScreen(GameContext game, SpriteRepository sprites) {
+    public TitleScreen(ScreenView game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
-        this.cursor = new MenuCursor(game.dimensions.tileSize());
+        this.cursor = new MenuCursor(game.dimensions().tileSize());
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         g2.setColor(Color.black);
-        g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+        g2.fillRect(0, 0, game.dimensions().screenWidth(), game.dimensions().screenHeight());
 
         int y = tile * TITLE_ROW;
         drawTitle(g2, y);
 
         int heroSize = tile * HERO_SCALE;
         y += tile * HERO_GAP;
-        g2.drawImage(sprites.image(game.player().down1), (game.dimensions.screenWidth() - heroSize) / 2, y, heroSize, heroSize, null);
+        g2.drawImage(sprites.image(game.player().down1), (game.dimensions().screenWidth() - heroSize) / 2, y, heroSize, heroSize, null);
 
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, MENU_FONT_SIZE));
         y += (int) (tile * MENU_GAP);
@@ -60,7 +60,7 @@ public class TitleScreen implements Screen {
     // Game name in white over a gray shadow
     private void drawTitle(Graphics2D g2, int y) {
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
-        int x = UiDraw.centeredX(g2, GameText.GAME_TITLE, game.dimensions.screenWidth());
+        int x = UiDraw.centeredX(g2, GameText.GAME_TITLE, game.dimensions().screenWidth());
         g2.setColor(Color.gray);
         g2.drawString(GameText.GAME_TITLE, x + SHADOW_OFFSET, y + SHADOW_OFFSET);
         g2.setColor(Color.white);
@@ -73,15 +73,15 @@ public class TitleScreen implements Screen {
             drawCenteredOption(g2, GameText.LOAD_GAME, y, TitleInput.LOAD_GAME);
         } else {
             g2.setColor(Color.gray);
-            g2.drawString(GameText.LOAD_GAME, UiDraw.centeredX(g2, GameText.LOAD_GAME, game.dimensions.screenWidth()), y);
+            g2.drawString(GameText.LOAD_GAME, UiDraw.centeredX(g2, GameText.LOAD_GAME, game.dimensions().screenWidth()), y);
             g2.setColor(Color.white);
         }
     }
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {
-        Point at = new Point(UiDraw.centeredX(g2, text, game.dimensions.screenWidth()), y);
-        cursor.option(g2, text, at, game.ui.selectedOption == optionIndex);
-        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, game.dimensions.tileSize()));
+        Point at = new Point(UiDraw.centeredX(g2, text, game.dimensions().screenWidth()), y);
+        cursor.option(g2, text, at, game.ui().selectedOption == optionIndex);
+        game.ui().addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, game.dimensions().tileSize()));
     }
 }

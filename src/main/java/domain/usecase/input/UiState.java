@@ -8,7 +8,7 @@ import java.util.Optional;
 import domain.model.geometry.Box;
 import domain.model.save.SlotSummary;
 
-import domain.usecase.GameState;
+import domain.model.game.GameState;
 import domain.usecase.entity.Entity;
 
 /**

@@ -1,0 +1,34 @@
+package domain.usecase.entity;
+
+import domain.model.gateways.InputPort;
+import domain.model.rules.CombatRules;
+import domain.model.rules.LevelingRules;
+import domain.usecase.map.TileBreaker;
+
+/**
+ * What only the player needs, besides what every character sees: keys, rules,
+ * tools and map events.
+ */
+public interface PlayerSurroundings extends Surroundings {
+
+    /** @return the keys held now */
+    InputPort input();
+
+    /** @return how attack, defense and damage are worked out */
+    CombatRules combatRules();
+
+    /** @return when the player levels up and what they gain */
+    LevelingRules levelingRules();
+
+    /** @return the trees and rocks that tools break */
+    TileBreaker tileBreaker();
+
+    /** @return true if it is raining where the player is (indoors it never rains) */
+    boolean isRainingHere();
+
+    /** Sets off what is under the player's feet: stairs, the pit, the healing pool... */
+    void checkMapEvents();
+
+    /** Opens the list of slots to save the game. */
+    void openSaveSlots();
+}

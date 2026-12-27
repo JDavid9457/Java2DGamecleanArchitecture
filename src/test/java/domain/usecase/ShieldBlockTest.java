@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
@@ -11,9 +13,10 @@ import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.ShieldGuard;
-import domain.usecase.monster.GreenSlime;
 import domain.usecase.input.UiState;
-import org.junit.jupiter.api.Test;
+import domain.usecase.monster.GreenSlime;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 
 /** Space held: the shield stops monsters and rocks that come from the front. */
 class ShieldBlockTest {
@@ -33,7 +36,7 @@ class ShieldBlockTest {
         slime.worldX = player.worldX + side.dx() * TILE;
         slime.worldY = player.worldY + side.dy() * TILE;
         slime.direction = side.opposite();
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         return slime;
     }
 

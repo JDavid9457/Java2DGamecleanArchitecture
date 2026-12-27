@@ -20,7 +20,7 @@ class PlayerCombatTest {
 
     private Entity slimeInSlot(int slot) {
         Entity slime = new GreenSlime(game);
-        game.world.monstersHere()[slot] = slime;
+        game.world().monstersHere()[slot] = slime;
         return slime;
     }
 

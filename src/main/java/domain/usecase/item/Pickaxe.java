@@ -3,7 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** A tool that breaks rocks; as a weapon it is weak. */
@@ -14,7 +14,7 @@ public class Pickaxe extends Weapon {
     private static final WeaponStats STATS = new WeaponStats(1, 30, 2);
     private static final int PRICE = 80;
 
-    public Pickaxe(GameContext game) {
+    public Pickaxe(Surroundings game) {
         super(game, STATS, SWING_IMAGES);
         name = GameText.PICKAXE;
         down1 = Sprite.tile(PICKAXE_IMAGE);

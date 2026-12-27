@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Random;
 
 import domain.model.game.GameMap;
-import domain.usecase.GameContext;
+import domain.usecase.view.WorldView;
 
 /**
  * The rain over the world map: a grey veil, drops falling slantwise and small
@@ -35,7 +35,7 @@ public class RainRenderer {
     // The same drops every time: each one only moves with the frame count
     private static final long SEED = 7;
 
-    private final GameContext game;
+    private final WorldView game;
     private final int[] dropX = new int[MOST_DROPS];
     private final int[] dropY = new int[MOST_DROPS];
     private final int[] splashX = new int[MOST_SPLASHES];
@@ -44,11 +44,11 @@ public class RainRenderer {
     private int frame;
 
     /** @throws NullPointerException if game is null */
-    public RainRenderer(GameContext game) {
+    public RainRenderer(WorldView game) {
         this.game = Objects.requireNonNull(game, "game");
         Random random = new Random(SEED);
-        int width = game.dimensions.screenWidth();
-        int height = game.dimensions.screenHeight();
+        int width = game.dimensions().screenWidth();
+        int height = game.dimensions().screenHeight();
         for (int i = 0; i < MOST_DROPS; i++) {
             dropX[i] = random.nextInt(width);
             dropY[i] = random.nextInt(height);
@@ -64,7 +64,7 @@ public class RainRenderer {
     public void draw(Graphics2D g2) {
         frame++;
         float intensity = game.weather().intensity();
-        if (intensity == 0f || game.world.currentMap() != GameMap.WORLD.ordinal()) {
+        if (intensity == 0f || game.world().currentMap() != GameMap.WORLD.ordinal()) {
             return;
         }
         drawVeil(g2, intensity);
@@ -77,13 +77,13 @@ public class RainRenderer {
 
     private void drawVeil(Graphics2D g2, float intensity) {
         g2.setColor(new Color(VEIL.getRed(), VEIL.getGreen(), VEIL.getBlue(), Math.round(MOST_VEIL_ALPHA * intensity)));
-        g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+        g2.fillRect(0, 0, game.dimensions().screenWidth(), game.dimensions().screenHeight());
     }
 
     // Each drop falls from where it started, wrapping round the screen
     private void drawDrops(Graphics2D g2, int count) {
-        int width = game.dimensions.screenWidth();
-        int height = game.dimensions.screenHeight();
+        int width = game.dimensions().screenWidth();
+        int height = game.dimensions().screenHeight();
         g2.setColor(DROP);
         for (int i = 0; i < count; i++) {
             int x = Math.floorMod(dropX[i] - frame * DRIFT, width);

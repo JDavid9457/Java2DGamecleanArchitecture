@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
 
@@ -20,12 +20,12 @@ public final class LootTable {
     /** The most things it leaves when beaten. */
     public static final int MOST_DROPS = 2;
 
-    private record Entry(int weight, Function<GameContext, Item> make) {
+    private record Entry(int weight, Function<Surroundings, Item> make) {
     }
 
     private final List<Entry> entries = new ArrayList<>();
     private int totalWeight;
-    private Function<GameContext, Item> jackpot;
+    private Function<Surroundings, Item> jackpot;
     private int jackpotOneIn;
 
     /**
@@ -34,7 +34,7 @@ public final class LootTable {
      * @return this table
      * @throws IllegalArgumentException if weight is below 1
      */
-    public LootTable add(int weight, Function<GameContext, Item> make) {
+    public LootTable add(int weight, Function<Surroundings, Item> make) {
         if (weight < 1) {
             throw new IllegalArgumentException("weight must be >= 1 but was " + weight);
         }
@@ -48,7 +48,7 @@ public final class LootTable {
      * @param make  builds the big money, not null
      * @return this table
      */
-    public LootTable jackpot(int oneIn, Function<GameContext, Item> make) {
+    public LootTable jackpot(int oneIn, Function<Surroundings, Item> make) {
         this.jackpotOneIn = Math.max(1, oneIn);
         this.jackpot = Objects.requireNonNull(make, "make");
         return this;
@@ -63,7 +63,7 @@ public final class LootTable {
      * @param random picks how many steps, not null
      * @return a maker of that money
      */
-    public static Function<GameContext, Item> money(Function<GameContext, Cash> make, int units, int step,
+    public static Function<Surroundings, Item> money(Function<Surroundings, Cash> make, int units, int step,
             RandomGenerator random) {
         return game -> {
             Cash cash = make.apply(game);
@@ -77,7 +77,7 @@ public final class LootTable {
      * @param random the dice, not null
      * @return one or two things, plus the jackpot when it comes up; never null
      */
-    public List<Item> roll(GameContext game, RandomGenerator random) {
+    public List<Item> roll(Surroundings game, RandomGenerator random) {
         List<Item> loot = new ArrayList<>();
         int drops = 1 + random.nextInt(MOST_DROPS);
         for (int i = 0; i < drops && totalWeight > 0; i++) {

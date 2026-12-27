@@ -22,7 +22,7 @@ class LightingRendererTest {
     private final LightingRenderer lighting = new LightingRenderer(game);
 
     private BufferedImage whiteScreenWithLight() {
-        BufferedImage screen = new BufferedImage(game.dimensions.screenWidth(), game.dimensions.screenHeight(),
+        BufferedImage screen = new BufferedImage(game.dimensions().screenWidth(), game.dimensions().screenHeight(),
                 BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = screen.createGraphics();
         g2.setColor(Color.white);
@@ -84,7 +84,7 @@ class LightingRendererTest {
     @Test
     void insideHousesThereIsNoNight() {
         game.clock().advance(15 * 60);
-        game.world.goToMap(GameMap.INTERIOR.ordinal());
+        game.world().goToMap(GameMap.INTERIOR.ordinal());
 
         assertEquals(Color.white.getRGB(), whiteScreenWithLight().getRGB(5, 5));
     }

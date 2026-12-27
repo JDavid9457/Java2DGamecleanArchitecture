@@ -6,8 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
+import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.game.PointerEvent;
@@ -19,10 +23,11 @@ import domain.usecase.input.SaveInput;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Item;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.ports.StoragePorts;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.text.GameText;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 /** The old computer on the map: facing it, Enter asks whether to save, and Yes saves. */
 class SavePointTest {
@@ -54,7 +59,7 @@ class SavePointTest {
     }
 
     private Item savePoint() {
-        for (Item item : game.world.objects[0]) {
+        for (Item item : game.world().objects[0]) {
             if (item != null && item.id() == ItemId.SAVE_POINT) {
                 return item;
             }
@@ -64,7 +69,7 @@ class SavePointTest {
 
     // Opens the list from the computer, as a player would
     private void useTheComputer() {
-        SlotsInput.openToSave(game);
+        SlotsInput.openToSave(game.ui(), game.saves());
     }
 
     @Test
@@ -79,9 +84,9 @@ class SavePointTest {
 
         player.update();
 
-        assertEquals(GameState.SLOTS, game.ui.state());
-        assertTrue(game.ui.choosingSlotToSave);
-        assertEquals(SaveGameUseCase.SLOTS, game.ui.slots.size());
+        assertEquals(GameState.SLOTS, game.ui().state());
+        assertTrue(game.ui().choosingSlotToSave);
+        assertEquals(SaveGameUseCase.SLOTS, game.ui().slots.size());
         assertFalse(player.attacking);
         assertEquals(computer.worldY + STOPPED_BELOW, player.worldY);
     }
@@ -100,10 +105,10 @@ class SavePointTest {
 
         press(GameAction.DOWN, GameAction.CONFIRM);
 
-        assertEquals(GameState.SAVE, game.ui.state());
-        assertEquals(2, game.ui.slotToSave);
-        assertEquals(GameText.SAVE_QUESTION.formatted(2), game.ui.dialogue());
-        assertEquals(SaveInput.YES, game.ui.selectedOption);
+        assertEquals(GameState.SAVE, game.ui().state());
+        assertEquals(2, game.ui().slotToSave);
+        assertEquals(GameText.SAVE_QUESTION.formatted(2), game.ui().dialogue());
+        assertEquals(SaveInput.YES, game.ui().selectedOption);
         assertFalse(saves.exists(2));
     }
 
@@ -128,11 +133,11 @@ class SavePointTest {
         useTheComputer();
 
         press(GameAction.CONFIRM);
-        assertEquals(GameText.OVERWRITE_QUESTION.formatted(1), game.ui.dialogue());
-        assertEquals(SaveInput.NO, game.ui.selectedOption);
+        assertEquals(GameText.OVERWRITE_QUESTION.formatted(1), game.ui().dialogue());
+        assertEquals(SaveInput.NO, game.ui().selectedOption);
 
         press(GameAction.CONFIRM);
-        assertEquals(GameState.SLOTS, game.ui.state());
+        assertEquals(GameState.SLOTS, game.ui().state());
         assertEquals(List.of(), thumbnails.captured);
 
         press(GameAction.CONFIRM, GameAction.LEFT, GameAction.CONFIRM);
@@ -143,11 +148,11 @@ class SavePointTest {
     void noOrEscapeGoBackToTheListOnTheSameSlot() {
         useTheComputer();
         press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM, GameAction.RIGHT, GameAction.CONFIRM);
-        assertEquals(GameState.SLOTS, game.ui.state());
-        assertEquals(2, game.ui.selectedOption);
+        assertEquals(GameState.SLOTS, game.ui().state());
+        assertEquals(2, game.ui().selectedOption);
 
         press(GameAction.CONFIRM, GameAction.MENU);
-        assertEquals(GameState.SLOTS, game.ui.state());
+        assertEquals(GameState.SLOTS, game.ui().state());
 
         assertFalse(saves.exists(3));
     }
@@ -158,7 +163,7 @@ class SavePointTest {
 
         press(GameAction.MENU);
 
-        assertEquals(GameState.PLAY, game.ui.state());
+        assertEquals(GameState.PLAY, game.ui().state());
     }
 
     @Test
@@ -176,8 +181,8 @@ class SavePointTest {
     void clickingYesSaves() {
         useTheComputer();
         press(GameAction.CONFIRM);
-        game.ui.selectedOption = SaveInput.NO;
-        game.ui.addOptionArea(SaveInput.YES, new Box(700, 300, 60, 30));
+        game.ui().selectedOption = SaveInput.NO;
+        game.ui().addOptionArea(SaveInput.YES, new Box(700, 300, 60, 30));
 
         input.pointer.add(new PointerEvent(PointerEvent.Type.CLICK, 710, 310));
         dispatcher.processPendingInput();

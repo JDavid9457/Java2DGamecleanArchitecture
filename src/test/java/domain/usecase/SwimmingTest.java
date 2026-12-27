@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
@@ -13,9 +15,10 @@ import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.monster.Zombie;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 import domain.usecase.projectile.Bullet;
 import domain.usecase.text.GameText;
-import org.junit.jupiter.api.Test;
 
 /** Only the player goes into the water: slowly and unarmed. Shots fly over it. */
 class SwimmingTest {
@@ -36,14 +39,14 @@ class SwimmingTest {
 
     // A pond: the three columns right of the player
     private void pondOnTheRight() {
-        game.tileMap.setSolid(WATER, true);
-        game.tileMap.setWater(WATER, true);
-        map = game.world.currentMap();
+        game.tileMap().setSolid(WATER, true);
+        game.tileMap().setWater(WATER, true);
+        map = game.world().currentMap();
         col = (player.worldX + TILE / 2) / TILE;
         row = (player.worldY + TILE / 2) / TILE;
         for (int c = col + 1; c <= col + 3; c++) {
             for (int r = row - 2; r <= row + 2; r++) {
-                game.tileMap.setTile(map, c, r, WATER);
+                game.tileMap().setTile(map, c, r, WATER);
             }
         }
     }
@@ -78,7 +81,7 @@ class SwimmingTest {
         zombie.speed = TILE;
 
         zombie.collisionOn = false;
-        game.collisionChecker.checkTile(zombie);
+        game.collisionChecker().checkTile(zombie);
 
         assertTrue(zombie.collisionOn);
     }

@@ -2,13 +2,16 @@ package domain.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.TitleInput;
 import domain.usecase.input.UiState;
-import org.junit.jupiter.api.Test;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 
 /** QUIT asks the window to close: the domain never ends the program itself. */
 class QuitGameTest {
@@ -21,7 +24,7 @@ class QuitGameTest {
                 new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                         new SettingsPorts(new FakePorts.Settings(), display)),
                 new UiState(), new FakePorts.Events());
-        game.ui.selectedOption = TitleInput.QUIT;
+        game.ui().selectedOption = TitleInput.QUIT;
 
         input.pressed.add(GameAction.CONFIRM);
         new InputDispatcher(game).processPendingInput();

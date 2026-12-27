@@ -8,9 +8,9 @@ import java.util.Deque;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.view.WorldView;
 
 /**
  * The player is always drawn at the center of the screen. With the shield up
@@ -32,7 +32,7 @@ public class PlayerRenderer implements EntityRenderer {
     private static final float FLAME_SIZE = 0.5f;
     private static final float FLAME_HEIGHT = 0.3f;
 
-    private final GameContext game;
+    private final WorldView game;
     private final SpriteRepository sprites;
     private final SwimmingLook swimming;
     private long frames;
@@ -42,10 +42,10 @@ public class PlayerRenderer implements EntityRenderer {
     private static final int[] GHOSTS = { 4, 8 };
     private static final float[] GHOST_OPACITY = { 0.35f, 0.15f };
 
-    public PlayerRenderer(GameContext game, SpriteRepository sprites) {
+    public PlayerRenderer(WorldView game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
-        this.swimming = new SwimmingLook(game.dimensions.tileSize());
+        this.swimming = new SwimmingLook(game.dimensions().tileSize());
     }
 
     @Override
@@ -54,6 +54,7 @@ public class PlayerRenderer implements EntityRenderer {
             drawSwimming(g2, entity, new Point(game.player().screenX, game.player().screenY));
         } else {
             drawOnLand(g2, entity);
+            drawFlameIfHot(g2, entity.direction);
         }
     }
 
@@ -67,9 +68,9 @@ public class PlayerRenderer implements EntityRenderer {
             sprite = Sprites.attackFrame(entity);
             // Attack images facing up or left are twice as big towards that side
             if (entity.direction == Direction.UP) {
-                y -= game.dimensions.tileSize();
+                y -= game.dimensions().tileSize();
             } else if (entity.direction == Direction.LEFT) {
-                x -= game.dimensions.tileSize();
+                x -= game.dimensions().tileSize();
             }
         } else if (shieldUp) {
             sprite = Sprites.standingFrame(entity);
@@ -86,7 +87,6 @@ public class PlayerRenderer implements EntityRenderer {
             drawShield(g2, entity.direction);
         }
         Sprites.setOpacity(g2, 1f);
-        drawFlameIfHot(g2, entity.direction);
     }
 
     // Only head and shoulders out of the water
@@ -124,7 +124,7 @@ public class PlayerRenderer implements EntityRenderer {
         if (!game.player().equipment().weapon().isHot()) {
             return;
         }
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int size = Math.round(tile * FLAME_SIZE);
         int x = game.player().screenX + (facing == Direction.LEFT ? -size / 2 : tile - size / 2);
         int y = game.player().screenY + Math.round(tile * FLAME_HEIGHT);
@@ -132,7 +132,7 @@ public class PlayerRenderer implements EntityRenderer {
     }
 
     private void drawShield(Graphics2D g2, Direction facing) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int size = Math.round(tile * SHIELD_SIZE);
         int out = Math.round(tile * SHIELD_OUT);
         int x = game.player().screenX;

@@ -29,12 +29,12 @@ class SoldierTest {
         soldier.worldX = player.worldX + tiles * TILE;
         soldier.worldY = player.worldY;
         soldier.direction = facing;
-        game.world.monstersHere()[0] = soldier;
+        game.world().monstersHere()[0] = soldier;
         return soldier;
     }
 
     private long bulletsFlying() {
-        return Arrays.stream(game.world.projectilesHere()).filter(Objects::nonNull).filter(shot -> shot.alive).count();
+        return Arrays.stream(game.world().projectilesHere()).filter(Objects::nonNull).filter(shot -> shot.alive).count();
     }
 
     private void frames(Entity entity, int count) {
@@ -69,7 +69,7 @@ class SoldierTest {
     }
 
     private long shotsSoFar() {
-        return Arrays.stream(game.world.projectilesHere()).filter(Objects::nonNull).count();
+        return Arrays.stream(game.world().projectilesHere()).filter(Objects::nonNull).count();
     }
 
     @Test
@@ -108,7 +108,7 @@ class SoldierTest {
 
         for (int i = 0; i < 20; i++) {
             soldier.update();
-            for (Entity shot : game.world.projectilesHere()) {
+            for (Entity shot : game.world().projectilesHere()) {
                 if (shot != null && shot.alive) {
                     shot.update();
                 }

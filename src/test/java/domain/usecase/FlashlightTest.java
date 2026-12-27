@@ -42,7 +42,7 @@ class FlashlightTest {
     void indoorsItIsNeverDark() {
         player.inventory().add(new Flashlight(game));
         game.clock().advance(NIGHT);
-        game.world.goToMap(GameMap.values()[1].ordinal());
+        game.world().goToMap(GameMap.values()[1].ordinal());
 
         assertFalse(game.isDarkHere());
         assertFalse(game.isFlashlightOn());

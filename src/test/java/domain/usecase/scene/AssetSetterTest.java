@@ -1,10 +1,12 @@
-package domain.usecase.world;
+package domain.usecase.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
+
+import org.junit.jupiter.api.Test;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
@@ -16,7 +18,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
-import org.junit.jupiter.api.Test;
+import domain.usecase.world.World;
 
 class AssetSetterTest {
 
@@ -27,23 +29,23 @@ class AssetSetterTest {
     void everythingIsPlacedInTheTileItsContentFileSays() {
         game.placeAllEntities();
 
-        Item axe = game.world.objects[0][1];
+        Item axe = game.world().objects[0][1];
         assertEquals(ItemId.AXE, axe.id());
         assertEquals(63 * TILE, axe.worldX);
         assertEquals(55 * TILE, axe.worldY);
-        assertEquals(26 * TILE, game.world.monsters[0][2].worldY);
-        assertEquals(12 * TILE, game.world.npcs[1][0].worldX);
+        assertEquals(26 * TILE, game.world().monsters[0][2].worldY);
+        assertEquals(12 * TILE, game.world().npcs[1][0].worldX);
     }
 
     // Loot dropped by monsters is not part of a new game
     @Test
     void placingAgainEmptiesWhatWasThere() {
         game.placeAllEntities();
-        game.world.objects[0][World.MAX_OBJECTS - 1] = new ItemCatalog(game).create(ItemId.BRONZE_COIN);
+        game.world().objects[0][World.MAX_OBJECTS - 1] = new ItemCatalog(game).create(ItemId.BRONZE_COIN);
 
         game.assetSetter().placeObjects();
 
-        assertNull(game.world.objects[0][World.MAX_OBJECTS - 1]);
+        assertNull(game.world().objects[0][World.MAX_OBJECTS - 1]);
     }
 
     @Test

@@ -20,7 +20,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
 import domain.usecase.projectile.Laser;
-import domain.usecase.world.EntityCatalog;
+import domain.usecase.scene.EntityCatalog;
 import org.junit.jupiter.api.Test;
 
 /** The zombie gets up once, the robot shoots lasers and does not get dizzy, the bandit steals and runs. */
@@ -44,16 +44,16 @@ class NewEnemiesTest {
     }
 
     private long dropped(ItemId id) {
-        return Arrays.stream(game.world.objectsHere()).filter(Objects::nonNull).map(Item::id).filter(id::equals).count();
+        return Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).map(Item::id).filter(id::equals).count();
     }
 
     private int droppedMoney() {
-        return Arrays.stream(game.world.objectsHere()).filter(Cash.class::isInstance).map(Cash.class::cast)
+        return Arrays.stream(game.world().objectsHere()).filter(Cash.class::isInstance).map(Cash.class::cast)
                 .mapToInt(Cash::value).sum();
     }
 
     private void clearTheFloor() {
-        Arrays.fill(game.world.objectsHere(), null);
+        Arrays.fill(game.world().objectsHere(), null);
     }
 
     @Test
@@ -88,8 +88,8 @@ class NewEnemiesTest {
         player.combat().takeHit(zombie);
 
         assertTrue(player.life().current() < life);
-        assertTrue(((FakePorts.Events) game.events).sounds.contains(SoundId.BITE));
-        assertEquals(8, game.world.particles.size(), "big and small drops of blood");
+        assertTrue(((FakePorts.Events) game.events()).sounds.contains(SoundId.BITE));
+        assertEquals(8, game.world().particles.size(), "big and small drops of blood");
     }
 
     @Test
@@ -173,9 +173,9 @@ class NewEnemiesTest {
         for (int i = 0; i < 400; i++) {
             clearTheFloor();
             enemy.get().dropLoot();
-            long things = Arrays.stream(game.world.objectsHere()).filter(Objects::nonNull).count();
+            long things = Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).count();
             assertTrue(things >= 1 && things <= 3, things + " things");
-            Arrays.stream(game.world.objectsHere()).filter(Objects::nonNull).forEach(item -> seen.add(item.id()));
+            Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).forEach(item -> seen.add(item.id()));
             money.add(droppedMoney());
         }
         return seen;

@@ -2,7 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** The shield the player starts with. */
@@ -12,7 +12,7 @@ public class WoodShield extends Shield {
     private static final int DEFENSE_VALUE = 1;
     private static final int PRICE = 30;
 
-    public WoodShield(GameContext game) {
+    public WoodShield(Surroundings game) {
         super(game, DEFENSE_VALUE);
         name = GameText.WOOD_SHIELD;
         down1 = Sprite.tile(SHIELD_WOOD_IMAGE);

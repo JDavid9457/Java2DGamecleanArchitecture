@@ -3,11 +3,11 @@ package domain.usecase.projectile;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Projectile;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -24,7 +24,7 @@ public class Bottle extends Projectile {
     private static final int DIZZY_FRAMES = 5 * 60;
     private static final int GLASS = 0xB4E6F0; // pale blue
 
-    public Bottle(GameContext game) {
+    public Bottle(Surroundings game) {
         super(game);
         name = GameText.BOTTLE;
         speed = SPEED;
@@ -50,7 +50,7 @@ public class Bottle extends Projectile {
 
     @Override
     protected void affectMonster(int monsterIndex) {
-        breakOn(game.world.monstersHere()[monsterIndex]);
+        breakOn(game.world().monstersHere()[monsterIndex]);
     }
 
     @Override

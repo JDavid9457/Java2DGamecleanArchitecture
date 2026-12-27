@@ -10,7 +10,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.tile.DryTree;
-import domain.usecase.world.BreakableTiles;
+import domain.usecase.map.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
 /** Swinging the axe at a green tree cuts it down; the sword does nothing to it. */
@@ -26,7 +26,7 @@ class CutTreeTest {
     private void treeAt(int treeCol, int treeRow) {
         int[][] layout = new int[120][120];
         layout[treeCol][treeRow] = BreakableTiles.TREE;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
     }
 
     private void swing(int times) {
@@ -40,7 +40,7 @@ class CutTreeTest {
     }
 
     private int tileAt(int c, int r) {
-        return game.tileMap.tileAt(game.world.currentMap(), c, r);
+        return game.tileMap().tileAt(game.world().currentMap(), c, r);
     }
 
     @Test
@@ -54,7 +54,7 @@ class CutTreeTest {
 
         swing(1);
         assertEquals(BreakableTiles.STUMP, tileAt(col + 1, row));
-        assertFalse(game.tileMap.isSolid(game.world.currentMap(), col + 1, row));
+        assertFalse(game.tileMap().isSolid(game.world().currentMap(), col + 1, row));
     }
 
     @Test
@@ -85,13 +85,13 @@ class CutTreeTest {
     void theChainsawCutsADryTreeInOneSwing() {
         treeAt(0, 0);
         DryTree dry = new DryTree(game, col + 1, row);
-        game.world.interactiveTilesHere()[0] = dry;
+        game.world().interactiveTilesHere()[0] = dry;
         player.equip(new Chainsaw(game));
         player.direction = Direction.RIGHT;
 
         swing(1);
 
-        assertFalse(game.world.interactiveTilesHere()[0] instanceof DryTree);
+        assertFalse(game.world().interactiveTilesHere()[0] instanceof DryTree);
     }
 
     @Test
@@ -107,7 +107,7 @@ class CutTreeTest {
     @Test
     void aNewGameBringsTheTreesBack() {
         treeAt(col + 1, row);
-        game.tileBreaker.hit(new domain.usecase.world.TileSpot(game.world.currentMap(), col + 1, row),
+        game.tileBreaker().hit(new domain.usecase.map.TileSpot(game.world().currentMap(), col + 1, row),
                 BreakableTiles.of(BreakableTiles.TREE).orElseThrow(), 10, 1);
 
         game.restart();

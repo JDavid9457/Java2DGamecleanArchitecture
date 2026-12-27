@@ -4,8 +4,8 @@ import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** Sold by the merchant: five bottles to throw, straight into the pouch. */
@@ -15,7 +15,7 @@ public class BottlePack extends Pickup {
     private static final int BOTTLES = 5;
     private static final int PRICE = 30;
 
-    public BottlePack(GameContext game) {
+    public BottlePack(Surroundings game) {
         super(game);
         name = GameText.BOTTLE_PACK;
         down1 = Sprite.tile(PACK_IMAGE);

@@ -4,10 +4,10 @@ import java.util.List;
 
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.Medkit;
 import domain.usecase.text.GameText;
@@ -56,7 +56,7 @@ public class Zombie extends Monster {
             RANDOM, new WanderBrain(RANDOM, NEVER));
     private boolean gotUp;
 
-    public Zombie(GameContext game) {
+    public Zombie(Surroundings game) {
         super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, NEVER)));
         name = GameText.ZOMBIE;
         defaultSpeed = SPEED;

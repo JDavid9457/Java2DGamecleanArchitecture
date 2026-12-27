@@ -29,7 +29,7 @@ class HunterBrainTest {
         slime.useBrain(brain);
         slime.worldX = game.player().worldX + cols * TILE;
         slime.worldY = game.player().worldY + rows * TILE;
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         return slime;
     }
 
@@ -68,8 +68,8 @@ class HunterBrainTest {
         for (int row = playerRow - 3; row <= playerRow + 3; row++) {
             layout[wallCol][row] = 1;
         }
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(1, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(4, 0);
 
         frames(slime, 900);
@@ -130,8 +130,8 @@ class HunterBrainTest {
     void noRockIsThrownThroughAWall() {
         int[][] layout = new int[120][120];
         layout[game.player().worldX / TILE][game.player().worldY / TILE - 2] = 1;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(1, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(0, -4);
 
         frames(slime, Monster.SHOT_COOLDOWN_FRAMES + 1);
@@ -168,8 +168,8 @@ class HunterBrainTest {
         int playerCol = game.player().worldX / TILE;
         int playerRow = game.player().worldY / TILE;
         layout[playerCol + 3][playerRow] = 1; // right behind the slime
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(1, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(2, 0);
         slime.life().drain(slime.life().max() - 1);
         double before = slime.tilesToPlayer();

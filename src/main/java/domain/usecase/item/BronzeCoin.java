@@ -1,7 +1,7 @@
 package domain.usecase.item;
 
 import domain.model.game.ItemId;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** The smallest money: $5. Monsters often drop one. */
@@ -9,7 +9,7 @@ public class BronzeCoin extends Cash {
 
     private static final int AMOUNT = 5;
 
-    public BronzeCoin(GameContext game) {
+    public BronzeCoin(Surroundings game) {
         super(game, AMOUNT, "objects/coin_bronze");
         name = GameText.BRONZE_COIN;
     }

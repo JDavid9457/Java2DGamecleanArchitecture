@@ -12,10 +12,10 @@ import java.util.Optional;
 
 import domain.model.geometry.Box;
 import domain.model.save.SlotSummary;
-import domain.usecase.GameContext;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.save.PlayTime;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.save.ThumbnailFiles;
 
 /**
@@ -43,30 +43,30 @@ public class SlotsScreen implements Screen {
     private static final int LINE_HEIGHT = 32;
     private static final int BACK_Y = 540;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final ThumbnailFiles thumbnails;
 
-    public SlotsScreen(GameContext game, ThumbnailFiles thumbnails) {
+    public SlotsScreen(ScreenView game, ThumbnailFiles thumbnails) {
         this.game = game;
         this.thumbnails = thumbnails;
     }
 
     /** @return the green screen of the computer when saving, the game's usual look when loading */
     MenuLook look() {
-        return game.ui.choosingSlotToSave ? MenuLook.TERMINAL : MenuLook.CLASSIC;
+        return game.ui().choosingSlotToSave ? MenuLook.TERMINAL : MenuLook.CLASSIC;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        int width = game.dimensions.screenWidth();
+        int width = game.dimensions().screenWidth();
         MenuLook look = look();
-        look.background(g2, width, game.dimensions.screenHeight());
-        String title = look.prompt(game.ui.choosingSlotToSave ? GameText.SAVE_TITLE : GameText.LOAD_TITLE);
+        look.background(g2, width, game.dimensions().screenHeight());
+        String title = look.prompt(game.ui().choosingSlotToSave ? GameText.SAVE_TITLE : GameText.LOAD_TITLE);
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
         g2.drawString(title, UiDraw.centeredX(g2, title, width), TITLE_Y);
 
-        for (SlotSummary slot : game.ui.slots) {
+        for (SlotSummary slot : game.ui().slots) {
             int y = FIRST_ROW_Y + (slot.slot() - 1) * (ROW_HEIGHT + ROW_GAP);
             drawSlot(g2, slot, new Rectangle(SIDE_MARGIN, y, width - SIDE_MARGIN * 2, ROW_HEIGHT));
         }
@@ -74,8 +74,8 @@ public class SlotsScreen implements Screen {
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, NAME_FONT_SIZE));
         Point back = new Point(UiDraw.centeredX(g2, GameText.BACK, width), BACK_Y);
-        CURSOR.option(g2, GameText.BACK, back, game.ui.selectedOption == SlotsInput.BACK);
-        game.ui.addOptionArea(SlotsInput.BACK, UiDraw.textArea(g2, GameText.BACK, back, CURSOR_OFFSET));
+        CURSOR.option(g2, GameText.BACK, back, game.ui().selectedOption == SlotsInput.BACK);
+        game.ui().addOptionArea(SlotsInput.BACK, UiDraw.textArea(g2, GameText.BACK, back, CURSOR_OFFSET));
     }
 
     // The whole window is the option: pointing anywhere on it selects the slot
@@ -83,11 +83,11 @@ public class SlotsScreen implements Screen {
         int option = slot.slot() - 1;
         look().window(g2, frame);
         g2.setColor(look().text());
-        if (game.ui.selectedOption == option) {
+        if (game.ui().selectedOption == option) {
             g2.setFont(g2.getFont().deriveFont(Font.BOLD, NAME_FONT_SIZE));
             g2.drawString(">", frame.x - CURSOR_OFFSET, frame.y + frame.height / 2 + PADDING);
         }
-        game.ui.addOptionArea(option, new Box(frame.x, frame.y, frame.width, frame.height));
+        game.ui().addOptionArea(option, new Box(frame.x, frame.y, frame.width, frame.height));
 
         Rectangle picture = new Rectangle(frame.x + PADDING, frame.y + PADDING, ThumbnailFiles.WIDTH, ThumbnailFiles.HEIGHT);
         drawPicture(g2, slot, picture);
@@ -109,7 +109,7 @@ public class SlotsScreen implements Screen {
     // Name, then when it was saved, then time, level and map; faded if it cannot be chosen
     private void drawTexts(Graphics2D g2, SlotSummary slot, Point at) {
         MenuLook look = look();
-        boolean usable = game.ui.choosingSlotToSave || slot.canLoad();
+        boolean usable = game.ui().choosingSlotToSave || slot.canLoad();
         g2.setColor(usable ? look.text() : look.faded());
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, NAME_FONT_SIZE));
         int y = at.y + LINE_HEIGHT;

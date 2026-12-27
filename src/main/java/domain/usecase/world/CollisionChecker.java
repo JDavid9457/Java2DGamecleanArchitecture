@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import domain.model.game.GameDimensions;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
+import domain.usecase.map.TileMap;
 
 /**
  * Answers "if this entity takes one step in the direction it faces, what does

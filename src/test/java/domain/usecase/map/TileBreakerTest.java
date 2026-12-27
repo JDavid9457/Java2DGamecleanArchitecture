@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -7,8 +7,8 @@ import java.util.List;
 
 import domain.model.game.Material;
 import domain.model.save.SaveSection;
-import domain.usecase.world.BreakableTiles.Breakable;
-import domain.usecase.world.TileBreaker.Result;
+import domain.usecase.map.BreakableTiles.Breakable;
+import domain.usecase.map.TileBreaker.Result;
 import org.junit.jupiter.api.Test;
 
 class TileBreakerTest {

@@ -2,11 +2,11 @@ package domain.usecase.projectile;
 
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Projectile;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -23,7 +23,7 @@ public class Stone extends Projectile {
     private static final int COST = 1;
     private static final int SPLINTERS = 0x8C8C96; // grey
 
-    public Stone(GameContext game) {
+    public Stone(Surroundings game) {
         super(game);
         name = GameText.STONE;
         speed = SPEED;
@@ -50,7 +50,7 @@ public class Stone extends Projectile {
 
     @Override
     protected void affectMonster(int monsterIndex) {
-        game.world.monstersHere()[monsterIndex].stun(KNOCK_OUT_FRAMES);
+        game.world().monstersHere()[monsterIndex].stun(KNOCK_OUT_FRAMES);
         events().playSound(SoundId.BLOCK);
     }
 

@@ -2,9 +2,8 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
-import domain.usecase.input.SlotsInput;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -16,7 +15,7 @@ public class SavePoint extends Item {
 
     private static final String SAVE_POINT_IMAGE = "objects/save_point";
 
-    public SavePoint(GameContext game) {
+    public SavePoint(Surroundings game) {
         super(game);
         name = GameText.SAVE_POINT;
         down1 = Sprite.tile(SAVE_POINT_IMAGE);
@@ -31,7 +30,7 @@ public class SavePoint extends Item {
     /** Opens the list of slots to choose where to save. */
     @Override
     public boolean interact(Player player) {
-        SlotsInput.openToSave(game);
+        player.chooseSaveSlot();
         return true;
     }
 

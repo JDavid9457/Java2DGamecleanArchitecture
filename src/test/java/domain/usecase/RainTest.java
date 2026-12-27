@@ -4,17 +4,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
+import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.item.Overheat;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
-import org.junit.jupiter.api.Test;
 
 /** The rain is heard outside, not indoors; it cools the chainsaw faster; L starts or stops it. */
 class RainTest {
@@ -53,7 +57,7 @@ class RainTest {
 
     @Test
     void indoorsItDoesNotRain() {
-        game.world.goToMap(GameMap.values()[1].ordinal());
+        game.world().goToMap(GameMap.values()[1].ordinal());
         game.weather().startRain(600);
 
         play(2);
@@ -80,7 +84,7 @@ class RainTest {
 
     @Test
     void theDebugKeyStartsAndStopsTheRain() {
-        game.ui.changeState(GameState.PLAY);
+        game.ui().changeState(GameState.PLAY);
         InputDispatcher dispatcher = new InputDispatcher(game);
 
         input.pressed.add(GameAction.TOGGLE_RAIN);

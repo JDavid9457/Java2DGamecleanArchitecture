@@ -6,9 +6,9 @@ import java.awt.Point;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
+import domain.usecase.view.WorldView;
 
 /**
  * Default renderer: NPCs, monsters, items and projectiles. Draws the walking
@@ -29,11 +29,11 @@ public class CharacterRenderer implements EntityRenderer {
     private static final Color HP_BAR_BACKGROUND = new Color(35, 35, 35);
     private static final Color HP_BAR_FILL = new Color(255, 0, 30);
 
-    private final GameContext game;
+    private final WorldView game;
     private final SpriteRepository sprites;
     private final Camera camera;
 
-    public CharacterRenderer(GameContext game, Camera camera, SpriteRepository sprites) {
+    public CharacterRenderer(WorldView game, Camera camera, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
         this.camera = camera;
@@ -56,7 +56,7 @@ public class CharacterRenderer implements EntityRenderer {
         drawBody(g2, entity, new Point(x, y));
         Sprites.setOpacity(g2, VISIBLE);
         if (entity.isDazed() && !entity.dying) {
-            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions.tileSize());
+            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions().tileSize());
         }
     }
 
@@ -67,17 +67,17 @@ public class CharacterRenderer implements EntityRenderer {
             return;
         }
         Sprite aim = Sprites.attackFrame(entity);
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int x = entity.direction == Direction.LEFT ? at.x - (aim.width() - 1) * tile : at.x;
         int y = entity.direction == Direction.UP ? at.y - (aim.height() - 1) * tile : at.y;
         g2.drawImage(sprites.image(aim), x, y, null);
     }
 
     private void drawHealthBar(Graphics2D g2, Entity monster, int x, int y) {
-        double pixelsPerLife = (double) game.dimensions.tileSize() / monster.life().max();
+        double pixelsPerLife = (double) game.dimensions().tileSize() / monster.life().max();
 
         g2.setColor(HP_BAR_BACKGROUND);
-        g2.fillRect(x - BAR_BORDER, y - BAR_OFFSET - BAR_BORDER, game.dimensions.tileSize() + BAR_BORDER * 2, BAR_HEIGHT + BAR_BORDER * 2);
+        g2.fillRect(x - BAR_BORDER, y - BAR_OFFSET - BAR_BORDER, game.dimensions().tileSize() + BAR_BORDER * 2, BAR_HEIGHT + BAR_BORDER * 2);
 
         g2.setColor(HP_BAR_FILL);
         g2.fillRect(x, y - BAR_OFFSET, (int) (pixelsPerLife * monster.life().current()), BAR_HEIGHT);

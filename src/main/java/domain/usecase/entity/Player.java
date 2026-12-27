@@ -13,7 +13,6 @@ import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
@@ -59,6 +58,7 @@ public class Player extends Entity {
     public final int screenX;
     public final int screenY;
     public boolean attackCanceled = false;
+    private final PlayerSurroundings surroundings;
     private Equipment equipment;
     // The last item the player could not pick up: it is not offered again until the player steps off it
     private Item refusedItem;
@@ -75,12 +75,13 @@ public class Player extends Entity {
     private final Stone stone;
     private final Bottle bottle;
 
-    public Player(GameContext game) {
+    public Player(PlayerSurroundings game) {
         super(game);
+        surroundings = game;
         type = EntityType.PLAYER;
 
-        screenX = (game.dimensions.screenWidth() - game.dimensions.tileSize()) / 2;
-        screenY = (game.dimensions.screenHeight() - game.dimensions.tileSize()) / 2;
+        screenX = (game.dimensions().screenWidth() - game.dimensions().tileSize()) / 2;
+        screenY = (game.dimensions().screenHeight() - game.dimensions().tileSize()) / 2;
 
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
@@ -94,9 +95,9 @@ public class Player extends Entity {
     }
 
     public void setDefaultValues() {
-        worldX = game.dimensions.tileSize() * START_COL;
-        worldY = game.dimensions.tileSize() * START_ROW;
-        game.world.goToMap(0);
+        worldX = game.dimensions().tileSize() * START_COL;
+        worldY = game.dimensions().tileSize() * START_ROW;
+        game.world().goToMap(0);
         defaultSpeed = SPEED;
         speed = defaultSpeed;
         direction = Direction.DOWN;
@@ -120,8 +121,8 @@ public class Player extends Entity {
     }
 
     public void setDefaultPositions() {
-        worldX = game.dimensions.tileSize() * START_COL;
-        worldY = game.dimensions.tileSize() * START_ROW;
+        worldX = game.dimensions().tileSize() * START_COL;
+        worldY = game.dimensions().tileSize() * START_ROW;
         direction = Direction.DOWN;
     }
 
@@ -141,11 +142,11 @@ public class Player extends Entity {
     public int calculateAttack() {
         attackArea = equipment.weapon().attackArea;
 
-        return attack = game.combatRules.attackPower(strength, equipment.weapon().attackValue());
+        return attack = surroundings.combatRules().attackPower(strength, equipment.weapon().attackValue());
     }
 
     public int calculateDefense() {
-        return defense = game.combatRules.defensePower(dexterity, equipment.shield().defenseValue());
+        return defense = surroundings.combatRules().defensePower(dexterity, equipment.shield().defenseValue());
     }
 
     /** Swing frames of the weapon in hand. */
@@ -171,7 +172,7 @@ public class Player extends Entity {
         updateSwimming();
         if (attacking) {
             updateAttack();
-        } else if (game.input.isHeld(GameAction.GUARD) && !swimming) {
+        } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming) {
             holdShield();
         } else {
             guard.lower();
@@ -216,8 +217,8 @@ public class Player extends Entity {
     // In the water when the middle of the feet is on a water tile; jumping in splashes
     private void updateSwimming() {
         Box feet = solidBoxInWorld();
-        int tile = game.dimensions.tileSize();
-        boolean inWater = game.tileMap.isWater(game.world.currentMap(),
+        int tile = game.dimensions().tileSize();
+        boolean inWater = game.tileMap().isWater(game.world().currentMap(),
                 (feet.x() + feet.width() / 2) / tile, (feet.y() + feet.height() / 2) / tile);
         if (inWater && !swimming) {
             events().playSound(SoundId.SPLASH);
@@ -228,8 +229,8 @@ public class Player extends Entity {
     }
 
     private boolean isMoveOrActionRequested() {
-        return game.input.isHeld(GameAction.UP) || game.input.isHeld(GameAction.DOWN)
-                || game.input.isHeld(GameAction.LEFT) || game.input.isHeld(GameAction.RIGHT)
+        return surroundings.input().isHeld(GameAction.UP) || surroundings.input().isHeld(GameAction.DOWN)
+                || surroundings.input().isHeld(GameAction.LEFT) || surroundings.input().isHeld(GameAction.RIGHT)
                 || enterPressed;
     }
 
@@ -254,25 +255,25 @@ public class Player extends Entity {
     }
 
     private void updateDirectionFromKeys() {
-        if (game.input.isHeld(GameAction.UP)) {
+        if (surroundings.input().isHeld(GameAction.UP)) {
             direction = Direction.UP;
-        } else if (game.input.isHeld(GameAction.DOWN)) {
+        } else if (surroundings.input().isHeld(GameAction.DOWN)) {
             direction = Direction.DOWN;
-        } else if (game.input.isHeld(GameAction.LEFT)) {
+        } else if (surroundings.input().isHeld(GameAction.LEFT)) {
             direction = Direction.LEFT;
-        } else if (game.input.isHeld(GameAction.RIGHT)) {
+        } else if (surroundings.input().isHeld(GameAction.RIGHT)) {
             direction = Direction.RIGHT;
         }
     }
 
     private void checkCollisionsAndInteractions() {
         collisionOn = false;
-        game.collisionChecker.checkTile(this);
-        pickUpObject(game.collisionChecker.checkObject(this, true));
-        interactWithNpc(game.collisionChecker.checkEntity(this, game.world.npcs));
-        combat.contactMonster(game.collisionChecker.checkEntity(this, game.world.monsters));
-        game.collisionChecker.checkEntity(this, game.world.interactiveTiles);
-        game.eventHandler().checkEvent();
+        game.collisionChecker().checkTile(this);
+        pickUpObject(game.collisionChecker().checkObject(this, true));
+        interactWithNpc(game.collisionChecker().checkEntity(this, game.world().npcs));
+        combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters));
+        game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
+        surroundings.checkMapEvents();
     }
 
     private void startAttackIfRequested() {
@@ -298,7 +299,7 @@ public class Player extends Entity {
 
     // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends
     private void keepShootingIfAutomatic() {
-        boolean holding = game.input.isHeld(GameAction.CONFIRM) && !attacking && !guard.isUp();
+        boolean holding = surroundings.input().isHeld(GameAction.CONFIRM) && !attacking && !guard.isUp();
         if (holding && equipment.weapon() instanceof Gun gun && gun.isAutomatic()) {
             shoot(gun, false);
         }
@@ -327,7 +328,7 @@ public class Player extends Entity {
     // Hot tools cool down, in hand or in the bag
     // Hot tools cool down; in the rain, twice as fast
     private void coolTools() {
-        int ticks = game.isRainingHere() || swimming ? 2 : 1;
+        int ticks = surroundings.isRainingHere() || swimming ? 2 : 1;
         for (int i = 0; i < ticks; i++) {
             coolToolsOnce();
         }
@@ -344,7 +345,7 @@ public class Player extends Entity {
 
     private void tryShootProjectile() {
         boolean ready = !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        boolean wantsToShoot = game.input.isHeld(GameAction.SHOOT) && !guard.isUp();
+        boolean wantsToShoot = surroundings.input().isHeld(GameAction.SHOOT) && !guard.isUp();
         if (wantsToShoot && ready && projectile.haveResource(this)) {
             fireProjectile();
             projectile.subtractResource(this);
@@ -355,7 +356,7 @@ public class Player extends Entity {
     // G throws a stone, B a bottle: one at a time, sharing the wait with the fireball
     private void tryThrow(GameAction key, Projectile thrown) {
         boolean ready = !thrown.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        boolean wantsToThrow = game.input.isHeld(key) && !guard.isUp();
+        boolean wantsToThrow = surroundings.input().isHeld(key) && !guard.isUp();
         if (wantsToThrow && ready && thrown.haveResource(this)) {
             fireProjectile(thrown);
             thrown.subtractResource(this);
@@ -402,10 +403,10 @@ public class Player extends Entity {
         worldY += direction.dy() * attackArea.height();
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
-        combat.damageMonster(game.collisionChecker.checkEntity(this, game.world.monsters),
+        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters),
                 new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower));
-        combat.damageInteractiveTile(game.collisionChecker.checkEntity(this, game.world.interactiveTiles));
-        combat.damageProjectile(game.collisionChecker.checkEntity(this, game.world.projectiles));
+        combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
+        combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
         hitTileInFront();
 
         worldX = originalX;
@@ -418,7 +419,7 @@ public class Player extends Entity {
         Box reach = solidBoxInWorld();
         int x = reach.x() + reach.width() / 2 + direction.dx() * (reach.width() / 2);
         int y = reach.y() + reach.height() / 2 + direction.dy() * (reach.height() / 2);
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         combat.damageTile(Math.floorDiv(x - Math.max(direction.dx(), 0), tile),
                 Math.floorDiv(y - Math.max(direction.dy(), 0), tile), swings);
     }
@@ -428,7 +429,7 @@ public class Player extends Entity {
             refusedItem = null;
             return;
         }
-        Item[] objects = game.world.objectsHere();
+        Item[] objects = game.world().objectsHere();
         Item item = objects[index];
         if (item == refusedItem) {
             return; // Already told the player; do not repeat it every frame
@@ -449,7 +450,7 @@ public class Player extends Entity {
     public void interactWithNpc(int index) {
         if (enterPressed && index != CollisionChecker.NO_HIT) {
             attackCanceled = true;
-            game.world.npcsHere()[index].speak();
+            game.world().npcsHere()[index].speak();
         }
     }
 
@@ -469,11 +470,11 @@ public class Player extends Entity {
 
     public void checkLevelUp() {
         CharacterProgress progress = progress();
-        if (!game.levelingRules.canLevelUp(progress)) {
+        if (!surroundings.levelingRules().canLevelUp(progress)) {
             return;
         }
 
-        applyProgress(game.levelingRules.levelUp(progress));
+        applyProgress(surroundings.levelingRules().levelUp(progress));
         attack = calculateAttack();
         defense = calculateDefense();
 
@@ -589,6 +590,11 @@ public class Player extends Entity {
      */
     public void useStones(int amount) {
         pouch.use(Ammo.STONE, amount);
+    }
+
+    /** Opens the list of slots to save the game (at a save point). */
+    public void chooseSaveSlot() {
+        surroundings.openSaveSlots();
     }
 
     /** The coins the player carries. */

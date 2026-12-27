@@ -1,6 +1,6 @@
 package domain.usecase.item;
 
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 
 /**
  * A firearm: with it in hand Enter shoots a bullet instead of swinging (one
@@ -15,7 +15,7 @@ public abstract class Gun extends Weapon {
      * @param stats         attack value of each bullet, reach (unused) and how far a bullet pushes
      * @param attackSprites base name of the player's shooting images with this gun
      */
-    protected Gun(GameContext game, WeaponStats stats, String attackSprites) {
+    protected Gun(Surroundings game, WeaponStats stats, String attackSprites) {
         super(game, stats, attackSprites);
     }
 

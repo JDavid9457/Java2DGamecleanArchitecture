@@ -4,7 +4,6 @@ import java.util.List;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
 import domain.usecase.item.Axe;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.AmmoBox;
@@ -27,7 +26,7 @@ public class Merchant extends Entity {
     private static final String MERCHANT_SPRITES = "npc/merchant";
     private static final Box SOLID_AREA = new Box(8, 16, 32, 32);
 
-    public Merchant(GameContext game) {
+    public Merchant(Surroundings game) {
         super(game);
         type = EntityType.NPC;
         direction = Direction.DOWN;
@@ -58,7 +57,6 @@ public class Merchant extends Entity {
     @Override
     public void speak() {
         super.speak();
-        game.ui.merchant = this;
-        events().openTrade();
+        game.openTradeWith(this);
     }
 }

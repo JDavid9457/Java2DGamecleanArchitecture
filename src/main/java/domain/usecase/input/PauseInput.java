@@ -1,20 +1,19 @@
 package domain.usecase.input;
 
 import domain.model.game.GameAction;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.model.game.GameState;
 
 /** Paused: P resumes the game. */
 public class PauseInput extends StateInput {
 
-    public PauseInput(GameContext game) {
-        super(game);
+    public PauseInput(MenuDesk desk) {
+        super(desk);
     }
 
     @Override
     public void handle(GameAction action) {
         if (action == GameAction.PAUSE) {
-            game.ui.changeState(GameState.PLAY);
+            ui.changeState(GameState.PLAY);
         }
     }
 }

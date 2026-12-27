@@ -2,9 +2,9 @@ package domain.usecase.tile;
 
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 
 /** A dry tree that blocks the way until it is cut down with the axe. */
 public class DryTree extends InteractiveTile {
@@ -13,7 +13,7 @@ public class DryTree extends InteractiveTile {
     private static final int HITS_TO_CUT = 3;
     private static final int WOOD_CHIPS = 0x41321E; // brown
 
-    public DryTree(GameContext game, int col, int row) {
+    public DryTree(Surroundings game, int col, int row) {
         super(game, col, row);
         down1 = Sprite.tile(DRYTREE_IMAGE);
         destructible = true;
@@ -32,7 +32,7 @@ public class DryTree extends InteractiveTile {
 
     @Override
     public InteractiveTile getDestroyedForm() {
-        return new Trunk(game, worldX / game.dimensions.tileSize(), worldY / game.dimensions.tileSize());
+        return new Trunk(game, worldX / game.dimensions().tileSize(), worldY / game.dimensions().tileSize());
     }
 
     @Override

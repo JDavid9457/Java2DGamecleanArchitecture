@@ -22,7 +22,7 @@ class PlayerShieldDrawingTest {
 
     // The pixels around the player
     private int[] drawn() {
-        BufferedImage screen = new BufferedImage(game.dimensions.screenWidth(), game.dimensions.screenHeight(),
+        BufferedImage screen = new BufferedImage(game.dimensions().screenWidth(), game.dimensions().screenHeight(),
                 BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = screen.createGraphics();
         renderer.draw(g2, game.player());

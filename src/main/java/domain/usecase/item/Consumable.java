@@ -1,13 +1,13 @@
 package domain.usecase.item;
 
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** Used once from the inventory, then it is gone (potions...). */
 public abstract class Consumable extends Item {
 
-    protected Consumable(GameContext game) {
+    protected Consumable(Surroundings game) {
         super(game);
     }
 

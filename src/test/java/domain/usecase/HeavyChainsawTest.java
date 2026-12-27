@@ -12,7 +12,7 @@ import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.text.GameText;
-import domain.usecase.world.BreakableTiles;
+import domain.usecase.map.BreakableTiles;
 import org.junit.jupiter.api.Test;
 
 /** The chainsaw is heavy and gets hot after three trees. */
@@ -32,7 +32,7 @@ class HeavyChainsawTest {
     private void treeInFront() {
         int[][] layout = new int[120][120];
         layout[col + 1][row] = BreakableTiles.TREE;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
         player.direction = Direction.RIGHT;
     }
 
@@ -108,6 +108,6 @@ class HeavyChainsawTest {
         treeInFront();
         swing();
         swing();
-        assertEquals(BreakableTiles.STUMP, game.tileMap.tileAt(game.world.currentMap(), col + 1, row));
+        assertEquals(BreakableTiles.STUMP, game.tileMap().tileAt(game.world().currentMap(), col + 1, row));
     }
 }

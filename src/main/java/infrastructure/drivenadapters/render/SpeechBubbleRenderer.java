@@ -8,8 +8,8 @@ import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.Rectangle;
 
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
+import domain.usecase.view.WorldView;
 
 /**
  * Draws what the characters say in a comic bubble over their heads, with a
@@ -28,10 +28,10 @@ public class SpeechBubbleRenderer {
     private static final Color FILL = new Color(255, 255, 250);
     private static final Color INK = new Color(20, 20, 20);
 
-    private final GameContext game;
+    private final WorldView game;
     private final Camera camera;
 
-    public SpeechBubbleRenderer(GameContext game) {
+    public SpeechBubbleRenderer(WorldView game) {
         this.game = game;
         this.camera = new Camera(game);
     }
@@ -40,20 +40,20 @@ public class SpeechBubbleRenderer {
     public void draw(Graphics2D g2) {
         Font before = g2.getFont();
         g2.setFont(before.deriveFont(Font.BOLD, FONT_SIZE));
-        for (Entity entity : game.world.entitiesToDraw(game.player())) {
+        for (Entity entity : game.world().entitiesToDraw(game.player())) {
             entity.speech().line().ifPresent(line -> drawBubble(g2, entity, line));
         }
         g2.setFont(before);
     }
 
     private void drawBubble(Graphics2D g2, Entity speaker, String line) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int headX = camera.toScreenX(speaker.worldX) + tile / 2;
         int headY = camera.toScreenY(speaker.worldY);
         FontMetrics metrics = g2.getFontMetrics();
         int width = metrics.stringWidth(line) + 2 * PADDING;
         int height = metrics.getAscent() + 2 * PADDING;
-        int x = Math.clamp(headX - width / 2L, MARGIN, Math.max(MARGIN, game.dimensions.screenWidth() - width - MARGIN));
+        int x = Math.clamp(headX - width / 2L, MARGIN, Math.max(MARGIN, game.dimensions().screenWidth() - width - MARGIN));
         int y = Math.max(MARGIN, headY - height - TAIL);
         Rectangle box = new Rectangle(x, y, width, height);
 

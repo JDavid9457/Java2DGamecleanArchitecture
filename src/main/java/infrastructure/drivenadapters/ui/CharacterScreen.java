@@ -6,9 +6,9 @@ import java.awt.Rectangle;
 
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Player stats on the left, inventory (with cursor) on the right. */
@@ -28,11 +28,11 @@ public class CharacterScreen implements Screen {
     private static final int WEAPON_GAP = 10;
     private static final int SHIELD_GAP = 15;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final SpriteRepository sprites;
     private final InventoryPanel inventory;
 
-    public CharacterScreen(GameContext game, InventoryPanel inventory, SpriteRepository sprites) {
+    public CharacterScreen(ScreenView game, InventoryPanel inventory, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
         this.inventory = inventory;
@@ -40,7 +40,7 @@ public class CharacterScreen implements Screen {
 
     @Override
     public void draw(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         Rectangle frame = new Rectangle(tile * FRAME_COL, tile, tile * FRAME_WIDTH, tile * FRAME_HEIGHT);
         UiDraw.subWindow(g2, frame);
 
@@ -70,7 +70,7 @@ public class CharacterScreen implements Screen {
                 { GameText.COIN, String.valueOf(p.wallet().coins()) },
         };
 
-        int y = frame.y + game.dimensions.tileSize();
+        int y = frame.y + game.dimensions().tileSize();
         for (String[] row : rows) {
             g2.drawString(row[0], labelX(frame), y);
             g2.drawString(row[1], UiDraw.rightAlignedX(g2, row[1], tailX(frame)), y);
@@ -82,9 +82,9 @@ public class CharacterScreen implements Screen {
     // Label on the left, item image on the right
     private void drawEquipment(Graphics2D g2, Rectangle frame, int y) {
         Player p = game.player();
-        int imageX = tailX(frame) - game.dimensions.tileSize();
+        int imageX = tailX(frame) - game.dimensions().tileSize();
         g2.drawImage(sprites.image(p.equipment().weapon().down1), imageX, y - IMAGE_RAISE, null);
-        g2.drawImage(sprites.image(p.equipment().shield().down1), imageX, y + game.dimensions.tileSize() - IMAGE_RAISE, null);
+        g2.drawImage(sprites.image(p.equipment().shield().down1), imageX, y + game.dimensions().tileSize() - IMAGE_RAISE, null);
 
         int weaponY = y + WEAPON_GAP;
         g2.drawString(GameText.WEAPON, labelX(frame), weaponY);

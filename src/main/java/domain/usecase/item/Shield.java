@@ -1,8 +1,8 @@
 package domain.usecase.item;
 
 import domain.model.validation.Preconditions;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 
 /** Held in the shield hand. Selecting it in the inventory equips it. */
 public abstract class Shield extends Item {
@@ -13,7 +13,7 @@ public abstract class Shield extends Item {
      * @param defenseValue multiplied by the player's dexterity, &gt;= 0
      * @throws IllegalArgumentException if defenseValue is negative
      */
-    protected Shield(GameContext game, int defenseValue) {
+    protected Shield(Surroundings game, int defenseValue) {
         super(game);
         this.defenseValue = Preconditions.requireNonNegative(defenseValue, "defenseValue");
     }

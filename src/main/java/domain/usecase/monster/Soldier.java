@@ -5,7 +5,7 @@ import java.util.List;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.CashBundle;
@@ -57,7 +57,7 @@ public class Soldier extends Monster {
     private int shotsLeft = BURST;
     private int framesToShot;
 
-    public Soldier(GameContext game) {
+    public Soldier(Surroundings game) {
         super(game, new GunnerBrain(SIGHT_TILES, HEARING_TILES, SEARCH_FRAMES));
         name = GameText.SOLDIER;
         defaultSpeed = SPEED;

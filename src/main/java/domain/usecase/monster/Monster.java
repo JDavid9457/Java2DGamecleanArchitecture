@@ -5,11 +5,11 @@ import java.util.Objects;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.item.Cash;
-import domain.usecase.item.Item;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
+import domain.usecase.entity.Surroundings;
+import domain.usecase.item.Cash;
+import domain.usecase.item.Item;
 import domain.usecase.text.GameText;
 
 /**
@@ -30,7 +30,7 @@ public abstract class Monster extends Entity {
     private int framesToNextPath;
 
     /** @throws NullPointerException if brain is null */
-    protected Monster(GameContext game, MonsterBrain brain) {
+    protected Monster(Surroundings game, MonsterBrain brain) {
         super(game);
         type = EntityType.MONSTER;
         this.brain = Objects.requireNonNull(brain, "brain");
@@ -91,7 +91,7 @@ public abstract class Monster extends Entity {
         }
         framesToNextPath = PATH_REFRESH_FRAMES;
         Box player = game.player().solidBoxInWorld();
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         searchPath((player.x() + player.width() / 2) / tile, (player.y() + player.height() / 2) / tile);
     }
 
@@ -245,14 +245,14 @@ public abstract class Monster extends Entity {
      *         tile in between: a straight throw would reach them
      */
     public boolean playerInClearLine() {
-        int half = game.dimensions.tileSize() / 2;
+        int half = game.dimensions().tileSize() / 2;
         boolean inLine = Math.abs(playerDx()) <= half || Math.abs(playerDy()) <= half;
         return inLine && noWallBetween();
     }
 
     // Walks tile by tile from its center to the player's, looking for a solid tile
     private boolean noWallBetween() {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         Box me = solidBoxInWorld();
         int col = centerX(me) / tile;
         int row = centerY(me) / tile;
@@ -262,7 +262,7 @@ public abstract class Monster extends Entity {
         while (col != goalCol || row != goalRow) {
             col += Integer.signum(goalCol - col);
             row += Integer.signum(goalRow - row);
-            if (game.tileMap.isSolid(game.world.currentMap(), col, row)) {
+            if (game.tileMap().isSolid(game.world().currentMap(), col, row)) {
                 return false;
             }
         }
@@ -281,7 +281,7 @@ public abstract class Monster extends Entity {
 
     /** @return straight-line distance to the player, in tiles */
     public double tilesToPlayer() {
-        return Math.hypot(playerDx(), playerDy()) / game.dimensions.tileSize();
+        return Math.hypot(playerDx(), playerDy()) / game.dimensions().tileSize();
     }
 
     private static int centerX(Box box) {

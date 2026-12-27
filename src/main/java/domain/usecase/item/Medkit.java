@@ -4,8 +4,8 @@ import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -19,7 +19,7 @@ public class Medkit extends Consumable {
     private static final int LIFE = 4;
     private static final int PRICE = 30;
 
-    public Medkit(GameContext game) {
+    public Medkit(Surroundings game) {
         super(game);
         name = GameText.MEDKIT;
         down1 = Sprite.tile(MEDKIT_IMAGE);

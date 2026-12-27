@@ -10,7 +10,7 @@ import domain.model.time.Daylight;
 import domain.model.time.TimeOfDay;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.model.game.GameState;
 import org.junit.jupiter.api.Test;
 
 class GameClockTest {
@@ -82,7 +82,7 @@ class GameClockTest {
     @Test
     void theClockMovesWhilePlayingAndANewGameResetsIt() {
         GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
-        game.ui.changeState(GameState.PLAY);
+        game.ui().changeState(GameState.PLAY);
 
         for (int i = 0; i < GameClock.FRAMES_PER_MINUTE * 3; i++) {
             game.updateWorld();

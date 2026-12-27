@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
@@ -13,12 +15,13 @@ import domain.model.save.SaveSection;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
-import domain.usecase.item.Pickaxe;
-import domain.usecase.monster.GreenSlime;
-import domain.usecase.save.PlayerSave;
 import domain.usecase.item.ItemCatalog;
-import domain.usecase.world.BreakableTiles;
-import org.junit.jupiter.api.Test;
+import domain.usecase.item.Pickaxe;
+import domain.usecase.map.BreakableTiles;
+import domain.usecase.monster.GreenSlime;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.save.PlayerSave;
 
 /** Broken rocks give small stones; G throws one at a time, and it knocks out instead of hurting. */
 class StonesTest {
@@ -42,7 +45,7 @@ class StonesTest {
     void breakingARockGivesThreeStones() {
         int[][] layout = new int[120][120];
         layout[player.worldX / TILE + 1][player.worldY / TILE] = BreakableTiles.ROCK_ON_GRASS;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
         player.equip(new Pickaxe(game));
         player.direction = Direction.RIGHT;
 
@@ -66,7 +69,7 @@ class StonesTest {
         player.update();
 
         assertEquals(1, player.stones());
-        assertTrue(game.world.projectilesHere()[0] != null && game.world.projectilesHere()[0].alive);
+        assertTrue(game.world().projectilesHere()[0] != null && game.world().projectilesHere()[0].alive);
     }
 
     @Test
@@ -77,7 +80,7 @@ class StonesTest {
         player.update();
 
         assertEquals(0, player.stones());
-        assertEquals(null, game.world.projectilesHere()[0]);
+        assertEquals(null, game.world().projectilesHere()[0]);
     }
 
     @Test
@@ -85,14 +88,14 @@ class StonesTest {
         GreenSlime slime = new GreenSlime(game);
         slime.worldX = player.worldX + 2 * TILE;
         slime.worldY = player.worldY;
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         player.direction = Direction.RIGHT;
         player.addStones(1);
         readyToThrow();
         int life = slime.life().current();
         input.held.add(GameAction.THROW);
         player.update();
-        Entity thrown = game.world.projectilesHere()[0];
+        Entity thrown = game.world().projectilesHere()[0];
 
         for (int frame = 0; frame < 20 && thrown.alive; frame++) {
             thrown.update();

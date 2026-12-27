@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import domain.model.game.ItemId;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 
 /**
  * Turns the stable name of an item ({@link ItemId}) back into a new item,
@@ -15,7 +15,7 @@ import domain.usecase.GameContext;
  */
 public final class ItemCatalog {
 
-    private static final Map<ItemId, Function<GameContext, Item>> FACTORIES = new EnumMap<>(ItemId.class);
+    private static final Map<ItemId, Function<Surroundings, Item>> FACTORIES = new EnumMap<>(ItemId.class);
 
     static {
         FACTORIES.put(ItemId.AXE, Axe::new);
@@ -46,13 +46,13 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.MONEY_CARD, MoneyCard::new);
     }
 
-    private final GameContext game;
+    private final Surroundings game;
 
     /**
      * @param game the game the new items belong to, not null
      * @throws NullPointerException if game is null
      */
-    public ItemCatalog(GameContext game) {
+    public ItemCatalog(Surroundings game) {
         this.game = Objects.requireNonNull(game, "game");
     }
 

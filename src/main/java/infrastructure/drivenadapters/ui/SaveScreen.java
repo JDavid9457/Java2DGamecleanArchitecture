@@ -6,9 +6,9 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.usecase.GameContext;
 import domain.usecase.input.SaveInput;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 
 /**
  * After choosing a slot at a save point: the list stays behind, and a
@@ -33,11 +33,11 @@ public class SaveScreen implements Screen {
     // Space between Yes / No and the bottom border
     private static final int PADDING_BOTTOM = 8;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final SlotsScreen slots;
 
     /** @param slots draws the list of slots behind the question, and gives its look */
-    public SaveScreen(GameContext game, SlotsScreen slots) {
+    public SaveScreen(ScreenView game, SlotsScreen slots) {
         this.game = game;
         this.slots = slots;
     }
@@ -46,12 +46,12 @@ public class SaveScreen implements Screen {
     public void draw(Graphics2D g2) {
         slots.draw(g2);
         // The list is only a background now: its rows must not catch the mouse
-        game.ui.clearMenuAreas();
+        game.ui().clearMenuAreas();
         MenuLook look = slots.look();
 
-        int tile = game.dimensions.tileSize();
-        Rectangle box = new Rectangle((game.dimensions.screenWidth() - tile * WIDTH) / 2,
-                (game.dimensions.screenHeight() - tile * HEIGHT) / 2, tile * WIDTH, tile * HEIGHT);
+        int tile = game.dimensions().tileSize();
+        Rectangle box = new Rectangle((game.dimensions().screenWidth() - tile * WIDTH) / 2,
+                (game.dimensions().screenHeight() - tile * HEIGHT) / 2, tile * WIDTH, tile * HEIGHT);
         // Solid under the window: the list behind must not show through the question
         g2.setColor(Color.black);
         g2.fillRoundRect(box.x, box.y, box.width, box.height, CORNER, CORNER);
@@ -59,7 +59,7 @@ public class SaveScreen implements Screen {
 
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
-        UiDraw.lines(g2, game.ui.dialogue(), new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
+        UiDraw.lines(g2, game.ui().dialogue(), new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
 
         int optionsY = box.y + box.height - tile / 2 - PADDING_BOTTOM;
         option(g2, GameText.YES, new Point(box.x + tile * YES_COL, optionsY), SaveInput.YES);
@@ -68,7 +68,7 @@ public class SaveScreen implements Screen {
 
     // Drawn with the "&gt;" when selected, and clickable
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
-        CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
-        game.ui.addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
+        CURSOR.option(g2, text, at, game.ui().selectedOption == optionIndex);
+        game.ui().addOptionArea(optionIndex, UiDraw.textArea(g2, text, at, CURSOR_OFFSET));
     }
 }

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
@@ -17,8 +19,9 @@ import domain.usecase.item.AmmoBox;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.Pistol;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
-import org.junit.jupiter.api.Test;
 
 /** With a gun in hand Enter shoots bullets: the pistol once per press, the machine gun while held. */
 class GunsTest {
@@ -36,7 +39,7 @@ class GunsTest {
 
     private int bulletsFlying() {
         int flying = 0;
-        for (Entity shot : game.world.projectilesHere()) {
+        for (Entity shot : game.world().projectilesHere()) {
             if (shot != null && shot.alive) {
                 flying++;
             }
@@ -105,14 +108,14 @@ class GunsTest {
         GreenSlime slime = new GreenSlime(game);
         slime.worldX = player.worldX + 3 * TILE;
         slime.worldY = player.worldY;
-        game.world.monstersHere()[0] = slime;
+        game.world().monstersHere()[0] = slime;
         player.direction = Direction.RIGHT;
         player.equip(new Pistol(game));
         player.pouch().add(Ammo.BULLET, 1);
         int life = slime.life().current();
 
         pressEnter();
-        Entity bullet = game.world.projectilesHere()[0];
+        Entity bullet = game.world().projectilesHere()[0];
         for (int frame = 0; frame < 20 && bullet.alive; frame++) {
             bullet.update();
         }
@@ -126,14 +129,14 @@ class GunsTest {
         int col = player.worldX / TILE;
         int row = player.worldY / TILE;
         layout[col + 2][row] = WALL;
-        game.tileMap.setLayout(game.world.currentMap(), layout);
-        game.tileMap.setSolid(WALL, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        game.tileMap().setSolid(WALL, true);
         player.direction = Direction.RIGHT;
         player.equip(new Pistol(game));
         player.pouch().add(Ammo.BULLET, 1);
 
         pressEnter();
-        Entity bullet = game.world.projectilesHere()[0];
+        Entity bullet = game.world().projectilesHere()[0];
         for (int frame = 0; frame < 10 && bullet.alive; frame++) {
             bullet.update();
         }

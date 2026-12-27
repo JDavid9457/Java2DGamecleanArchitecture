@@ -1,4 +1,4 @@
-package domain.usecase.world;
+package domain.usecase.map;
 
 import java.util.Map;
 import java.util.Optional;

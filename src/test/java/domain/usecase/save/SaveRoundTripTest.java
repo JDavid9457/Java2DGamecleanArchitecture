@@ -56,15 +56,15 @@ class SaveRoundTripTest {
         player.life().drain(2);
         player.mana().drain(1);
         // Took the axe (second object of the world, after the computer), equipped it and the blue shield, bought a potion
-        Item axe = game.world.objects[0][AXE_SLOT];
-        game.world.objects[0][AXE_SLOT] = null;
+        Item axe = game.world().objects[0][AXE_SLOT];
+        game.world().objects[0][AXE_SLOT] = null;
         player.inventory().add(axe);
         player.inventory().add(catalog.create(ItemId.BLUE_SHIELD));
         player.inventory().add(catalog.create(ItemId.RED_POTION));
         player.equip((Weapon) axe);
         player.equip((Shield) player.inventory().get(4));
         // Cut the first dry tree
-        game.world.interactiveTiles[0][0] = game.world.interactiveTiles[0][0].getDestroyedForm();
+        game.world().interactiveTiles[0][0] = game.world().interactiveTiles[0][0].getDestroyedForm();
     }
 
     private void saveAndStartAgain() {
@@ -93,11 +93,11 @@ class SaveRoundTripTest {
     void moneyOnTheFloorKeepsItsValue() {
         CashBundle pay = new CashBundle(game);
         pay.setAmount(6);
-        game.world.objects[0][AXE_SLOT] = pay;
+        game.world().objects[0][AXE_SLOT] = pay;
 
         saveAndStartAgain();
 
-        int money = java.util.Arrays.stream(game.world.objects[0]).filter(CashBundle.class::isInstance)
+        int money = java.util.Arrays.stream(game.world().objects[0]).filter(CashBundle.class::isInstance)
                 .map(CashBundle.class::cast).mapToInt(CashBundle::value).max().orElse(0);
         assertEquals(600, money);
     }
@@ -127,12 +127,12 @@ class SaveRoundTripTest {
     void takenItemsAndCutTreesStayThatWay() {
         saveAndStartAgain();
 
-        long axesOnTheMap = Arrays.stream(game.world.objects[0])
+        long axesOnTheMap = Arrays.stream(game.world().objects[0])
                 .filter(item -> item != null && item.id() == ItemId.AXE).count();
         assertEquals(0, axesOnTheMap);
-        assertNotNull(game.world.objects[0][0]);
-        assertFalse(game.world.interactiveTiles[0][0].destructible);
-        assertNotNull(game.world.monsters[0][0]);
+        assertNotNull(game.world().objects[0][0]);
+        assertFalse(game.world().interactiveTiles[0][0].destructible);
+        assertNotNull(game.world().monsters[0][0]);
     }
 
     // Saves from before the six-heart limit could have more hearts
@@ -151,11 +151,11 @@ class SaveRoundTripTest {
     @Test
     void anOlderSaveWithoutTheWorldLoadsANewWorld() {
         repository.save(1, new SaveGame(1, Map.of("player", new SaveSection().putInt("coins", 5))));
-        game.world.objects[0][AXE_SLOT] = null;
+        game.world().objects[0][AXE_SLOT] = null;
 
         saves.load(1);
 
-        assertEquals(ItemId.AXE, game.world.objects[0][AXE_SLOT].id());
+        assertEquals(ItemId.AXE, game.world().objects[0][AXE_SLOT].id());
         assertEquals(5, game.player().wallet().coins());
         assertEquals(ItemId.NORMAL_SWORD, game.player().equipment().weapon().id());
     }
@@ -183,7 +183,7 @@ class SaveRoundTripTest {
         Player loaded = game.player();
         assertEquals(COMPUTER_COL * TILE, loaded.worldX);
         assertEquals((COMPUTER_ROW + 1) * TILE, loaded.worldY);
-        boolean stillInside = Arrays.stream(game.world.objects[0])
+        boolean stillInside = Arrays.stream(game.world().objects[0])
                 .anyMatch(item -> item != null && item.collision
                         && item.solidBoxInWorld().intersects(loaded.solidBoxInWorld()));
         assertFalse(stillInside);
@@ -201,7 +201,7 @@ class SaveRoundTripTest {
         GameContext fresh = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
         assertEquals(fresh.player().worldX, game.player().worldX);
         assertEquals(fresh.player().worldY, game.player().worldY);
-        assertEquals(ItemId.AXE, game.world.objects[0][AXE_SLOT].id());
+        assertEquals(ItemId.AXE, game.world().objects[0][AXE_SLOT].id());
         assertEquals(7, game.player().wallet().coins());
     }
 
@@ -210,8 +210,8 @@ class SaveRoundTripTest {
     void aSaveOnASolidTileStartsAtTheVillage() {
         int[][] layout = new int[120][120];
         layout[5][5] = 1;
-        game.tileMap.setLayout(0, layout);
-        game.tileMap.setSolid(1, true);
+        game.tileMap().setLayout(0, layout);
+        game.tileMap().setSolid(1, true);
         SaveSection player = new SaveSection().putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT)
                 .putInt("x", 5 * TILE).putInt("y", 5 * TILE);
         repository.save(1, new SaveGame(1, Map.of("player", player)));

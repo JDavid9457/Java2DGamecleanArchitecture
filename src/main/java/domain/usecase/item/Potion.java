@@ -1,8 +1,8 @@
 package domain.usecase.item;
 
 import domain.model.game.Ammo;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 
 /**
  * A potion or tonic: drunk from the inventory, it gives its power and leaves
@@ -10,7 +10,7 @@ import domain.usecase.entity.Player;
  */
 public abstract class Potion extends Consumable {
 
-    protected Potion(GameContext game) {
+    protected Potion(Surroundings game) {
         super(game);
     }
 

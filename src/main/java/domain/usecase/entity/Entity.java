@@ -11,7 +11,6 @@ import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.GameContext;
 import domain.usecase.item.Item;
 
 /**
@@ -56,12 +55,11 @@ public class Entity {
     protected static final String RIGHT_1 = "_right_1";
     protected static final String RIGHT_2 = "_right_2";
 
-    protected GameContext game;
+    protected Surroundings game;
 
     public Sprite up1, up2, down1, down2, left1, left2, right1, right2;
     public Sprite attackUp1, attackUp2, attackDown1, attackDown2, attackLeft1, attackLeft2, attackRight1,
             attackRight2;
-    public Sprite image, image2, image3;
     // Part of the sprite that collides, relative to (worldX, worldY)
     public Box solidArea = new Box(0, 0, DEFAULT_SOLID_SIZE, DEFAULT_SOLID_SIZE);
     // Reach of a weapon in front of whoever holds it
@@ -121,7 +119,7 @@ public class Entity {
     // TYPE
     public EntityType type;
 
-    public Entity(GameContext game) {
+    public Entity(Surroundings game) {
         this.game = game;
     }
 
@@ -172,7 +170,7 @@ public class Entity {
 
     /** Where to report what happens (messages, dialogues, sounds); see {@link GameEvents}. */
     protected GameEvents events() {
-        return game.events;
+        return game.events();
     }
 
     // ------------------------------------------------------------------
@@ -386,7 +384,7 @@ public class Entity {
     protected void fireProjectile(Projectile thrown) {
         thrown.launchFrom(this);
 
-        Entity[] projectiles = game.world.projectilesHere();
+        Entity[] projectiles = game.world().projectilesHere();
         for (int i = 0; i < projectiles.length; i++) {
             if (projectiles[i] == null) {
                 projectiles[i] = thrown;
@@ -412,7 +410,7 @@ public class Entity {
     }
 
     public void dropItem(Item droppedItem) {
-        Item[] objects = game.world.objectsHere();
+        Item[] objects = game.world().objectsHere();
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] == null) {
                 objects[i] = droppedItem;
@@ -427,7 +425,7 @@ public class Entity {
     public void generateParticle(Entity generator, Entity target) {
         ParticleStyle style = generator.getParticleStyle();
         for (Velocity velocity : PARTICLE_VELOCITIES) {
-            game.world.particles.add(new Particle(game, target, style, velocity));
+            game.world().particles.add(new Particle(game, target, style, velocity));
         }
     }
 
@@ -437,12 +435,12 @@ public class Entity {
 
     public void checkCollision() {
         collisionOn = false;
-        game.collisionChecker.checkTile(this);
-        game.collisionChecker.checkObject(this, false);
-        game.collisionChecker.checkEntity(this, game.world.npcs);
-        game.collisionChecker.checkEntity(this, game.world.monsters);
-        game.collisionChecker.checkEntity(this, game.world.interactiveTiles);
-        boolean contactPlayer = game.collisionChecker.checkPlayer(this);
+        game.collisionChecker().checkTile(this);
+        game.collisionChecker().checkObject(this, false);
+        game.collisionChecker().checkEntity(this, game.world().npcs);
+        game.collisionChecker().checkEntity(this, game.world().monsters);
+        game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
+        boolean contactPlayer = game.collisionChecker().checkPlayer(this);
 
         if (this.type == EntityType.MONSTER && contactPlayer) {
             game.player().combat().takeHit(this);
@@ -455,14 +453,14 @@ public class Entity {
 
     /** Turns towards the next tile of the shortest path to (goalCol, goalRow). */
     public void searchPath(int goalCol, int goalRow) {
-        int startCol = (worldX + solidArea.x()) / game.dimensions.tileSize();
-        int startRow = (worldY + solidArea.y()) / game.dimensions.tileSize();
+        int startCol = (worldX + solidArea.x()) / game.dimensions().tileSize();
+        int startRow = (worldY + solidArea.y()) / game.dimensions().tileSize();
 
-        List<GridPoint> path = game.pathFinder.findPath(new GridPoint(startCol, startRow), new GridPoint(goalCol, goalRow));
+        List<GridPoint> path = game.pathFinder().findPath(new GridPoint(startCol, startRow), new GridPoint(goalCol, goalRow));
 
         if (!path.isEmpty()) {
             GridPoint next = path.get(0);
-            turnTowards(next.col() * game.dimensions.tileSize(), next.row() * game.dimensions.tileSize());
+            turnTowards(next.col() * game.dimensions().tileSize(), next.row() * game.dimensions().tileSize());
         }
     }
 
@@ -473,8 +471,8 @@ public class Entity {
         int right = box.right();
         int top = box.y();
         int bottom = box.bottom();
-        boolean insideColumn = left >= nextX && right < nextX + game.dimensions.tileSize();
-        boolean insideRow = top >= nextY && bottom < nextY + game.dimensions.tileSize();
+        boolean insideColumn = left >= nextX && right < nextX + game.dimensions().tileSize();
+        boolean insideRow = top >= nextY && bottom < nextY + game.dimensions().tileSize();
 
         if (insideColumn && top != nextY) {
             direction = top > nextY ? Direction.UP : Direction.DOWN;

@@ -9,10 +9,9 @@ import java.util.Map;
 
 import domain.model.game.Ammo;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Entity;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ManaCrystal;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -42,7 +41,7 @@ public class PlayerStatusHud {
             Ammo.BOTTLE, Sprite.tile("objects/bottle"),
             Ammo.BULLET, Sprite.tile("objects/bullets"));
 
-    private final GameContext game;
+    private final ScreenView game;
     private final SpriteRepository sprites;
     private final BufferedImage heartFull;
     private final BufferedImage heartHalf;
@@ -52,18 +51,16 @@ public class PlayerStatusHud {
     private final Map<Ammo, BufferedImage> pictures = new EnumMap<>(Ammo.class);
     private final BufferedImage hasteIcon;
 
-    public PlayerStatusHud(GameContext game, SpriteRepository sprites) {
+    public PlayerStatusHud(ScreenView game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
 
-        Entity heart = new Heart(game);
-        heartFull = sprites.image(heart.image);
-        heartHalf = sprites.image(heart.image2);
-        heartBlank = sprites.image(heart.image3);
+        heartFull = sprites.image(Heart.FULL);
+        heartHalf = sprites.image(Heart.HALF);
+        heartBlank = sprites.image(Heart.BLANK);
 
-        Entity crystal = new ManaCrystal(game);
-        crystalFull = sprites.image(crystal.image);
-        crystalBlank = sprites.image(crystal.image2);
+        crystalFull = sprites.image(ManaCrystal.FULL);
+        crystalBlank = sprites.image(ManaCrystal.BLANK);
         PICTURES.forEach((kind, sprite) -> pictures.put(kind, sprites.image(sprite)));
         hasteIcon = sprites.image(HASTE);
     }
@@ -75,14 +72,14 @@ public class PlayerStatusHud {
         int y = drawSupplies(g2);
         if (game.player().haste().isActive()) {
             drawHaste(g2, y);
-            y += (int) (game.dimensions.tileSize() * SUPPLY_ROW_HEIGHT);
+            y += (int) (game.dimensions().tileSize() * SUPPLY_ROW_HEIGHT);
         }
         return y;
     }
 
     // The lightning of the speed tonic and a bar of the time it has left
     private void drawHaste(Graphics2D g2, int y) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
         g2.drawImage(hasteIcon, x, y, null);
         int barX = x + tile;
@@ -95,7 +92,7 @@ public class PlayerStatusHud {
 
     // One row for each thing carried that there is some of: its picture and "x 12"
     private int drawSupplies(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int y = (int) (tile * STONES_ROW);
         for (Ammo kind : Ammo.values()) {
             int count = game.player().pouch().count(kind);
@@ -108,7 +105,7 @@ public class PlayerStatusHud {
     }
 
     private void drawSupply(Graphics2D g2, Ammo kind, int count, int y) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
         g2.drawImage(pictures.get(kind), x, y, null);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, STONES_FONT));
@@ -122,14 +119,14 @@ public class PlayerStatusHud {
     }
 
     private void drawLife(Graphics2D g2) {
-        int startX = game.dimensions.tileSize() / 2;
-        int y = game.dimensions.tileSize() / 2;
+        int startX = game.dimensions().tileSize() / 2;
+        int y = game.dimensions().tileSize() / 2;
 
         // Empty hearts for the max life
         int x = startX;
         for (int i = 0; i < game.player().life().max() / LIFE_PER_HEART; i++) {
             g2.drawImage(heartBlank, x, y, null);
-            x += game.dimensions.tileSize();
+            x += game.dimensions().tileSize();
         }
 
         // Half or full hearts for the current life
@@ -139,13 +136,13 @@ public class PlayerStatusHud {
             if (i + 1 < game.player().life().current()) {
                 g2.drawImage(heartFull, x, y, null);
             }
-            x += game.dimensions.tileSize();
+            x += game.dimensions().tileSize();
         }
     }
 
     private void drawMana(Graphics2D g2) {
-        int startX = game.dimensions.tileSize() / 2 - CRYSTAL_SHIFT_LEFT;
-        int y = (int) (game.dimensions.tileSize() * CRYSTAL_ROW);
+        int startX = game.dimensions().tileSize() / 2 - CRYSTAL_SHIFT_LEFT;
+        int y = (int) (game.dimensions().tileSize() * CRYSTAL_ROW);
 
         for (int i = 0; i < game.player().mana().max(); i++) {
             g2.drawImage(crystalBlank, startX + i * CRYSTAL_SPACING, y, null);

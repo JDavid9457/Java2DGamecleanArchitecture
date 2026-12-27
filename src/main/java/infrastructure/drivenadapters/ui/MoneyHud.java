@@ -9,7 +9,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Objects;
 
-import domain.usecase.GameContext;
+import domain.usecase.view.ScreenView;
 
 /**
  * The money the player has, always in sight: big green digits with a black
@@ -30,13 +30,13 @@ public class MoneyHud {
     // How long the "+$10" stays, in frames
     private static final int CHANGE_FRAMES = 90;
 
-    private final GameContext game;
+    private final ScreenView game;
     private int lastMoney = -1;
     private int change;
     private int changeFramesLeft;
 
     /** @throws NullPointerException if game is null */
-    public MoneyHud(GameContext game) {
+    public MoneyHud(ScreenView game) {
         this.game = Objects.requireNonNull(game, "game");
     }
 

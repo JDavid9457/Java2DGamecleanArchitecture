@@ -1,11 +1,11 @@
 package domain.usecase.monster;
 
 import domain.model.geometry.Box;
-import domain.usecase.GameContext;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
-import domain.usecase.item.Medkit;
 import domain.usecase.item.ManaCrystal;
+import domain.usecase.item.Medkit;
 import domain.usecase.projectile.Rock;
 import domain.usecase.text.GameText;
 
@@ -36,7 +36,7 @@ public class GreenSlime extends Monster {
     private static final int MEDKIT_BELOW = 80;
     private static final int CRYSTAL_BELOW = 100;
 
-    public GreenSlime(GameContext game) {
+    public GreenSlime(Surroundings game) {
         super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, ROCK_ONE_IN)));
         name = GameText.GREEN_SLIME;
         defaultSpeed = SPEED;

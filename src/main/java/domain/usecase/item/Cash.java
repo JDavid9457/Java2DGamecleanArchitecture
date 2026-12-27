@@ -3,8 +3,8 @@ package domain.usecase.item;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.validation.Preconditions;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /**
@@ -21,7 +21,7 @@ public abstract class Cash extends Pickup {
      * @param image its picture
      * @throws IllegalArgumentException if unit is less than 1
      */
-    protected Cash(GameContext game, int unit, String image) {
+    protected Cash(Surroundings game, int unit, String image) {
         super(game);
         this.unit = Preconditions.requirePositive(unit, "unit");
         down1 = Sprite.tile(image);

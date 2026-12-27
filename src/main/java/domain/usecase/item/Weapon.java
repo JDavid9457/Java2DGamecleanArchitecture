@@ -1,11 +1,12 @@
 package domain.usecase.item;
 
+import java.util.Optional;
+
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
-import java.util.Optional;
-import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Surroundings;
 
 /** Held in the weapon hand. Selecting it in the inventory equips it. */
 public abstract class Weapon extends Item {
@@ -18,7 +19,7 @@ public abstract class Weapon extends Item {
      * @param stats         attack value, reach in pixels and knock back power
      * @param attackSprites base name of the player's swing images with this weapon
      */
-    protected Weapon(GameContext game, WeaponStats stats, String attackSprites) {
+    protected Weapon(Surroundings game, WeaponStats stats, String attackSprites) {
         super(game);
         this.attackValue = stats.attackValue();
         this.attackSprites = attackSprites;
