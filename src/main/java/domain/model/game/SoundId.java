@@ -29,5 +29,6 @@ public enum SoundId {
     SPLASH,
     BITE,
     BEEP,
-    EXPLOSION
+    EXPLOSION,
+    ALARM
 }

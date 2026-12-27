@@ -17,5 +17,6 @@ public enum GameState {
     TRANSITION,
     TRADE,
     SAVE,
-    SLOTS
+    SLOTS,
+    HACKING
 }

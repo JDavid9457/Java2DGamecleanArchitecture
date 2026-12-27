@@ -37,7 +37,7 @@ public class Projectile extends Entity {
 
     @Override
     public void update() {
-        if (user == game.player()) {
+        if (user.isOnPlayersSide()) {
             hitMonster();
             hitNpcIfItAffectsThem();
         } else {
@@ -50,12 +50,13 @@ public class Projectile extends Entity {
         animateWalk(ANIMATION_FRAMES);
     }
 
-    // A player's projectile works on the first monster it touches
+    // A projectile of the player's side works on the first monster it touches; an ally never hits itself or its own
     private void hitMonster() {
         if (!alive) {
             return;
         }
-        int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters);
+        int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters,
+                monster -> user == game.player() || monster.isHostile());
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }

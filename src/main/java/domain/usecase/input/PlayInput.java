@@ -28,31 +28,25 @@ public class PlayInput extends StateInput {
     @Override
     public void handle(GameAction action) {
         switch (action) {
-            case PAUSE:
-                ui.changeState(GameState.PAUSE);
-                break;
-            case CHARACTER:
-                ui.changeState(GameState.CHARACTER);
-                break;
-            case MENU:
-                OptionsInput.open(ui, GameState.PLAY);
-                break;
-            case CONFIRM:
-                // Talk, attack or interact; consumed by Player/EventHandler
-                game.player().pressEnter();
-                break;
-            case RELOAD_MAP:
-                game.reloadMap();
-                break;
-            case ADVANCE_TIME:
-                // Debug helper: see the whole day without waiting 24 minutes
-                game.clock().advance(MINUTES_PER_DEBUG_JUMP);
-                break;
-            case TOGGLE_RAIN:
-                toggleRain();
-                break;
-            default:
-                break;
+            case PAUSE -> ui.changeState(GameState.PAUSE);
+            case CHARACTER -> ui.changeState(GameState.CHARACTER);
+            case MENU -> OptionsInput.open(ui, GameState.PLAY);
+            // Talk, attack or interact; consumed by Player/EventHandler
+            case CONFIRM -> game.player().pressEnter();
+            case HACK -> takeOutPhone();
+            case RELOAD_MAP -> game.reloadMap();
+            // Debug helper: see the whole day without waiting 24 minutes
+            case ADVANCE_TIME -> game.clock().advance(MINUTES_PER_DEBUG_JUMP);
+            case TOGGLE_RAIN -> toggleRain();
+            default -> {
+                // Walking and shooting: see Player.update()
+            }
+        }
+    }
+
+    private void takeOutPhone() {
+        if (game.hacking().start()) {
+            ui.changeState(GameState.HACKING);
         }
     }
 

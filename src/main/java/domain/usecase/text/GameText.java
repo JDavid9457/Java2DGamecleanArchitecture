@@ -6,6 +6,8 @@ import java.util.random.RandomGenerator;
 
 import domain.model.character.BodyPart;
 import domain.model.game.GameMap;
+import domain.model.geometry.Direction;
+import domain.model.hack.HackOrder;
 
 /**
  * Every text the player can read, in one place, so it can be reviewed or
@@ -145,6 +147,18 @@ public final class GameText {
     public static final String SWIMMING = "You are swimming: no weapons in the water.";
     public static final String RAIN_STARTS = "It starts to rain.";
     public static final String RAIN_STOPS = "The rain stops.";
+    public static final String HACK_NO_PHONE = "You need a phone to hack.";
+    public static final String HACK_LOCKED = "Phone locked: %d s";
+    public static final String HACK_ON_GUARD = "It has seen you! Knock it out first.";
+    public static final String HACK_NOTHING_NEAR = "No robot in reach.";
+    public static final String HACK_LOST = "Connection lost.";
+    public static final String HACK_FAILED = "Access denied!";
+    public static final String HACK_TITLE = "HACKING...";
+    public static final String HACK_CHOOSE = "ACCESS GRANTED";
+    public static final Map<HackOrder, String> HACK_ORDERS = Map.of(
+            HackOrder.ALLY, "Fight for me",
+            HackOrder.SHUT_DOWN, "Shut it down",
+            HackOrder.OVERLOAD, "Blow it up");
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
     public static final Map<BodyPart, String> ZOMBIE_LOSES = Map.of(
             BodyPart.HEAD, "Headshot! It won't get up again.",
@@ -194,6 +208,8 @@ public final class GameText {
     /** %d seconds the speed lasts. */
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
+    public static final String PHONE = "Phone";
+    public static final String PHONE_DESCRIPTION = "[H] Hacks a robot that \nhas not seen you.";
     public static final String FLASHLIGHT = "Flashlight";
     public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
     public static final String MEDKIT = "Medkit";
@@ -247,6 +263,12 @@ public final class GameText {
     public static final String BANDIT_STOLE = "Thanks for the money, sucker!";
     public static final String ROBOT_SELF_DESTRUCT = "Self-destruct! Beep. Beep. Beep!";
     public static final String EXPLOSION = "Explosion";
+    public static final String ROBOT_CONNECTED = "Unknown device... connecting...";
+    public static final String ROBOT_INTRUDER = "Intruder! Intruder!";
+    public static final String ROBOT_SHUTS_DOWN = "Shutting... down...";
+    public static final String ROBOT_OVERLOAD = "Overload! 3... 2... 1...";
+    public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
+    public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
@@ -260,6 +282,19 @@ public final class GameText {
      */
     public static String pick(List<String> lines, RandomGenerator random) {
         return lines.get(random.nextInt(lines.size()));
+    }
+
+    /**
+     * @param arrow not null
+     * @return the letter of the key that goes that way
+     */
+    public static String keyOf(Direction arrow) {
+        return switch (arrow) {
+            case UP -> "W";
+            case DOWN -> "S";
+            case LEFT -> "A";
+            case RIGHT -> "D";
+        };
     }
 
     public static String itemDescription(String name, String text) {

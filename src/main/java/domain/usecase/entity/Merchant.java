@@ -4,18 +4,19 @@ import java.util.List;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Axe;
 import domain.usecase.item.BluePotion;
-import domain.usecase.item.AmmoBox;
-import domain.usecase.item.Flashlight;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.BottlePack;
 import domain.usecase.item.Chainsaw;
+import domain.usecase.item.Flashlight;
 import domain.usecase.item.Key;
 import domain.usecase.item.MachineGun;
+import domain.usecase.item.NormalSword;
+import domain.usecase.item.Phone;
 import domain.usecase.item.Pickaxe;
 import domain.usecase.item.Pistol;
-import domain.usecase.item.NormalSword;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.WoodShield;
 import domain.usecase.text.GameText;
@@ -52,6 +53,7 @@ public class Merchant extends Entity {
         inventory().add(new Flashlight(events()));
         inventory().add(new WoodShield(events()));
         inventory().add(new BlueShield(events()));
+        inventory().add(new Phone(events()));
     }
 
     @Override
