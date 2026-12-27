@@ -11,7 +11,11 @@ public enum Edge {
     /** The sword: made for heads and arms; legs are harder. */
     SWORD(2, 2, 1),
     /** The pickaxe: it does not cut, it bursts heads. */
-    SPIKE(3, 1, 1);
+    SPIKE(3, 1, 1),
+    /** The laser gun: it burns through flesh, and machines get more than they can take. */
+    ENERGY(1, 1, 1),
+    /** An explosion: it tears off anything, and sets off machines. */
+    BLAST(1, 1, 1);
 
     private final int onHead;
     private final int onArms;
@@ -21,6 +25,11 @@ public enum Edge {
         this.onHead = onHead;
         this.onArms = onArms;
         this.onLegs = onLegs;
+    }
+
+    /** @return true if a machine broken by it blows up instead of just stopping */
+    public boolean overloadsMachines() {
+        return this == ENERGY || this == BLAST;
     }
 
     /**

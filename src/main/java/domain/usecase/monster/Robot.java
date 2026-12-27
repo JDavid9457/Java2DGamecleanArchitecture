@@ -1,9 +1,15 @@
 package domain.usecase.monster;
 
 import java.util.List;
+import java.util.Map;
 
+import domain.model.character.BodyPart;
+import domain.model.game.SoundId;
 import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
+import domain.usecase.entity.Impact;
+import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.hack.Hackable;
@@ -18,13 +24,27 @@ import domain.usecase.text.GameText;
 /**
  * A guard of metal: it shoots its laser at a player lined up with it and is
  * hard to hurt. Being metal, a bottle does not make it dizzy (a stone still
- * knocks it out). Broken, it beeps for a second and blows up.
+ * knocks it out). Bullets and blades tear parts off it: with one arm it
+ * shoots slower, without arms it cannot shoot, without legs it stays where it
+ * is and without its head it stops at once. Broken, it just shuts down; only
+ * too much energy (the laser gun, another explosion) makes it blow up.
  * A phone can get into it while it has not noticed the player.
  */
 public class Robot extends Monster implements Hackable {
 
     private static final String SPRITES = "monster/robot";
     private static final String LIT_SPRITES = "monster/robot_lit";
+    // Without some of its parts: monster/robot/no_left_arm_legs_down_1, ally_no_legs_up_2...
+    private static final String PARTS = "monster/robot/";
+    private static final String MAIMED = PARTS + "no_";
+    private static final String LIT_MAIMED = PARTS + "lit_no_";
+    private static final String ALLY_MAIMED = PARTS + "ally_no_";
+    // What each part takes before it comes off, in attack power of the hits that reach it
+    private static final Map<BodyPart, Integer> TOUGHNESS = Map.of(BodyPart.HEAD, 12, BodyPart.LEFT_ARM, 6,
+            BodyPart.RIGHT_ARM, 6, BodyPart.LEGS, 8);
+    private static final ParticleStyle SPARKS = new ParticleStyle(0xFFD24A, 5, 2, 18);
+    /** Frames between shots when it has only one arm left to aim. */
+    public static final int ONE_ARM_WAIT = 90;
     private static final int SPEED = 2;
     private static final int MAX_LIFE = 8;
     private static final int ATTACK = 2;
@@ -54,6 +74,9 @@ public class Robot extends Monster implements Hackable {
     public static final int ALLY_FRAMES = 20 * 60;
 
     private final HunterBrain ownBrain;
+    private final Limbs limbs = new Limbs(TOUGHNESS, PARTS);
+    private boolean overloaded;
+    private int aimFrames;
     private int allyFrames;
     private int overloadFrames;
 
@@ -74,13 +97,78 @@ public class Robot extends Monster implements Hackable {
         projectile = new Laser(game);
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
-        useDeath(new ExplodingDeath(SpriteSet.walking(SPRITES), SpriteSet.walking(LIT_SPRITES)));
     }
 
     // Metal does not get dizzy: it only makes fun of the bottle
     @Override
     public void makeDizzy(int frames) {
         speech().say(GameText.ROBOT_NOT_DIZZY);
+    }
+
+    // ------------------------------------------------------------------
+    // Losing parts, and how it ends
+    // ------------------------------------------------------------------
+
+    /** @return true if it still has that part of its body */
+    public boolean has(BodyPart part) {
+        return limbs.has(part);
+    }
+
+    // Energy goes through the whole of it; anything else wears out the part it reaches
+    @Override
+    public void struck(Impact impact, int strength) {
+        overloaded = impact.edge().overloadsMachines();
+        if (!overloaded) {
+            limbs.struck(this, impact, strength).ifPresent(part -> lose(part, impact.way()));
+        }
+    }
+
+    private void lose(BodyPart part, Direction way) {
+        events().playSound(SoundId.BEEP);
+        events().showMessage(GameText.ROBOT_LOSES.get(part));
+        speech().say(GameText.ROBOT_MISSES.get(part));
+        burst(SPARKS);
+        limbs.drop(this, part, way);
+        if (part == BodyPart.HEAD) {
+            life().drain(life().current());
+        }
+        dress();
+    }
+
+    // How it looks now: the parts that are left, and blue if it is on the player's side
+    private void dress() {
+        boolean ally = isOnPlayersSide() && limbs.has(BodyPart.HEAD);
+        useWalkSprites(ally ? limbs.look(ALLY_SPRITES, ALLY_MAIMED) : limbs.look(SPRITES, MAIMED));
+    }
+
+    @Override
+    public void startDying() {
+        useDeath(overloaded ? new ExplodingDeath(walkSprites(),
+                SpriteSet.walking(limbs.look(LIT_SPRITES, LIT_MAIMED))) : new ShutDownDeath());
+        super.startDying();
+    }
+
+    // Without legs it only turns where it lies
+    @Override
+    public void setAction() {
+        super.setAction();
+        if (!limbs.has(BodyPart.LEGS)) {
+            holdStill();
+        }
+    }
+
+    @Override
+    public boolean canShoot() {
+        return limbs.arms() > 0 && aimFrames == 0 && super.canShoot();
+    }
+
+    @Override
+    public boolean shoot() {
+        boolean shot = super.shoot();
+        if (shot && limbs.arms() == 1) {
+            aimFrames = ONE_ARM_WAIT;
+        }
+        return shot;
     }
 
     // ------------------------------------------------------------------
@@ -127,10 +215,7 @@ public class Robot extends Monster implements Hackable {
     public void obey(HackOrder order) {
         switch (order) {
             case ALLY -> becomeAlly();
-            case SHUT_DOWN -> {
-                useDeath(new ShutDownDeath());
-                breakDown();
-            }
+            case SHUT_DOWN -> breakDown(false);
             case OVERLOAD -> {
                 overloadFrames = OVERLOAD_FRAMES;
                 speech().say(GameText.ROBOT_OVERLOAD);
@@ -141,19 +226,19 @@ public class Robot extends Monster implements Hackable {
     private void becomeAlly() {
         allyFrames = ALLY_FRAMES;
         useBrain(new AllyBrain());
-        walkAs(ALLY_SPRITES, ALLY_SPEED);
+        walkAt(ALLY_SPEED);
         speech().say(GameText.ROBOT_ALLY);
     }
 
     // Its own program starts again
     private void reboot() {
         useBrain(ownBrain);
-        walkAs(SPRITES, SPEED);
+        walkAt(SPEED);
         speech().say(GameText.ROBOT_REBOOTED);
     }
 
-    private void walkAs(String sprites, int pace) {
-        useWalkSprites(sprites);
+    private void walkAt(int pace) {
+        dress();
         defaultSpeed = pace;
         speed = pace;
     }
@@ -169,7 +254,8 @@ public class Robot extends Monster implements Hackable {
         return !thinksForItself();
     }
 
-    private void breakDown() {
+    private void breakDown(boolean blowingUp) {
+        overloaded = blowingUp;
         life().drain(life().current());
         game.player().combat().defeat(this);
     }
@@ -177,8 +263,9 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void update() {
         super.update();
+        aimFrames = Math.max(0, aimFrames - 1);
         if (overloadFrames > 0 && --overloadFrames == 0) {
-            breakDown();
+            breakDown(true);
         }
         if (allyFrames > 0 && --allyFrames == 0) {
             reboot();

@@ -59,7 +59,7 @@ public class Explosion extends Entity {
             Entity monster = monsters[i];
             if (monster != null && monster != origin && !monster.isDying() && reaches(monster)) {
                 Direction away = Direction.toward(monster.worldX() - worldX, monster.worldY() - worldY);
-                Impact impact = new Impact(away, worldX, worldY, Edge.CUTTING);
+                Impact impact = new Impact(away, worldX, worldY, Edge.BLAST);
                 game.player().combat().damageMonster(i, new PlayerCombat.Hit(MONSTER_DAMAGE, 0, impact));
             }
         }

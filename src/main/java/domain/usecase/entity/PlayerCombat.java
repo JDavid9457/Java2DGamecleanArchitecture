@@ -116,7 +116,7 @@ public class PlayerCombat {
             return;
         }
         Entity monster = game.world().monstersHere()[index];
-        if (monster.isInvincible()) {
+        if (monster.isInvincible() || monster.isDying()) {
             return;
         }
         player.events().playSound(SoundId.HIT_MONSTER);

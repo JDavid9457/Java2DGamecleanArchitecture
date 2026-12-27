@@ -8,12 +8,14 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Explosion;
+import domain.usecase.entity.Impact;
 import domain.usecase.entity.Player;
 
 /** A broken robot beeps and blows up, and the blast hurts whoever is near: the player and other monsters. */
@@ -31,6 +33,12 @@ class ExplosionTest {
         return monster;
     }
 
+    // The laser gun has given it more than it can take
+    private void overload(Robot robot) {
+        robot.struck(Impact.of(player, Edge.ENERGY), 1);
+        robot.startDying();
+    }
+
     private void burnTheFuse(Monster robot, int frames) {
         for (int i = 0; i < frames; i++) {
             robot.updateDying();
@@ -40,7 +48,7 @@ class ExplosionTest {
     @Test
     void itBeepsBeforeItBlowsUp() {
         Robot robot = put(0, new Robot(game), 5);
-        robot.startDying();
+        overload(robot);
 
         burnTheFuse(robot, ExplodingDeath.FUSE_FRAMES - 1);
 
@@ -92,11 +100,13 @@ class ExplosionTest {
         Robot first = put(0, new Robot(game), 5);
         Robot second = put(1, new Robot(game), 6);
         second.life().drain(second.life().max() - 1);
-        first.startDying();
+        overload(first);
 
         burnTheFuse(first, ExplodingDeath.FUSE_FRAMES);
 
         assertTrue(second.isDying());
+        burnTheFuse(second, ExplodingDeath.FUSE_FRAMES);
+        assertEquals(2, sounds.stream().filter(SoundId.EXPLOSION::equals).count());
     }
 
     @Test

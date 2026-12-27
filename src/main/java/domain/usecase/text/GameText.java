@@ -165,6 +165,11 @@ public final class GameText {
             BodyPart.LEFT_ARM, "The zombie loses an arm!",
             BodyPart.RIGHT_ARM, "The zombie loses an arm!",
             BodyPart.LEGS, "The zombie loses its legs!");
+    public static final Map<BodyPart, String> ROBOT_LOSES = Map.of(
+            BodyPart.HEAD, "Off with its head: the robot stops!",
+            BodyPart.LEFT_ARM, "The robot loses an arm!",
+            BodyPart.RIGHT_ARM, "The robot loses an arm!",
+            BodyPart.LEGS, "The robot loses its legs!");
     public static final String MONEY_STOLEN = "The bandit stole $%d!";
 
     // ------------------------------------------------------------------
@@ -269,6 +274,11 @@ public final class GameText {
     public static final String ROBOT_OVERLOAD = "Overload! 3... 2... 1...";
     public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
     public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
+    public static final Map<BodyPart, String> ROBOT_MISSES = Map.of(
+            BodyPart.HEAD, "Head... not... found...",
+            BodyPart.LEFT_ARM, "Error: arm not found. Beep.",
+            BodyPart.RIGHT_ARM, "Error: arm not found. Beep.",
+            BodyPart.LEGS, "Legs.exe has stopped working.");
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
