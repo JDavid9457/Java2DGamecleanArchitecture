@@ -31,7 +31,8 @@ public class Entity extends WorldObject {
     private static final int KNOCK_BACK_FRAMES = 10;
     // Each blink of the dying animation lasts 5 frames; 8 blinks in total
     public static final int DYING_BLINK_FRAMES = 5;
-    private static final int DYING_TOTAL_FRAMES = DYING_BLINK_FRAMES * 8;
+    /** Frames it blinks before it disappears. */
+    public static final int DYING_TOTAL_FRAMES = DYING_BLINK_FRAMES * 8;
     // A monster's health bar stays visible for 10 seconds after being hit
     private static final int HP_BAR_VISIBLE_FRAMES = 600;
     public static final int SHOT_COOLDOWN_FRAMES = 30;
@@ -227,6 +228,19 @@ public class Entity extends WorldObject {
     /** @return true while it blinks before disappearing */
     public boolean isDying() {
         return dying;
+    }
+
+    /** @return true if it is not drawn now: the dark half of its blinking while it dies */
+    public boolean isUnseen() {
+        return dying && blinksOffAt(dyingCounter);
+    }
+
+    /**
+     * @param dyingFrame frames since it began to die, &gt;= 1
+     * @return true if something that dies blinking is not seen in that frame
+     */
+    public static boolean blinksOffAt(int dyingFrame) {
+        return (dyingFrame - 1) / DYING_BLINK_FRAMES % 2 == 0;
     }
 
     /** It has no life left: it blinks for a moment and then disappears. */
@@ -557,6 +571,11 @@ public class Entity extends WorldObject {
     /** The eight walking frames name_up_1, name_up_2 ... name_right_2, one tile each. */
     protected void useWalkSprites(String name) {
         walkSprites = SpriteSet.walking(name);
+    }
+
+    /** Looks like these pictures from now on. */
+    protected void useWalkSprites(SpriteSet pictures) {
+        walkSprites = Objects.requireNonNull(pictures, "pictures");
     }
 
     /** For characters that only have front images: name_down_1 / name_down_2 in every direction. */

@@ -5,8 +5,12 @@ import java.util.Objects;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.model.geometry.Velocity;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
+import domain.usecase.entity.Particle;
+import domain.usecase.entity.ParticleStyle;
+import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
@@ -28,6 +32,7 @@ public abstract class Monster extends Entity {
 
     private MonsterBrain brain;
     private int framesToNextPath;
+    private DeathStyle death = new BlinkDeath();
 
     /** @throws NullPointerException if brain is null */
     protected Monster(Surroundings game, MonsterBrain brain) {
@@ -48,6 +53,53 @@ public abstract class Monster extends Entity {
      */
     public void useBrain(MonsterBrain brain) {
         this.brain = Objects.requireNonNull(brain, "brain");
+    }
+
+    /**
+     * Gives it its own way of dying; without this it just blinks.
+     *
+     * @throws NullPointerException if style is null
+     */
+    protected void useDeath(DeathStyle style) {
+        death = Objects.requireNonNull(style, "style");
+    }
+
+    @Override
+    public void updateDying() {
+        dyingCounter++;
+        if (death.advance(this, dyingCounter)) {
+            alive = false;
+        }
+    }
+
+    @Override
+    public boolean isUnseen() {
+        return dying && death.hides(dyingCounter);
+    }
+
+    // ------------------------------------------------------------------
+    // What a way of dying can do with it
+    // ------------------------------------------------------------------
+
+    /** Changes how it looks. */
+    void lookLike(SpriteSet pictures) {
+        useWalkSprites(pictures);
+    }
+
+    /** @return the place where it is */
+    Surroundings surroundings() {
+        return game;
+    }
+
+    /** Pieces of that kind fly out of it in all eight directions. */
+    void burst(ParticleStyle pieces) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (dx != 0 || dy != 0) {
+                    game.world().particles.add(new Particle(game, this, pieces, new Velocity(dx, dy)));
+                }
+            }
+        }
     }
 
     @Override

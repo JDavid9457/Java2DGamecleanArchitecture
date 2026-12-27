@@ -1,6 +1,9 @@
 package domain.usecase.monster;
 
+import java.util.List;
+
 import domain.model.geometry.Box;
+import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
@@ -36,6 +39,10 @@ public class GreenSlime extends Monster {
     private static final int MEDKIT_BELOW = 80;
     private static final int CRYSTAL_BELOW = 100;
 
+    // What it turns into: big and small green drops
+    private static final List<ParticleStyle> DROPS = List.of(new ParticleStyle(0x4FB84A, 11, 2, 26),
+            new ParticleStyle(0x9BE58A, 6, 3, 20));
+
     public GreenSlime(Surroundings game) {
         super(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, ROCK_ONE_IN)));
         name = GameText.GREEN_SLIME;
@@ -48,6 +55,7 @@ public class GreenSlime extends Monster {
         projectile = new Rock(game);
         solidArea = SOLID_AREA;
         useFrontSprites(GREEN_SLIME_SPRITES);
+        useDeath(new SplashDeath(DROPS));
     }
 
     @Override

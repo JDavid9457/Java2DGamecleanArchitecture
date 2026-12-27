@@ -3,6 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.geometry.Box;
+import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.BluePotion;
@@ -15,11 +16,12 @@ import domain.usecase.text.GameText;
 /**
  * A guard of metal: it shoots its laser at a player lined up with it and is
  * hard to hurt. Being metal, a bottle does not make it dizzy (a stone still
- * knocks it out).
+ * knocks it out). Broken, it beeps for a second and blows up.
  */
 public class Robot extends Monster {
 
     private static final String SPRITES = "monster/robot";
+    private static final String LIT_SPRITES = "monster/robot_lit";
     private static final int SPEED = 2;
     private static final int MAX_LIFE = 8;
     private static final int ATTACK = 2;
@@ -51,6 +53,7 @@ public class Robot extends Monster {
         projectile = new Laser(game);
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
+        useDeath(new ExplodingDeath(SpriteSet.walking(SPRITES), SpriteSet.walking(LIT_SPRITES)));
     }
 
     // Metal does not get dizzy: it only makes fun of the bottle

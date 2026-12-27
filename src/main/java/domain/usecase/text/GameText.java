@@ -245,6 +245,8 @@ public final class GameText {
     public static final List<String> STUNNED_LINES = List.of("Ouch!", "@#$%!", "I see stars...", "My head...");
     public static final List<String> DIZZY_LINES = List.of("Zzz...", "So sleepy...", "Hic! Zzz...", "Mommy...?");
     public static final String BANDIT_STOLE = "Thanks for the money, sucker!";
+    public static final String ROBOT_SELF_DESTRUCT = "Self-destruct! Beep. Beep. Beep!";
+    public static final String EXPLOSION = "Explosion";
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
