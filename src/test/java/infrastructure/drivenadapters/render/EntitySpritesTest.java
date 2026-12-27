@@ -76,29 +76,69 @@ class EntitySpritesTest {
     void thePicturesOfTheDeathsExist() {
         assertExists(Sprite.tile("monster/soldier_fallen"));
         assertExists(Sprite.tile("objects/machine_gun"));
+        SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
+        SpriteSet.swinging("player/boy_laser", 2).all().forEach(this::assertExists);
         SpriteSet.walking("monster/robot_ally").all().forEach(this::assertExists);
         SpriteSet.walking("monster/robot_lit").all().forEach(this::assertExists);
         Stream.of(1, 2, 3, 4).forEach(number -> assertExists(new Sprite("effect/explosion_" + number, 3, 3)));
     }
 
     // Every mix of lost parts: bit 0 the legs, 1 and 2 the arms, 3 the head
+    private static void maim(Entity whole, int lost) {
+        List<Impact> hits = List.of(new Impact(Direction.RIGHT, -48, 20, Edge.CUTTING), new Impact(Direction.UP, 20, 48, Edge.CUTTING),
+                new Impact(Direction.UP, -20, 48, Edge.CUTTING), new Impact(Direction.UP, 0, 48, Edge.CUTTING));
+        for (int i = 0; i < hits.size(); i++) {
+            if ((lost >> i & 1) == 1) {
+                whole.struck(hits.get(i), 100);
+            }
+        }
+    }
+
+    private void assertPartsExist(Surroundings game) {
+        game.world().particles.stream().filter(SeveredPart.class::isInstance)
+                .forEach(part -> part.walkSprites().all().forEach(this::assertExists));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })
     void theZombieHasPicturesWithoutAnyOfItsParts(int lost) {
         Surroundings game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
         Zombie zombie = new Zombie(game);
-        List<Impact> hits = List.of(new Impact(Direction.RIGHT, -48, 20, Edge.CUTTING), new Impact(Direction.UP, 20, 48, Edge.CUTTING),
-                new Impact(Direction.UP, -20, 48, Edge.CUTTING), new Impact(Direction.UP, 0, 48, Edge.CUTTING));
-        for (int i = 0; i < hits.size(); i++) {
-            if ((lost >> i & 1) == 1) {
-                zombie.struck(hits.get(i), 100);
-            }
-        }
+
+        maim(zombie, lost);
 
         assertEquals(Integer.bitCount(lost), Stream.of(BodyPart.values()).filter(part -> !zombie.has(part)).count());
         zombie.walkSprites().all().forEach(this::assertExists);
-        game.world().particles.stream().filter(SeveredPart.class::isInstance)
-                .forEach(part -> part.walkSprites().all().forEach(this::assertExists));
+        assertPartsExist(game);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })
+    void theRobotHasPicturesWithoutAnyOfItsParts(int lost) {
+        Surroundings game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+        Robot robot = new Robot(game);
+
+        maim(robot, lost);
+
+        assertEquals(Integer.bitCount(lost), Stream.of(BodyPart.values()).filter(part -> !robot.has(part)).count());
+        robot.walkSprites().all().forEach(this::assertExists);
+        assertPartsExist(game);
+    }
+
+    // On the player's side, and beeping before it blows up
+    @ParameterizedTest
+    @ValueSource(ints = { 0, 1, 2, 3, 4, 5, 6, 7 })
+    void aMaimedRobotCanBeAnAllyAndBlowUp(int lost) {
+        Robot robot = new Robot(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))));
+        maim(robot, lost);
+
+        robot.takeOver();
+        robot.walkSprites().all().forEach(this::assertExists);
+
+        robot.struck(new Impact(Direction.UP, 0, 48, Edge.ENERGY), 1);
+        robot.startDying();
+        robot.updateDying();
+        robot.walkSprites().all().forEach(this::assertExists);
     }
 
     @ParameterizedTest

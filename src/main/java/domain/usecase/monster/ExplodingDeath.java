@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import domain.model.game.SoundId;
+import domain.model.validation.Preconditions;
 import domain.usecase.entity.Explosion;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.SpriteSet;
@@ -25,21 +26,25 @@ public class ExplodingDeath implements DeathStyle {
 
     private final SpriteSet normal;
     private final SpriteSet lit;
+    private final int alreadyBurnt;
 
     /**
      * @param normal how it looks between beeps, not null
      * @param lit    how it looks at each beep, not null
+     * @param fuse   frames until it blows up, 1 to {@link #FUSE_FRAMES}
      */
-    public ExplodingDeath(SpriteSet normal, SpriteSet lit) {
+    public ExplodingDeath(SpriteSet normal, SpriteSet lit, int fuse) {
         this.normal = Objects.requireNonNull(normal, "normal");
         this.lit = Objects.requireNonNull(lit, "lit");
+        this.alreadyBurnt = Preconditions.requireNonNegative(FUSE_FRAMES - fuse, "FUSE_FRAMES - fuse");
     }
 
     @Override
-    public boolean advance(Monster dying, int frame) {
-        if (frame == 1) {
+    public boolean advance(Monster dying, int dyingFrame) {
+        if (dyingFrame == 1) {
             dying.speech().say(GameText.ROBOT_SELF_DESTRUCT);
         }
+        int frame = dyingFrame + alreadyBurnt;
         if (BEEPS.contains(frame)) {
             dying.surroundings().events().playSound(SoundId.BEEP);
             dying.lookLike(lit);
@@ -55,6 +60,6 @@ public class ExplodingDeath implements DeathStyle {
 
     @Override
     public boolean hides(int frame) {
-        return frame >= FUSE_FRAMES;
+        return frame + alreadyBurnt >= FUSE_FRAMES;
     }
 }

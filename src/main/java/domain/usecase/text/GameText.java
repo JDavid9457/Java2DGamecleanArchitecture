@@ -6,7 +6,6 @@ import java.util.random.RandomGenerator;
 
 import domain.model.character.BodyPart;
 import domain.model.game.GameMap;
-import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 
 /**
@@ -148,23 +147,41 @@ public final class GameText {
     public static final String RAIN_STARTS = "It starts to rain.";
     public static final String RAIN_STOPS = "The rain stops.";
     public static final String HACK_NO_PHONE = "You need a phone to hack.";
+    /** The key that takes out the phone, shown over a robot in reach. */
+    public static final String HACK_KEY = "H";
     public static final String HACK_LOCKED = "Phone locked: %d s";
     public static final String HACK_ON_GUARD = "It has seen you! Knock it out first.";
-    public static final String HACK_NOTHING_NEAR = "No robot in reach.";
+    public static final String HACK_NOTHING_NEAR = "Get closer to a robot, from behind.";
+    public static final String ALLY_DESTROYED = "Your robot has been destroyed!";
     public static final String HACK_LOST = "Connection lost.";
     public static final String HACK_FAILED = "Access denied!";
-    public static final String HACK_TITLE = "HACKING...";
-    public static final String HACK_CHOOSE = "ACCESS GRANTED";
+    public static final String HACK_DONE = "Hacked!";
+    public static final String HACK_NO_PLACE = "It cannot go there.";
+    public static final String HACK_MENU_TITLE = "ROBOT FOUND";
+    public static final List<String> HACK_MENU = List.of("Hack", "Put away");
+    public static final String HACK_TITLE = "LINE UP THE SIGNAL";
+    public static final String HACK_HELP = "[Enter] when it is in the middle";
+    /** %d: how many mistakes are still forgiven. */
+    public static final String HACK_TRIES = "Mistakes left: %d";
+    public static final String HACK_CHOOSE = "HACKED - ORDERS";
+    public static final String HACK_PLACE_HELP = "[WASD] Choose the place   [Enter] Go   [Esc] Cancel";
     public static final Map<HackOrder, String> HACK_ORDERS = Map.of(
-            HackOrder.ALLY, "Fight for me",
-            HackOrder.SHUT_DOWN, "Shut it down",
-            HackOrder.OVERLOAD, "Blow it up");
+            HackOrder.PROTECT, "Protect me",
+            HackOrder.ATTACK, "Attack the enemies",
+            HackOrder.GO_TO, "Go to a place",
+            HackOrder.SHUT_DOWN, "Shut down",
+            HackOrder.BLOW_UP, "Blow up on an enemy");
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
     public static final Map<BodyPart, String> ZOMBIE_LOSES = Map.of(
             BodyPart.HEAD, "Headshot! It won't get up again.",
             BodyPart.LEFT_ARM, "The zombie loses an arm!",
             BodyPart.RIGHT_ARM, "The zombie loses an arm!",
             BodyPart.LEGS, "The zombie loses its legs!");
+    public static final Map<BodyPart, String> ROBOT_LOSES = Map.of(
+            BodyPart.HEAD, "Off with its head: the robot stops!",
+            BodyPart.LEFT_ARM, "The robot loses an arm!",
+            BodyPart.RIGHT_ARM, "The robot loses an arm!",
+            BodyPart.LEGS, "The robot loses its legs!");
     public static final String MONEY_STOLEN = "The bandit stole $%d!";
 
     // ------------------------------------------------------------------
@@ -184,6 +201,11 @@ public final class GameText {
     public static final String PISTOL_DESCRIPTION = "One shot each time \nyou press Enter.";
     public static final String MACHINE_GUN = "Machine Gun";
     public static final String MACHINE_GUN_DESCRIPTION = "Hold Enter to keep \nshooting. Heavy.";
+    public static final String LASER_GUN = "Laser Gun";
+    public static final String LASER_GUN_DESCRIPTION = "Uses batteries. \nBlows up robots.";
+    public static final String BATTERY = "Battery";
+    public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
+    public static final String CHARGES_GAINED = "Got %d laser charges!";
     public static final String AMMO_BOX = "Ammo Box";
     public static final String AMMO_BOX_DESCRIPTION = "%d bullets for the \npistol or machine gun.";
     public static final String BULLETS_GAINED = "Got %d bullets!";
@@ -209,7 +231,7 @@ public final class GameText {
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
     public static final String PHONE = "Phone";
-    public static final String PHONE_DESCRIPTION = "[H] Hacks a robot that \nhas not seen you.";
+    public static final String PHONE_DESCRIPTION = "Go up to a robot from \nbehind and press [H].";
     public static final String FLASHLIGHT = "Flashlight";
     public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
     public static final String MEDKIT = "Medkit";
@@ -267,11 +289,23 @@ public final class GameText {
     public static final String ROBOT_INTRUDER = "Intruder! Intruder!";
     public static final String ROBOT_SHUTS_DOWN = "Shutting... down...";
     public static final String ROBOT_OVERLOAD = "Overload! 3... 2... 1...";
+    public static final String ROBOT_BOMB = "Overload! Hugs for everyone!";
+    public static final String ROBOT_PROTECTS = "Protecting you. Beep.";
+    public static final String ROBOT_ATTACKS = "Attack mode: ON. Bzzt!";
+    public static final String ROBOT_GOES = "On my way.";
+    public static final String ROBOT_LAST_SECONDS = "Weak signal... 10 seconds left.";
     public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
     public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
+    public static final Map<BodyPart, String> ROBOT_MISSES = Map.of(
+            BodyPart.HEAD, "Head... not... found...",
+            BodyPart.LEFT_ARM, "Error: arm not found. Beep.",
+            BodyPart.RIGHT_ARM, "Error: arm not found. Beep.",
+            BodyPart.LEGS, "Legs.exe has stopped working.");
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
+    public static final List<String> NO_CHARGE_LINES = List.of("Out of battery!", "The laser is dead!",
+            "I need a battery... a robot should have one.");
     public static final List<String> LAST_ONE_LINES = List.of("Damn, that was the last one!",
             "No more of these... I need money!", "F***! I'm out of them!");
 
@@ -282,19 +316,6 @@ public final class GameText {
      */
     public static String pick(List<String> lines, RandomGenerator random) {
         return lines.get(random.nextInt(lines.size()));
-    }
-
-    /**
-     * @param arrow not null
-     * @return the letter of the key that goes that way
-     */
-    public static String keyOf(Direction arrow) {
-        return switch (arrow) {
-            case UP -> "W";
-            case DOWN -> "S";
-            case LEFT -> "A";
-            case RIGHT -> "D";
-        };
     }
 
     public static String itemDescription(String name, String text) {

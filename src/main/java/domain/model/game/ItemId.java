@@ -34,5 +34,7 @@ public enum ItemId {
     FLASHLIGHT,
     MEDKIT,
     MONEY_CARD,
-    PHONE
+    PHONE,
+    LASER_GUN,
+    BATTERY
 }

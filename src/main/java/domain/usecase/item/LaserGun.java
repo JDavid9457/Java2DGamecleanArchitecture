@@ -1,0 +1,54 @@
+package domain.usecase.item;
+
+import domain.model.game.Ammo;
+import domain.model.game.ItemId;
+import domain.model.game.SoundId;
+import domain.model.game.Sprite;
+import domain.model.gateways.GameEvents;
+import domain.usecase.text.GameText;
+
+/**
+ * Shoots energy instead of bullets: one battery charge a shot, not very fast.
+ * Machines cannot take it and blow up. Sold by the merchant, and not cheap.
+ */
+public class LaserGun extends Gun {
+
+    private static final String LASER_GUN_IMAGE = "objects/laser_gun";
+    private static final String SHOOT_IMAGES = "player/boy_laser";
+    private static final WeaponStats STATS = new WeaponStats(4, 30, 0);
+    private static final SwingTiming RECOIL = new SwingTiming(4, 28);
+    private static final int PRICE = 800;
+
+    public LaserGun(GameEvents events) {
+        super(events, STATS, SHOOT_IMAGES);
+        name = GameText.LASER_GUN;
+        image = Sprite.tile(LASER_GUN_IMAGE);
+        description = GameText.itemDescription(name, GameText.LASER_GUN_DESCRIPTION);
+        price = PRICE;
+    }
+
+    @Override
+    public boolean isAutomatic() {
+        return false;
+    }
+
+    @Override
+    public Ammo ammo() {
+        return Ammo.BATTERY;
+    }
+
+    @Override
+    public SoundId shotSound() {
+        return SoundId.LASER;
+    }
+
+    @Override
+    public SwingTiming swingTiming() {
+        return RECOIL;
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.LASER_GUN;
+    }
+}

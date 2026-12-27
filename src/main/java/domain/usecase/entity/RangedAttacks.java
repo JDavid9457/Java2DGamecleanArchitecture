@@ -1,9 +1,13 @@
 package domain.usecase.entity;
 
+import java.util.List;
+import java.util.Map;
+
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.usecase.item.Gun;
+import domain.usecase.projectile.Beam;
 import domain.usecase.projectile.Bottle;
 import domain.usecase.projectile.Bullet;
 import domain.usecase.projectile.Stone;
@@ -11,6 +15,15 @@ import domain.usecase.text.GameText;
 
 /** What the player shoots and throws: bullets, fireballs, stones and bottles. */
 class RangedAttacks {
+
+    /** Makes one shot: where it flies, how much it hurts and how far it pushes. */
+    private interface Shot {
+        Projectile fly(Surroundings game, int attack, int push);
+    }
+
+    private static final Map<Ammo, Shot> SHOTS = Map.of(Ammo.BULLET, Bullet::new, Ammo.BATTERY, Beam::new);
+    private static final Map<Ammo, List<String>> COMPLAINTS = Map.of(
+            Ammo.BULLET, GameText.NO_BULLETS_LINES, Ammo.BATTERY, GameText.NO_CHARGE_LINES);
 
     private final PlayerSurroundings game;
     private final Player player;
@@ -45,7 +58,7 @@ class RangedAttacks {
     }
 
     /**
-     * One bullet out of the pouch, flying the way the player faces; the
+     * One bullet (or battery charge) out of the pouch, flying the way the player faces; the
      * player shows the gun's recoil meanwhile. Without bullets nothing comes
      * out: a key press only makes the click of an empty gun and says so.
      *
@@ -53,16 +66,16 @@ class RangedAttacks {
      * @param pressedNow true if the key has just been pressed, false if it is held
      */
     void shoot(Gun gun, boolean pressedNow) {
-        if (player.pouch().count(Ammo.BULLET) == 0) {
+        if (player.pouch().count(gun.ammo()) == 0) {
             if (pressedNow) {
                 game.events().playSound(SoundId.DRY_FIRE);
-                player.sayOneOf(GameText.NO_BULLETS_LINES);
+                player.sayOneOf(COMPLAINTS.get(gun.ammo()));
             }
             return;
         }
-        player.pouch().use(Ammo.BULLET, 1);
-        player.fireProjectile(new Bullet(game, player.attack(), gun.knockBackPower()));
-        game.events().playSound(SoundId.GUNSHOT);
+        player.pouch().use(gun.ammo(), 1);
+        player.fireProjectile(SHOTS.get(gun.ammo()).fly(game, player.attack(), gun.knockBackPower()));
+        game.events().playSound(gun.shotSound());
         player.recoil();
     }
 

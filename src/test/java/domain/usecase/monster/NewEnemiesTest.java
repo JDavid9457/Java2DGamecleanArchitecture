@@ -166,13 +166,13 @@ class NewEnemiesTest {
         assertTrue(dropped(ItemId.BRONZE_COIN) >= 1);
     }
 
-    // One or two things at random, and the jackpot now and then
+    // One or two things at random, and the jackpot now and then (the battery of a robot is always there)
     private java.util.Set<ItemId> lootOf(java.util.function.Supplier<Monster> enemy, java.util.Set<Integer> money) {
         java.util.Set<ItemId> seen = java.util.EnumSet.noneOf(ItemId.class);
         for (int i = 0; i < 400; i++) {
             clearTheFloor();
             enemy.get().dropLoot();
-            long things = Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).count();
+            long things = Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).count() - dropped(ItemId.BATTERY);
             assertTrue(things >= 1 && things <= 3, things + " things");
             Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).forEach(item -> seen.add(item.id()));
             money.add(droppedMoney());

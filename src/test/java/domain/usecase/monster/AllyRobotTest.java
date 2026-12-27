@@ -7,11 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.game.SoundId;
+import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
+import domain.usecase.entity.Impact;
 import domain.usecase.entity.Player;
 
 /** A hacked robot told to fight for the player: it shoots monsters, not them, until it starts again. */
@@ -28,7 +33,7 @@ class AllyRobotTest {
         robot.moveTo(player.worldX() + 2 * TILE, player.worldY());
         game.world().monstersHere()[0] = robot;
         robot.connect();
-        robot.obey(HackOrder.ALLY);
+        robot.takeOver();
     }
 
     private Zombie zombieTilesRight(int tiles) {
@@ -72,6 +77,75 @@ class AllyRobotTest {
         assertEquals(before + slime.exp(), player.progress().experience().exp());
     }
 
+    // Out of its sight if it only protects the player
+    @Test
+    void toldToAttackItGoesAfterAFarEnemy() {
+        Zombie zombie = zombieTilesRight(14);
+        zombie.stun(5000);
+        frames(120);
+        assertTrue(robot.tilesToPlayer() < 3, "protecting, it stays");
+
+        robot.obey(HackOrder.ATTACK);
+        frames(300);
+
+        assertTrue(zombie.life().current() < zombie.life().max());
+    }
+
+    @Test
+    void guardingAPlaceItShootsButDoesNotLeave() {
+        robot.goTo(new GridPoint(player.worldX() / TILE + 3, player.worldY() / TILE));
+        frames(120);
+        double post = robot.tilesToPlayer();
+        Zombie zombie = zombieTilesRight(8);
+        zombie.stun(5000);
+
+        frames(120);
+
+        assertEquals(post, robot.tilesToPlayer());
+        assertTrue(zombie.life().current() < zombie.life().max());
+    }
+
+    @Test
+    void toldToBlowUpItRunsAtTheNearestEnemy() {
+        Zombie zombie = zombieTilesRight(8);
+        zombie.stun(5000);
+
+        int life = player.life().current();
+        robot.obey(HackOrder.BLOW_UP);
+        frames(300);
+
+        assertTrue(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
+        assertTrue(zombie.life().current() <= zombie.life().max() / 2);
+        assertEquals(life, player.life().current());
+    }
+
+    @Test
+    void anotherOrderStopsTheCountdown() {
+        robot.obey(HackOrder.BLOW_UP);
+        frames(60);
+
+        robot.obey(HackOrder.PROTECT);
+        frames(600);
+
+        assertTrue(robot.isUnderControl());
+        assertFalse(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
+    }
+
+    // Nothing to shoot with: it does not stand there aiming
+    @Test
+    void withoutArmsItJustFollowsThePlayer() {
+        for (int i = 0; i < 2; i++) {
+            robot.face(Direction.DOWN);
+            robot.struck(new Impact(Direction.RIGHT, robot.worldX() - TILE, robot.worldY(), Edge.CUTTING), 100);
+        }
+        robot.moveTo(player.worldX() + 6 * TILE, player.worldY());
+        zombieTilesRight(9).stun(5000);
+
+        frames(150);
+
+        assertTrue(robot.tilesToPlayer() < 3, "at " + robot.tilesToPlayer() + " tiles");
+    }
+
     @Test
     void withNobodyToFightItComesToThePlayer() {
         robot.moveTo(player.worldX() + 6 * TILE, player.worldY());
@@ -82,6 +156,18 @@ class AllyRobotTest {
     }
 
     @Test
+    void itHoldsOutLongerOnlyWhileItIsAnAlly() {
+        int whole = new Robot(game).life().max();
+        assertEquals(2 * whole, robot.life().current());
+        robot.life().drain(robot.life().max() - 3);
+
+        frames(Robot.CONTROL_FRAMES);
+
+        assertEquals(whole, robot.life().max());
+        assertEquals(3, robot.life().current());
+    }
+
+    @Test
     void itDoesNotGoHomeAtNight() {
         assertTrue(robot.comesOutAtNight());
         assertFalse(new Robot(game).comesOutAtNight());
@@ -89,7 +175,7 @@ class AllyRobotTest {
 
     @Test
     void afterAWhileItIsAnEnemyAgain() {
-        frames(Robot.ALLY_FRAMES - 1);
+        frames(Robot.CONTROL_FRAMES - 1);
         assertTrue(robot.isOnPlayersSide());
         assertFalse(robot.canBeHacked());
 

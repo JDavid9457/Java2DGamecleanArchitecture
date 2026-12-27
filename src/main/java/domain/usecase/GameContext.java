@@ -3,6 +3,7 @@ package domain.usecase;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 import domain.model.game.GameDimensions;
@@ -13,9 +14,11 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
+import domain.model.pathfinding.GridPoint;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
+import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerSurroundings;
@@ -268,6 +271,16 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public Hacking hacking() {
         return hacking;
+    }
+
+    @Override
+    public Optional<GridPoint> markedPlace() {
+        return hacking.markedPlace();
+    }
+
+    @Override
+    public Optional<Entity> robotToHack() {
+        return hacking.inReach();
     }
 
     @Override

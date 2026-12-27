@@ -162,7 +162,7 @@ class SaveRoundTripTest {
     @Test
     void unknownItemsInTheSaveAreLeftOut() {
         SaveSection playerSection = new SaveSection().putSections("inventory",
-                List.of(new SaveSection().putString("id", "LASER_GUN"), new SaveSection().putString("id", "KEY")));
+                List.of(new SaveSection().putString("id", "JETPACK"), new SaveSection().putString("id", "KEY")));
         repository.save(1, new SaveGame(1, Map.of("player", playerSection)));
 
         saves.load(1);

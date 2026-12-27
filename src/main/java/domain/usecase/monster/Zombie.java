@@ -1,22 +1,16 @@
 package domain.usecase.monster;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-import domain.model.character.Body;
 import domain.model.character.BodyPart;
 import domain.model.game.SoundId;
-import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.HitZone;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.Medkit;
@@ -35,11 +29,7 @@ public class Zombie extends Monster {
     private static final String SPRITES = "monster/zombie";
     // Without some of its parts: monster/zombie/no_left_arm_legs_down_1...
     private static final String MAIMED_SPRITES = "monster/zombie/no_";
-    private static final Map<BodyPart, Sprite> FALLEN = Map.of(
-            BodyPart.HEAD, Sprite.tile("monster/zombie/part_head"),
-            BodyPart.LEFT_ARM, Sprite.tile("monster/zombie/part_arm"),
-            BodyPart.RIGHT_ARM, Sprite.tile("monster/zombie/part_arm"),
-            BodyPart.LEGS, Sprite.tile("monster/zombie/part_legs"));
+    private static final String PARTS = "monster/zombie/";
     private static final int SPEED = 1;
     private static final int MAX_LIFE = 12;
     private static final int ATTACK = 3;
@@ -80,7 +70,7 @@ public class Zombie extends Monster {
     private final MonsterBrain nightBrain = new HunterBrain(NIGHT_SENSES, new WanderBrain(RANDOM, NEVER));
     private final MonsterBrain stalkerBrain = new StalkerBrain(LIGHT_EDGE_TILES, NIGHT_SENSES.giveUpTiles(),
             RANDOM, new WanderBrain(RANDOM, NEVER));
-    private final Body body = new Body(TOUGHNESS);
+    private final Limbs limbs = new Limbs(TOUGHNESS, PARTS);
     private int crawlFrames;
     private boolean gotUp;
 
@@ -128,7 +118,7 @@ public class Zombie extends Monster {
 
     // It holds its prey with its arms: each one it loses makes the bite weaker
     private int biteOf(int wholeBite) {
-        return switch (body.arms()) {
+        return switch (limbs.arms()) {
             case 2 -> wholeBite;
             case 1 -> Math.ceilDiv(wholeBite, 2);
             default -> ARMLESS_ATTACK;
@@ -147,32 +137,18 @@ public class Zombie extends Monster {
 
     /** @return true if it has lost its legs and drags itself along the ground */
     public boolean isCrawling() {
-        return !body.has(BodyPart.LEGS);
+        return !limbs.has(BodyPart.LEGS);
     }
 
     /** @return true if it still has that part of its body */
     public boolean has(BodyPart part) {
-        return body.has(part);
+        return limbs.has(part);
     }
 
     // Each weapon wears out in its own way the part it reaches, until it comes off
     @Override
     public void struck(Impact impact, int strength) {
-        BodyPart part = standingInFor(HitZone.reachedBy(impact, this));
-        if (body.hit(part, impact.edge().wear(part, strength))) {
-            lose(part, impact.way());
-        }
-    }
-
-    // Where one arm is missing, the hit goes on and reaches the other
-    private BodyPart standingInFor(BodyPart part) {
-        if (part == BodyPart.LEFT_ARM && !body.has(part)) {
-            return BodyPart.RIGHT_ARM;
-        }
-        if (part == BodyPart.RIGHT_ARM && !body.has(part)) {
-            return BodyPart.LEFT_ARM;
-        }
-        return part;
+        limbs.struck(this, impact, strength).ifPresent(part -> lose(part, impact.way()));
     }
 
     // It flies off the way the hit was going
@@ -181,9 +157,8 @@ public class Zombie extends Monster {
         bleed(this, BIG_BLOOD);
         bleed(this, SMALL_BLOOD);
         events().showMessage(GameText.ZOMBIE_LOSES.get(part));
-        useWalkSprites(MAIMED_SPRITES + body.lost().stream().map(gone -> gone.name().toLowerCase(Locale.ROOT))
-                .collect(Collectors.joining("_")));
-        game.world().particles.add(new SeveredPart(game, this, FALLEN.get(part), way));
+        useWalkSprites(limbs.look(SPRITES, MAIMED_SPRITES));
+        limbs.drop(this, part, way);
         if (part == BodyPart.HEAD) {
             life().drain(life().current());
         }
@@ -211,7 +186,7 @@ public class Zombie extends Monster {
     @Override
     public void updateDying() {
         super.updateDying();
-        if (!alive && !gotUp && body.has(BodyPart.HEAD)) {
+        if (!alive && !gotUp && limbs.has(BodyPart.HEAD)) {
             getUp();
         }
     }

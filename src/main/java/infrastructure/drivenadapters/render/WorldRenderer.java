@@ -15,6 +15,7 @@ public class WorldRenderer {
     private final LightingRenderer lighting;
     private final RainRenderer rain;
     private final SpeechBubbleRenderer bubbles;
+    private final PhoneMarksRenderer phone;
 
     public WorldRenderer(WorldView game, TileManager tileManager, SpriteRepository sprites) {
         this.game = game;
@@ -23,6 +24,7 @@ public class WorldRenderer {
         this.lighting = new LightingRenderer(game);
         this.rain = new RainRenderer(game);
         this.bubbles = new SpeechBubbleRenderer(game);
+        this.phone = new PhoneMarksRenderer(game);
     }
 
     public void draw(Graphics2D g2) {
@@ -40,6 +42,7 @@ public class WorldRenderer {
 
         rain.draw(g2);
         lighting.draw(g2);
+        phone.draw(g2);
         bubbles.draw(g2);
     }
 }

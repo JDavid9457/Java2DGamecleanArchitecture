@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
+import domain.model.character.Edge;
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.game.Sprite;
@@ -12,6 +13,7 @@ import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
+import domain.usecase.world.CollisionChecker;
 
 /**
  * Base class of everything that lives or moves in the world: player, NPCs,
@@ -560,18 +562,32 @@ public class Entity extends WorldObject {
         game.collisionChecker().checkTile(this);
         game.collisionChecker().checkObject(this, false);
         game.collisionChecker().checkEntity(this, game.world().npcs);
-        game.collisionChecker().checkEntity(this, game.world().monsters);
+        int touched = game.collisionChecker().checkEntity(this, game.world().monsters);
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
         boolean contactPlayer = game.collisionChecker().checkPlayer(this);
 
         if (this.type == EntityType.MONSTER && contactPlayer) {
             game.player().combat().takeHit(this);
         }
+        if (type == EntityType.MONSTER && touched != CollisionChecker.NO_HIT) {
+            touch(game.world().monstersHere()[touched]);
+        }
     }
 
-    /** Turns towards the next tile of the shortest path to (goalCol, goalRow). */
-    public void searchPath(int goalCol, int goalRow) {
-        pathWalker.turnTowards(goalCol, goalRow);
+    // An enemy that bumps into a robot on the player's side hurts it
+    private void touch(Entity other) {
+        if (isHostile() && other.isOnPlayersSide()) {
+            game.player().combat().hurtAlly(other, new PlayerCombat.Hit(attack, 0, Impact.of(this, Edge.BLUNT)));
+        }
+    }
+
+    /**
+     * Turns towards the next tile of the shortest path to (goalCol, goalRow).
+     *
+     * @return true if there is a path
+     */
+    public boolean searchPath(int goalCol, int goalRow) {
+        return pathWalker.turnTowards(goalCol, goalRow);
     }
 
     // ------------------------------------------------------------------

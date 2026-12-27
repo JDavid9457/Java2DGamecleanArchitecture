@@ -21,8 +21,12 @@ class PathWalker {
         this.game = game;
     }
 
-    /** Turns the walker towards the next tile of the shortest path to (goalCol, goalRow), if there is one. */
-    void turnTowards(int goalCol, int goalRow) {
+    /**
+     * Turns the walker towards the next tile of the shortest path to (goalCol, goalRow), if there is one.
+     *
+     * @return true if there is a path
+     */
+    boolean turnTowards(int goalCol, int goalRow) {
         int tile = game.dimensions().tileSize();
         Box box = walker.solidBoxInWorld();
         List<GridPoint> path = game.pathFinder().findPath(new GridPoint(box.x() / tile, box.y() / tile),
@@ -32,6 +36,7 @@ class PathWalker {
             GridPoint next = path.get(0);
             enter(next.col() * tile, next.row() * tile);
         }
+        return !path.isEmpty();
     }
 
     // Chooses the direction that moves the walker's solid area into the tile at (nextX, nextY)

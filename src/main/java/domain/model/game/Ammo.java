@@ -7,7 +7,9 @@ public enum Ammo {
     /** Empty bottles (B): they make dizzy. */
     BOTTLE(20),
     /** Bullets for the pistol and the machine gun. */
-    BULLET(300);
+    BULLET(300),
+    /** Charges for the laser gun. */
+    BATTERY(100);
 
     private final int max;
 

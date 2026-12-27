@@ -45,6 +45,8 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.MEDKIT, Medkit::new);
         FACTORIES.put(ItemId.MONEY_CARD, MoneyCard::new);
         FACTORIES.put(ItemId.PHONE, Phone::new);
+        FACTORIES.put(ItemId.LASER_GUN, LaserGun::new);
+        FACTORIES.put(ItemId.BATTERY, Battery::new);
     }
 
     private final GameEvents events;

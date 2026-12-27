@@ -77,8 +77,8 @@ public class Soldier extends Monster {
     }
     /** Stands still with the gun raised, facing the player, and fires its bursts. */
     @Override
-    public void aimAtPlayer() {
-        facePlayer();
+    public void aimAtPrey() {
+        facePrey();
         holdStill();
         attacking = true;
         if (framesToShot > 0) {

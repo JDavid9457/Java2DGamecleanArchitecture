@@ -46,6 +46,7 @@ public class PlayInput extends StateInput {
 
     private void takeOutPhone() {
         if (game.hacking().start()) {
+            ui.selectedOption = 0;
             ui.changeState(GameState.HACKING);
         }
     }

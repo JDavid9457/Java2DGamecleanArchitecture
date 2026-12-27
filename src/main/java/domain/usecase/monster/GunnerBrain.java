@@ -31,18 +31,18 @@ public class GunnerBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        if (monster.tilesToPlayer() <= hearingTiles) {
-            monster.facePlayer();
+        if (monster.tilesToPrey() <= hearingTiles) {
+            monster.facePrey();
         }
-        if (monster.seesPlayer(sightTiles)) {
+        if (monster.seesPrey(sightTiles)) {
             searchLeft = searchFrames;
-            monster.aimAtPlayer();
+            monster.aimAtPrey();
             return;
         }
         monster.lowerWeapon();
         if (searchLeft > 0) {
             searchLeft--;
-            monster.chasePlayer();
+            monster.chasePrey();
         } else {
             monster.wander();
         }
