@@ -4,26 +4,48 @@ import java.util.Optional;
 
 import domain.usecase.entity.Entity;
 
-/**
- * On the player's side: it stays near them, and when another monster comes
- * close it lines up with it and shoots.
- */
-public class AllyBrain implements MonsterBrain {
+/** Base of what a robot does on the player's side: how it fights and how it follows them. */
+public abstract class AllyBrain implements MonsterBrain {
 
-    private static final double SIGHT_TILES = 7;
     private static final double NEAR_TILES = 2.5;
+    // Its laser does not fly much farther
+    private static final double RANGE_TILES = 8;
 
-    @Override
-    public void think(Monster monster) {
-        Optional<Entity> enemy = monster.nearestEnemyOfThePlayer(SIGHT_TILES);
+    /**
+     * Goes for the nearest enemy of the player: it lines up with it and shoots.
+     *
+     * @param ally  who fights, not null
+     * @param tiles how far it looks for one, &gt; 0
+     * @return false if there is nobody to fight that close, or it has nothing to fight with
+     */
+    protected static boolean fight(Monster ally, double tiles) {
+        Optional<Entity> enemy = ally.isArmed() ? ally.nearestEnemyOfThePlayer(tiles) : Optional.empty();
         if (enemy.isEmpty()) {
-            monster.accompanyPlayer(NEAR_TILES);
-        } else if (monster.inClearLine(enemy.get())) {
-            monster.faceTowards(enemy.get());
-            monster.holdStill();
-            monster.shoot();
-        } else {
-            monster.chase(enemy.get());
+            return false;
         }
+        if (!shootIfInLine(ally, enemy.get())) {
+            ally.chase(enemy.get());
+        }
+        return true;
+    }
+
+    /**
+     * @param ally  who shoots, not null
+     * @param enemy who at, not null
+     * @return true if it was in line and in range, so it stopped to shoot
+     */
+    protected static boolean shootIfInLine(Monster ally, Entity enemy) {
+        if (ally.tilesTo(enemy) > RANGE_TILES || !ally.inClearLine(enemy)) {
+            return false;
+        }
+        ally.faceTowards(enemy);
+        ally.holdStill();
+        ally.shoot();
+        return true;
+    }
+
+    /** Stays close to the player. */
+    protected static void follow(Monster ally) {
+        ally.accompanyPlayer(NEAR_TILES);
     }
 }

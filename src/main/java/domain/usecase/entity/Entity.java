@@ -569,9 +569,13 @@ public class Entity extends WorldObject {
         }
     }
 
-    /** Turns towards the next tile of the shortest path to (goalCol, goalRow). */
-    public void searchPath(int goalCol, int goalRow) {
-        pathWalker.turnTowards(goalCol, goalRow);
+    /**
+     * Turns towards the next tile of the shortest path to (goalCol, goalRow).
+     *
+     * @return true if there is a path
+     */
+    public boolean searchPath(int goalCol, int goalRow) {
+        return pathWalker.turnTowards(goalCol, goalRow);
     }
 
     // ------------------------------------------------------------------

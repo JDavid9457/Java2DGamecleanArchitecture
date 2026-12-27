@@ -11,21 +11,26 @@ import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
+import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
+import domain.model.hack.HackPhase;
+import domain.model.hack.SignalPuzzle;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Phone;
-import domain.usecase.monster.ExplodingDeath;
+import domain.usecase.monster.AttackBrain;
+import domain.usecase.monster.GuardBrain;
 import domain.usecase.monster.Robot;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
 
-/** The phone (key H): the code in arrows, the orders for the robot, and what a mistake costs. */
+/** The phone (key H): the signal to line up, the orders for the robot, and what a mistake costs. */
 class HackingTest {
 
     private static final int TILE = 48;
@@ -72,20 +77,30 @@ class HackingTest {
         frame();
     }
 
-    private Direction nextArrow() {
-        var puzzle = game.hacking().puzzle().orElseThrow();
-        return puzzle.code().get(puzzle.entered());
+    private SignalPuzzle signal() {
+        return game.hacking().signal().orElseThrow();
     }
 
-    private void solve() {
+    private void stopPiece(boolean inTheMiddle) {
+        for (int i = 0; i < 300 && signal().isCentered(signal().aligned()) != inTheMiddle; i++) {
+            frame();
+        }
+        tap(GameAction.CONFIRM);
+    }
+
+    private void beginHacking() {
         tap(GameAction.HACK);
-        for (int i = 0; i < Hacking.CODE_LENGTH; i++) {
-            tap(GameAction.valueOf(nextArrow().name()));
+        tap(GameAction.CONFIRM);
+    }
+
+    private void hack() {
+        beginHacking();
+        for (int i = 0; i < Hacking.SIGNAL.size(); i++) {
+            stopPiece(true);
         }
     }
 
-    private void solveAndGive(HackOrder order) {
-        solve();
+    private void choose(HackOrder order) {
         for (int i = 0; i < order.ordinal(); i++) {
             tap(GameAction.DOWN);
         }
@@ -135,41 +150,50 @@ class HackingTest {
 
     @Test
     void whileHackingThePlayerStandsStillAndTheWorldGoesOn() {
-        tap(GameAction.HACK);
+        beginHacking();
         int x = player.worldX();
-        int y = player.worldY();
         long before = game.playTime().seconds();
+
+        input.held.add(GameAction.RIGHT);
         frames(60);
-        Direction next = nextArrow();
 
-        tap(GameAction.valueOf(next.name()));
-
+        assertEquals(HackPhase.ALIGNING, game.hacking().phase());
         assertEquals(x, player.worldX());
-        assertEquals(y, player.worldY());
         assertEquals(before + 1, game.playTime().seconds());
-        assertEquals(1, game.hacking().puzzle().orElseThrow().entered());
+    }
+
+    @Test
+    void liningUpTheSignalPutsTheRobotOnThePlayersSide() {
+        hack();
+
+        assertEquals(HackPhase.CHOOSING, game.hacking().phase());
+        assertTrue(robot.isUnderControl());
+        assertTrue(events.sounds.contains(SoundId.UNLOCK));
     }
 
     // The keyboard sends a held key again and again: it counts once
     @Test
-    void aHeldKeyIsOneArrow() {
+    void aHeldEnterCountsOnce() {
         tap(GameAction.HACK);
-        GameAction key = GameAction.valueOf(nextArrow().name());
-        input.held.add(key);
+        input.held.add(GameAction.CONFIRM);
 
-        for (int i = 0; i < 5; i++) {
-            input.pressed.add(key);
+        for (int i = 0; i < 40; i++) {
+            input.pressed.add(GameAction.CONFIRM);
             frame();
         }
 
-        assertEquals(1, game.hacking().puzzle().orElseThrow().entered());
+        assertEquals(HackPhase.ALIGNING, game.hacking().phase());
+        assertEquals(Hacking.FORGIVEN, signal().mistakesLeft());
+        assertEquals(0, signal().aligned());
     }
 
     @Test
-    void aWrongArrowRaisesTheAlarmAndLocksThePhone() {
-        tap(GameAction.HACK);
+    void theSecondMistakeRaisesTheAlarmAndLocksThePhone() {
+        beginHacking();
+        stopPiece(false);
+        assertEquals(HackPhase.ALIGNING, game.hacking().phase());
 
-        tap(GameAction.valueOf(nextArrow().opposite().name()));
+        stopPiece(false);
 
         assertEquals(GameState.PLAY, ui.state());
         assertTrue(events.sounds.contains(SoundId.ALARM));
@@ -179,61 +203,139 @@ class HackingTest {
         assertEquals(GameState.PLAY, ui.state());
 
         frames(Hacking.LOCK_FRAMES);
+        robot.moveTo(player.worldX() + 2 * TILE, player.worldY());
         robot.stun(1000);
         tap(GameAction.HACK);
         assertEquals(GameState.HACKING, ui.state());
     }
 
     @Test
-    void whenTheTimeIsUpItIsAMistake() {
-        tap(GameAction.HACK);
-
-        frames(Hacking.CODE_FRAMES);
-
-        assertEquals(GameState.PLAY, ui.state());
-        assertTrue(events.messages.contains(GameText.HACK_FAILED));
-    }
-
-    @Test
     void puttingThePhoneAwayDoesNotAlarmTheRobot() {
         tap(GameAction.HACK);
-
-        tap(GameAction.MENU);
+        tap(GameAction.DOWN);
+        tap(GameAction.CONFIRM);
 
         assertEquals(GameState.PLAY, ui.state());
         assertFalse(robot.isOnGuard());
         assertTrue(robot.canBeHacked());
+
+        beginHacking();
+        tap(GameAction.MENU);
+
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.canBeHacked());
+    }
+
+    @Test
+    void withoutAnOrderItProtectsThePlayer() {
+        hack();
+
+        tap(GameAction.MENU);
+
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.isUnderControl());
+        assertTrue(robot.brain() instanceof GuardBrain);
+    }
+
+    @Test
+    void theOrderCanBeChangedLaterFromAfar() {
+        hack();
+        choose(HackOrder.PROTECT);
+        robot.moveTo(player.worldX() + 7 * TILE, player.worldY());
+
+        tap(GameAction.HACK);
+        assertEquals(HackPhase.CHOOSING, game.hacking().phase());
+        choose(HackOrder.ATTACK);
+
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.brain() instanceof AttackBrain);
+    }
+
+    @Test
+    void itWalksToTheMarkedPlace() {
+        hack();
+        choose(HackOrder.GO_TO);
+        for (int i = 0; i < 3; i++) {
+            tap(GameAction.DOWN);
+        }
+        GridPoint place = game.markedPlace().orElseThrow();
+        assertEquals(player.worldY() / TILE + 3, place.row());
+
+        tap(GameAction.CONFIRM);
+        assertTrue(game.markedPlace().isEmpty());
+        assertEquals(GameState.PLAY, ui.state());
+        frames(300);
+
+        assertEquals(place, new GridPoint((robot.worldX() + TILE / 2) / TILE, (robot.worldY() + TILE / 2) / TILE));
+    }
+
+    @Test
+    void theMouseMarksAPlaceToo() {
+        hack();
+        choose(HackOrder.GO_TO);
+
+        input.pointer.add(new PointerEvent(PointerEvent.Type.MOVE, player.screenX + TILE * 4 + 5, player.screenY + 5));
+        frame();
+
+        assertEquals(new GridPoint(player.worldX() / TILE + 4, player.worldY() / TILE), game.markedPlace().orElseThrow());
+    }
+
+    @Test
+    void itCannotBeSentIntoAWallNorOffTheScreen() {
+        int[][] layout = new int[120][120];
+        layout[player.worldX() / TILE][player.worldY() / TILE - 1] = 1;
+        game.tileMap().setSolid(1, true);
+        game.tileMap().setLayout(game.world().currentMap(), layout);
+        hack();
+        choose(HackOrder.GO_TO);
+        tap(GameAction.UP);
+
+        tap(GameAction.CONFIRM);
+
+        assertEquals(HackPhase.PLACING, game.hacking().phase());
+        assertTrue(events.messages.contains(GameText.HACK_NO_PLACE));
+        for (int i = 0; i < 30; i++) {
+            tap(GameAction.RIGHT);
+        }
+        assertTrue(game.markedPlace().orElseThrow().col() <= player.worldX() / TILE + 10);
     }
 
     @Test
     void shutDownItLeavesItsLootWithoutBlowingUp() {
         java.util.Arrays.fill(game.world().objectsHere(), null);
-        int exp = player.progress().experience().exp();
+        hack();
 
-        solveAndGive(HackOrder.SHUT_DOWN);
+        choose(HackOrder.SHUT_DOWN);
+        closeTheLevelUp();
         frames(150);
 
         assertFalse(robot.isAlive());
         assertFalse(events.sounds.contains(SoundId.EXPLOSION));
         assertTrue(java.util.Arrays.stream(game.world().objectsHere()).anyMatch(java.util.Objects::nonNull));
-        assertTrue(player.progress().experience().exp() > exp || player.progress().experience().level() > 1);
+    }
+
+    private void closeTheLevelUp() {
+        if (ui.state() == GameState.DIALOGUE) {
+            tap(GameAction.CONFIRM);
+        }
     }
 
     @Test
-    void overloadedItBlowsUpAfterThreeSeconds() {
-        solveAndGive(HackOrder.OVERLOAD);
+    void withNobodyNearItBlowsUpAfterThreeSeconds() {
+        hack();
+        choose(HackOrder.BLOW_UP);
 
         frames(170);
         assertTrue(robot.isAlive());
         assertFalse(events.sounds.contains(SoundId.EXPLOSION));
 
-        frames(ExplodingDeath.FUSE_FRAMES / 4);
+        frames(20);
         assertTrue(events.sounds.contains(SoundId.EXPLOSION));
     }
 
     @Test
     void ifTheRobotBreaksMeanwhileTheConnectionIsLost() {
-        tap(GameAction.HACK);
+        beginHacking();
 
         player.combat().defeat(robot);
         frame();

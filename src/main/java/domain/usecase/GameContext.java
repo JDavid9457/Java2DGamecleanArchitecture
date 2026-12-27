@@ -14,6 +14,7 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
+import domain.model.pathfinding.GridPoint;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
@@ -270,6 +271,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public Hacking hacking() {
         return hacking;
+    }
+
+    @Override
+    public Optional<GridPoint> markedPlace() {
+        return hacking.markedPlace();
     }
 
     @Override

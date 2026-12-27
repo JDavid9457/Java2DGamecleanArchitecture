@@ -1,6 +1,7 @@
 package domain.usecase.hack;
 
 import domain.model.hack.HackOrder;
+import domain.model.pathfinding.GridPoint;
 
 /** A machine that a phone can get into. */
 public interface Hackable {
@@ -21,10 +22,23 @@ public interface Hackable {
      */
     void disconnect(boolean alarmed);
 
+    /** The phone is in: it is on the player's side for a while, and begins by protecting them. */
+    void takeOver();
+
+    /** @return true while it does what the phone says */
+    boolean isUnderControl();
+
     /**
-     * The phone is in: it does what it is told.
+     * Under control, it does what it is told.
      *
-     * @param order not null
+     * @param order not null; {@link HackOrder#GO_TO} without a place means "stay where you are"
      */
     void obey(HackOrder order);
+
+    /**
+     * Under control, it walks to a tile and guards it.
+     *
+     * @param place tile of its map, not null
+     */
+    void goTo(GridPoint place);
 }

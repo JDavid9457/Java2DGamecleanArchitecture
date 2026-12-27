@@ -21,7 +21,6 @@ import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.model.hack.HackOrder;
 import domain.usecase.FakePorts;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Impact;
@@ -133,7 +132,7 @@ class EntitySpritesTest {
         Robot robot = new Robot(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))));
         maim(robot, lost);
 
-        robot.obey(HackOrder.ALLY);
+        robot.takeOver();
         robot.walkSprites().all().forEach(this::assertExists);
 
         robot.struck(new Impact(Direction.UP, 0, 48, Edge.ENERGY), 1);

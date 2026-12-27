@@ -2,6 +2,7 @@ package domain.usecase.view;
 
 import java.util.Optional;
 
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
 import domain.usecase.map.TileMap;
 import domain.usecase.time.Weather;
@@ -27,6 +28,9 @@ public interface WorldView extends GameView {
 
     /** @return the robot the player could hack now with the phone, if there is one */
     Optional<Entity> robotToHack();
+
+    /** @return the tile the player is pointing at to send a robot there, if they are */
+    Optional<GridPoint> markedPlace();
 
     /** @return true if the player's flashlight is lit */
     boolean isFlashlightOn();

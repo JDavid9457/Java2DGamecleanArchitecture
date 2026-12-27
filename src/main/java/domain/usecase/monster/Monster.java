@@ -9,6 +9,7 @@ import java.util.Optional;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 import domain.usecase.entity.Particle;
@@ -35,6 +36,7 @@ public abstract class Monster extends Entity {
 
     private MonsterBrain brain;
     private int framesToNextPath;
+    private boolean wayFound = true;
     private DeathStyle death = new BlinkDeath();
 
     /** @throws NullPointerException if brain is null */
@@ -161,6 +163,41 @@ public abstract class Monster extends Entity {
     }
 
     /**
+     * Walks to a tile along the shortest way, and stays there. If there is no
+     * way to it, it does not move.
+     *
+     * @param place tile of its map, not null
+     */
+    public void walkTo(GridPoint place) {
+        int tile = game.dimensions().tileSize();
+        Box me = solidBoxInWorld();
+        if (centerX(me) / tile == place.col() && centerY(me) / tile == place.row()) {
+            holdStill();
+            return;
+        }
+        if (framesToNextPath > 0 && !collisionOn) {
+            framesToNextPath--;
+        } else {
+            framesToNextPath = PATH_REFRESH_FRAMES;
+            wayFound = searchPath(place.col(), place.row()) || stepInto(place);
+        }
+        if (!wayFound) {
+            holdStill();
+        }
+    }
+
+    // Its corner is already on that tile: there is no path left, only the last step to its middle
+    private boolean stepInto(GridPoint place) {
+        int tile = game.dimensions().tileSize();
+        Box me = solidBoxInWorld();
+        boolean onItsEdge = me.x() / tile == place.col() && me.y() / tile == place.row();
+        if (onItsEdge) {
+            face(Direction.toward(place.col() * tile + tile / 2 - centerX(me), place.row() * tile + tile / 2 - centerY(me)));
+        }
+        return onItsEdge;
+    }
+
+    /**
      * Runs from the player: straight away from them, or to one side if a wall
      * is in the way.
      */
@@ -222,6 +259,11 @@ public abstract class Monster extends Entity {
             fireProjectile();
         }
         return ready;
+    }
+
+    /** @return true if it has something to throw and can still do it, ready or not */
+    public boolean isArmed() {
+        return projectile != null;
     }
 
     /** @return true if it has a projectile ready: the last one has landed and the cool-down is over */

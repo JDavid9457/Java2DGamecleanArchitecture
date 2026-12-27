@@ -8,6 +8,7 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.SpriteSet;
@@ -66,20 +67,24 @@ public class Robot extends Monster implements Hackable {
             .add(1, ManaCrystal::new)
             .jackpot(5, LootTable.money(MoneyCard::new, 5, 4, RANDOM));
 
-    // From the order to blow up until it begins to beep; with the beeps, three seconds
-    private static final int OVERLOAD_FRAMES = 3 * 60 - ExplodingDeath.FUSE_FRAMES;
-
     private static final String ALLY_SPRITES = "monster/robot_ally";
     // As an ally it hurries to keep up with the player
     private static final int ALLY_SPEED = 3;
-    /** Frames it fights for the player before it starts again as an enemy. */
-    public static final int ALLY_FRAMES = 20 * 60;
+    /** Frames it does what the phone says before it starts again as an enemy. */
+    public static final int CONTROL_FRAMES = 90 * 60;
+    private static final int WARNING_FRAMES = 10 * 60;
+    // Told to blow up: with nobody to run at, three seconds counting the beeps; if not, as long as it may take
+    private static final int OVERLOAD_FRAMES = 3 * 60 - ExplodingDeath.FUSE_FRAMES;
+    private static final int RUN_FRAMES = 8 * 60;
+    // Already next to its target, it goes off almost at once
+    private static final int SHORT_FUSE = 24;
 
     private final HunterBrain ownBrain;
     private final Limbs limbs = new Limbs(TOUGHNESS, PARTS);
     private boolean overloaded;
     private int aimFrames;
-    private int allyFrames;
+    private int controlFrames;
+    private int fuse = ExplodingDeath.FUSE_FRAMES;
     private int overloadFrames;
 
     public Robot(Surroundings game) {
@@ -149,7 +154,7 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void startDying() {
         useDeath(overloaded ? new ExplodingDeath(walkSprites(),
-                SpriteSet.walking(limbs.look(LIT_SPRITES, LIT_MAIMED))) : new ShutDownDeath());
+                SpriteSet.walking(limbs.look(LIT_SPRITES, LIT_MAIMED)), fuse) : new ShutDownDeath());
         super.startDying();
     }
 
@@ -163,8 +168,13 @@ public class Robot extends Monster implements Hackable {
     }
 
     @Override
+    public boolean isArmed() {
+        return limbs.arms() > 0;
+    }
+
+    @Override
     public boolean canShoot() {
-        return limbs.arms() > 0 && aimFrames == 0 && super.canShoot();
+        return isArmed() && aimFrames == 0 && super.canShoot();
     }
 
     @Override
@@ -217,22 +227,58 @@ public class Robot extends Monster implements Hackable {
     }
 
     @Override
+    public void takeOver() {
+        controlFrames = CONTROL_FRAMES;
+        useBrain(new GuardBrain());
+        walkAt(ALLY_SPEED);
+        speech().say(GameText.ROBOT_ALLY);
+    }
+
+    @Override
+    public boolean isUnderControl() {
+        return isOnPlayersSide() && alive && !dying;
+    }
+
+    // Any new order stops the countdown of the one to blow up
+    @Override
     public void obey(HackOrder order) {
+        overloadFrames = 0;
         switch (order) {
-            case ALLY -> becomeAlly();
+            case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS);
+            case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS);
+            case GO_TO -> goTo(ownTile());
             case SHUT_DOWN -> breakDown(false);
-            case OVERLOAD -> {
-                overloadFrames = OVERLOAD_FRAMES;
-                speech().say(GameText.ROBOT_OVERLOAD);
-            }
+            case BLOW_UP -> runAndBlowUp();
         }
     }
 
-    private void becomeAlly() {
-        allyFrames = ALLY_FRAMES;
-        useBrain(new AllyBrain());
-        walkAt(ALLY_SPEED);
-        speech().say(GameText.ROBOT_ALLY);
+    @Override
+    public void goTo(GridPoint place) {
+        overloadFrames = 0;
+        follow(new PostBrain(place), GameText.ROBOT_GOES);
+    }
+
+    private void follow(MonsterBrain orders, String answer) {
+        useBrain(orders);
+        speech().say(answer);
+    }
+
+    private GridPoint ownTile() {
+        Box me = solidBoxInWorld();
+        int tile = game.dimensions().tileSize();
+        return new GridPoint((me.x() + me.width() / 2) / tile, (me.y() + me.height() / 2) / tile);
+    }
+
+    private void runAndBlowUp() {
+        boolean someoneToRunAt = has(BodyPart.LEGS) && nearestEnemyOfThePlayer(BomberBrain.SIGHT_TILES).isPresent();
+        overloadFrames = someoneToRunAt ? RUN_FRAMES : OVERLOAD_FRAMES;
+        follow(new BomberBrain(this::goOff), someoneToRunAt ? GameText.ROBOT_BOMB : GameText.ROBOT_OVERLOAD);
+    }
+
+    private void goOff() {
+        overloadFrames = 0;
+        fuse = SHORT_FUSE;
+        breakDown(true);
     }
 
     // Its own program starts again
@@ -250,7 +296,7 @@ public class Robot extends Monster implements Hackable {
 
     @Override
     public boolean isOnPlayersSide() {
-        return allyFrames > 0;
+        return controlFrames > 0;
     }
 
     // Under control it stays with the player also at night
@@ -272,7 +318,16 @@ public class Robot extends Monster implements Hackable {
         if (overloadFrames > 0 && --overloadFrames == 0) {
             breakDown(true);
         }
-        if (allyFrames > 0 && --allyFrames == 0) {
+        if (controlFrames > 0 && overloadFrames == 0) {
+            loseControl();
+        }
+    }
+
+    private void loseControl() {
+        controlFrames--;
+        if (controlFrames == WARNING_FRAMES) {
+            speech().say(GameText.ROBOT_LAST_SECONDS);
+        } else if (controlFrames == 0) {
             reboot();
         }
     }
