@@ -268,6 +268,17 @@ public class Entity extends WorldObject {
     public void damageReaction() {
     }
 
+    /**
+     * The player's weapon or shot reaches it, just before its life goes down.
+     * Here it only decides what else happens to its body; by default nothing.
+     *
+     * @param impact   which way it comes, not null
+     * @param strength how hard, before its defense, &gt;= 0
+     */
+    public void struck(Impact impact, int strength) {
+        // Most of them hold together
+    }
+
     /** @return what it says out loud, shown in a bubble over its head; never null */
     public Speech speech() {
         return speech;

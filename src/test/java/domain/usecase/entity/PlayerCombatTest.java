@@ -29,7 +29,7 @@ class PlayerCombatTest {
         Entity slime = slimeInSlot(0);
         int life = slime.life().current();
 
-        combat.damageMonster(0, new PlayerCombat.Hit(3, 2));
+        combat.damageMonster(0, new PlayerCombat.Hit(3, 2, Impact.of(player, false)));
 
         assertTrue(slime.life().current() < life);
         assertTrue(slime.isInvincible());
@@ -43,7 +43,7 @@ class PlayerCombatTest {
         slime.becomeInvincible();
         int life = slime.life().current();
 
-        combat.damageMonster(0, new PlayerCombat.Hit(10, 0));
+        combat.damageMonster(0, new PlayerCombat.Hit(10, 0, Impact.of(player, false)));
 
         assertEquals(life, slime.life().current());
     }
@@ -52,7 +52,7 @@ class PlayerCombatTest {
     void killingAMonsterGivesItsExperience() {
         Entity slime = slimeInSlot(0);
 
-        combat.damageMonster(0, new PlayerCombat.Hit(100, 0));
+        combat.damageMonster(0, new PlayerCombat.Hit(100, 0, Impact.of(player, false)));
 
         assertTrue(slime.isDying());
         assertEquals(slime.exp(), player.exp());
@@ -76,7 +76,7 @@ class PlayerCombatTest {
         int life = player.life().current();
 
         combat.contactMonster(CollisionChecker.NO_HIT);
-        combat.damageMonster(CollisionChecker.NO_HIT, new PlayerCombat.Hit(5, 0));
+        combat.damageMonster(CollisionChecker.NO_HIT, new PlayerCombat.Hit(5, 0, Impact.of(player, false)));
         combat.damageInteractiveTile(CollisionChecker.NO_HIT);
         combat.damageProjectile(CollisionChecker.NO_HIT);
 

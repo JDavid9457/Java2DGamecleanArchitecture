@@ -28,6 +28,11 @@ public class Axe extends Weapon {
     }
 
     @Override
+    public boolean severs() {
+        return true;
+    }
+
+    @Override
     public ItemId id() {
         return ItemId.AXE;
     }

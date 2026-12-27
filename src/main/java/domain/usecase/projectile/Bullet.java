@@ -31,6 +31,11 @@ public class Bullet extends Projectile {
     }
 
     @Override
+    protected boolean severs() {
+        return true;
+    }
+
+    @Override
     protected boolean stopsAtWalls() {
         return true;
     }

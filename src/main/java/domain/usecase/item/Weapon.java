@@ -74,6 +74,11 @@ public abstract class Weapon extends Item {
         return true;
     }
 
+    /** @return true if its blade can tear off a part of a body; by default it cannot */
+    public boolean severs() {
+        return false;
+    }
+
     /** @return how much slower the player walks with it in hand, in pixels a frame, &gt;= 0 */
     public int slowdown() {
         return 0;

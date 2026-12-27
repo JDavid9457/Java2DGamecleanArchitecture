@@ -82,7 +82,13 @@ public class Projectile extends Entity {
      * current map). By default it hurts it.
      */
     protected void affectMonster(int monsterIndex) {
-        game.player().combat().damageMonster(monsterIndex, new PlayerCombat.Hit(attack, knockBackPower));
+        game.player().combat().damageMonster(monsterIndex,
+                new PlayerCombat.Hit(attack, knockBackPower, Impact.of(this, severs())));
+    }
+
+    /** @return true if it can tear off a part of a body; by default it cannot */
+    protected boolean severs() {
+        return false;
     }
 
     /** @return true if it also hits people (NPCs); by default it flies past them */
