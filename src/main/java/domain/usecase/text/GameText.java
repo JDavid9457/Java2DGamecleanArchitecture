@@ -1,8 +1,10 @@
 package domain.usecase.text;
 
 import java.util.List;
+import java.util.Map;
 import java.util.random.RandomGenerator;
 
+import domain.model.character.BodyPart;
 import domain.model.game.GameMap;
 
 /**
@@ -144,6 +146,11 @@ public final class GameText {
     public static final String RAIN_STARTS = "It starts to rain.";
     public static final String RAIN_STOPS = "The rain stops.";
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
+    public static final Map<BodyPart, String> ZOMBIE_LOSES = Map.of(
+            BodyPart.HEAD, "Headshot! It won't get up again.",
+            BodyPart.LEFT_ARM, "The zombie loses an arm!",
+            BodyPart.RIGHT_ARM, "The zombie loses an arm!",
+            BodyPart.LEGS, "The zombie loses its legs!");
     public static final String MONEY_STOLEN = "The bandit stole $%d!";
 
     // ------------------------------------------------------------------

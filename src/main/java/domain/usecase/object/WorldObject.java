@@ -46,6 +46,15 @@ public abstract class WorldObject {
         worldY += dy;
     }
 
+    /**
+     * What decides who is drawn in front: the lower on the screen, the later.
+     *
+     * @return by default, its top edge in pixels from the top of the map
+     */
+    public int depth() {
+        return worldY;
+    }
+
     /** @return true if nobody can walk through it (doors, the computer) */
     public boolean isSolid() {
         return solid;

@@ -150,7 +150,7 @@ public class World {
         addPresent(entities, monsters[currentMap]);
         addPresent(entities, projectiles[currentMap]);
         entities.addAll(particles);
-        entities.sort(Comparator.comparingInt(entity -> entity.worldY()));
+        entities.sort(Comparator.comparingInt(WorldObject::depth));
         return entities;
     }
 

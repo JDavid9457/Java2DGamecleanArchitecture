@@ -329,6 +329,8 @@ public class Player extends Entity implements ItemUser {
 
     // Temporarily moves the player's solid area to where the weapon is and checks what it touches
     private void hitWithWeapon() {
+        // From where the player stands, not from where the weapon reaches
+        Impact impact = Impact.of(this, equipment.weapon().edge());
         int originalX = worldX;
         int originalY = worldY;
         Box originalArea = solidArea;
@@ -338,7 +340,7 @@ public class Player extends Entity implements ItemUser {
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
         combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters),
-                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower()));
+                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower(), impact));
         combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
         combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
         hitTileInFront();

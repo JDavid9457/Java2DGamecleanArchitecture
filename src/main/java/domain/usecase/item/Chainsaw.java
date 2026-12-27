@@ -2,6 +2,7 @@ package domain.usecase.item;
 
 import java.util.Optional;
 
+import domain.model.character.Edge;
 import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
@@ -59,6 +60,11 @@ public class Chainsaw extends Weapon {
     @Override
     public SoundId woodSound() {
         return SoundId.CHAINSAW;
+    }
+
+    @Override
+    public Edge edge() {
+        return Edge.CUTTING;
     }
 
     @Override

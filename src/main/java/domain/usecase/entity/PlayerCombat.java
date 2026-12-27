@@ -119,6 +119,8 @@ public class PlayerCombat {
             return;
         }
         player.events().playSound(SoundId.HIT_MONSTER);
+        // Before it is pushed: the push turns it round
+        monster.struck(hit.impact(), hit.attack());
         if (hit.knockBackPower() > 0) {
             monster.pushBack(player.direction(), hit.knockBackPower());
         }
@@ -241,11 +243,12 @@ public class PlayerCombat {
     }
 
     /**
-     * How hard a hit is.
+     * How hard a hit is and which way it comes.
      *
      * @param attack         attack power of the weapon or projectile, &gt;= 0
      * @param knockBackPower how far the monster is pushed; 0 for no push
+     * @param impact         which way it comes, not null
      */
-    public record Hit(int attack, int knockBackPower) {
+    public record Hit(int attack, int knockBackPower, Impact impact) {
     }
 }
