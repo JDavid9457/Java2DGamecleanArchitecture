@@ -42,6 +42,7 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.BEEP, "beep");
         FILES.put(SoundId.EXPLOSION, "explosion");
         FILES.put(SoundId.ALARM, "alarm");
+        FILES.put(SoundId.LASER, "laser");
     }
 
     private final SoundChannel music = new SoundChannel(Volume.DEFAULT);

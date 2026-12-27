@@ -6,12 +6,14 @@ import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Axe;
+import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.BottlePack;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Key;
+import domain.usecase.item.LaserGun;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Phone;
@@ -54,6 +56,8 @@ public class Merchant extends Entity {
         inventory().add(new WoodShield(events()));
         inventory().add(new BlueShield(events()));
         inventory().add(new Phone(events()));
+        inventory().add(new LaserGun(events()));
+        inventory().add(new Battery(events()));
     }
 
     @Override

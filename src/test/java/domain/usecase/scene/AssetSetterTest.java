@@ -52,7 +52,7 @@ class AssetSetterTest {
     void anUnknownNameIsAnErrorOfTheMap() {
         EntityCatalog catalog = new EntityCatalog(game);
         List<Placement> wrong = List.of(new Placement(Placement.Kind.NPC, "DRAGON", 1, 1),
-                new Placement(Placement.Kind.ITEM, "LASER_GUN", 1, 1));
+                new Placement(Placement.Kind.ITEM, "JETPACK", 1, 1));
 
         for (Placement placement : wrong) {
             TechnicalException error = assertThrows(TechnicalException.class, () -> catalog.create(placement));

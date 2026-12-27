@@ -14,6 +14,7 @@ import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.hack.Hackable;
 import domain.usecase.item.AmmoBox;
+import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.ManaCrystal;
 import domain.usecase.item.MoneyCard;
@@ -118,7 +119,10 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void struck(Impact impact, int strength) {
         overloaded = impact.edge().overloadsMachines();
-        if (!overloaded) {
+        if (overloaded) {
+            // Its armour does not help it: as much again as the hit itself
+            life().drain(strength);
+        } else {
             limbs.struck(this, impact, strength).ifPresent(part -> lose(part, impact.way()));
         }
     }
@@ -272,9 +276,13 @@ public class Robot extends Monster implements Hackable {
         }
     }
 
+    // In one piece, its battery can still be used
     @Override
     public void dropLoot() {
         dropFrom(LOOT);
+        if (!overloaded) {
+            dropItem(new Battery(events()));
+        }
     }
 
     @Override

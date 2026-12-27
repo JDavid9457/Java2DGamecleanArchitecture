@@ -39,7 +39,8 @@ public class PlayerStatusHud {
     private static final Map<Ammo, Sprite> PICTURES = Map.of(
             Ammo.STONE, Sprite.tile("projectile/stone"),
             Ammo.BOTTLE, Sprite.tile("objects/bottle"),
-            Ammo.BULLET, Sprite.tile("objects/bullets"));
+            Ammo.BULLET, Sprite.tile("objects/bullets"),
+            Ammo.BATTERY, Sprite.tile("objects/battery"));
 
     private final ScreenView game;
     private final SpriteRepository sprites;

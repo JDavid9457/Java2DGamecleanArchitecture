@@ -189,6 +189,11 @@ public final class GameText {
     public static final String PISTOL_DESCRIPTION = "One shot each time \nyou press Enter.";
     public static final String MACHINE_GUN = "Machine Gun";
     public static final String MACHINE_GUN_DESCRIPTION = "Hold Enter to keep \nshooting. Heavy.";
+    public static final String LASER_GUN = "Laser Gun";
+    public static final String LASER_GUN_DESCRIPTION = "Uses batteries. \nBlows up robots.";
+    public static final String BATTERY = "Battery";
+    public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
+    public static final String CHARGES_GAINED = "Got %d laser charges!";
     public static final String AMMO_BOX = "Ammo Box";
     public static final String AMMO_BOX_DESCRIPTION = "%d bullets for the \npistol or machine gun.";
     public static final String BULLETS_GAINED = "Got %d bullets!";
@@ -282,6 +287,8 @@ public final class GameText {
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");
+    public static final List<String> NO_CHARGE_LINES = List.of("Out of battery!", "The laser is dead!",
+            "I need a battery... a robot should have one.");
     public static final List<String> LAST_ONE_LINES = List.of("Damn, that was the last one!",
             "No more of these... I need money!", "F***! I'm out of them!");
 
