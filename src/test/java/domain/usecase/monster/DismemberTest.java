@@ -12,9 +12,11 @@ import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerCombat;
+import domain.usecase.entity.SeveredPart;
 import domain.usecase.item.Axe;
 import domain.usecase.item.NormalSword;
 import domain.usecase.projectile.Bullet;
@@ -148,6 +150,34 @@ class DismemberTest {
 
         assertFalse(zombie.has(BodyPart.LEGS));
         assertTrue(zombie.has(BodyPart.HEAD));
+    }
+
+    @Test
+    void theLostPartFliesTheWayOfTheHitAndDisappearsAfterAWhile() {
+        tearOff(LOW);
+        Entity legs = game.world().particles.stream().filter(SeveredPart.class::isInstance).findFirst().orElseThrow();
+
+        for (int i = 0; i < 60; i++) {
+            legs.update();
+        }
+        assertTrue(legs.worldX() > zombie.worldX());
+        assertTrue(legs.isAlive());
+
+        for (int i = 0; i < 600; i++) {
+            legs.update();
+        }
+        assertFalse(legs.isAlive());
+    }
+
+    @Test
+    void theLostPartStaysBehindWhenThePlayerLeavesTheMap() {
+        tearOff(LOW);
+        Entity legs = game.world().particles.stream().filter(SeveredPart.class::isInstance).findFirst().orElseThrow();
+
+        game.world().goToMap(1);
+        legs.update();
+
+        assertFalse(legs.isAlive());
     }
 
     @Test

@@ -1,17 +1,22 @@
 package domain.usecase.monster;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import domain.model.character.Body;
 import domain.model.character.BodyPart;
 import domain.model.game.SoundId;
+import domain.model.game.Sprite;
 import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.HitZone;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.Medkit;
@@ -28,6 +33,13 @@ import domain.usecase.text.GameText;
 public class Zombie extends Monster {
 
     private static final String SPRITES = "monster/zombie";
+    // Without some of its parts: monster/zombie/no_left_arm_legs_down_1...
+    private static final String MAIMED_SPRITES = "monster/zombie/no_";
+    private static final Map<BodyPart, Sprite> FALLEN = Map.of(
+            BodyPart.HEAD, Sprite.tile("monster/zombie/part_head"),
+            BodyPart.LEFT_ARM, Sprite.tile("monster/zombie/part_arm"),
+            BodyPart.RIGHT_ARM, Sprite.tile("monster/zombie/part_arm"),
+            BodyPart.LEGS, Sprite.tile("monster/zombie/part_legs"));
     private static final int SPEED = 1;
     private static final int MAX_LIFE = 10;
     private static final int ATTACK = 3;
@@ -151,7 +163,7 @@ public class Zombie extends Monster {
         }
         BodyPart part = standingInFor(HitZone.reachedBy(impact, this));
         if (body.hit(part, strength)) {
-            lose(part);
+            lose(part, impact.way());
         }
     }
 
@@ -166,11 +178,15 @@ public class Zombie extends Monster {
         return part;
     }
 
-    private void lose(BodyPart part) {
+    // It flies off the way the hit was going
+    private void lose(BodyPart part, Direction way) {
         events().playSound(SoundId.BITE);
         bleed(this, BIG_BLOOD);
         bleed(this, SMALL_BLOOD);
         events().showMessage(GameText.ZOMBIE_LOSES.get(part));
+        useWalkSprites(MAIMED_SPRITES + body.lost().stream().map(gone -> gone.name().toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining("_")));
+        game.world().particles.add(new SeveredPart(game, this, FALLEN.get(part), way));
         if (part == BodyPart.HEAD) {
             life().drain(life().current());
         }

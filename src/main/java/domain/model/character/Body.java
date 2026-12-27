@@ -1,6 +1,8 @@
 package domain.model.character;
 
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -42,6 +44,11 @@ public class Body {
     /** @return true if it still has that part */
     public boolean has(BodyPart part) {
         return endurance.getOrDefault(part, 1) > 0;
+    }
+
+    /** @return the parts it has lost, in the order of {@link BodyPart}; empty if it is whole */
+    public List<BodyPart> lost() {
+        return Arrays.stream(BodyPart.values()).filter(part -> !has(part)).toList();
     }
 
     /** @return how many arms are left, 0 to 2 */

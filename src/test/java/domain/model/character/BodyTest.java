@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ class BodyTest {
 
         assertFalse(body.has(BodyPart.LEFT_ARM));
         assertEquals(1, body.arms());
+        assertEquals(List.of(BodyPart.LEFT_ARM), body.lost());
     }
 
     @Test

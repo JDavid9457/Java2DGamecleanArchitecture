@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -11,15 +12,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import domain.model.character.BodyPart;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
+import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
 import domain.usecase.entity.Entity;
+import domain.usecase.entity.Impact;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.OldMan;
+import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Heart;
@@ -63,6 +69,26 @@ class EntitySpritesTest {
 
         assertEquals(8, aiming.all().size());
         aiming.all().forEach(this::assertExists);
+    }
+
+    // Every mix of lost parts: bit 0 the legs, 1 and 2 the arms, 3 the head
+    @ParameterizedTest
+    @ValueSource(ints = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })
+    void theZombieHasPicturesWithoutAnyOfItsParts(int lost) {
+        Surroundings game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+        Zombie zombie = new Zombie(game);
+        List<Impact> hits = List.of(new Impact(Direction.RIGHT, -48, 20, true), new Impact(Direction.UP, 20, 48, true),
+                new Impact(Direction.UP, -20, 48, true), new Impact(Direction.UP, 0, 48, true));
+        for (int i = 0; i < hits.size(); i++) {
+            if ((lost >> i & 1) == 1) {
+                zombie.struck(hits.get(i), 100);
+            }
+        }
+
+        assertEquals(Integer.bitCount(lost), Stream.of(BodyPart.values()).filter(part -> !zombie.has(part)).count());
+        zombie.walkSprites().all().forEach(this::assertExists);
+        game.world().particles.stream().filter(SeveredPart.class::isInstance)
+                .forEach(part -> part.walkSprites().all().forEach(this::assertExists));
     }
 
     @ParameterizedTest
