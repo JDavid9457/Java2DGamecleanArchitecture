@@ -3,6 +3,7 @@ package domain.usecase.save;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
@@ -14,6 +15,7 @@ import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
 import domain.model.save.Saveable;
 import domain.usecase.entity.Player;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
@@ -54,6 +56,8 @@ public class PlayerSave implements Saveable {
     private static final String ITEM_ID = "id";
     private static final String WEAPON_SLOT = "weaponSlot";
     private static final String SHIELD_SLOT = "shieldSlot";
+    private static final String VEST_SLOT = "vestSlot";
+    private static final String VEST_SHOTS = "vestShots";
     private static final int NONE = -1;
 
     private final WorldToSave game;
@@ -189,15 +193,20 @@ public class PlayerSave implements Saveable {
         List<SaveSection> items = new ArrayList<>();
         int weaponSlot = NONE;
         int shieldSlot = NONE;
+        int vestSlot = NONE;
         for (Item item : player.inventory().items()) {
             if (item == player.equipment().weapon()) {
                 weaponSlot = items.size();
             } else if (item == player.equipment().shield()) {
                 shieldSlot = items.size();
+            } else if (player.isEquipped(item)) {
+                vestSlot = items.size();
             }
             items.add(new SaveSection().putString(ITEM_ID, item.id().name()).putInt(AMOUNT, item.amount()));
         }
-        out.putSections(INVENTORY, items).putInt(WEAPON_SLOT, weaponSlot).putInt(SHIELD_SLOT, shieldSlot);
+        out.putSections(INVENTORY, items).putInt(WEAPON_SLOT, weaponSlot).putInt(SHIELD_SLOT, shieldSlot)
+                .putInt(VEST_SLOT, vestSlot);
+        player.equipment().vest().ifPresent(vest -> out.putInt(VEST_SHOTS, vest.shotsLeft()));
     }
 
     // An older save without an inventory keeps the one of a new game
@@ -212,28 +221,35 @@ public class PlayerSave implements Saveable {
             ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, catalog.create(id),
                     entry.getInt(AMOUNT, 1)));
         }
-        equipSlot(player, in.getInt(WEAPON_SLOT, NONE));
-        equipSlot(player, in.getInt(SHIELD_SLOT, NONE));
+        for (String slot : List.of(WEAPON_SLOT, SHIELD_SLOT, VEST_SLOT)) {
+            carriedFrom(player, saved, in.getInt(slot, NONE)).ifPresent(item -> putOn(player, item));
+        }
+        player.equipment().vest().ifPresent(vest -> vest.setShotsLeft(in.getInt(VEST_SHOTS, BulletproofVest.SHOTS)));
     }
 
     private static void addIfRoom(Player player, Item item, int amount) {
-        if (item.stacks()) {
-            item.setAmount(Math.clamp(amount, 1, ItemBag.MOST_IN_A_SLOT));
-        }
+        item.setAmount(Math.clamp(amount, 1, ItemBag.MOST_IN_A_SLOT));
         if (ItemBag.hasRoomFor(player.inventory(), item)) {
             ItemBag.store(player.inventory(), item);
         }
     }
 
-    private static void equipSlot(Player player, int slot) {
-        if (!player.inventory().hasItemAt(slot)) {
-            return;
+    // By its id, not by its place: in older saves alike items had a slot each, and now they share one
+    private static Optional<Item> carriedFrom(Player player, List<SaveSection> saved, int slot) {
+        if (slot < 0 || slot >= saved.size()) {
+            return Optional.empty();
         }
-        Item item = player.inventory().get(slot);
+        return ItemIds.parse(saved.get(slot).getString(ITEM_ID, "")).flatMap(id -> player.inventory().items().stream()
+                .filter(item -> item.id() == id).findFirst());
+    }
+
+    private static void putOn(Player player, Item item) {
         if (item instanceof Weapon weapon) {
             player.equip(weapon);
         } else if (item instanceof Shield shield) {
             player.equip(shield);
+        } else if (item instanceof BulletproofVest vest) {
+            player.wear(vest);
         }
     }
 

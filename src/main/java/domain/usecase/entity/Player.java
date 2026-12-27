@@ -14,6 +14,7 @@ import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
@@ -458,6 +459,12 @@ public class Player extends Entity implements ItemUser {
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
+    }
+
+    /** Puts this vest on, or takes it off. */
+    @Override
+    public void wear(BulletproofVest vest) {
+        equipment.wear(vest);
     }
 
     /** The shield raised with Space: blocks what comes from the front. */

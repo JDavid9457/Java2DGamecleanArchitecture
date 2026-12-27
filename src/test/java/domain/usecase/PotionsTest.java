@@ -50,6 +50,18 @@ class PotionsTest {
     }
 
     @Test
+    void theRedPotionFillsThreeHeartsSoTwoFillThemAll() {
+        player.life().resetTo(12);
+        player.life().drain(12);
+
+        drink(new RedPotion(game.events()));
+        assertEquals(6, player.life().current());
+
+        drink(new RedPotion(game.events()));
+        assertEquals(12, player.life().current());
+    }
+
+    @Test
     void theBluePotionDoublesTheSpeedForFifteenSeconds() {
         int normal = player.speed();
 

@@ -10,6 +10,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
@@ -19,13 +22,12 @@ import domain.model.save.SaveSection;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.CashBundle;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 /** A real game saved, changed and loaded back: what the player sees must be the same. */
 class SaveRoundTripTest {
@@ -157,6 +159,35 @@ class SaveRoundTripTest {
         assertEquals(ItemId.AXE, game.world().objects[0][AXE_SLOT].id());
         assertEquals(5, game.player().wallet().coins());
         assertEquals(ItemId.NORMAL_SWORD, game.player().equipment().weapon().id());
+    }
+
+    // Older saves gave each weapon a slot: now they share one, and what was held is still held
+    @Test
+    void repeatedWeaponsOfAnOlderSaveComeTogether() {
+        List<SaveSection> items = List.of("PISTOL", "AXE", "PISTOL", "AXE", "WOOD_SHIELD", "PISTOL", "BLUE_SHIELD").stream()
+                .map(id -> new SaveSection().putString("id", id)).toList();
+        repository.save(1, new SaveGame(1, Map.of("player", new SaveSection().putSections("inventory", items)
+                .putInt("weaponSlot", 3).putInt("shieldSlot", 6))));
+
+        saves.load(1);
+
+        Player loaded = game.player();
+        assertEquals(List.of(3, 2, 1, 1), loaded.inventory().items().stream().map(Item::amount).toList());
+        assertEquals(ItemId.AXE, loaded.equipment().weapon().id());
+        assertEquals(ItemId.BLUE_SHIELD, loaded.equipment().shield().id());
+        assertSame(loaded.inventory().get(1), loaded.equipment().weapon());
+    }
+
+    @Test
+    void theVestComesBackWornAndAsDamagedAsItWas() {
+        BulletproofVest vest = (BulletproofVest) catalog.create(ItemId.VEST);
+        player.inventory().add(vest);
+        player.wear(vest);
+        vest.stopShot();
+
+        saveAndStartAgain();
+
+        assertEquals(BulletproofVest.SHOTS - 1, player.equipment().vest().orElseThrow().shotsLeft());
     }
 
     @Test

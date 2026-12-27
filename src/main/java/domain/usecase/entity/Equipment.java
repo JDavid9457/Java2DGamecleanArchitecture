@@ -1,20 +1,23 @@
 package domain.usecase.entity;
 
 import java.util.Objects;
+import java.util.Optional;
 
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Item;
 import domain.usecase.item.Overheat;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
 
 /**
- * The weapon and the shield the player has in hand. Both are always set,
+ * The weapon and the shield the player has in hand, and the vest they may wear. The first two are always set,
  * and the types make it impossible to hold a key as a weapon.
  */
 public class Equipment {
 
     private Weapon weapon;
     private Shield shield;
+    private BulletproofVest vest;
 
     /**
      * @throws NullPointerException if an argument is null
@@ -50,6 +53,21 @@ public class Equipment {
         this.shield = Objects.requireNonNull(shield, "shield");
     }
 
+    /** @return the vest worn; empty if there is none */
+    public Optional<BulletproofVest> vest() {
+        return Optional.ofNullable(vest);
+    }
+
+    /**
+     * Puts the vest on, or takes it off if it was the one worn.
+     *
+     * @param chosen not null
+     */
+    public void wear(BulletproofVest chosen) {
+        Objects.requireNonNull(chosen, "chosen");
+        vest = chosen == vest ? null : chosen;
+    }
+
     /**
      * Hot tools cool down, the one in hand and those in the bag.
      *
@@ -67,8 +85,8 @@ public class Equipment {
         }
     }
 
-    /** True if the item is the weapon or the shield in hand. */
+    /** True if the item is the weapon or the shield in hand, or the vest worn. */
     public boolean isEquipped(Item item) {
-        return item != null && (item == weapon || item == shield);
+        return item != null && (item == weapon || item == shield || item == vest);
     }
 }

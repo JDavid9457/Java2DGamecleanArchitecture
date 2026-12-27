@@ -34,12 +34,7 @@ public abstract class Item extends WorldObject {
      */
     public abstract ItemId id();
 
-    /** @return true if alike items share one inventory slot (potions, medkits); by default they do not */
-    public boolean stacks() {
-        return false;
-    }
-
-    /** @return how many of it this slot holds, &gt;= 1 (more than 1 only for items that stack) */
+    /** @return how many of it this slot holds, &gt;= 1: alike items share one inventory slot */
     public int amount() {
         return amount;
     }

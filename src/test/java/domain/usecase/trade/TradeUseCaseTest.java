@@ -45,8 +45,8 @@ class TradeUseCaseTest {
 
     @Test
     void withAFullInventoryNothingChanges() {
-        inventory.add(new Key(EVENTS));
-        inventory.add(new Key(EVENTS));
+        inventory.add(new NormalSword(EVENTS));
+        inventory.add(new NormalSword(EVENTS));
         Wallet wallet = new Wallet(key.price());
         BusinessException error = assertThrows(BusinessException.class, () -> trade.buy(wallet, inventory, key));
         assertEquals(BusinessErrorMessage.INVENTORY_FULL, error.error());

@@ -10,6 +10,7 @@ import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.BlueShield;
 import domain.usecase.item.BottlePack;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Key;
@@ -58,6 +59,7 @@ public class Merchant extends Entity {
         inventory().add(new Phone(events()));
         inventory().add(new LaserGun(events()));
         inventory().add(new Battery(events()));
+        inventory().add(new BulletproofVest(events()));
     }
 
     @Override

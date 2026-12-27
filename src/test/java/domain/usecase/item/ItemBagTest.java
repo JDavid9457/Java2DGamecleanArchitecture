@@ -3,8 +3,12 @@ package domain.usecase.item;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
+import domain.model.exceptions.BusinessException;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
@@ -13,7 +17,6 @@ import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Player;
 import domain.usecase.rules.StandardTradeRules;
 import domain.usecase.trade.TradeUseCase;
-import org.junit.jupiter.api.Test;
 
 /** Alike potions share one slot with a count; using, selling or buying changes the count. */
 class ItemBagTest {
@@ -47,13 +50,28 @@ class ItemBagTest {
     }
 
     @Test
-    void weaponsDoNotStack() {
+    void alikeWeaponsShareOneSlotToo() {
         int slots = player.inventory().size();
 
         new Axe(game.events()).pickUp(player);
         new Axe(game.events()).pickUp(player);
 
-        assertEquals(slots + 2, player.inventory().size());
+        assertEquals(slots + 1, player.inventory().size());
+        assertEquals(2, lastSlot().amount());
+    }
+
+    @Test
+    void theSpareOnesOfTheWeaponInHandCanBeSoldButNotTheLast() {
+        TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
+        new NormalSword(game.events()).pickUp(player);
+        Item swords = player.equipment().weapon();
+        int index = player.inventory().items().indexOf(swords);
+        assertEquals(2, swords.amount());
+
+        trade.sell(player.wallet(), player.inventory(), index, true);
+
+        assertEquals(1, swords.amount());
+        assertThrows(BusinessException.class, () -> trade.sell(player.wallet(), player.inventory(), index, true));
     }
 
     @Test
@@ -66,6 +84,7 @@ class ItemBagTest {
 
         stack.useFromInventory(player);
         int afterOne = stack.amount();
+        player.life().drain(1);
         stack.useFromInventory(player);
 
         assertEquals(1, afterOne);
