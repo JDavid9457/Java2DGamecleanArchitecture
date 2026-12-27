@@ -217,18 +217,21 @@ public class Player extends Entity implements ItemUser {
         return swimming;
     }
 
-    // In the water when the middle of the feet is on a water tile; jumping in splashes
+    // In the water only when both feet are over it, which is where the swimmer is drawn; jumping in splashes
     private void updateSwimming() {
         Box feet = solidBoxInWorld();
-        int tile = game.dimensions().tileSize();
-        boolean inWater = game.tileMap().isWater(game.world().currentMap(),
-                (feet.x() + feet.width() / 2) / tile, (feet.y() + feet.height() / 2) / tile);
+        boolean inWater = isWaterAt(feet.x(), feet.bottom() - 1) && isWaterAt(feet.right() - 1, feet.bottom() - 1);
         if (inWater && !swimming) {
             events().playSound(SoundId.SPLASH);
             events().showMessage(GameText.SWIMMING);
             guard.lower();
         }
         swimming = inWater;
+    }
+
+    private boolean isWaterAt(int x, int y) {
+        int tile = game.dimensions().tileSize();
+        return game.tileMap().isWater(game.world().currentMap(), x / tile, y / tile);
     }
 
     private boolean isMoveOrActionRequested() {
