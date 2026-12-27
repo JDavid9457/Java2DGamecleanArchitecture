@@ -190,9 +190,11 @@ class HackingTest {
     }
 
     @Test
-    void theSecondMistakeRaisesTheAlarmAndLocksThePhone() {
+    void twoMistakesAreForgivenAndTheThirdRaisesTheAlarmAndLocksThePhone() {
         beginHacking();
         stopPiece(false);
+        stopPiece(false);
+        assertEquals(0, signal().mistakesLeft());
         assertEquals(HackPhase.ALIGNING, game.hacking().phase());
 
         stopPiece(false);

@@ -38,7 +38,7 @@ public class Hacking {
     /** Charges of the laser gun that a repair takes. */
     public static final int REPAIR_CHARGES = 5;
     /** Mistakes that do not raise the alarm. */
-    public static final int FORGIVEN = 1;
+    public static final int FORGIVEN = 2;
     /** Frames the phone cannot hack after the alarm. */
     public static final int LOCK_FRAMES = 10 * 60;
     private static final int FRAMES_PER_SECOND = 60;
