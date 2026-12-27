@@ -53,7 +53,8 @@ public class EventHandler {
             new Door(new TileLocation(WORLD, 43, 48), new TileLocation(INTERIOR, 12, 13)),
             new Door(new TileLocation(WORLD, 54, 45), new TileLocation(GameMap.HOUSE_FAMILY.ordinal(), 4, 7)),
             new Door(new TileLocation(WORLD, 59, 45), new TileLocation(GameMap.HOUSE_OLD_MAN.ordinal(), 4, 7)),
-            new Door(new TileLocation(WORLD, 64, 45), new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 4, 7)));
+            new Door(new TileLocation(WORLD, 64, 45), new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 4, 7)),
+            new Door(new TileLocation(WORLD, 57, 38), new TileLocation(GameMap.GOLD_MINE.ordinal(), 13, 21)));
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);
 

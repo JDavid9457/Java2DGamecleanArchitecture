@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import domain.model.character.BodyPart;
 import domain.model.game.Ammo;
 import domain.model.game.GameMap;
+import domain.model.game.Ore;
 import domain.model.hack.HackOrder;
 import domain.model.vehicle.CarPart;
 import domain.model.vehicle.TruckState;
@@ -163,6 +164,7 @@ public final class GameText {
     public static final String RAMON = "Ramon";
     public static final List<String> RAMON_DIALOGUES = List.of(
             "I was a soldier once. Not any more.",
+            "There is a gold mine in the hill, north \nof the houses. Take a pickaxe... \nand a light. It is dark in there.",
             "Soldiers fire as soon as they see you. \nWith silent boots you get much closer.",
             "A grenade in the middle of a patrol... \nand then you run. Trust me.",
             "A bandit took your money? Run after him! \nHe drops it when he falls.");
@@ -234,7 +236,7 @@ public final class GameText {
             HackOrder.GO_TO, "Go to a place",
             HackOrder.EXPLORE, "Explore",
             HackOrder.REPAIR, "Repair (5 charges)",
-            HackOrder.FETCH_PARTS, "Bring the truck parts",
+            HackOrder.WORK, "Work (truck, mine)",
             HackOrder.SHUT_DOWN, "Shut down",
             HackOrder.BLOW_UP, "Blow up on an enemy");
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
@@ -267,6 +269,12 @@ public final class GameText {
     public static final String BATTERY = "Battery";
     public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
     public static final String CHARGES_GAINED = "Got %d laser charges!";
+    public static final String MAP_MINE = "Gold mine";
+    public static final String ORE_DESCRIPTION = "From the mine. Any \nmerchant pays for it.";
+    public static final String ROBOT_MINES = "Digging. This is what I was built for!";
+    public static final String ROBOT_MINED = "Not a vein left. Coming back.";
+    /** %s what it brings. */
+    public static final String ROBOT_GIVES = "The robot gives you: %s";
     public static final String TRUCK = "Old truck";
     public static final String PART_DESCRIPTION = "For the old truck, south \nof the village.";
     public static final String TRUCK_NEEDS = "An old pickup. With some work it would run.\nIt still needs: %s.\n%s";
@@ -460,6 +468,9 @@ public final class GameText {
 
     /** @return the name of the map with that index, as the list of saved games shows it */
     public static String mapName(int map) {
+        if (map == GameMap.GOLD_MINE.ordinal()) {
+            return MAP_MINE;
+        }
         return map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR;
     }
 
@@ -476,6 +487,15 @@ public final class GameText {
             case SHOCK -> SHOCK_ROUNDS;
             default -> COMMON_ROUNDS;
         });
+    }
+
+    /** @return what a mineral is called, never null */
+    public static String oreName(Ore ore) {
+        return switch (ore) {
+            case GOLD -> "Gold nugget";
+            case SILVER -> "Silver ore";
+            case RUBY -> "Ruby";
+        };
     }
 
     /** @return what a part of the truck is called, never null */

@@ -24,6 +24,9 @@ import domain.usecase.view.WorldView;
 public class LightingRenderer {
 
     private static final int OPAQUE = 255;
+    // The mine is as dark by day as by night; the houses have their lights on
+    private static final Daylight UNDERGROUND = new Daylight(0.8f, 0x08060A);
+    private static final Daylight INDOORS = new Daylight(0f, 0);
     // The flashlight's circle: its radius in tiles, and how far ahead of the player it reaches
     private static final float FLASHLIGHT_RADIUS_TILES = 7f;
     private static final float FLASHLIGHT_AHEAD_TILES = 1.5f;
@@ -47,8 +50,8 @@ public class LightingRenderer {
 
     /** Draws the veil of the current time over whatever was drawn before. */
     public void draw(Graphics2D g2) {
-        Daylight daylight = game.clock().daylight();
-        if (game.world().currentMap() != GameMap.WORLD.ordinal() || daylight.darkness() == 0f) {
+        Daylight daylight = daylightHere();
+        if (daylight.darkness() == 0f) {
             return;
         }
         boolean flashlight = game.isFlashlightOn();
@@ -58,6 +61,14 @@ public class LightingRenderer {
             drawnFor = look;
         }
         g2.drawImage(veil, 0, 0, null);
+    }
+
+    private Daylight daylightHere() {
+        int map = game.world().currentMap();
+        if (map == GameMap.GOLD_MINE.ordinal()) {
+            return UNDERGROUND;
+        }
+        return map == GameMap.WORLD.ordinal() ? game.clock().daylight() : INDOORS;
     }
 
     private BufferedImage paintVeil(Look look) {

@@ -54,5 +54,8 @@ public enum ItemId {
     MUSHROOM,
     CAR_WHEEL,
     CAR_ENGINE,
-    FUEL_CAN
+    FUEL_CAN,
+    GOLD_NUGGET,
+    SILVER_ORE,
+    RUBY
 }

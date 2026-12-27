@@ -13,8 +13,8 @@ public enum HackOrder {
     /** It stands still while the player repairs it with charges of the laser gun. */
     REPAIR,
     /** It switches itself off for good and leaves what it carried. */
-    /** Look for the parts of the truck, carry them to it and fit them. */
-    FETCH_PARTS,
+    /** In the mine, dig for the player; anywhere else, bring the parts of the truck and fit them. */
+    WORK,
     SHUT_DOWN,
     /** It runs at the nearest enemy and blows up. */
     BLOW_UP

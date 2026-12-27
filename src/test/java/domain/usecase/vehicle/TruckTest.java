@@ -147,7 +147,7 @@ class TruckTest {
         game.truck().fit(CarPart.FUEL);
         onlyAnEngineAt(1, 5);
 
-        robot.obey(HackOrder.FETCH_PARTS);
+        robot.obey(HackOrder.WORK);
         boolean carried = false;
         for (int i = 0; i < 3000 && !game.truck().isFixed(); i++) {
             game.world().update();
@@ -167,7 +167,7 @@ class TruckTest {
         player.moveTo((COL - 8) * TILE, ROW * TILE);
         onlyAnEngineAt(4, 1);
 
-        robot.obey(HackOrder.FETCH_PARTS);
+        robot.obey(HackOrder.WORK);
         for (int i = 0; i < 2000 && robot.carried().isEmpty(); i++) {
             game.world().update();
         }
@@ -179,7 +179,7 @@ class TruckTest {
     void aRobotGivenAnotherOrderLeavesThePartOnTheFloor() {
         Robot robot = helper();
         TruckPart engine = onlyAnEngineAt(-2, 6);
-        robot.obey(HackOrder.FETCH_PARTS);
+        robot.obey(HackOrder.WORK);
         for (int i = 0; i < 2000 && robot.carried().isEmpty(); i++) {
             game.world().update();
         }

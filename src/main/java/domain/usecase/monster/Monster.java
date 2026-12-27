@@ -163,10 +163,22 @@ public abstract class Monster extends Entity {
             framesToNextPath--;
             return;
         }
-        framesToNextPath = PATH_REFRESH_FRAMES;
         Box goal = target.solidBoxInWorld();
         int tile = game.dimensions().tileSize();
         searchPath(centerX(goal) / tile, centerY(goal) / tile);
+        framesToNextPath = framesToTheNextTile();
+    }
+
+    // It looks at its way again as soon as it fits in the next row or column. After a fixed time, a
+    // fast one could go past it, come back just as far, and never leave.
+    private int framesToTheNextTile() {
+        int tile = game.dimensions().tileSize();
+        Box me = solidBoxInWorld();
+        int pace = Math.max(1, speed);
+        int into = Math.floorMod(direction.dx() == 0 ? me.y() : me.x(), tile);
+        boolean backwards = direction == Direction.UP || direction == Direction.LEFT;
+        int left = backwards ? into / pace : (tile - into + pace - 1) / pace;
+        return left == 0 ? PATH_REFRESH_FRAMES : Math.min(PATH_REFRESH_FRAMES, left);
     }
 
     /**
@@ -185,8 +197,8 @@ public abstract class Monster extends Entity {
         if (framesToNextPath > 0 && !collisionOn) {
             framesToNextPath--;
         } else {
-            framesToNextPath = PATH_REFRESH_FRAMES;
             wayFound = searchPath(place.col(), place.row()) || stepInto(place);
+            framesToNextPath = framesToTheNextTile();
         }
         if (!wayFound) {
             holdStill();

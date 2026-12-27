@@ -53,7 +53,21 @@ public final class TileCatalog {
             new TileDefinition(82, "workbench", SOLID),
             new TileDefinition(83, "flowers", WALKABLE),
             new TileDefinition(84, "fence", SOLID),
-            new TileDefinition(85, "well", SOLID));
+            new TileDefinition(85, "well", SOLID),
+            new TileDefinition(86, "cave_floor", WALKABLE),
+            new TileDefinition(87, "cave_wall", SOLID),
+            new TileDefinition(88, "cave_face", SOLID),
+            new TileDefinition(89, "cave_rails", WALKABLE),
+            new TileDefinition(90, "cave_beam", SOLID),
+            new TileDefinition(91, "cave_lantern", SOLID),
+            new TileDefinition(92, "cave_cart", SOLID),
+            new TileDefinition(93, "mine_0", SOLID),
+            new TileDefinition(94, "mine_1", SOLID),
+            new TileDefinition(95, "mine_2", SOLID),
+            new TileDefinition(96, "mine_3", SOLID),
+            new TileDefinition(97, "mine_4", WALKABLE),
+            new TileDefinition(98, "mine_5", SOLID),
+            new TileDefinition(99, "cave_pebbles", WALKABLE));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 

@@ -7,6 +7,7 @@ import java.util.function.Function;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.ItemId;
+import domain.model.game.Ore;
 import domain.model.game.Placement;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
@@ -19,6 +20,7 @@ import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
+import domain.usecase.tile.OreVein;
 import domain.usecase.vehicle.Truck;
 import domain.usecase.villager.BottlesErrand;
 import domain.usecase.villager.Gunsmith;
@@ -55,7 +57,10 @@ public class EntityCatalog {
             "BANDIT", Bandit::new,
             "SOLDIER", Soldier::new);
     private static final Map<String, TileFactory> TILES = Map.of(
-            "DRY_TREE", DryTree::new);
+            "DRY_TREE", DryTree::new,
+            "GOLD_VEIN", (game, col, row) -> new OreVein(game, Ore.GOLD, col, row),
+            "SILVER_VEIN", (game, col, row) -> new OreVein(game, Ore.SILVER, col, row),
+            "RUBY_VEIN", (game, col, row) -> new OreVein(game, Ore.RUBY, col, row));
 
     private final Surroundings game;
     private final ItemCatalog items;

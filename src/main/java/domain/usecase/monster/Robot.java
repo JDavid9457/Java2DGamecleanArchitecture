@@ -1,9 +1,11 @@
 package domain.usecase.monster;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import domain.model.character.Edge;
+import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
@@ -19,12 +21,15 @@ import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.ManaCrystal;
 import domain.usecase.item.MoneyCard;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.TruckPart;
 import domain.usecase.projectile.Laser;
 import domain.usecase.text.GameText;
+import domain.usecase.tile.InteractiveTile;
+import domain.usecase.tile.OreVein;
 import domain.usecase.vehicle.Truck;
 
 /**
@@ -84,8 +89,8 @@ public class Robot extends Monster implements Hackable {
     private boolean controlled;
     private int fuse = ExplodingDeath.FUSE_FRAMES;
     private int overloadFrames;
-    // The part of the truck it carries, or null
-    private TruckPart load;
+    // What it carries for the player (a part of the truck, a mineral), or null
+    private Item load;
 
     public Robot(Surroundings game) {
         this(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN), Eyes.FORWARD));
@@ -207,7 +212,7 @@ public class Robot extends Monster implements Hackable {
     @Override
     public boolean followsPlayer() {
         return isUnderControl() && !(brain() instanceof PostBrain) && !(brain() instanceof ExploreBrain)
-                && !(brain() instanceof FetchBrain);
+                && !(brain() instanceof FetchBrain) && !(brain() instanceof MineBrain);
     }
 
     // Any new order stops the countdown of the one to blow up
@@ -222,8 +227,7 @@ public class Robot extends Monster implements Hackable {
             case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED),
                     () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_EXPLORES);
             case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING);
-            case FETCH_PARTS -> follow(new FetchBrain(this, () -> comeBack(GameText.ROBOT_FETCHED),
-                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_FETCHES);
+            case WORK -> work();
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
         }
@@ -232,6 +236,16 @@ public class Robot extends Monster implements Hackable {
     @Override
     public boolean isDamaged() {
         return life().current() < life().max();
+    }
+
+    private void work() {
+        if (game.world().currentMap() == GameMap.GOLD_MINE.ordinal()) {
+            follow(new MineBrain(this, () -> comeBack(GameText.ROBOT_MINED),
+                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_MINES);
+        } else {
+            follow(new FetchBrain(this, () -> comeBack(GameText.ROBOT_FETCHED),
+                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_FETCHES);
+        }
     }
 
     private void comeBack(String answer) {
@@ -260,9 +274,35 @@ public class Robot extends Monster implements Hackable {
 
     // Fits on the truck the part it carries
     void handOver(Truck truck) {
-        TruckPart part = load;
-        load = null;
-        truck.fit(part.part());
+        if (load instanceof TruckPart part) {
+            load = null;
+            truck.fit(part.part());
+        }
+    }
+
+    // One blow at a vein of the mine: when it breaks, what was in it goes to its arms
+    void hit(OreVein vein) {
+        vein.playSe();
+        generateParticle(vein, vein);
+        vein.life().drain(1);
+        if (vein.life().isEmpty()) {
+            InteractiveTile[] tiles = game.world().interactiveTilesHere();
+            tiles[Arrays.asList(tiles).indexOf(vein)] = vein.getDestroyedForm();
+            load = vein.mineral();
+            speech().say(GameText.ROBOT_FOUND.formatted(load.name()));
+        }
+    }
+
+    // What it carries goes to the player's bag, or to the floor if it is full
+    void giveToPlayer() {
+        if (ItemBag.hasRoomFor(game.player().inventory(), load)) {
+            ItemBag.store(game.player().inventory(), load);
+            events().playSound(SoundId.COIN);
+            events().showMessage(GameText.ROBOT_GIVES.formatted(load.name()));
+            load = null;
+        } else {
+            putDown();
+        }
     }
 
     // What it carries is left on the floor

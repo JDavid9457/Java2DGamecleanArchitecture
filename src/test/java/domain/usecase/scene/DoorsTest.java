@@ -40,7 +40,7 @@ class DoorsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4" })
+    @CsvSource({ "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4", "57, 38, 5" })
     void inAndOut(int col, int row, int house) {
         TileCatalog.definitions().forEach(tile -> game.tileMap().setSolid(tile.number(), tile.solid()));
         assertFalse(game.tileMap().isSolid(0, col, row));

@@ -342,16 +342,20 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         return weather.isRaining() && isOutside();
     }
 
-    /** @return true if it is night (or dark enough) where the player is: indoors it never is */
+    /** @return true if it is night (or dark enough) where the player is: in the houses it never is, in the mine always */
     @Override
     public boolean isDarkHere() {
-        return isOutside() && clock.daylight().playerLightShows();
+        return isUnderground() || isOutside() && clock.daylight().playerLightShows();
     }
 
     /** @return true if the player's flashlight is lit: it is dark and they carry one */
     @Override
     public boolean isFlashlightOn() {
         return isDarkHere() && (player.hasFlashlight() || player.isDriving());
+    }
+
+    private boolean isUnderground() {
+        return world.currentMap() == GameMap.GOLD_MINE.ordinal();
     }
 
     private boolean isOutside() {
