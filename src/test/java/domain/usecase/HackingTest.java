@@ -45,7 +45,8 @@ class HackingTest {
     void aRobotThatHasNotSeenThePlayer() {
         ui.changeState(GameState.PLAY);
         player.inventory().add(new Phone(events));
-        robot.moveTo(player.worldX() + 7 * TILE, player.worldY());
+        robot.moveTo(player.worldX() + 2 * TILE, player.worldY());
+        robot.face(Direction.RIGHT);
         game.world().monstersHere()[0] = robot;
     }
 
@@ -103,8 +104,16 @@ class HackingTest {
     }
 
     @Test
+    void theKeyIsOfferedOnlyWhenTheRobotCanBeHacked() {
+        assertEquals(robot, game.robotToHack().orElseThrow());
+
+        robot.brain().hurt(robot);
+        assertTrue(game.robotToHack().isEmpty());
+    }
+
+    @Test
     void aRobotOutOfReachIsNotFound() {
-        robot.moveTo(player.worldX() + 12 * TILE, player.worldY());
+        robot.moveTo(player.worldX() + 4 * TILE, player.worldY());
 
         tap(GameAction.HACK);
 

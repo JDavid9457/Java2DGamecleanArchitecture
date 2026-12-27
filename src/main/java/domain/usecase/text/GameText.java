@@ -148,9 +148,11 @@ public final class GameText {
     public static final String RAIN_STARTS = "It starts to rain.";
     public static final String RAIN_STOPS = "The rain stops.";
     public static final String HACK_NO_PHONE = "You need a phone to hack.";
+    /** The key that takes out the phone, shown over a robot in reach. */
+    public static final String HACK_KEY = "H";
     public static final String HACK_LOCKED = "Phone locked: %d s";
     public static final String HACK_ON_GUARD = "It has seen you! Knock it out first.";
-    public static final String HACK_NOTHING_NEAR = "No robot in reach.";
+    public static final String HACK_NOTHING_NEAR = "Get closer to a robot, from behind.";
     public static final String HACK_LOST = "Connection lost.";
     public static final String HACK_FAILED = "Access denied!";
     public static final String HACK_TITLE = "HACKING...";
@@ -219,7 +221,7 @@ public final class GameText {
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
     public static final String BOOTS = "Boots";
     public static final String PHONE = "Phone";
-    public static final String PHONE_DESCRIPTION = "[H] Hacks a robot that \nhas not seen you.";
+    public static final String PHONE_DESCRIPTION = "Go up to a robot from \nbehind and press [H].";
     public static final String FLASHLIGHT = "Flashlight";
     public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
     public static final String MEDKIT = "Medkit";

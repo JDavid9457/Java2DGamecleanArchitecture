@@ -1,5 +1,8 @@
 package domain.usecase.view;
 
+import java.util.Optional;
+
+import domain.usecase.entity.Entity;
 import domain.usecase.map.TileMap;
 import domain.usecase.time.Weather;
 import domain.usecase.world.PathFinder;
@@ -21,6 +24,9 @@ public interface WorldView extends GameView {
 
     /** @return the last path found, drawn as a debug aid */
     PathFinder pathFinder();
+
+    /** @return the robot the player could hack now with the phone, if there is one */
+    Optional<Entity> robotToHack();
 
     /** @return true if the player's flashlight is lit */
     boolean isFlashlightOn();

@@ -29,7 +29,8 @@ import domain.usecase.text.GameText;
  * shoots slower, without arms it cannot shoot, without legs it stays where it
  * is and without its head it stops at once. Broken, it just shuts down; only
  * too much energy (the laser gun, another explosion) makes it blow up.
- * A phone can get into it while it has not noticed the player.
+ * It only looks ahead: from behind, a phone can get into it while it has not
+ * noticed the player.
  */
 public class Robot extends Monster implements Hackable {
 
@@ -52,7 +53,7 @@ public class Robot extends Monster implements Hackable {
     private static final int DEFENSE = 2;
     private static final int EXP_REWARD = 6;
     private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
-    // It sees the player 6 tiles away, gives up at 10 and aims its laser up to 7 tiles
+    // It sees the player 6 tiles ahead of it, gives up at 10 and aims its laser up to 7 tiles
     private static final HunterSenses SENSES = new HunterSenses(6, 10, 7, 0);
     // While on watch it fires now and then wherever it faces
     private static final int LASER_ONE_IN = 240;
@@ -82,7 +83,7 @@ public class Robot extends Monster implements Hackable {
     private int overloadFrames;
 
     public Robot(Surroundings game) {
-        this(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN)));
+        this(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN), Eyes.FORWARD));
     }
 
     private Robot(Surroundings game, HunterBrain brain) {

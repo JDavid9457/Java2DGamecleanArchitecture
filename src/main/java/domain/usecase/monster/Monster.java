@@ -356,6 +356,13 @@ public abstract class Monster extends Entity {
         return ahead && tilesToPlayer() <= tiles && playerInClearLine();
     }
 
+    /** @return true if the player is somewhere ahead of it (not beside nor behind) with no wall in between */
+    public boolean playerInFront() {
+        int ahead = playerDx() * direction.dx() + playerDy() * direction.dy();
+        int aside = Math.abs(playerDx() * direction.dy()) + Math.abs(playerDy() * direction.dx());
+        return ahead > 0 && aside <= ahead && noWallBetween(game.player());
+    }
+
     /** @return straight-line distance to the player, in tiles */
     public double tilesToPlayer() {
         return tilesTo(game.player());

@@ -16,6 +16,7 @@ public class HunterBrain implements MonsterBrain {
 
     private final HunterSenses senses;
     private final MonsterBrain idle;
+    private final Eyes eyes;
     private boolean chasing;
 
     /**
@@ -24,6 +25,17 @@ public class HunterBrain implements MonsterBrain {
      * @throws NullPointerException if an argument is null
      */
     public HunterBrain(HunterSenses senses, MonsterBrain idle) {
+        this(senses, idle, Eyes.ALL_ROUND);
+    }
+
+    /**
+     * @param senses how far it notices the player and when it gives up, not null
+     * @param idle   what it does while not chasing, not null
+     * @param eyes   which way it looks for them, not null
+     * @throws NullPointerException if an argument is null
+     */
+    public HunterBrain(HunterSenses senses, MonsterBrain idle, Eyes eyes) {
+        this.eyes = Objects.requireNonNull(eyes, "eyes");
         this.senses = Objects.requireNonNull(senses, "senses");
         this.idle = Objects.requireNonNull(idle, "idle");
     }
@@ -36,7 +48,7 @@ public class HunterBrain implements MonsterBrain {
             monster.fleeFromPlayer();
             return;
         }
-        if (distance <= senses.sightTiles()) {
+        if (distance <= senses.sightTiles() && eyes.notice(monster)) {
             chasing = true;
         } else if (distance > senses.giveUpTiles()) {
             chasing = false;

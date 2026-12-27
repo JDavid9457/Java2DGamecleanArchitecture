@@ -1,5 +1,7 @@
 package domain.usecase.hack;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
@@ -7,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
@@ -27,7 +30,7 @@ import domain.usecase.text.GameText;
 public class Hacking {
 
     /** How far the phone reaches, in tiles. */
-    public static final double REACH_TILES = 8;
+    public static final double REACH_TILES = 2.5;
     /** Arrows of a code. */
     public static final int CODE_LENGTH = 5;
     /** Frames to repeat it. */
@@ -63,7 +66,8 @@ public class Hacking {
      * @return true if it is getting into a robot
      */
     public boolean start() {
-        String problem = findRobot();
+        robot = inReach().orElse(null);
+        String problem = robot == null ? whyNot() : null;
         if (problem != null) {
             game.events().showMessage(problem);
             return false;
@@ -76,32 +80,32 @@ public class Hacking {
         return true;
     }
 
-    // Chooses the nearest robot; returns why there is none, or null if there is one
-    private String findRobot() {
-        robot = null;
-        if (game.player().inventory().items().stream().noneMatch(Phone.class::isInstance)) {
+    /** @return the robot the phone would get into now: the nearest one in reach that has not noticed the player */
+    public Optional<Entity> inReach() {
+        if (isActive() || lockFrames > 0 || !hasPhone()) {
+            return Optional.empty();
+        }
+        return robotsNear().filter(near -> !((Hackable) near).isOnGuard()).min(Comparator.comparingDouble(this::tilesTo));
+    }
+
+    private String whyNot() {
+        if (!hasPhone()) {
             return GameText.HACK_NO_PHONE;
         }
         if (lockFrames > 0) {
             return GameText.HACK_LOCKED.formatted(Math.ceilDiv(lockFrames, FRAMES_PER_SECOND));
         }
-        boolean someOnGuard = false;
-        double nearest = REACH_TILES;
-        for (Entity monster : game.world().monstersHere()) {
-            if (!(monster instanceof Hackable machine) || !machine.canBeHacked() || tilesTo(monster) > nearest) {
-                continue;
-            }
-            if (machine.isOnGuard()) {
-                someOnGuard = true;
-            } else {
-                robot = monster;
-                nearest = tilesTo(monster);
-            }
-        }
-        if (robot != null) {
-            return null;
-        }
-        return someOnGuard ? GameText.HACK_ON_GUARD : GameText.HACK_NOTHING_NEAR;
+        return robotsNear().findAny().isPresent() ? GameText.HACK_ON_GUARD : GameText.HACK_NOTHING_NEAR;
+    }
+
+    private boolean hasPhone() {
+        return game.player().inventory().items().stream().anyMatch(Phone.class::isInstance);
+    }
+
+    private Stream<Entity> robotsNear() {
+        return Arrays.stream(game.world().monstersHere())
+                .filter(monster -> monster instanceof Hackable machine && machine.canBeHacked())
+                .filter(monster -> tilesTo(monster) <= REACH_TILES);
     }
 
     private double tilesTo(Entity monster) {
