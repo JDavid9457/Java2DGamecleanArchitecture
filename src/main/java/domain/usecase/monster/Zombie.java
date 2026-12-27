@@ -27,7 +27,7 @@ import domain.usecase.text.GameText;
  * when it reaches them it bites, and blood flies. In the dark, if the player
  * has no flashlight lit, it sees much farther and runs as fast as they do. The first time it falls it
  * gets back up with half its life; only the second time is it gone for good.
- * Bullets and blades tear parts off it: without arms it hardly bites, without
+ * Bullets, blades and the pickaxe tear parts off it: without arms it hardly bites, without
  * legs it crawls and without its head it never gets up again.
  */
 public class Zombie extends Monster {
@@ -155,14 +155,11 @@ public class Zombie extends Monster {
         return body.has(part);
     }
 
-    // A bullet or a blade wears out the part it reaches, until it comes off
+    // Each weapon wears out in its own way the part it reaches, until it comes off
     @Override
     public void struck(Impact impact, int strength) {
-        if (!impact.severs()) {
-            return;
-        }
         BodyPart part = standingInFor(HitZone.reachedBy(impact, this));
-        if (body.hit(part, strength)) {
+        if (body.hit(part, impact.edge().wear(part, strength))) {
             lose(part, impact.way());
         }
     }

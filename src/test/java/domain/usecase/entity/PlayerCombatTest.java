@@ -4,13 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
+import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.world.CollisionChecker;
-import org.junit.jupiter.api.Test;
 
 class PlayerCombatTest {
 
@@ -29,7 +31,7 @@ class PlayerCombatTest {
         Entity slime = slimeInSlot(0);
         int life = slime.life().current();
 
-        combat.damageMonster(0, new PlayerCombat.Hit(3, 2, Impact.of(player, false)));
+        combat.damageMonster(0, new PlayerCombat.Hit(3, 2, Impact.of(player, Edge.BLUNT)));
 
         assertTrue(slime.life().current() < life);
         assertTrue(slime.isInvincible());
@@ -43,7 +45,7 @@ class PlayerCombatTest {
         slime.becomeInvincible();
         int life = slime.life().current();
 
-        combat.damageMonster(0, new PlayerCombat.Hit(10, 0, Impact.of(player, false)));
+        combat.damageMonster(0, new PlayerCombat.Hit(10, 0, Impact.of(player, Edge.BLUNT)));
 
         assertEquals(life, slime.life().current());
     }
@@ -52,7 +54,7 @@ class PlayerCombatTest {
     void killingAMonsterGivesItsExperience() {
         Entity slime = slimeInSlot(0);
 
-        combat.damageMonster(0, new PlayerCombat.Hit(100, 0, Impact.of(player, false)));
+        combat.damageMonster(0, new PlayerCombat.Hit(100, 0, Impact.of(player, Edge.BLUNT)));
 
         assertTrue(slime.isDying());
         assertEquals(slime.exp(), player.exp());
@@ -76,7 +78,7 @@ class PlayerCombatTest {
         int life = player.life().current();
 
         combat.contactMonster(CollisionChecker.NO_HIT);
-        combat.damageMonster(CollisionChecker.NO_HIT, new PlayerCombat.Hit(5, 0, Impact.of(player, false)));
+        combat.damageMonster(CollisionChecker.NO_HIT, new PlayerCombat.Hit(5, 0, Impact.of(player, Edge.BLUNT)));
         combat.damageInteractiveTile(CollisionChecker.NO_HIT);
         combat.damageProjectile(CollisionChecker.NO_HIT);
 

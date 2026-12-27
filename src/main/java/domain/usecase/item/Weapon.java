@@ -2,6 +2,7 @@ package domain.usecase.item;
 
 import java.util.Optional;
 
+import domain.model.character.Edge;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
@@ -74,9 +75,9 @@ public abstract class Weapon extends Item {
         return true;
     }
 
-    /** @return true if its blade can tear off a part of a body; by default it cannot */
-    public boolean severs() {
-        return false;
+    /** @return how well it tears off each part of a body; by default it does not */
+    public Edge edge() {
+        return Edge.BLUNT;
     }
 
     /** @return how much slower the player walks with it in hand, in pixels a frame, &gt;= 0 */

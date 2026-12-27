@@ -6,6 +6,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import domain.model.character.BodyPart;
+import domain.model.character.Edge;
 import domain.model.geometry.Direction;
 
 /** Where a hit lands depends on the way it goes, its line and where the target faces. */
@@ -30,6 +31,6 @@ class HitZoneTest {
         target.moveTo(480, 480);
         target.face(facing);
 
-        assertEquals(expected, HitZone.reachedBy(new Impact(way, 480 + offX, 480 + offY, true), target));
+        assertEquals(expected, HitZone.reachedBy(new Impact(way, 480 + offX, 480 + offY, Edge.CUTTING), target));
     }
 }

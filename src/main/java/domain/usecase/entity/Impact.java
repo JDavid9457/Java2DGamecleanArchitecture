@@ -2,6 +2,7 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
+import domain.model.character.Edge;
 import domain.model.geometry.Direction;
 
 /**
@@ -10,21 +11,22 @@ import domain.model.geometry.Direction;
  * @param way    where it is going, not null
  * @param x      left edge of the tile the shot (or whoever swings the weapon) is on, in pixels of the map
  * @param y      top edge of that tile
- * @param severs true if it can tear off a part of the body (bullets, axe, chainsaw)
+ * @param edge   how well it tears off each part of a body, not null
  */
-public record Impact(Direction way, int x, int y, boolean severs) {
+public record Impact(Direction way, int x, int y, Edge edge) {
 
-    /** @throws NullPointerException if way is null */
+    /** @throws NullPointerException if way or edge is null */
     public Impact {
         Objects.requireNonNull(way, "way");
+        Objects.requireNonNull(edge, "edge");
     }
 
     /**
-     * @param from   the shot, or who swings the weapon, not null
-     * @param severs true if it can tear off a part of the body
+     * @param from the shot, or who swings the weapon, not null
+     * @param edge how well it tears off each part of a body, not null
      * @return a hit that goes where it faces, along its line
      */
-    public static Impact of(Entity from, boolean severs) {
-        return new Impact(from.direction(), from.worldX(), from.worldY(), severs);
+    public static Impact of(Entity from, Edge edge) {
+        return new Impact(from.direction(), from.worldX(), from.worldY(), edge);
     }
 }

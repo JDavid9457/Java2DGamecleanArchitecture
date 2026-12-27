@@ -1,5 +1,6 @@
 package domain.usecase.projectile;
 
+import domain.model.character.Edge;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
 import domain.usecase.entity.Surroundings;
@@ -31,8 +32,8 @@ public class Bullet extends Projectile {
     }
 
     @Override
-    protected boolean severs() {
-        return true;
+    protected Edge edge() {
+        return Edge.CUTTING;
     }
 
     @Override

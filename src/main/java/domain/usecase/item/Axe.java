@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.model.character.Edge;
 import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.Sprite;
@@ -28,8 +29,8 @@ public class Axe extends Weapon {
     }
 
     @Override
-    public boolean severs() {
-        return true;
+    public Edge edge() {
+        return Edge.CUTTING;
     }
 
     @Override

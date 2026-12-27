@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import domain.model.character.BodyPart;
+import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
@@ -24,7 +25,9 @@ import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerCombat;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.item.Axe;
+import domain.usecase.item.Chainsaw;
 import domain.usecase.item.NormalSword;
+import domain.usecase.item.Pickaxe;
 import domain.usecase.object.WorldObject;
 import domain.usecase.projectile.Bullet;
 
@@ -47,12 +50,12 @@ class DismemberTest {
     }
 
     // A hit that comes from the left, that many pixels lower than the zombie
-    private Impact fromTheLeft(int lower, boolean severs) {
-        return new Impact(Direction.RIGHT, zombie.worldX() - TILE, zombie.worldY() + lower, severs);
+    private Impact fromTheLeft(int lower, Edge edge) {
+        return new Impact(Direction.RIGHT, zombie.worldX() - TILE, zombie.worldY() + lower, edge);
     }
 
     private void tearOff(int lower) {
-        zombie.struck(fromTheLeft(lower, true), ENOUGH);
+        zombie.struck(fromTheLeft(lower, Edge.CUTTING), ENOUGH);
     }
 
     private int biteNow() {
@@ -126,7 +129,7 @@ class DismemberTest {
 
     @Test
     void aHitThatDoesNotCutOnlyHurts() {
-        zombie.struck(fromTheLeft(HIGH, false), ENOUGH);
+        zombie.struck(fromTheLeft(HIGH, Edge.BLUNT), ENOUGH);
 
         assertTrue(zombie.has(BodyPart.HEAD));
         assertFalse(zombie.life().isEmpty());
@@ -137,7 +140,7 @@ class DismemberTest {
         game.world().monstersHere()[0] = zombie;
         int before = player.progress().experience().exp();
 
-        player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 2, fromTheLeft(HIGH, true)));
+        player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 2, fromTheLeft(HIGH, Edge.CUTTING)));
 
         assertTrue(zombie.isDying());
         assertEquals(before + zombie.exp(), player.progress().experience().exp());
@@ -205,16 +208,50 @@ class DismemberTest {
     void thePistolNeedsFewerShotsThanTheMachineGun(int attack, int lower, int shots) {
         int fired = 0;
         while (Stream.of(BodyPart.values()).allMatch(zombie::has)) {
-            zombie.struck(fromTheLeft(lower, true), attack);
+            zombie.struck(fromTheLeft(lower, Edge.CUTTING), attack);
             fired++;
         }
 
         assertEquals(shots, fired);
     }
 
+    // Hits needed at the first level, when the sword and the pickaxe hit with 1
+    @ParameterizedTest(name = "{0}: {2} hits {1} pixels lower")
+    @CsvSource({ "SWORD, -20, 4", "SWORD, 0, 3", "SWORD, 20, 5", "SPIKE, -20, 3", "SPIKE, 0, 5", "SPIKE, 20, 5" })
+    void theSwordIsBestForArmsAndThePickaxeForHeads(Edge edge, int lower, int hits) {
+        int given = 0;
+        while (Stream.of(BodyPart.values()).allMatch(zombie::has)) {
+            zombie.struck(fromTheLeft(lower, edge), 1);
+            given++;
+        }
+
+        assertEquals(hits, given);
+    }
+
+    // Swinging for real: the player stands to its left, a bit higher, level or lower
+    @ParameterizedTest(name = "{0} pixels lower, it loses {1}")
+    @CsvSource({ "-20, HEAD", "0, RIGHT_ARM", "20, LEGS" })
+    void aSwingOfTheSwordReachesThePartInItsLine(int lower, BodyPart expected) {
+        game.world().monstersHere()[0] = zombie;
+        for (int swing = 0; swing < 10 && zombie.has(expected); swing++) {
+            zombie.moveTo(player.worldX() + TILE - 8, player.worldY() - lower);
+            zombie.face(Direction.DOWN);
+            zombie.endInvincibility();
+            player.face(Direction.RIGHT);
+            player.pressEnter();
+            for (int frame = 0; frame < 60; frame++) {
+                player.update();
+            }
+        }
+
+        assertFalse(zombie.has(expected));
+    }
+
     @Test
-    void theAxeCutsAndTheSwordDoesNot() {
-        assertTrue(new Axe(game.events()).severs());
-        assertFalse(new NormalSword(game.events()).severs());
+    void everyWeaponHasItsEdge() {
+        assertEquals(Edge.CUTTING, new Axe(game.events()).edge());
+        assertEquals(Edge.CUTTING, new Chainsaw(game.events()).edge());
+        assertEquals(Edge.SWORD, new NormalSword(game.events()).edge());
+        assertEquals(Edge.SPIKE, new Pickaxe(game.events()).edge());
     }
 }

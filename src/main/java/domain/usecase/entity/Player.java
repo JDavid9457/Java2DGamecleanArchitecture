@@ -330,7 +330,7 @@ public class Player extends Entity implements ItemUser {
     // Temporarily moves the player's solid area to where the weapon is and checks what it touches
     private void hitWithWeapon() {
         // From where the player stands, not from where the weapon reaches
-        Impact impact = Impact.of(this, equipment.weapon().severs());
+        Impact impact = Impact.of(this, equipment.weapon().edge());
         int originalX = worldX;
         int originalY = worldY;
         Box originalArea = solidArea;

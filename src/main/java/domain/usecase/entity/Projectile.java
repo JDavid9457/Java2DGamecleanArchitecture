@@ -2,6 +2,7 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
+import domain.model.character.Edge;
 import domain.usecase.world.CollisionChecker;
 
 /** Something thrown or cast (fireball, rock) that flies straight until it hits or expires. */
@@ -83,12 +84,12 @@ public class Projectile extends Entity {
      */
     protected void affectMonster(int monsterIndex) {
         game.player().combat().damageMonster(monsterIndex,
-                new PlayerCombat.Hit(attack, knockBackPower, Impact.of(this, severs())));
+                new PlayerCombat.Hit(attack, knockBackPower, Impact.of(this, edge())));
     }
 
-    /** @return true if it can tear off a part of a body; by default it cannot */
-    protected boolean severs() {
-        return false;
+    /** @return how well it tears off each part of a body; by default it does not */
+    protected Edge edge() {
+        return Edge.BLUNT;
     }
 
     /** @return true if it also hits people (NPCs); by default it flies past them */

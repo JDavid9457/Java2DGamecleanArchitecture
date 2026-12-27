@@ -15,6 +15,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import domain.model.character.BodyPart;
+import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
@@ -77,8 +78,8 @@ class EntitySpritesTest {
     void theZombieHasPicturesWithoutAnyOfItsParts(int lost) {
         Surroundings game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
         Zombie zombie = new Zombie(game);
-        List<Impact> hits = List.of(new Impact(Direction.RIGHT, -48, 20, true), new Impact(Direction.UP, 20, 48, true),
-                new Impact(Direction.UP, -20, 48, true), new Impact(Direction.UP, 0, 48, true));
+        List<Impact> hits = List.of(new Impact(Direction.RIGHT, -48, 20, Edge.CUTTING), new Impact(Direction.UP, 20, 48, Edge.CUTTING),
+                new Impact(Direction.UP, -20, 48, Edge.CUTTING), new Impact(Direction.UP, 0, 48, Edge.CUTTING));
         for (int i = 0; i < hits.size(); i++) {
             if ((lost >> i & 1) == 1) {
                 zombie.struck(hits.get(i), 100);
