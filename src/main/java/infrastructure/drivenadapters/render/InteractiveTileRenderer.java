@@ -1,6 +1,7 @@
 package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
+import java.awt.Point;
 
 import domain.usecase.tile.InteractiveTile;
 
@@ -13,6 +14,15 @@ public class InteractiveTileRenderer implements EntityRenderer<InteractiveTile> 
     public InteractiveTileRenderer(Camera camera, SpriteRepository sprites) {
         this.camera = camera;
         this.sprites = sprites;
+    }
+
+    /** Only what still stands: a tree, a vein. */
+    @Override
+    public void drawShadow(Graphics2D g2, InteractiveTile entity, ShadowPainter shadows) {
+        if (entity.isDestructible() && camera.isVisible(entity)) {
+            shadows.drawFor(g2, sprites.image(entity.walkFrame()),
+                    new Point(camera.toScreenX(entity.worldX()), camera.toScreenY(entity.worldY())));
+        }
     }
 
     @Override

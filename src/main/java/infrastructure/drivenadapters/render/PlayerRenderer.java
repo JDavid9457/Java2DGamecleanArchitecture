@@ -81,6 +81,16 @@ public class PlayerRenderer implements EntityRenderer<Player> {
         }
     }
 
+    /** Neither at the wheel nor in the water. */
+    @Override
+    public void drawShadow(Graphics2D g2, Player entity, ShadowPainter shadows) {
+        if (!entity.isDriving() && !entity.isSwimming()) {
+            Sprite sprite = entity.walkFrame();
+            shadows.drawFor(g2, figure.image(sprite),
+                    figure.corner(sprite, entity.direction(), new Point(entity.screenX, entity.screenY)));
+        }
+    }
+
     private void drawOnLand(Graphics2D g2, Entity entity) {
         boolean shieldUp = game.player().guard().isUp() && !entity.isAttacking();
         Sprite sprite = shieldUp ? entity.standingFrame() : entity.walkFrame();

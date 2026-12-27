@@ -39,7 +39,17 @@ public class RenderSystem {
     public final <T extends WorldObject> void register(Class<T> type, EntityRenderer<? super T> renderer) {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(renderer, "renderer");
-        renderers.put(type, (g2, entity) -> renderer.draw(g2, type.cast(entity)));
+        renderers.put(type, new EntityRenderer<>() {
+            @Override
+            public void draw(Graphics2D g2, WorldObject entity) {
+                renderer.draw(g2, type.cast(entity));
+            }
+
+            @Override
+            public void drawShadow(Graphics2D g2, WorldObject entity, ShadowPainter shadows) {
+                renderer.drawShadow(g2, type.cast(entity), shadows);
+            }
+        });
     }
 
     /**
@@ -48,6 +58,11 @@ public class RenderSystem {
      */
     public void draw(Graphics2D g2, WorldObject entity) {
         rendererFor(entity.getClass()).draw(g2, entity);
+    }
+
+    /** Draws the shadow of an entity, if it has one. */
+    public void drawShadow(Graphics2D g2, WorldObject entity, ShadowPainter shadows) {
+        rendererFor(entity.getClass()).drawShadow(g2, entity, shadows);
     }
 
     private EntityRenderer<WorldObject> rendererFor(Class<?> type) {

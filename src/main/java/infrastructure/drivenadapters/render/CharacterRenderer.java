@@ -64,6 +64,16 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
         }
     }
 
+    /** People, animals and machines have one; what flies does not, nor does whoever has fallen. */
+    @Override
+    public void drawShadow(Graphics2D g2, Entity entity, ShadowPainter shadows) {
+        boolean stands = entity.type() == EntityType.MONSTER || entity.type() == EntityType.NPC;
+        if (stands && !entity.isDying() && camera.isVisible(entity)) {
+            shadows.drawFor(g2, sprites.image(entity.walkFrame()),
+                    new Point(camera.toScreenX(entity.worldX()), camera.toScreenY(entity.worldY())));
+        }
+    }
+
     // A monster with its gun raised; a picture longer than a tile reaches out towards where it aims
     private void drawBody(Graphics2D g2, Entity entity, Point at) {
         if (!entity.isAttacking() || !entity.hasAttackSprites()) {

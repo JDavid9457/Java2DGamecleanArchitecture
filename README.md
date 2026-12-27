@@ -17,6 +17,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 - Liquor (staggering, seeing double and, after too much, throwing up), cigarettes, and mushrooms that make the player see things. Empty bottles are kept to throw, or sold for half their price.
 - An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies.
 - A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
+- Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
 - Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.
 - A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
 - Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
