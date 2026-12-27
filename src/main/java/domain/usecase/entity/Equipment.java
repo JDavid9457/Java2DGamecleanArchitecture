@@ -3,6 +3,7 @@ package domain.usecase.entity;
 import java.util.Objects;
 
 import domain.usecase.item.Item;
+import domain.usecase.item.Overheat;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
 
@@ -47,6 +48,23 @@ public class Equipment {
      */
     public final void equip(Shield shield) {
         this.shield = Objects.requireNonNull(shield, "shield");
+    }
+
+    /**
+     * Hot tools cool down, the one in hand and those in the bag.
+     *
+     * @param carried the items in the bag, not null
+     * @param ticks   how many frames of cooling, &gt;= 0
+     */
+    public void coolDown(Iterable<Item> carried, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            weapon.overheat().ifPresent(Overheat::tick);
+            for (Item item : carried) {
+                if (item instanceof Weapon tool && tool != weapon) {
+                    tool.overheat().ifPresent(Overheat::tick);
+                }
+            }
+        }
     }
 
     /** True if the item is the weapon or the shield in hand. */

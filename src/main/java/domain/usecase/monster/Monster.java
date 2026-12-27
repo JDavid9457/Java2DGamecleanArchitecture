@@ -155,7 +155,7 @@ public abstract class Monster extends Entity {
 
     /** @return true if it has a projectile ready: the last one has landed and the cool-down is over */
     public boolean canShoot() {
-        return projectile != null && !projectile.isAlive() && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        return projectile != null && !projectile.isAlive() && isShotReady();
     }
 
     // ------------------------------------------------------------------

@@ -20,15 +20,11 @@ import domain.usecase.item.Item;
 import domain.usecase.item.ItemUser;
 import domain.usecase.item.Key;
 import domain.usecase.item.NormalSword;
-import domain.usecase.item.Overheat;
 import domain.usecase.item.Shield;
 import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
-import domain.usecase.projectile.Bottle;
-import domain.usecase.projectile.Bullet;
 import domain.usecase.projectile.Fireball;
-import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
@@ -64,8 +60,8 @@ public class Player extends Entity implements ItemUser {
     private Box attackArea = Box.EMPTY;
     private final PlayerSurroundings surroundings;
     private Equipment equipment;
-    // The last item the player could not pick up: it is not offered again until the player steps off it
-    private Item refusedItem;
+    private final ItemPicker hands;
+    private final RangedAttacks ranged;
     private Wallet wallet;
     private final PlayerCombat combat;
     private final ShieldGuard guard = new ShieldGuard();
@@ -76,8 +72,6 @@ public class Player extends Entity implements ItemUser {
     // A speed tonic (blue potion) at work
     private boolean swimming;
     private final TimedEffect haste = new TimedEffect();
-    private final Stone stone;
-    private final Bottle bottle;
 
     public Player(PlayerSurroundings game) {
         super(game);
@@ -89,8 +83,8 @@ public class Player extends Entity implements ItemUser {
 
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
-        stone = new Stone(game);
-        bottle = new Bottle(game);
+        ranged = new RangedAttacks(game, this);
+        hands = new ItemPicker(game, this);
 
         setDefaultValues();
         useWalkSprites(WALK_SPRITES);
@@ -173,11 +167,12 @@ public class Player extends Entity implements ItemUser {
             }
         }
 
-        coolTools();
+        // In the rain or in the water, hot tools cool down twice as fast
+        equipment.coolDown(inventory().items(), surroundings.isRainingHere() || swimming ? 2 : 1);
         haste.tick();
         updateSpeed();
         if (!swimming) {
-            useRangedWeapons();
+            ranged.update();
         }
         updateInvincibility(INVINCIBLE_FRAMES);
         tickShotCooldown();
@@ -197,13 +192,6 @@ public class Player extends Entity implements ItemUser {
     /** Enter has already been used for something else this frame: the weapon is not swung. */
     public void cancelAttack() {
         attackCanceled = true;
-    }
-
-    private void useRangedWeapons() {
-        keepShootingIfAutomatic();
-        tryShootProjectile();
-        tryThrow(GameAction.THROW, stone);
-        tryThrow(GameAction.THROW_BOTTLE, bottle);
     }
 
     @Override
@@ -276,7 +264,7 @@ public class Player extends Entity implements ItemUser {
     private void checkCollisionsAndInteractions() {
         collisionOn = false;
         game.collisionChecker().checkTile(this);
-        pickUpObject(game.collisionChecker().checkObject(this, true));
+        hands.touch(game.collisionChecker().checkObject(this, true));
         interactWithNpc(game.collisionChecker().checkEntity(this, game.world().npcs));
         combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters));
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
@@ -291,7 +279,7 @@ public class Player extends Entity implements ItemUser {
             return;
         }
         if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
-            shoot(gun, true);
+            ranged.shoot(gun, true);
         } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
             events().showMessage(GameText.CHAINSAW_HOT);
         } else if (enterPressed && !attackCanceled) {
@@ -304,71 +292,10 @@ public class Player extends Entity implements ItemUser {
         enterPressed = false;
     }
 
-    // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends
-    private void keepShootingIfAutomatic() {
-        boolean holding = surroundings.input().isHeld(GameAction.CONFIRM) && !attacking && !guard.isUp();
-        if (holding && equipment.weapon() instanceof Gun gun && gun.isAutomatic()) {
-            shoot(gun, false);
-        }
-    }
-
-    /**
-     * One bullet out of the pouch, flying the way the player faces; the
-     * player shows the gun's recoil meanwhile. Without bullets nothing comes
-     * out: a key press only makes the click of an empty gun and says so.
-     */
-    private void shoot(Gun gun, boolean pressedNow) {
-        if (pouch.count(Ammo.BULLET) == 0) {
-            if (pressedNow) {
-                events().playSound(SoundId.DRY_FIRE);
-                sayOneOf(GameText.NO_BULLETS_LINES);
-            }
-            return;
-        }
-        pouch.use(Ammo.BULLET, 1);
-        fireProjectile(new Bullet(game, attack, gun.knockBackPower()));
-        events().playSound(SoundId.GUNSHOT);
+    /** The kick of a gun that has just been fired, shown for a moment. */
+    void recoil() {
         attacking = true;
         spriteCounter = 0;
-    }
-
-    // Hot tools cool down, in hand or in the bag
-    // Hot tools cool down; in the rain, twice as fast
-    private void coolTools() {
-        int ticks = surroundings.isRainingHere() || swimming ? 2 : 1;
-        for (int i = 0; i < ticks; i++) {
-            coolToolsOnce();
-        }
-    }
-
-    private void coolToolsOnce() {
-        equipment.weapon().overheat().ifPresent(Overheat::tick);
-        for (Item item : inventory().items()) {
-            if (item instanceof Weapon weapon && weapon != equipment.weapon()) {
-                weapon.overheat().ifPresent(Overheat::tick);
-            }
-        }
-    }
-
-    private void tryShootProjectile() {
-        boolean ready = !projectile.isAlive() && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        boolean wantsToShoot = surroundings.input().isHeld(GameAction.SHOOT) && !guard.isUp();
-        if (wantsToShoot && ready && projectile.haveResource(this)) {
-            fireProjectile();
-            projectile.subtractResource(this);
-            events().playSound(SoundId.BURNING);
-        }
-    }
-
-    // G throws a stone, B a bottle: one at a time, sharing the wait with the fireball
-    private void tryThrow(GameAction key, Projectile thrown) {
-        boolean ready = !thrown.isAlive() && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        boolean wantsToThrow = surroundings.input().isHeld(key) && !guard.isUp();
-        if (wantsToThrow && ready && thrown.haveResource(this)) {
-            fireProjectile(thrown);
-            thrown.subtractResource(this);
-            events().playSound(SoundId.SWING_WEAPON);
-        }
     }
 
     private void checkGameOver() {
@@ -429,29 +356,6 @@ public class Player extends Entity implements ItemUser {
         int tile = game.dimensions().tileSize();
         combat.damageTile(Math.floorDiv(x - Math.max(direction.dx(), 0), tile),
                 Math.floorDiv(y - Math.max(direction.dy(), 0), tile), swings);
-    }
-
-    public void pickUpObject(int index) {
-        if (index == CollisionChecker.NO_HIT) {
-            refusedItem = null;
-            return;
-        }
-        Item[] objects = game.world().objectsHere();
-        Item item = objects[index];
-        if (item == refusedItem) {
-            return; // Already told the player; do not repeat it every frame
-        }
-        try {
-            if (item.pickUp(this)) {
-                objects[index] = null;
-            } else if (enterPressed && item.interact(this)) {
-                attackCanceled = true;
-            }
-        } catch (BusinessException e) {
-            // The item stays on the map: the player can come back for it
-            refusedItem = item;
-            events().showMessage(e.getMessage());
-        }
     }
 
     public void interactWithNpc(int index) {

@@ -439,6 +439,11 @@ public class Entity extends WorldObject {
         }
     }
 
+    /** @return true if enough time has passed since its last shot */
+    protected boolean isShotReady() {
+        return shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+    }
+
     protected void tickShotCooldown() {
         if (shotAvailableCounter < SHOT_COOLDOWN_FRAMES) {
             shotAvailableCounter++;
