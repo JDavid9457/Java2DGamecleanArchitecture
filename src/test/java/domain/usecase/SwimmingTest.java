@@ -42,8 +42,8 @@ class SwimmingTest {
         game.tileMap().setSolid(WATER, true);
         game.tileMap().setWater(WATER, true);
         map = game.world().currentMap();
-        col = (player.worldX + TILE / 2) / TILE;
-        row = (player.worldY + TILE / 2) / TILE;
+        col = (player.worldX() + TILE / 2) / TILE;
+        row = (player.worldY() + TILE / 2) / TILE;
         for (int c = col + 1; c <= col + 3; c++) {
             for (int r = row - 2; r <= row + 2; r++) {
                 game.tileMap().setTile(map, c, r, WATER);
@@ -53,7 +53,7 @@ class SwimmingTest {
 
     private void putPlayerInTheWater() {
         pondOnTheRight();
-        player.worldX = (col + 2) * TILE;
+        player.moveTo((col + 2) * TILE, player.worldY());
         player.update();
     }
 
@@ -75,22 +75,19 @@ class SwimmingTest {
     void monstersCannotGoIntoTheWater() {
         pondOnTheRight();
         Zombie zombie = new Zombie(game);
-        zombie.worldX = col * TILE;
-        zombie.worldY = row * TILE;
-        zombie.direction = Direction.RIGHT;
-        zombie.speed = TILE;
+        zombie.moveTo(col * TILE, row * TILE);
+        zombie.pushBack(Direction.RIGHT, TILE);
 
-        zombie.collisionOn = false;
         game.collisionChecker().checkTile(zombie);
 
-        assertTrue(zombie.collisionOn);
+        assertTrue(zombie.isBlocked());
     }
 
     @Test
     void inTheWaterThePlayerIsSlow() {
         putPlayerInTheWater();
 
-        assertEquals(2, player.speed);
+        assertEquals(2, player.speed());
     }
 
     @Test
@@ -99,10 +96,10 @@ class SwimmingTest {
         player.pouch().add(Ammo.STONE, 5);
         input.held.add(GameAction.THROW);
 
-        player.enterPressed = true;
+        player.pressEnter();
         player.update();
 
-        assertFalse(player.attacking);
+        assertFalse(player.isAttacking());
         assertEquals(5, player.pouch().count(Ammo.STONE));
     }
 
@@ -110,7 +107,7 @@ class SwimmingTest {
     void outOfTheWaterItIsOver() {
         putPlayerInTheWater();
 
-        player.worldX = (col - 1) * TILE;
+        player.moveTo((col - 1) * TILE, player.worldY());
         player.update();
 
         assertFalse(player.isSwimming());
@@ -120,13 +117,13 @@ class SwimmingTest {
     void aBulletFliesOverTheWater() {
         pondOnTheRight();
         Bullet bullet = new Bullet(game, 1, 0);
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
         bullet.launchFrom(player);
 
         for (int frame = 0; frame < 6; frame++) {
             bullet.update();
         }
 
-        assertTrue(bullet.alive);
+        assertTrue(bullet.isAlive());
     }
 }

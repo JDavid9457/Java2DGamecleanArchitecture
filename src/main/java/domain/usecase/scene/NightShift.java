@@ -53,7 +53,7 @@ public class NightShift {
 
     /** One frame: at night sends people home and raises zombies; by day brings everything back. */
     public void update() {
-        risen.removeIf(zombie -> !zombie.alive);
+        risen.removeIf(zombie -> !zombie.isAlive());
         if (clock.daylight().playerLightShows()) {
             sendHome(game.world().npcs[WORLD]);
             sendHome(game.world().monsters[WORLD]);
@@ -84,7 +84,7 @@ public class NightShift {
     private void sendHome(Entity[] slots) {
         for (int i = 0; i < slots.length; i++) {
             Entity who = slots[i];
-            if (who != null && !who.comesOutAtNight() && !who.dying && !onScreen(who)) {
+            if (who != null && !who.comesOutAtNight() && !who.isDying() && !onScreen(who)) {
                 away.add(new Away(slots, i, who));
                 slots[i] = null;
             }
@@ -139,15 +139,14 @@ public class NightShift {
     // A free tile around the player, just off the screen
     private boolean placeOutOfSight(Entity zombie) {
         int tile = game.dimensions().tileSize();
-        int playerCol = game.player().worldX / tile;
-        int playerRow = game.player().worldY / tile;
+        int playerCol = game.player().worldX() / tile;
+        int playerRow = game.player().worldY() / tile;
         for (int i = 0; i < RISE_TRIES; i++) {
             double angle = random.nextDouble() * 2 * Math.PI;
             int tiles = NEAREST_RISE_TILES + random.nextInt(MORE_RISE_TILES);
             int col = playerCol + (int) Math.round(Math.cos(angle) * tiles);
             int row = playerRow + (int) Math.round(Math.sin(angle) * tiles);
-            zombie.worldX = col * tile;
-            zombie.worldY = row * tile;
+            zombie.moveTo(col * tile, row * tile);
             if (isFree(col, row) && !onScreen(zombie)) {
                 return true;
             }
@@ -161,7 +160,7 @@ public class NightShift {
         }
         int tile = game.dimensions().tileSize();
         for (Entity breakable : game.world().interactiveTiles[WORLD]) {
-            if (breakable != null && breakable.worldX / tile == col && breakable.worldY / tile == row) {
+            if (breakable != null && breakable.worldX() / tile == col && breakable.worldY() / tile == row) {
                 return false;
             }
         }
@@ -176,8 +175,8 @@ public class NightShift {
         int tile = game.dimensions().tileSize();
         int halfWidth = (game.dimensions().screen().columns() / 2 + 1) * tile;
         int halfHeight = (game.dimensions().screen().rows() / 2 + 1) * tile;
-        return Math.abs(who.worldX - game.player().worldX) <= halfWidth
-                && Math.abs(who.worldY - game.player().worldY) <= halfHeight;
+        return Math.abs(who.worldX() - game.player().worldX()) <= halfWidth
+                && Math.abs(who.worldY() - game.player().worldY()) <= halfHeight;
     }
 
     private static int freeSlot(Entity[] slots) {

@@ -101,13 +101,13 @@ public class World {
             if (monster == null) {
                 continue;
             }
-            if (monster.alive && !monster.dying) {
+            if (monster.isAlive() && !monster.isDying()) {
                 monster.update();
             }
-            if (monster.dying) {
+            if (monster.isDying()) {
                 monster.updateDying();
             }
-            if (!monster.alive) {
+            if (!monster.isAlive()) {
                 monster.dropLoot();
                 slots[i] = null;
             }
@@ -117,10 +117,10 @@ public class World {
     private void updateProjectiles() {
         Entity[] shots = projectiles[currentMap];
         for (int i = 0; i < shots.length; i++) {
-            if (shots[i] != null && shots[i].alive) {
+            if (shots[i] != null && shots[i].isAlive()) {
                 shots[i].update();
             }
-            if (shots[i] != null && !shots[i].alive) {
+            if (shots[i] != null && !shots[i].isAlive()) {
                 shots[i] = null;
             }
         }
@@ -128,11 +128,11 @@ public class World {
 
     private void updateParticles() {
         for (Entity particle : particles) {
-            if (particle.alive) {
+            if (particle.isAlive()) {
                 particle.update();
             }
         }
-        particles.removeIf(particle -> !particle.alive);
+        particles.removeIf(particle -> !particle.isAlive());
     }
 
     /**
@@ -150,7 +150,7 @@ public class World {
         addPresent(entities, monsters[currentMap]);
         addPresent(entities, projectiles[currentMap]);
         entities.addAll(particles);
-        entities.sort(Comparator.comparingInt(entity -> entity.worldY));
+        entities.sort(Comparator.comparingInt(entity -> entity.worldY()));
         return entities;
     }
 
@@ -166,7 +166,7 @@ public class World {
         speakers.add(Objects.requireNonNull(player, "player"));
         addPresent(speakers, npcs[currentMap]);
         addPresent(speakers, monsters[currentMap]);
-        speakers.sort(Comparator.comparingInt(speaker -> speaker.worldY));
+        speakers.sort(Comparator.comparingInt(speaker -> speaker.worldY()));
         return speakers;
     }
 

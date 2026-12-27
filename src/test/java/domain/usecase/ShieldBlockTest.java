@@ -33,39 +33,38 @@ class ShieldBlockTest {
     // A slime one tile away from the player, on the given side
     private Entity slimeAt(Direction side) {
         Entity slime = new GreenSlime(game);
-        slime.worldX = player.worldX + side.dx() * TILE;
-        slime.worldY = player.worldY + side.dy() * TILE;
-        slime.direction = side.opposite();
+        slime.moveTo(player.worldX() + side.dx() * TILE, player.worldY() + side.dy() * TILE);
+        slime.face(side.opposite());
         game.world().monstersHere()[0] = slime;
         return slime;
     }
 
     // The slime throws its rock at the player; frames pass until the rock is gone
     private void rockFrom(Entity slime) {
-        slime.projectile.launchFrom(slime);
-        for (int frame = 0; frame < 30 && slime.projectile.alive; frame++) {
-            slime.projectile.update();
+        slime.projectile().launchFrom(slime);
+        for (int frame = 0; frame < 30 && slime.projectile().isAlive(); frame++) {
+            slime.projectile().update();
         }
     }
 
     private void raiseShieldFacing(Direction facing) {
-        player.direction = facing;
+        player.face(facing);
         input.held.add(GameAction.GUARD);
         player.update();
     }
 
     @Test
     void withTheShieldUpThePlayerStandsStill() {
-        int x = player.worldX;
-        int y = player.worldY;
+        int x = player.worldX();
+        int y = player.worldY();
         input.held.add(GameAction.UP);
 
         raiseShieldFacing(Direction.UP);
         player.update();
 
         assertTrue(player.guard().isUp());
-        assertEquals(x, player.worldX);
-        assertEquals(y, player.worldY);
+        assertEquals(x, player.worldX());
+        assertEquals(y, player.worldY());
     }
 
     @Test
@@ -77,8 +76,8 @@ class ShieldBlockTest {
         assertTrue(player.combat().takeHit(slime));
 
         assertEquals(life, player.life().current());
-        assertTrue(slime.knockBack);
-        assertFalse(player.invincible);
+        assertTrue(slime.isPushedBack());
+        assertFalse(player.isInvincible());
     }
 
     @Test
@@ -95,7 +94,7 @@ class ShieldBlockTest {
     @Test
     void withoutTheShieldAMonsterInFrontHurts() {
         Entity slime = slimeAt(Direction.LEFT);
-        player.direction = Direction.LEFT;
+        player.face(Direction.LEFT);
         int life = player.life().current();
 
         assertFalse(player.combat().takeHit(slime));
@@ -111,7 +110,7 @@ class ShieldBlockTest {
 
         rockFrom(slime);
 
-        assertFalse(slime.projectile.alive);
+        assertFalse(slime.projectile().isAlive());
         assertEquals(life, player.life().current());
     }
 
@@ -123,7 +122,7 @@ class ShieldBlockTest {
 
         rockFrom(slime);
 
-        assertFalse(slime.projectile.alive);
+        assertFalse(slime.projectile().isAlive());
         assertTrue(player.life().current() < life);
     }
 
@@ -136,7 +135,7 @@ class ShieldBlockTest {
         player.combat().takeHit(slime);
 
         assertTrue(slime.isStunned());
-        assertTrue(slime.knockBack);
+        assertTrue(slime.isPushedBack());
     }
 
     @Test
@@ -150,7 +149,7 @@ class ShieldBlockTest {
         assertTrue(player.combat().takeHit(slime));
 
         assertFalse(slime.isStunned());
-        assertTrue(slime.knockBack);
+        assertTrue(slime.isPushedBack());
     }
 
     @Test
@@ -161,16 +160,16 @@ class ShieldBlockTest {
         for (int frame = 0; frame < 20; frame++) {
             slime.update(); // the push back ends
         }
-        int x = slime.worldX;
-        int y = slime.worldY;
+        int x = slime.worldX();
+        int y = slime.worldY();
         input.held.remove(GameAction.GUARD);
         player.update();
         int life = player.life().current();
 
         slime.update();
 
-        assertEquals(x, slime.worldX);
-        assertEquals(y, slime.worldY);
+        assertEquals(x, slime.worldX());
+        assertEquals(y, slime.worldY());
         assertFalse(player.combat().takeHit(slime));
         assertEquals(life, player.life().current());
     }

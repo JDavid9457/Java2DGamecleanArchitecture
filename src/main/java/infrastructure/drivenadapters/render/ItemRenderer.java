@@ -22,7 +22,7 @@ public class ItemRenderer implements EntityRenderer<Item> {
     @Override
     public void draw(Graphics2D g2, Item item) {
         if (camera.isVisible(item)) {
-            g2.drawImage(sprites.image(item.image()), camera.toScreenX(item.worldX), camera.toScreenY(item.worldY), null);
+            g2.drawImage(sprites.image(item.image()), camera.toScreenX(item.worldX()), camera.toScreenY(item.worldY()), null);
         }
     }
 }

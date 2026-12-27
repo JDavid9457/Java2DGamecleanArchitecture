@@ -26,22 +26,22 @@ class HeavyChainsawTest {
             FakePorts.ports(), new UiState(), events);
     private final Player player = game.player();
     private final Chainsaw chainsaw = new Chainsaw(game.events());
-    private final int col = player.worldX / TILE;
-    private final int row = player.worldY / TILE;
+    private final int col = player.worldX() / TILE;
+    private final int row = player.worldY() / TILE;
 
     private void treeInFront() {
         int[][] layout = new int[120][120];
         layout[col + 1][row] = BreakableTiles.TREE;
         game.tileMap().setLayout(game.world().currentMap(), layout);
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
     }
 
     // Frames one swing takes
     private int swing() {
-        player.enterPressed = true;
+        player.pressEnter();
         player.update();
         int frames = 1;
-        while (player.attacking) {
+        while (player.isAttacking()) {
             player.update();
             frames++;
         }
@@ -65,12 +65,12 @@ class HeavyChainsawTest {
 
     @Test
     void thePlayerWalksSlowerWithTheChainsaw() {
-        int normal = player.speed;
+        int normal = player.speed();
         player.equip(chainsaw);
-        assertEquals(normal - 1, player.speed);
+        assertEquals(normal - 1, player.speed());
 
         player.equip(new Axe(game.events()));
-        assertEquals(normal, player.speed);
+        assertEquals(normal, player.speed());
     }
 
     @Test
@@ -84,9 +84,9 @@ class HeavyChainsawTest {
         assertTrue(events.messages.contains(GameText.CHAINSAW_OVERHEATED));
 
         treeInFront();
-        player.enterPressed = true;
+        player.pressEnter();
         player.update();
-        assertFalse(player.attacking);
+        assertFalse(player.isAttacking());
         assertTrue(events.messages.contains(GameText.CHAINSAW_HOT));
     }
 

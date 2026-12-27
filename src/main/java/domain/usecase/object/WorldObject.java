@@ -13,14 +13,42 @@ public abstract class WorldObject {
     private static final int DEFAULT_SOLID_SIZE = 48;
 
     protected String name;
-    public int worldX, worldY;
+    protected int worldX;
+    protected int worldY;
     // Part of the sprite that collides, relative to (worldX, worldY)
-    public Box solidArea = new Box(0, 0, DEFAULT_SOLID_SIZE, DEFAULT_SOLID_SIZE);
-    public boolean collision = false;
+    protected Box solidArea = new Box(0, 0, DEFAULT_SOLID_SIZE, DEFAULT_SOLID_SIZE);
+    protected boolean solid = false;
 
     /** @return the name shown in messages ("Green Slime"); null for things without one */
     public String name() {
         return name;
+    }
+
+    /** @return pixels from the left edge of the map */
+    public int worldX() {
+        return worldX;
+    }
+
+    /** @return pixels from the top edge of the map */
+    public int worldY() {
+        return worldY;
+    }
+
+    /** Puts it there, in pixels from the top left corner of the map. */
+    public void moveTo(int x, int y) {
+        worldX = x;
+        worldY = y;
+    }
+
+    /** Moves it that many pixels from where it is. */
+    public void moveBy(int dx, int dy) {
+        worldX += dx;
+        worldY += dy;
+    }
+
+    /** @return true if nobody can walk through it (doors, the computer) */
+    public boolean isSolid() {
+        return solid;
     }
 
     /** The solid area in world coordinates. */

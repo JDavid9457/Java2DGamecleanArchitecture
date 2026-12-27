@@ -21,7 +21,7 @@ class WorldTest {
 
     private static Entity at(int worldY) {
         Entity entity = new Entity(null);
-        entity.worldY = worldY;
+        entity.moveTo(entity.worldX(), worldY);
         return entity;
     }
 
@@ -31,7 +31,7 @@ class WorldTest {
         Entity player = at(200);
         Entity npcBelow = at(300);
         Item itemAbove = new Key(EVENTS);
-        itemAbove.worldY = 100;
+        itemAbove.moveTo(itemAbove.worldX(), 100);
         world.npcs[0][0] = npcBelow;
         world.objects[0][3] = itemAbove;
 

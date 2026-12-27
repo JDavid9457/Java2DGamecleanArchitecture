@@ -18,7 +18,7 @@ public class InteractiveTileRenderer implements EntityRenderer<InteractiveTile> 
     @Override
     public void draw(Graphics2D g2, InteractiveTile entity) {
         if (camera.isVisible(entity)) {
-            g2.drawImage(sprites.image(entity.down1), camera.toScreenX(entity.worldX), camera.toScreenY(entity.worldY), null);
+            g2.drawImage(sprites.image(entity.walkFrame()), camera.toScreenX(entity.worldX()), camera.toScreenY(entity.worldY()), null);
         }
     }
 }

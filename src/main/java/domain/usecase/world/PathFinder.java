@@ -60,8 +60,8 @@ public class PathFinder {
             }
         }
         for (InteractiveTile tile : world.interactiveTilesHere()) {
-            if (tile != null && tile.destructible) {
-                solid[tile.worldX / dimensions.tileSize()][tile.worldY / dimensions.tileSize()] = true;
+            if (tile != null && tile.isDestructible()) {
+                solid[tile.worldX() / dimensions.tileSize()][tile.worldY() / dimensions.tileSize()] = true;
             }
         }
         return solid;

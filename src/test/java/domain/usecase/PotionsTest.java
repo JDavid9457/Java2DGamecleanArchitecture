@@ -51,27 +51,27 @@ class PotionsTest {
 
     @Test
     void theBluePotionDoublesTheSpeedForFifteenSeconds() {
-        int normal = player.speed;
+        int normal = player.speed();
 
         drink(new BluePotion(game.events()));
-        assertEquals(2 * normal, player.speed);
+        assertEquals(2 * normal, player.speed());
         assertEquals(1, player.pouch().count(Ammo.BOTTLE));
 
         for (int frame = 0; frame < FIFTEEN_SECONDS; frame++) {
             player.update();
         }
         assertFalse(player.haste().isActive());
-        assertEquals(normal, player.speed);
+        assertEquals(normal, player.speed());
     }
 
     @Test
     void aHeavyWeaponStillSlowsTheTonicDown() {
-        int normal = player.speed;
+        int normal = player.speed();
         player.equip(new MachineGun(game.events()));
 
         drink(new BluePotion(game.events()));
 
-        assertEquals(2 * normal - 1, player.speed);
+        assertEquals(2 * normal - 1, player.speed());
     }
 
     @Test

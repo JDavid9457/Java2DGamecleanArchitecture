@@ -49,9 +49,8 @@ class SaveRoundTripTest {
         game.placeAllEntities();
         player = game.player();
         // Not on the edge of a tile: the exact position must come back
-        player.worldX = 10 * TILE + 7;
-        player.worldY = 12 * TILE + 32;
-        player.direction = Direction.LEFT;
+        player.moveTo(10 * TILE + 7, 12 * TILE + 32);
+        player.face(Direction.LEFT);
         player.setCoins(77);
         player.life().drain(2);
         player.mana().drain(1);
@@ -81,9 +80,9 @@ class SaveRoundTripTest {
 
         saveAndStartAgain();
 
-        assertEquals(10 * TILE + 7, player.worldX);
-        assertEquals(12 * TILE + 32, player.worldY);
-        assertEquals(Direction.LEFT, player.direction);
+        assertEquals(10 * TILE + 7, player.worldX());
+        assertEquals(12 * TILE + 32, player.worldY());
+        assertEquals(Direction.LEFT, player.direction());
         assertEquals(77, player.wallet().coins());
         assertEquals(life, player.life().current());
         assertEquals(mana, player.mana().current());
@@ -131,7 +130,7 @@ class SaveRoundTripTest {
                 .filter(item -> item != null && item.id() == ItemId.AXE).count();
         assertEquals(0, axesOnTheMap);
         assertNotNull(game.world().objects[0][0]);
-        assertFalse(game.world().interactiveTiles[0][0].destructible);
+        assertFalse(game.world().interactiveTiles[0][0].isDestructible());
         assertNotNull(game.world().monsters[0][0]);
     }
 
@@ -181,10 +180,10 @@ class SaveRoundTripTest {
         saves.load(1);
 
         Player loaded = game.player();
-        assertEquals(COMPUTER_COL * TILE, loaded.worldX);
-        assertEquals((COMPUTER_ROW + 1) * TILE, loaded.worldY);
+        assertEquals(COMPUTER_COL * TILE, loaded.worldX());
+        assertEquals((COMPUTER_ROW + 1) * TILE, loaded.worldY());
         boolean stillInside = Arrays.stream(game.world().objects[0])
-                .anyMatch(item -> item != null && item.collision
+                .anyMatch(item -> item != null && item.isSolid()
                         && item.solidBoxInWorld().intersects(loaded.solidBoxInWorld()));
         assertFalse(stillInside);
     }
@@ -199,8 +198,8 @@ class SaveRoundTripTest {
         saves.load(1);
 
         GameContext fresh = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-        assertEquals(fresh.player().worldX, game.player().worldX);
-        assertEquals(fresh.player().worldY, game.player().worldY);
+        assertEquals(fresh.player().worldX(), game.player().worldX());
+        assertEquals(fresh.player().worldY(), game.player().worldY());
         assertEquals(ItemId.AXE, game.world().objects[0][AXE_SLOT].id());
         assertEquals(7, game.player().wallet().coins());
     }
@@ -218,7 +217,7 @@ class SaveRoundTripTest {
 
         saves.load(1);
 
-        assertEquals(49 * TILE, game.player().worldX);
-        assertEquals(55 * TILE, game.player().worldY);
+        assertEquals(49 * TILE, game.player().worldX());
+        assertEquals(55 * TILE, game.player().worldY());
     }
 }

@@ -36,13 +36,11 @@ class NightShiftTest {
     void emptyWorld() {
         Arrays.fill(monsters, null);
         Arrays.fill(npcs, null);
-        player.worldX = 60 * TILE;
-        player.worldY = 60 * TILE;
+        player.moveTo(60 * TILE, 60 * TILE);
     }
 
     private <T extends Entity> T at(T who, int tilesAway) {
-        who.worldX = player.worldX + tilesAway * TILE;
-        who.worldY = player.worldY;
+        who.moveTo(player.worldX() + tilesAway * TILE, player.worldY());
         return who;
     }
 
@@ -104,8 +102,8 @@ class NightShiftTest {
 
         assertEquals(NightShift.MOST_RISEN, zombiesUp());
         Arrays.stream(monsters).filter(Objects::nonNull).forEach(zombie -> {
-            int tilesX = Math.abs(zombie.worldX - player.worldX) / TILE;
-            int tilesY = Math.abs(zombie.worldY - player.worldY) / TILE;
+            int tilesX = Math.abs(zombie.worldX() - player.worldX()) / TILE;
+            int tilesY = Math.abs(zombie.worldY() - player.worldY()) / TILE;
             assertTrue(tilesX > 10 || tilesY > 6, "out of sight: " + tilesX + ", " + tilesY);
             assertTrue(tilesX <= 13 && tilesY <= 13, "near: " + tilesX + ", " + tilesY);
         });

@@ -54,37 +54,37 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             drawSwimming(g2, entity, new Point(game.player().screenX, game.player().screenY));
         } else {
             drawOnLand(g2, entity);
-            drawFlameIfHot(g2, entity.direction);
+            drawFlameIfHot(g2, entity.direction());
         }
     }
 
     private void drawOnLand(Graphics2D g2, Entity entity) {
         int x = game.player().screenX;
         int y = game.player().screenY;
-        Sprite sprite = Sprites.walkFrame(entity);
-        boolean shieldUp = game.player().guard().isUp() && !entity.attacking;
+        Sprite sprite = entity.walkFrame();
+        boolean shieldUp = game.player().guard().isUp() && !entity.isAttacking();
 
-        if (entity.attacking) {
-            sprite = Sprites.attackFrame(entity);
+        if (entity.isAttacking()) {
+            sprite = entity.attackFrame();
             // Attack images facing up or left are twice as big towards that side
-            if (entity.direction == Direction.UP) {
+            if (entity.direction() == Direction.UP) {
                 y -= game.dimensions().tileSize();
-            } else if (entity.direction == Direction.LEFT) {
+            } else if (entity.direction() == Direction.LEFT) {
                 x -= game.dimensions().tileSize();
             }
         } else if (shieldUp) {
-            sprite = Sprites.standingFrame(entity);
+            sprite = entity.standingFrame();
         }
 
         drawSpeedTrail(g2, sprite, new Point(x, y));
-        Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
-        boolean shieldBehind = shieldUp && entity.direction == Direction.UP;
+        Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
+        boolean shieldBehind = shieldUp && entity.direction() == Direction.UP;
         if (shieldBehind) {
-            drawShield(g2, entity.direction);
+            drawShield(g2, entity.direction());
         }
         g2.drawImage(sprites.image(sprite), x, y, null);
         if (shieldUp && !shieldBehind) {
-            drawShield(g2, entity.direction);
+            drawShield(g2, entity.direction());
         }
         Sprites.setOpacity(g2, 1f);
     }
@@ -92,15 +92,15 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     // Only head and shoulders out of the water
     private void drawSwimming(Graphics2D g2, Entity entity, Point at) {
         frames++;
-        Sprites.setOpacity(g2, entity.invincible ? CharacterRenderer.HIT_OPACITY : 1f);
-        swimming.draw(g2, sprites.image(Sprites.walkFrame(entity)), at, frames);
+        Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
+        swimming.draw(g2, sprites.image(entity.walkFrame()), at, frames);
         Sprites.setOpacity(g2, 1f);
     }
 
     // See-through copies where the player was a few frames ago (only while the tonic works)
     private void drawSpeedTrail(Graphics2D g2, Sprite sprite, Point screen) {
         Player player = game.player();
-        trail.addFirst(new Point(player.worldX, player.worldY));
+        trail.addFirst(new Point(player.worldX(), player.worldY()));
         while (trail.size() > TRAIL_LENGTH) {
             trail.removeLast();
         }
@@ -112,8 +112,8 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             if (GHOSTS[ghost] < past.length) {
                 Point then = past[GHOSTS[ghost]];
                 Sprites.setOpacity(g2, GHOST_OPACITY[ghost]);
-                g2.drawImage(sprites.image(sprite), screen.x + then.x - player.worldX,
-                        screen.y + then.y - player.worldY, null);
+                g2.drawImage(sprites.image(sprite), screen.x + then.x - player.worldX(),
+                        screen.y + then.y - player.worldY(), null);
             }
         }
         Sprites.setOpacity(g2, 1f);

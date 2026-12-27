@@ -66,8 +66,7 @@ public class EntityCatalog {
             case MONSTER -> known(MONSTERS.get(placement.name()), placement).apply(game);
             case TILE -> known(TILES.get(placement.name()), placement).create(game, placement.col(), placement.row());
         };
-        entity.worldX = placement.col() * game.dimensions().tileSize();
-        entity.worldY = placement.row() * game.dimensions().tileSize();
+        entity.moveTo(placement.col() * game.dimensions().tileSize(), placement.row() * game.dimensions().tileSize());
         return entity;
     }
 

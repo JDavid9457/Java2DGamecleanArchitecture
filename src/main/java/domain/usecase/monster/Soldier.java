@@ -3,7 +3,6 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.game.SoundId;
-import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
@@ -68,21 +67,8 @@ public class Soldier extends Monster {
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
-        useGunSprites();
+        useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
     }
-
-    // With the gun raised the barrel reaches into the next tile: up and down two tiles tall, left and right two wide
-    private void useGunSprites() {
-        attackUp1 = new Sprite(AIM_SPRITES + UP_1, 1, AIM_SPRITE_TILES);
-        attackUp2 = new Sprite(AIM_SPRITES + UP_2, 1, AIM_SPRITE_TILES);
-        attackDown1 = new Sprite(AIM_SPRITES + DOWN_1, 1, AIM_SPRITE_TILES);
-        attackDown2 = new Sprite(AIM_SPRITES + DOWN_2, 1, AIM_SPRITE_TILES);
-        attackLeft1 = new Sprite(AIM_SPRITES + LEFT_1, AIM_SPRITE_TILES, 1);
-        attackLeft2 = new Sprite(AIM_SPRITES + LEFT_2, AIM_SPRITE_TILES, 1);
-        attackRight1 = new Sprite(AIM_SPRITES + RIGHT_1, AIM_SPRITE_TILES, 1);
-        attackRight2 = new Sprite(AIM_SPRITES + RIGHT_2, AIM_SPRITE_TILES, 1);
-    }
-
     /** Stands still with the gun raised, facing the player, and fires its bursts. */
     @Override
     public void aimAtPlayer() {

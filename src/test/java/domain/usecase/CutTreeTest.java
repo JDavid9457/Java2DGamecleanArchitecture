@@ -20,8 +20,8 @@ class CutTreeTest {
 
     private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final Player player = game.player();
-    private final int col = player.worldX / TILE;
-    private final int row = player.worldY / TILE;
+    private final int col = player.worldX() / TILE;
+    private final int row = player.worldY() / TILE;
 
     private void treeAt(int treeCol, int treeRow) {
         int[][] layout = new int[120][120];
@@ -31,9 +31,9 @@ class CutTreeTest {
 
     private void swing(int times) {
         for (int n = 0; n < times; n++) {
-            player.enterPressed = true;
+            player.pressEnter();
             player.update();
-            while (player.attacking) {
+            while (player.isAttacking()) {
                 player.update();
             }
         }
@@ -47,7 +47,7 @@ class CutTreeTest {
     void fourAxeSwingsCutDownATree() {
         treeAt(col + 1, row);
         player.equip(new Axe(game.events()));
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
 
         swing(3);
         assertEquals(BreakableTiles.TREE, tileAt(col + 1, row));
@@ -61,7 +61,7 @@ class CutTreeTest {
     void itWorksFacingUpToo() {
         treeAt(col, row - 1);
         player.equip(new Axe(game.events()));
-        player.direction = Direction.UP;
+        player.face(Direction.UP);
 
         swing(4);
 
@@ -72,7 +72,7 @@ class CutTreeTest {
     void theChainsawCutsATreeInTwoSwings() {
         treeAt(col + 1, row);
         player.equip(new Chainsaw(game.events()));
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
 
         swing(1);
         assertEquals(BreakableTiles.TREE, tileAt(col + 1, row));
@@ -87,7 +87,7 @@ class CutTreeTest {
         DryTree dry = new DryTree(game, col + 1, row);
         game.world().interactiveTilesHere()[0] = dry;
         player.equip(new Chainsaw(game.events()));
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
 
         swing(1);
 
@@ -97,7 +97,7 @@ class CutTreeTest {
     @Test
     void theSwordDoesNotCutTrees() {
         treeAt(col + 1, row);
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
 
         swing(6);
 

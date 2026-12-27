@@ -18,7 +18,7 @@ public class SavePoint extends Item {
         super(events);
         name = GameText.SAVE_POINT;
         image = Sprite.tile(SAVE_POINT_IMAGE);
-        collision = true;
+        solid = true;
     }
 
     @Override

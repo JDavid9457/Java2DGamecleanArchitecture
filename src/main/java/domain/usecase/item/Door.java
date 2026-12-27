@@ -14,7 +14,7 @@ public class Door extends Item {
         super(events);
         name = GameText.DOOR;
         image = Sprite.tile(DOOR_IMAGE);
-        collision = true;
+        solid = true;
     }
 
     @Override

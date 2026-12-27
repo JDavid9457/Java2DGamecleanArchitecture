@@ -23,8 +23,7 @@ class TalkTest {
     private final Player player = game.player();
 
     private <T extends Monster> T nextToThePlayer(T monster) {
-        monster.worldX = player.worldX + TILE;
-        monster.worldY = player.worldY;
+        monster.moveTo(player.worldX() + TILE, player.worldY());
         return monster;
     }
 

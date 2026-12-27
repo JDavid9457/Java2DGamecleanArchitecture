@@ -1,5 +1,6 @@
 package domain.usecase.tile;
 
+import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Surroundings;
@@ -10,13 +11,23 @@ public class InteractiveTile extends Entity {
     // After being hit, frames during which it cannot be hit again
     private static final int INVINCIBLE_FRAMES = 20;
 
-    public boolean destructible = false;
+    protected boolean destructible = false;
 
     /** Places it on the tile (col, row) of the map. */
     public InteractiveTile(Surroundings game, int col, int row) {
         super(game);
         worldX = game.dimensions().tileSize() * col;
         worldY = game.dimensions().tileSize() * row;
+    }
+
+    /** Its only picture, whatever happens. */
+    protected void useImage(Sprite image) {
+        useFramesForAllDirections(image, image);
+    }
+
+    /** @return true if it can still be broken; false for what is left of it */
+    public boolean isDestructible() {
+        return destructible;
     }
 
     /** @return true if the entity holds the right tool to break this tile */

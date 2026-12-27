@@ -67,8 +67,8 @@ public class TileManager {
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, game.dimensions().screenWidth(), game.dimensions().screenHeight());
         BufferedImage beyond = map == GameMap.WORLD.ordinal() ? sea : null;
-        int firstCol = Math.floorDiv(game.player().worldX - game.player().screenX, tile) - 1;
-        int firstRow = Math.floorDiv(game.player().worldY - game.player().screenY, tile) - 1;
+        int firstCol = Math.floorDiv(game.player().worldX() - game.player().screenX, tile) - 1;
+        int firstRow = Math.floorDiv(game.player().worldY() - game.player().screenY, tile) - 1;
         int lastCol = firstCol + game.dimensions().screen().columns() + 2;
         int lastRow = firstRow + game.dimensions().screen().rows() + 2;
         for (int col = firstCol; col <= lastCol; col++) {

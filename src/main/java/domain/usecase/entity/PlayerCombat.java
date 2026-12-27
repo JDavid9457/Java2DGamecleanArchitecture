@@ -65,16 +65,16 @@ public class PlayerCombat {
      */
     public boolean takeHit(Entity attacker) {
         Objects.requireNonNull(attacker, "attacker");
-        if (player.invincible || attacker.dying || attacker.isDazed()) {
+        if (player.isInvincible() || attacker.isDying() || attacker.isDazed()) {
             return false;
         }
-        if (player.guard().blocks(player.direction, comesFrom(attacker))) {
+        if (player.guard().blocks(player.direction(), comesFrom(attacker))) {
             block(attacker);
             return true;
         }
         player.events().playSound(SoundId.RECEIVE_DAMAGE);
         player.life().drain(game.combatRules().damage(attacker.attack(), player.defense()));
-        player.invincible = true;
+        player.becomeInvincible();
         attacker.landedHitOn(player);
         return false;
     }
@@ -82,14 +82,14 @@ public class PlayerCombat {
     // A projectile comes from where it flies from; a monster, from where it stands
     private Direction comesFrom(Entity attacker) {
         if (attacker instanceof Projectile) {
-            return attacker.direction.opposite();
+            return attacker.direction().opposite();
         }
-        return Direction.toward(attacker.worldX - player.worldX, attacker.worldY - player.worldY);
+        return Direction.toward(attacker.worldX() - player.worldX(), attacker.worldY() - player.worldY());
     }
 
     // A monster already pushed back is not blocked again until it stops
     private void block(Entity attacker) {
-        if (attacker.knockBack) {
+        if (attacker.isPushedBack()) {
             return;
         }
         boolean parry = player.guard().isParryTime();
@@ -97,8 +97,8 @@ public class PlayerCombat {
         if (parry) {
             player.events().showMessage(GameText.PARRY);
         }
-        if (attacker.type == EntityType.MONSTER) {
-            knockBack(attacker, parry ? PARRY_KNOCK_BACK : BLOCK_KNOCK_BACK);
+        if (attacker.type() == EntityType.MONSTER) {
+            attacker.pushBack(player.direction(), parry ? PARRY_KNOCK_BACK : BLOCK_KNOCK_BACK);
             attacker.stun(parry ? PARRY_STUN_FRAMES : 0);
         }
     }
@@ -115,17 +115,17 @@ public class PlayerCombat {
             return;
         }
         Entity monster = game.world().monstersHere()[index];
-        if (monster.invincible) {
+        if (monster.isInvincible()) {
             return;
         }
         player.events().playSound(SoundId.HIT_MONSTER);
         if (hit.knockBackPower() > 0) {
-            knockBack(monster, hit.knockBackPower());
+            monster.pushBack(player.direction(), hit.knockBackPower());
         }
         int damage = game.combatRules().damage(hit.attack(), monster.defense());
         monster.life().drain(damage);
         player.events().showMessage(GameText.DAMAGE_DEALT.formatted(damage));
-        monster.invincible = true;
+        monster.becomeInvincible();
         monster.damageReaction();
         if (monster.life().isEmpty()) {
             kill(monster);
@@ -144,7 +144,7 @@ public class PlayerCombat {
         }
         InteractiveTile[] tiles = game.world().interactiveTilesHere();
         InteractiveTile tile = tiles[index];
-        if (!tile.destructible || !tile.isCorrectItem(player) || tile.invincible) {
+        if (!tile.isDestructible() || !tile.isCorrectItem(player) || tile.isInvincible()) {
             return;
         }
         if (weaponWoodSound() == SoundId.CUT_TREE) {
@@ -153,7 +153,7 @@ public class PlayerCombat {
             player.events().playSound(weaponWoodSound());
         }
         tile.life().drain(Math.max(1, player.equipment().weapon().powerAgainst(Material.WOOD)));
-        tile.invincible = true;
+        tile.becomeInvincible();
         player.generateParticle(tile, tile);
         if (tile.life().isEmpty()) {
             tiles[index] = tile.getDestroyedForm();
@@ -216,8 +216,7 @@ public class PlayerCombat {
                 return ParticleStyle.smallSparks(color);
             }
         };
-        spot.worldX = col * game.dimensions().tileSize();
-        spot.worldY = row * game.dimensions().tileSize();
+        spot.moveTo(col * game.dimensions().tileSize(), row * game.dimensions().tileSize());
         player.generateParticle(spot, spot);
     }
 
@@ -229,20 +228,13 @@ public class PlayerCombat {
     public void damageProjectile(int index) {
         if (index != CollisionChecker.NO_HIT) {
             Entity projectile = game.world().projectilesHere()[index];
-            projectile.alive = false;
+            projectile.vanish();
             player.generateParticle(projectile, projectile);
         }
     }
 
-    // Pushed in the direction the player faces, faster for a moment
-    private void knockBack(Entity entity, int knockBackPower) {
-        entity.direction = player.direction;
-        entity.speed += knockBackPower;
-        entity.knockBack = true;
-    }
-
     private void kill(Entity monster) {
-        monster.dying = true;
+        monster.startDying();
         player.events().showMessage(GameText.KILLED.formatted(monster.name()));
         player.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp()));
         player.gainExp(monster.exp());

@@ -17,7 +17,7 @@ public class ParticleRenderer implements EntityRenderer<Particle> {
     @Override
     public void draw(Graphics2D g2, Particle particle) {
         g2.setColor(new Color(particle.getColor()));
-        g2.fillRect(camera.toScreenX(particle.worldX), camera.toScreenY(particle.worldY),
+        g2.fillRect(camera.toScreenX(particle.worldX()), camera.toScreenY(particle.worldY()),
                 particle.getSize(), particle.getSize());
     }
 }

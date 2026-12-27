@@ -76,26 +76,26 @@ class SavePointTest {
     void enterInFrontOfTheComputerOpensTheListInsteadOfSwinging() {
         Player player = game.player();
         Item computer = savePoint();
-        player.worldX = computer.worldX;
+        player.moveTo(computer.worldX(), player.worldY());
         // Where the player stops when walking up to it: the feet (the solid area) touch its bottom
-        player.worldY = computer.worldY + STOPPED_BELOW;
-        player.direction = Direction.UP;
-        player.enterPressed = true;
+        player.moveTo(player.worldX(), computer.worldY() + STOPPED_BELOW);
+        player.face(Direction.UP);
+        player.pressEnter();
 
         player.update();
 
         assertEquals(GameState.SLOTS, game.ui().state());
         assertTrue(game.ui().choosingSlotToSave);
         assertEquals(SaveGameUseCase.SLOTS, game.ui().slots.size());
-        assertFalse(player.attacking);
-        assertEquals(computer.worldY + STOPPED_BELOW, player.worldY);
+        assertFalse(player.isAttacking());
+        assertEquals(computer.worldY() + STOPPED_BELOW, player.worldY());
     }
 
     @Test
     void theComputerIsSolidAndCannotBeTaken() {
         Item computer = savePoint();
 
-        assertTrue(computer.collision);
+        assertTrue(computer.isSolid());
         assertFalse(computer.pickUp(game.player()));
     }
 

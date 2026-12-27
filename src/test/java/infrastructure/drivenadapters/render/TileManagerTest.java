@@ -45,8 +45,8 @@ class TileManagerTest {
     @BeforeEach
     void newGame() {
         game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-        playerCol = game.player().worldX / TILE;
-        playerRow = game.player().worldY / TILE;
+        playerCol = game.player().worldX() / TILE;
+        playerRow = game.player().worldY() / TILE;
     }
 
     @Test
@@ -110,7 +110,7 @@ class TileManagerTest {
         TileManager tiles = new TileManager(game, List.of(new TileDefinition(GRASS, "grass00", false),
                 new TileDefinition(sea, "water00", true, true)));
         game.tileMap().setLayout(MAP, new int[COLUMNS][ROWS]);
-        game.player().worldX = (COLUMNS - 1) * TILE;
+        game.player().moveTo((COLUMNS - 1) * TILE, game.player().worldY());
         BufferedImage screen = new BufferedImage(
                 game.dimensions().screenWidth(), game.dimensions().screenHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = screen.createGraphics();

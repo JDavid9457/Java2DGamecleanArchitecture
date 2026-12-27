@@ -12,7 +12,7 @@ import domain.usecase.object.WorldObject;
 
 /**
  * Answers "if this entity takes one step in the direction it faces, what does
- * it bump into?". Every check sets entity.collisionOn when the step is blocked.
+ * it bump into?". Every check sets entity.isBlocked() when the step is blocked.
  * No entity is modified apart from that flag.
  */
 public class CollisionChecker {
@@ -48,14 +48,14 @@ public class CollisionChecker {
         int bottom = box.bottom();
 
         boolean swims = entity.canSwim();
-        boolean blocked = switch (entity.direction) {
+        boolean blocked = switch (entity.direction()) {
             case UP -> blocks(left, top, swims) || blocks(right, top, swims);
             case DOWN -> blocks(left, bottom, swims) || blocks(right, bottom, swims);
             case LEFT -> blocks(left, top, swims) || blocks(left, bottom, swims);
             case RIGHT -> blocks(right, top, swims) || blocks(right, bottom, swims);
         };
         if (blocked) {
-            entity.collisionOn = true;
+            entity.block();
         }
     }
 
@@ -84,8 +84,8 @@ public class CollisionChecker {
             if (objects[i] == null || !touchesAfterStep(entity, objects[i])) {
                 continue;
             }
-            if (objects[i].collision) {
-                entity.collisionOn = true;
+            if (objects[i].isSolid()) {
+                entity.block();
             }
             if (player) {
                 index = i;
@@ -105,7 +105,7 @@ public class CollisionChecker {
         int index = NO_HIT;
         for (int i = 0; i < others.length; i++) {
             if (others[i] != null && others[i] != entity && touchesAfterStep(entity, others[i])) {
-                entity.collisionOn = true;
+                entity.block();
                 index = i;
             }
         }
@@ -116,7 +116,7 @@ public class CollisionChecker {
     public boolean checkPlayer(Entity entity) {
         boolean contact = touchesAfterStep(entity, player.get());
         if (contact) {
-            entity.collisionOn = true;
+            entity.block();
         }
         return contact;
     }
@@ -127,6 +127,6 @@ public class CollisionChecker {
 
     // The entity's solid area in world coordinates, moved one step forward
     private static Box boxAfterStep(Entity entity) {
-        return entity.solidBoxInWorld().movedBy(entity.direction.dx() * entity.speed, entity.direction.dy() * entity.speed);
+        return entity.solidBoxInWorld().movedBy(entity.direction().dx() * entity.speed(), entity.direction().dy() * entity.speed());
     }
 }

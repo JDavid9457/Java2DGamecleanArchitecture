@@ -44,15 +44,15 @@ class StonesTest {
     @Test
     void breakingARockGivesThreeStones() {
         int[][] layout = new int[120][120];
-        layout[player.worldX / TILE + 1][player.worldY / TILE] = BreakableTiles.ROCK_ON_GRASS;
+        layout[player.worldX() / TILE + 1][player.worldY() / TILE] = BreakableTiles.ROCK_ON_GRASS;
         game.tileMap().setLayout(game.world().currentMap(), layout);
         player.equip(new Pickaxe(game.events()));
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
 
         for (int n = 0; n < 3; n++) {
-            player.enterPressed = true;
+            player.pressEnter();
             player.update();
-            while (player.attacking) {
+            while (player.isAttacking()) {
                 player.update();
             }
         }
@@ -69,7 +69,7 @@ class StonesTest {
         player.update();
 
         assertEquals(1, player.stones());
-        assertTrue(game.world().projectilesHere()[0] != null && game.world().projectilesHere()[0].alive);
+        assertTrue(game.world().projectilesHere()[0] != null && game.world().projectilesHere()[0].isAlive());
     }
 
     @Test
@@ -86,10 +86,9 @@ class StonesTest {
     @Test
     void aThrownStoneKnocksAMonsterOutWithoutHurtingIt() {
         GreenSlime slime = new GreenSlime(game);
-        slime.worldX = player.worldX + 2 * TILE;
-        slime.worldY = player.worldY;
+        slime.moveTo(player.worldX() + 2 * TILE, player.worldY());
         game.world().monstersHere()[0] = slime;
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
         player.addStones(1);
         readyToThrow();
         int life = slime.life().current();
@@ -97,11 +96,11 @@ class StonesTest {
         player.update();
         Entity thrown = game.world().projectilesHere()[0];
 
-        for (int frame = 0; frame < 20 && thrown.alive; frame++) {
+        for (int frame = 0; frame < 20 && thrown.isAlive(); frame++) {
             thrown.update();
         }
 
-        assertFalse(thrown.alive);
+        assertFalse(thrown.isAlive());
         assertTrue(slime.isStunned());
         assertEquals(life, slime.life().current());
     }

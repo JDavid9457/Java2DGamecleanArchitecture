@@ -35,7 +35,7 @@ class PlayerShieldDrawingTest {
     @Test
     void theRaisedShieldShowsInEveryDirection() {
         for (Direction facing : Direction.values()) {
-            game.player().direction = facing;
+            game.player().face(facing);
             game.player().guard().lower();
             int[] lowered = drawn();
 

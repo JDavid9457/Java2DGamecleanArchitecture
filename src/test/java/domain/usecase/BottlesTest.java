@@ -12,6 +12,7 @@ import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
 import domain.usecase.entity.Entity;
@@ -42,7 +43,7 @@ class BottlesTest {
 
     // Throws a bottle to the right and lets it fly until it breaks or falls
     private Entity throwRight() {
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
         for (int frame = 0; frame < Entity.SHOT_COOLDOWN_FRAMES; frame++) {
             player.update();
         }
@@ -50,15 +51,14 @@ class BottlesTest {
         player.update();
         input.held.remove(GameAction.THROW_BOTTLE);
         Entity bottle = game.world().projectilesHere()[0];
-        for (int frame = 0; frame < 30 && bottle != null && bottle.alive; frame++) {
+        for (int frame = 0; frame < 30 && bottle != null && bottle.isAlive(); frame++) {
             bottle.update();
         }
         return bottle;
     }
 
     private <T extends Entity> T twoTilesRight(T who) {
-        who.worldX = player.worldX + 2 * TILE;
-        who.worldY = player.worldY;
+        who.moveTo(player.worldX() + 2 * TILE, player.worldY());
         return who;
     }
 
@@ -71,7 +71,7 @@ class BottlesTest {
 
         Entity bottle = throwRight();
 
-        assertFalse(bottle.alive);
+        assertFalse(bottle.isAlive());
         assertTrue(slime.isDazed());
         assertFalse(slime.isStunned());
         assertEquals(life, slime.life().current());
@@ -84,17 +84,17 @@ class BottlesTest {
         game.world().monstersHere()[0] = slime;
         player.pouch().add(Ammo.BOTTLE, 1);
         throwRight();
-        int x = slime.worldX;
-        int y = slime.worldY;
-        int frame = slime.spriteFrame;
+        int x = slime.worldX();
+        int y = slime.worldY();
+        Sprite frame = slime.walkFrame();
 
         for (int i = 0; i < 4 * 60; i++) {
             slime.update();
         }
 
-        assertEquals(x, slime.worldX);
-        assertEquals(y, slime.worldY);
-        assertEquals(frame, slime.spriteFrame, "not even its legs move");
+        assertEquals(x, slime.worldX());
+        assertEquals(y, slime.worldY());
+        assertEquals(frame, slime.walkFrame(), "not even its legs move");
         assertTrue(slime.isDazed());
     }
 

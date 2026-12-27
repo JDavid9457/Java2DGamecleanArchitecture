@@ -78,8 +78,8 @@ public class EventHandler {
     /** Called every frame while playing: runs the event under the player, if any. */
     public void checkEvent() {
         // After an event, the player must move one tile away before it can happen again
-        int distance = Math.max(Math.abs(game.player().worldX - previousEventX),
-                Math.abs(game.player().worldY - previousEventY));
+        int distance = Math.max(Math.abs(game.player().worldX() - previousEventX),
+                Math.abs(game.player().worldY() - previousEventY));
         if (distance > game.dimensions().tileSize()) {
             canTouchEvent = true;
         }
@@ -88,8 +88,8 @@ public class EventHandler {
         }
         for (MapEvent event : mapEvents) {
             if (isTriggered(event)) {
-                previousEventX = game.player().worldX;
-                previousEventY = game.player().worldY;
+                previousEventX = game.player().worldX();
+                previousEventY = game.player().worldY();
                 event.action().run();
                 return;
             }
@@ -101,7 +101,7 @@ public class EventHandler {
         if (where.map() != game.world().currentMap()) {
             return false;
         }
-        if (event.facing() != null && event.facing() != game.player().direction) {
+        if (event.facing() != null && event.facing() != game.player().direction()) {
             return false;
         }
         Box trigger = new Box(where.col() * game.dimensions().tileSize() + TRIGGER_OFFSET,
@@ -117,8 +117,8 @@ public class EventHandler {
     }
 
     private void healingPool() {
-        if (game.player().enterPressed) {
-            game.player().attackCanceled = true;
+        if (game.player().isEnterPressed()) {
+            game.player().cancelAttack();
             events.playSound(SoundId.POWER_UP);
             events.showDialogue(GameText.HEALING_POOL);
             game.player().life().refill();
@@ -135,8 +135,8 @@ public class EventHandler {
     }
 
     private void speak(Entity entity) {
-        if (game.player().enterPressed) {
-            game.player().attackCanceled = true;
+        if (game.player().isEnterPressed()) {
+            game.player().cancelAttack();
             entity.speak();
         }
     }
@@ -152,10 +152,9 @@ public class EventHandler {
 
         ui.changeState(GameState.PLAY);
         game.world().goToMap(target.map());
-        game.player().worldX = game.dimensions().tileSize() * target.col();
-        game.player().worldY = game.dimensions().tileSize() * target.row();
-        previousEventX = game.player().worldX;
-        previousEventY = game.player().worldY;
+        game.player().moveTo(game.dimensions().tileSize() * target.col(), game.dimensions().tileSize() * target.row());
+        previousEventX = game.player().worldX();
+        previousEventY = game.player().worldY();
     }
 
     /** Opacity (0-255) of the black fade for the current transition frame. */

@@ -96,7 +96,7 @@ public class WorldSave implements Saveable {
         for (int map = 0; map < World.MAX_MAPS; map++) {
             for (Item item : game.world().objects[map]) {
                 if (item != null) {
-                    saved.add(place(map, item.worldX, item.worldY).putString(ITEM_ID, item.id().name())
+                    saved.add(place(map, item.worldX(), item.worldY()).putString(ITEM_ID, item.id().name())
                             .putInt(AMOUNT, item.amount()));
                 }
             }
@@ -109,8 +109,8 @@ public class WorldSave implements Saveable {
         List<SaveSection> saved = new ArrayList<>();
         for (int map = 0; map < World.MAX_MAPS; map++) {
             for (InteractiveTile tile : game.world().interactiveTiles[map]) {
-                if (tile != null && !tile.destructible) {
-                    saved.add(place(map, tile.worldX, tile.worldY));
+                if (tile != null && !tile.isDestructible()) {
+                    saved.add(place(map, tile.worldX(), tile.worldY()));
                 }
             }
         }
@@ -163,13 +163,12 @@ public class WorldSave implements Saveable {
 
     private boolean isAt(InteractiveTile tile, SaveSection entry) {
         int size = game.dimensions().tileSize();
-        return tile != null && tile.worldX / size == entry.getInt(COL, -1) && tile.worldY / size == entry.getInt(ROW, -1);
+        return tile != null && tile.worldX() / size == entry.getInt(COL, -1) && tile.worldY() / size == entry.getInt(ROW, -1);
     }
 
     private Item at(Item item, SaveSection entry) {
         int tile = game.dimensions().tileSize();
-        item.worldX = entry.getInt(COL, 0) * tile;
-        item.worldY = entry.getInt(ROW, 0) * tile;
+        item.moveTo(entry.getInt(COL, 0) * tile, entry.getInt(ROW, 0) * tile);
         item.setAmount(Math.clamp(entry.getInt(AMOUNT, 1), 1, ItemBag.MOST_IN_A_SLOT));
         return item;
     }

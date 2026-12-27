@@ -5,6 +5,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
+import domain.model.geometry.Direction;
 import domain.usecase.input.TitleInput;
 import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
@@ -44,7 +45,7 @@ public class TitleScreen implements Screen {
 
         int heroSize = tile * HERO_SCALE;
         y += tile * HERO_GAP;
-        g2.drawImage(sprites.image(game.player().down1), (game.dimensions().screenWidth() - heroSize) / 2, y, heroSize, heroSize, null);
+        g2.drawImage(sprites.image(game.player().walkSprites().frame(Direction.DOWN, true)), (game.dimensions().screenWidth() - heroSize) / 2, y, heroSize, heroSize, null);
 
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, MENU_FONT_SIZE));
         y += (int) (tile * MENU_GAP);

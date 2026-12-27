@@ -27,9 +27,9 @@ public class Projectile extends Entity {
      */
     public void launchFrom(Entity user) {
         this.user = Objects.requireNonNull(user, "user");
-        this.worldX = user.worldX;
-        this.worldY = user.worldY;
-        this.direction = user.direction;
+        this.worldX = user.worldX();
+        this.worldY = user.worldY();
+        this.direction = user.direction();
         this.alive = true;
         framesLeft = lifetimeFrames;
     }
@@ -98,7 +98,7 @@ public class Projectile extends Entity {
     // A monster's projectile hurts the player, or breaks against the shield
     private void hitPlayer() {
         boolean contactPlayer = game.collisionChecker().checkPlayer(this);
-        if (game.player().invincible || !contactPlayer) {
+        if (game.player().isInvincible() || !contactPlayer) {
             return;
         }
         game.player().combat().takeHit(this);

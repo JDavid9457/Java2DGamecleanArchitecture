@@ -52,7 +52,7 @@ public class LightingRenderer {
             return;
         }
         boolean flashlight = game.isFlashlightOn();
-        Look look = new Look(daylight, flashlight, flashlight ? game.player().direction : Direction.DOWN);
+        Look look = new Look(daylight, flashlight, flashlight ? game.player().direction() : Direction.DOWN);
         if (!look.equals(drawnFor)) {
             veil = paintVeil(look);
             drawnFor = look;

@@ -26,15 +26,14 @@ class SoldierTest {
 
     private Soldier soldierRightOfPlayer(int tiles, Direction facing) {
         Soldier soldier = new Soldier(game);
-        soldier.worldX = player.worldX + tiles * TILE;
-        soldier.worldY = player.worldY;
-        soldier.direction = facing;
+        soldier.moveTo(player.worldX() + tiles * TILE, player.worldY());
+        soldier.face(facing);
         game.world().monstersHere()[0] = soldier;
         return soldier;
     }
 
     private long bulletsFlying() {
-        return Arrays.stream(game.world().projectilesHere()).filter(Objects::nonNull).filter(shot -> shot.alive).count();
+        return Arrays.stream(game.world().projectilesHere()).filter(Objects::nonNull).filter(shot -> shot.isAlive()).count();
     }
 
     private void frames(Entity entity, int count) {
@@ -46,13 +45,13 @@ class SoldierTest {
     @Test
     void facingThePlayerItStopsAndFires() {
         Soldier soldier = soldierRightOfPlayer(5, Direction.LEFT);
-        int x = soldier.worldX;
+        int x = soldier.worldX();
 
         frames(soldier, 1);
 
-        assertTrue(soldier.attacking, "the gun is raised");
+        assertTrue(soldier.isAttacking(), "the gun is raised");
         assertEquals(1, bulletsFlying());
-        assertEquals(x, soldier.worldX, "it stands still to aim");
+        assertEquals(x, soldier.worldX(), "it stands still to aim");
     }
 
     @Test
@@ -78,7 +77,7 @@ class SoldierTest {
 
         frames(soldier, 1);
 
-        assertFalse(soldier.attacking);
+        assertFalse(soldier.isAttacking());
         assertEquals(0, bulletsFlying());
     }
 
@@ -97,8 +96,8 @@ class SoldierTest {
 
         frames(soldier, 1);
 
-        assertEquals(Direction.LEFT, soldier.direction);
-        assertTrue(soldier.attacking);
+        assertEquals(Direction.LEFT, soldier.direction());
+        assertTrue(soldier.isAttacking());
     }
 
     @Test
@@ -109,7 +108,7 @@ class SoldierTest {
         for (int i = 0; i < 20; i++) {
             soldier.update();
             for (Entity shot : game.world().projectilesHere()) {
-                if (shot != null && shot.alive) {
+                if (shot != null && shot.isAlive()) {
                     shot.update();
                 }
             }

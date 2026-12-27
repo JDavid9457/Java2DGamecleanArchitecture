@@ -1,16 +1,15 @@
 package domain.usecase.entity;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
-import domain.model.pathfinding.GridPoint;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
 
@@ -44,39 +43,28 @@ public class Entity extends WorldObject {
     // Walking animation: every character alternates between two frames
     public static final int FIRST_FRAME = 1;
     public static final int SECOND_FRAME = 2;
-    // File name endings of the walking frames: name_up_1, name_up_2 ... name_right_2
-    protected static final String UP_1 = "_up_1";
-    protected static final String UP_2 = "_up_2";
-    protected static final String DOWN_1 = "_down_1";
-    protected static final String DOWN_2 = "_down_2";
-    protected static final String LEFT_1 = "_left_1";
-    protected static final String LEFT_2 = "_left_2";
-    protected static final String RIGHT_1 = "_right_1";
-    protected static final String RIGHT_2 = "_right_2";
 
     protected Surroundings game;
 
-    public Sprite up1, up2, down1, down2, left1, left2, right1, right2;
-    public Sprite attackUp1, attackUp2, attackDown1, attackDown2, attackLeft1, attackLeft2, attackRight1,
-            attackRight2;
-    // Reach of a weapon in front of whoever holds it
-    public Box attackArea = Box.EMPTY;
+    private SpriteSet walkSprites;
+    private SpriteSet attackSprites;
+    private final PathWalker pathWalker;
     List<String> dialogues = List.of();
 
     // STATE
-    public Direction direction = Direction.DOWN;
-    public int spriteFrame = FIRST_FRAME;
+    protected Direction direction = Direction.DOWN;
+    protected int spriteFrame = FIRST_FRAME;
     int dialogueIndex = 0;
-    public boolean collisionOn = false;
-    public boolean invincible = false;
-    public boolean attacking = false;
+    protected boolean collisionOn = false;
+    protected boolean invincible = false;
+    protected boolean attacking = false;
     // Set by setAction() to stay where it is this frame (for example, to aim)
     protected boolean standStill;
-    public boolean alive = true;
-    public boolean dying = false;
-    public boolean healthBarVisible = false;
+    protected boolean alive = true;
+    protected boolean dying = false;
+    protected boolean healthBarVisible = false;
     protected boolean onPath = false;
-    public boolean knockBack = false;
+    protected boolean knockBack = false;
 
     // COUNTER
     protected int spriteCounter = 0;
@@ -92,7 +80,7 @@ public class Entity extends WorldObject {
 
     // CHARACTER ATTRIBUTES
     protected int defaultSpeed;
-    public int speed;
+    protected int speed;
     private final Gauge life = new Gauge(0);
     private final Gauge mana = new Gauge(0);
     protected int level;
@@ -102,19 +90,20 @@ public class Entity extends WorldObject {
     protected int defense;
     protected int exp;
     protected int nextLevelExp;
-    public Projectile projectile;
+    protected Projectile projectile;
 
     // ITEM ATTRIBUTES
     public static final int MAX_INVENTORY_SIZE = 20;
     private final Inventory<Item> inventory = new Inventory<>(MAX_INVENTORY_SIZE);
     protected int useCost;
-    public int knockBackPower = 0;
+    protected int knockBackPower = 0;
 
     // TYPE
-    public EntityType type;
+    protected EntityType type;
 
     public Entity(Surroundings game) {
         this.game = game;
+        this.pathWalker = new PathWalker(this, game);
     }
 
     /** @return attack power, weapon included */
@@ -160,6 +149,111 @@ public class Entity extends WorldObject {
     /** Where to report what happens (messages, dialogues, sounds); see {@link GameEvents}. */
     protected GameEvents events() {
         return game.events();
+    }
+
+    // ------------------------------------------------------------------
+    // State, as the others see it and change it
+    // ------------------------------------------------------------------
+
+    /** @return what kind of thing it is; null for tiles and particles */
+    public EntityType type() {
+        return type;
+    }
+
+    /** @return where it faces */
+    public Direction direction() {
+        return direction;
+    }
+
+    /**
+     * Turns to face that way.
+     *
+     * @param direction not null
+     */
+    public void face(Direction direction) {
+        this.direction = Objects.requireNonNull(direction, "direction");
+    }
+
+    /** @return pixels it moves each frame */
+    public int speed() {
+        return speed;
+    }
+
+    /** @return what it throws or shoots; null if nothing */
+    public Projectile projectile() {
+        return projectile;
+    }
+
+    /** @return true if something stops its next step */
+    public boolean isBlocked() {
+        return collisionOn;
+    }
+
+    /** Something stops its next step. */
+    public void block() {
+        collisionOn = true;
+    }
+
+    /** @return true while it has just been hit and cannot be hurt again */
+    public boolean isInvincible() {
+        return invincible;
+    }
+
+    /** It has just been hit: for a moment it cannot be hurt again. */
+    public void becomeInvincible() {
+        invincible = true;
+    }
+
+    /** It can be hurt again right now. */
+    public void endInvincibility() {
+        invincible = false;
+    }
+
+    /** @return true while it swings, shoots or aims */
+    public boolean isAttacking() {
+        return attacking;
+    }
+
+    /** @return false once it has to be taken off the map */
+    public boolean isAlive() {
+        return alive;
+    }
+
+    /** It is taken off the map at once, without dying first (a projectile that hits something). */
+    public void vanish() {
+        alive = false;
+    }
+
+    /** @return true while it blinks before disappearing */
+    public boolean isDying() {
+        return dying;
+    }
+
+    /** It has no life left: it blinks for a moment and then disappears. */
+    public void startDying() {
+        dying = true;
+    }
+
+    /** @return true if its health bar is shown now */
+    public boolean isHealthBarVisible() {
+        return healthBarVisible;
+    }
+
+    /** @return true while it is being pushed back */
+    public boolean isPushedBack() {
+        return knockBack;
+    }
+
+    /**
+     * A hit pushes it back, faster than it walks, for a moment.
+     *
+     * @param towards where it is pushed, not null
+     * @param power   how much faster than its own speed, in pixels a frame
+     */
+    public void pushBack(Direction towards, int power) {
+        face(towards);
+        speed += power;
+        knockBack = true;
     }
 
     // ------------------------------------------------------------------
@@ -247,7 +341,7 @@ public class Entity extends WorldObject {
             return;
         }
 
-        moveForward(game.player().direction);
+        moveForward(game.player().direction());
         knockBackCounter++;
         if (knockBackCounter == KNOCK_BACK_FRAMES) {
             stopKnockBack();
@@ -395,7 +489,7 @@ public class Entity extends WorldObject {
         dialogueIndex++;
 
         // Turn to face the player
-        direction = game.player().direction.opposite();
+        direction = game.player().direction().opposite();
     }
 
     public void dropItem(Item droppedItem) {
@@ -403,8 +497,7 @@ public class Entity extends WorldObject {
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] == null) {
                 objects[i] = droppedItem;
-                droppedItem.worldX = worldX;
-                droppedItem.worldY = worldY;
+                droppedItem.moveTo(worldX, worldY);
                 break;
             }
         }
@@ -436,57 +529,9 @@ public class Entity extends WorldObject {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Path finding (used by NPCs that follow the player)
-    // ------------------------------------------------------------------
-
     /** Turns towards the next tile of the shortest path to (goalCol, goalRow). */
     public void searchPath(int goalCol, int goalRow) {
-        int startCol = (worldX + solidArea.x()) / game.dimensions().tileSize();
-        int startRow = (worldY + solidArea.y()) / game.dimensions().tileSize();
-
-        List<GridPoint> path = game.pathFinder().findPath(new GridPoint(startCol, startRow), new GridPoint(goalCol, goalRow));
-
-        if (!path.isEmpty()) {
-            GridPoint next = path.get(0);
-            turnTowards(next.col() * game.dimensions().tileSize(), next.row() * game.dimensions().tileSize());
-        }
-    }
-
-    // Chooses the direction that moves this entity's solid area into the tile at (nextX, nextY)
-    private void turnTowards(int nextX, int nextY) {
-        Box box = solidBoxInWorld();
-        int left = box.x();
-        int right = box.right();
-        int top = box.y();
-        int bottom = box.bottom();
-        boolean insideColumn = left >= nextX && right < nextX + game.dimensions().tileSize();
-        boolean insideRow = top >= nextY && bottom < nextY + game.dimensions().tileSize();
-
-        if (insideColumn && top != nextY) {
-            direction = top > nextY ? Direction.UP : Direction.DOWN;
-        } else if (insideRow) {
-            turnHorizontally(left, nextX);
-        } else if (top != nextY && left != nextX) {
-            turnDiagonally(top > nextY, left > nextX);
-        }
-    }
-
-    private void turnHorizontally(int left, int nextX) {
-        if (left > nextX) {
-            direction = Direction.LEFT;
-        } else if (left < nextX) {
-            direction = Direction.RIGHT;
-        }
-    }
-
-    // The next tile is diagonal: try the vertical move first, else go sideways
-    private void turnDiagonally(boolean goalIsAbove, boolean goalIsLeft) {
-        direction = goalIsAbove ? Direction.UP : Direction.DOWN;
-        checkCollision();
-        if (collisionOn) {
-            direction = goalIsLeft ? Direction.LEFT : Direction.RIGHT;
-        }
+        pathWalker.turnTowards(goalCol, goalRow);
     }
 
     // ------------------------------------------------------------------
@@ -495,30 +540,46 @@ public class Entity extends WorldObject {
 
     /** The eight walking frames name_up_1, name_up_2 ... name_right_2, one tile each. */
     protected void useWalkSprites(String name) {
-        up1 = Sprite.tile(name + UP_1);
-        up2 = Sprite.tile(name + UP_2);
-        down1 = Sprite.tile(name + DOWN_1);
-        down2 = Sprite.tile(name + DOWN_2);
-        left1 = Sprite.tile(name + LEFT_1);
-        left2 = Sprite.tile(name + LEFT_2);
-        right1 = Sprite.tile(name + RIGHT_1);
-        right2 = Sprite.tile(name + RIGHT_2);
+        walkSprites = SpriteSet.walking(name);
     }
 
     /** For characters that only have front images: name_down_1 / name_down_2 in every direction. */
     protected void useFrontSprites(String name) {
-        useFramesForAllDirections(Sprite.tile(name + DOWN_1), Sprite.tile(name + DOWN_2));
+        useFramesForAllDirections(Sprite.tile(name + "_down_1"), Sprite.tile(name + "_down_2"));
     }
 
     /** Uses the same two walking frames whatever the direction. */
     protected void useFramesForAllDirections(Sprite first, Sprite second) {
-        up1 = first;
-        down1 = first;
-        left1 = first;
-        right1 = first;
-        up2 = second;
-        down2 = second;
-        left2 = second;
-        right2 = second;
+        walkSprites = SpriteSet.same(first, second);
+    }
+
+    /** The frames of attacking or aiming, longer than a tile. */
+    protected void useAttackSprites(String name, int tiles) {
+        attackSprites = SpriteSet.swinging(name, tiles);
+    }
+
+    /** @return its pictures walking or standing */
+    public SpriteSet walkSprites() {
+        return walkSprites;
+    }
+
+    /** @return true if it has pictures of attacking or aiming */
+    public boolean hasAttackSprites() {
+        return attackSprites != null;
+    }
+
+    /** @return the picture of this moment: walking or standing */
+    public Sprite walkFrame() {
+        return walkSprites.frame(direction, spriteFrame == FIRST_FRAME);
+    }
+
+    /** @return how it looks standing still */
+    public Sprite standingFrame() {
+        return walkSprites.frame(direction, true);
+    }
+
+    /** @return the picture of this moment while it attacks; only if {@link #hasAttackSprites()} */
+    public Sprite attackFrame() {
+        return attackSprites.frame(direction, spriteFrame == FIRST_FRAME);
     }
 }

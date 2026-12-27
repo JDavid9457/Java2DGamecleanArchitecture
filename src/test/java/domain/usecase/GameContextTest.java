@@ -35,8 +35,8 @@ class GameContextTest {
 
     @Test
     void thePlayerStartsAtTheStartTileOfTheWorldMap() {
-        assertEquals(49 * TILE, game.player().worldX);
-        assertEquals(55 * TILE, game.player().worldY);
+        assertEquals(49 * TILE, game.player().worldX());
+        assertEquals(55 * TILE, game.player().worldY());
         assertEquals(0, game.world().currentMap());
     }
 
@@ -54,22 +54,22 @@ class GameContextTest {
     @Test
     void holdingAKeyWalksThePlayer() {
         input.held.add(GameAction.RIGHT);
-        int before = game.player().worldX;
+        int before = game.player().worldX();
 
         game.updateWorld();
 
-        assertEquals(before + game.player().speed, game.player().worldX);
+        assertEquals(before + game.player().speed(), game.player().worldX());
     }
 
     @Test
     void aSolidTileStopsThePlayer() {
         game.tileMap().setSolid(0, true);
         input.held.add(GameAction.RIGHT);
-        int before = game.player().worldX;
+        int before = game.player().worldX();
 
         game.updateWorld();
 
-        assertEquals(before, game.player().worldX);
+        assertEquals(before, game.player().worldX());
     }
 
     @Test

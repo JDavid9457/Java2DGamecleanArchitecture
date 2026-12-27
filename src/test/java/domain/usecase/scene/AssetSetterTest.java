@@ -31,10 +31,10 @@ class AssetSetterTest {
 
         Item axe = game.world().objects[0][1];
         assertEquals(ItemId.AXE, axe.id());
-        assertEquals(63 * TILE, axe.worldX);
-        assertEquals(55 * TILE, axe.worldY);
-        assertEquals(26 * TILE, game.world().monsters[0][2].worldY);
-        assertEquals(12 * TILE, game.world().npcs[1][0].worldX);
+        assertEquals(63 * TILE, axe.worldX());
+        assertEquals(55 * TILE, axe.worldY());
+        assertEquals(26 * TILE, game.world().monsters[0][2].worldY());
+        assertEquals(12 * TILE, game.world().npcs[1][0].worldX());
     }
 
     // Loot dropped by monsters is not part of a new game

@@ -16,24 +16,24 @@ public class Camera {
     }
 
     public int toScreenX(int worldX) {
-        return worldX - game.player().worldX + game.player().screenX;
+        return worldX - game.player().worldX() + game.player().screenX;
     }
 
     public int toScreenY(int worldY) {
-        return worldY - game.player().worldY + game.player().screenY;
+        return worldY - game.player().worldY() + game.player().screenY;
     }
 
     /** @return true if the entity is at least partly inside the screen (one tile of margin) */
     public boolean isVisible(WorldObject entity) {
-        return isVisible(entity.worldX, entity.worldY);
+        return isVisible(entity.worldX(), entity.worldY());
     }
 
     /** @return true if a tile-sized thing at (worldX, worldY) is at least partly inside the screen */
     public boolean isVisible(int worldX, int worldY) {
-        int left = game.player().worldX - game.player().screenX;
-        int right = game.player().worldX + game.player().screenX;
-        int top = game.player().worldY - game.player().screenY;
-        int bottom = game.player().worldY + game.player().screenY;
+        int left = game.player().worldX() - game.player().screenX;
+        int right = game.player().worldX() + game.player().screenX;
+        int top = game.player().worldY() - game.player().screenY;
+        int bottom = game.player().worldY() + game.player().screenY;
 
         return worldX + game.dimensions().tileSize() > left
                 && worldX - game.dimensions().tileSize() < right

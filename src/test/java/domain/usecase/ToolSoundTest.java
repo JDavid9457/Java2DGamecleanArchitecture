@@ -26,12 +26,12 @@ class ToolSoundTest {
 
     private void swingAtATree() {
         int[][] layout = new int[120][120];
-        layout[player.worldX / TILE + 1][player.worldY / TILE] = BreakableTiles.TREE;
+        layout[player.worldX() / TILE + 1][player.worldY() / TILE] = BreakableTiles.TREE;
         game.tileMap().setLayout(game.world().currentMap(), layout);
-        player.direction = Direction.RIGHT;
-        player.enterPressed = true;
+        player.face(Direction.RIGHT);
+        player.pressEnter();
         player.update();
-        while (player.attacking) {
+        while (player.isAttacking()) {
             player.update();
         }
     }

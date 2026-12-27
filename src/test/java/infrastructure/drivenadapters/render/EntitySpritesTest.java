@@ -1,12 +1,9 @@
 package infrastructure.drivenadapters.render;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -23,6 +20,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.OldMan;
+import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ItemCatalog;
@@ -53,14 +51,18 @@ class EntitySpritesTest {
 
     @ParameterizedTest
     @MethodSource("entities")
-    void everySpriteOfTheEntityExists(Function<Surroundings, Entity> create) throws IllegalAccessException {
+    void everySpriteOfTheEntityExists(Function<Surroundings, Entity> create) {
         Entity entity = create.apply(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))));
-        List<Sprite> declared = spritesOf(entity);
 
-        assertFalse(declared.isEmpty(), entity.getClass().getSimpleName() + " has no sprite");
-        for (Sprite sprite : declared) {
-            assertExists(sprite);
-        }
+        entity.walkSprites().all().forEach(this::assertExists);
+    }
+
+    @Test
+    void theSoldierHasPicturesOfAimingInEveryDirection() {
+        SpriteSet aiming = SpriteSet.swinging("monster/soldier_aim", 2);
+
+        assertEquals(8, aiming.all().size());
+        aiming.all().forEach(this::assertExists);
     }
 
     @ParameterizedTest
@@ -76,15 +78,5 @@ class EntitySpritesTest {
 
     private void assertExists(Sprite sprite) {
         assertNotNull(assertDoesNotThrow(() -> sprites.image(sprite), sprite.name()));
-    }
-
-    private static List<Sprite> spritesOf(Entity entity) throws IllegalAccessException {
-        List<Sprite> result = new ArrayList<>();
-        for (Field field : Entity.class.getFields()) {
-            if (field.getType() == Sprite.class && field.get(entity) != null) {
-                result.add((Sprite) field.get(entity));
-            }
-        }
-        return result;
     }
 }

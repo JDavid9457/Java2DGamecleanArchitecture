@@ -56,7 +56,7 @@ class FlashlightTest {
         zombie.setAction();
 
         assertTrue(zombie.huntsInTheDark());
-        assertEquals(player.speed, zombie.speed);
+        assertEquals(player.speed(), zombie.speed());
     }
 
     @Test
@@ -70,7 +70,7 @@ class FlashlightTest {
         assertFalse(zombie.huntsInTheDark());
         assertTrue(zombie.stalksTheLight());
         assertInstanceOf(StalkerBrain.class, zombie.brain());
-        assertEquals(2, zombie.speed);
+        assertEquals(2, zombie.speed());
     }
 
     @Test

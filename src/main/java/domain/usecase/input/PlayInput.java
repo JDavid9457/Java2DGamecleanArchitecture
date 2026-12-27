@@ -39,7 +39,7 @@ public class PlayInput extends StateInput {
                 break;
             case CONFIRM:
                 // Talk, attack or interact; consumed by Player/EventHandler
-                game.player().enterPressed = true;
+                game.player().pressEnter();
                 break;
             case RELOAD_MAP:
                 game.reloadMap();

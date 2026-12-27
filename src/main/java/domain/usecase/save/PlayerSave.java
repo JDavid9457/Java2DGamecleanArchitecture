@@ -76,7 +76,7 @@ public class PlayerSave implements Saveable {
     public void writeTo(SaveSection out) {
         Player player = game.player();
         out.putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT);
-        out.putInt(X, player.worldX).putInt(Y, player.worldY).putString(DIRECTION, player.direction.name());
+        out.putInt(X, player.worldX()).putInt(Y, player.worldY()).putString(DIRECTION, player.direction().name());
         Experience experience = player.progress().experience();
         CoreStats stats = player.progress().stats();
         out.putInt(LEVEL, experience.level()).putInt(EXP, experience.exp())
@@ -120,12 +120,11 @@ public class PlayerSave implements Saveable {
     // Older saves only have the tile: the player may then be inside what they were facing
     private void readPosition(SaveSection in, Player player) {
         int tile = game.dimensions().tileSize();
-        player.worldX = in.getInt(X, in.getInt(COL, player.worldX / tile) * tile);
-        player.worldY = in.getInt(Y, in.getInt(ROW, player.worldY / tile) * tile);
-        player.direction = directionOf(in.getString(DIRECTION, Direction.DOWN.name()));
+        player.moveTo(in.getInt(X, in.getInt(COL, player.worldX() / tile) * tile),
+                in.getInt(Y, in.getInt(ROW, player.worldY() / tile) * tile));
+        player.face(directionOf(in.getString(DIRECTION, Direction.DOWN.name())));
         for (int step = 0; step < MAX_STEPS_BACK && insideSolidObject(player); step++) {
-            player.worldX -= player.direction.dx() * tile;
-            player.worldY -= player.direction.dy() * tile;
+            player.moveBy(-player.direction().dx() * tile, -player.direction().dy() * tile);
         }
         // In the water, in a wall or outside the map: back to where a new game starts
         if (onSolidTile(player)) {
@@ -148,7 +147,7 @@ public class PlayerSave implements Saveable {
     // Objects of the map the player is on; the world is read before the player when loading
     private boolean insideSolidObject(Player player) {
         for (Item item : game.world().objectsHere()) {
-            if (item != null && item.collision && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
+            if (item != null && item.isSolid() && item.solidBoxInWorld().intersects(player.solidBoxInWorld())) {
                 return true;
             }
         }

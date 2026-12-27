@@ -12,7 +12,6 @@ import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
-import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.item.Flashlight;
@@ -56,11 +55,13 @@ public class Player extends Entity implements ItemUser {
     private static final int ATTACK_SPRITE_TILES = 2;
 
     // Enter was pressed this frame (set by PlayInput, consumed by the player and the map events)
-    public boolean enterPressed;
+    private boolean enterPressed;
 
     public final int screenX;
     public final int screenY;
-    public boolean attackCanceled = false;
+    private boolean attackCanceled = false;
+    // Reach of the weapon in hand, in front of the player
+    private Box attackArea = Box.EMPTY;
     private final PlayerSurroundings surroundings;
     private Equipment equipment;
     // The last item the player could not pick up: it is not offered again until the player steps off it
@@ -154,19 +155,7 @@ public class Player extends Entity implements ItemUser {
 
     /** Swing frames of the weapon in hand. */
     public void useAttackSprites() {
-        useAttackSprites(equipment.weapon().attackSprites());
-    }
-
-    // Up and down swings are taller than a tile, left and right ones are wider
-    private void useAttackSprites(String name) {
-        attackUp1 = new Sprite(name + UP_1, 1, ATTACK_SPRITE_TILES);
-        attackUp2 = new Sprite(name + UP_2, 1, ATTACK_SPRITE_TILES);
-        attackDown1 = new Sprite(name + DOWN_1, 1, ATTACK_SPRITE_TILES);
-        attackDown2 = new Sprite(name + DOWN_2, 1, ATTACK_SPRITE_TILES);
-        attackLeft1 = new Sprite(name + LEFT_1, ATTACK_SPRITE_TILES, 1);
-        attackLeft2 = new Sprite(name + LEFT_2, ATTACK_SPRITE_TILES, 1);
-        attackRight1 = new Sprite(name + RIGHT_1, ATTACK_SPRITE_TILES, 1);
-        attackRight2 = new Sprite(name + RIGHT_2, ATTACK_SPRITE_TILES, 1);
+        useAttackSprites(equipment.weapon().attackSprites(), ATTACK_SPRITE_TILES);
     }
 
     @Override
@@ -193,6 +182,21 @@ public class Player extends Entity implements ItemUser {
         updateInvincibility(INVINCIBLE_FRAMES);
         tickShotCooldown();
         checkGameOver();
+    }
+
+    /** Enter was pressed: this frame the player talks, uses what is in front or attacks. */
+    public void pressEnter() {
+        enterPressed = true;
+    }
+
+    /** @return true if Enter was pressed this frame */
+    public boolean isEnterPressed() {
+        return enterPressed;
+    }
+
+    /** Enter has already been used for something else this frame: the weapon is not swung. */
+    public void cancelAttack() {
+        attackCanceled = true;
     }
 
     private void useRangedWeapons() {
@@ -347,7 +351,7 @@ public class Player extends Entity implements ItemUser {
     }
 
     private void tryShootProjectile() {
-        boolean ready = !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        boolean ready = !projectile.isAlive() && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
         boolean wantsToShoot = surroundings.input().isHeld(GameAction.SHOOT) && !guard.isUp();
         if (wantsToShoot && ready && projectile.haveResource(this)) {
             fireProjectile();
@@ -358,7 +362,7 @@ public class Player extends Entity implements ItemUser {
 
     // G throws a stone, B a bottle: one at a time, sharing the wait with the fireball
     private void tryThrow(GameAction key, Projectile thrown) {
-        boolean ready = !thrown.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        boolean ready = !thrown.isAlive() && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
         boolean wantsToThrow = surroundings.input().isHeld(key) && !guard.isUp();
         if (wantsToThrow && ready && thrown.haveResource(this)) {
             fireProjectile(thrown);

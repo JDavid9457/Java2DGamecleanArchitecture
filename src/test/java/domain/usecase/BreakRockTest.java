@@ -20,21 +20,21 @@ class BreakRockTest {
 
     private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final Player player = game.player();
-    private final int col = player.worldX / TILE;
-    private final int row = player.worldY / TILE;
+    private final int col = player.worldX() / TILE;
+    private final int row = player.worldY() / TILE;
 
     private void tileRightOfPlayer(int number) {
         int[][] layout = new int[120][120];
         layout[col + 1][row] = number;
         game.tileMap().setLayout(game.world().currentMap(), layout);
-        player.direction = Direction.RIGHT;
+        player.face(Direction.RIGHT);
     }
 
     private void swing(int times) {
         for (int n = 0; n < times; n++) {
-            player.enterPressed = true;
+            player.pressEnter();
             player.update();
-            while (player.attacking) {
+            while (player.isAttacking()) {
                 player.update();
             }
         }

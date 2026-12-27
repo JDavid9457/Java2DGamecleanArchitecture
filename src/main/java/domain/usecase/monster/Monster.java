@@ -71,7 +71,7 @@ public abstract class Monster extends Entity {
 
     /** Keeps going the way the player's hit pushed it (the way the player faces), for a while. */
     public void runWithThePush() {
-        face(game.player().direction);
+        face(game.player().direction());
         actionLockCounter = 0;
     }
 
@@ -139,16 +139,6 @@ public abstract class Monster extends Entity {
     public void facePlayer() {
         face(Direction.toward(playerDx(), playerDy()));
     }
-
-    /**
-     * Faces that way (it walks there at the end of the frame, if it can).
-     *
-     * @throws NullPointerException if direction is null
-     */
-    public void face(Direction direction) {
-        this.direction = Objects.requireNonNull(direction, "direction");
-    }
-
     /**
      * Throws its projectile where it faces, if it has one and it is ready
      * (the last one has landed and the cool-down is over).
@@ -165,7 +155,7 @@ public abstract class Monster extends Entity {
 
     /** @return true if it has a projectile ready: the last one has landed and the cool-down is over */
     public boolean canShoot() {
-        return projectile != null && !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
+        return projectile != null && !projectile.isAlive() && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
     }
 
     // ------------------------------------------------------------------

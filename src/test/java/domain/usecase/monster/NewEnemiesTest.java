@@ -32,15 +32,14 @@ class NewEnemiesTest {
     private final Player player = game.player();
 
     private void killFully(Monster monster) {
-        monster.dying = true;
-        for (int i = 0; i < 1000 && monster.dying; i++) {
+        monster.startDying();
+        for (int i = 0; i < 1000 && monster.isDying(); i++) {
             monster.updateDying();
         }
     }
 
     private void standNextToPlayer(Monster monster, int tiles) {
-        monster.worldX = player.worldX + tiles * TILE;
-        monster.worldY = player.worldY;
+        monster.moveTo(player.worldX() + tiles * TILE, player.worldY());
     }
 
     private long dropped(ItemId id) {
@@ -63,7 +62,7 @@ class NewEnemiesTest {
 
         killFully(zombie);
 
-        assertTrue(zombie.alive);
+        assertTrue(zombie.isAlive());
         assertTrue(zombie.hasGotUp());
         assertEquals(zombie.life().max() / 2, zombie.life().current());
     }
@@ -76,7 +75,7 @@ class NewEnemiesTest {
 
         killFully(zombie);
 
-        assertFalse(zombie.alive);
+        assertFalse(zombie.isAlive());
     }
 
     @Test
@@ -98,7 +97,7 @@ class NewEnemiesTest {
 
         robot.makeDizzy(240);
 
-        assertInstanceOf(Laser.class, robot.projectile);
+        assertInstanceOf(Laser.class, robot.projectile());
         assertFalse(robot.isDazed());
     }
 
@@ -118,7 +117,7 @@ class NewEnemiesTest {
         standNextToPlayer(bandit, 1);
 
         player.combat().takeHit(bandit);
-        player.invincible = false;
+        player.endInvincibility();
         player.combat().takeHit(bandit);
 
         assertEquals(Bandit.MOST_STOLEN, bandit.stolen());
@@ -148,7 +147,7 @@ class NewEnemiesTest {
 
         bandit.setAction();
 
-        assertEquals(Direction.RIGHT, bandit.direction);
+        assertEquals(Direction.RIGHT, bandit.direction());
     }
 
     @Test

@@ -45,31 +45,31 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
             return;
         }
 
-        int x = camera.toScreenX(entity.worldX);
-        int y = camera.toScreenY(entity.worldY);
+        int x = camera.toScreenX(entity.worldX());
+        int y = camera.toScreenY(entity.worldY());
 
-        if (entity.type == EntityType.MONSTER && entity.healthBarVisible) {
+        if (entity.type() == EntityType.MONSTER && entity.isHealthBarVisible()) {
             drawHealthBar(g2, entity, x, y);
         }
 
         Sprites.setOpacity(g2, opacity(entity));
         drawBody(g2, entity, new Point(x, y));
         Sprites.setOpacity(g2, VISIBLE);
-        if (entity.isDazed() && !entity.dying) {
+        if (entity.isDazed() && !entity.isDying()) {
             DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions().tileSize());
         }
     }
 
     // A monster with its gun raised; a picture longer than a tile reaches out towards where it aims
     private void drawBody(Graphics2D g2, Entity entity, Point at) {
-        if (!entity.attacking || entity.attackRight1 == null) {
-            g2.drawImage(sprites.image(Sprites.walkFrame(entity)), at.x, at.y, null);
+        if (!entity.isAttacking() || !entity.hasAttackSprites()) {
+            g2.drawImage(sprites.image(entity.walkFrame()), at.x, at.y, null);
             return;
         }
-        Sprite aim = Sprites.attackFrame(entity);
+        Sprite aim = entity.attackFrame();
         int tile = game.dimensions().tileSize();
-        int x = entity.direction == Direction.LEFT ? at.x - (aim.width() - 1) * tile : at.x;
-        int y = entity.direction == Direction.UP ? at.y - (aim.height() - 1) * tile : at.y;
+        int x = entity.direction() == Direction.LEFT ? at.x - (aim.width() - 1) * tile : at.x;
+        int y = entity.direction() == Direction.UP ? at.y - (aim.height() - 1) * tile : at.y;
         g2.drawImage(sprites.image(aim), x, y, null);
     }
 
@@ -85,10 +85,10 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
 
     // Dying entities blink every few frames; entities that were just hit are see-through
     private float opacity(Entity entity) {
-        if (entity.dying) {
+        if (entity.isDying()) {
             int blink = (entity.dyingCounter() - 1) / Entity.DYING_BLINK_FRAMES;
             return blink % 2 == 0 ? INVISIBLE : VISIBLE;
         }
-        return entity.invincible ? HIT_OPACITY : VISIBLE;
+        return entity.isInvincible() ? HIT_OPACITY : VISIBLE;
     }
 }

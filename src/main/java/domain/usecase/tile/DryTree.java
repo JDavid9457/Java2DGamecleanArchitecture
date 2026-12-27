@@ -15,7 +15,7 @@ public class DryTree extends InteractiveTile {
 
     public DryTree(Surroundings game, int col, int row) {
         super(game, col, row);
-        down1 = Sprite.tile(DRYTREE_IMAGE);
+        useImage(Sprite.tile(DRYTREE_IMAGE));
         destructible = true;
         life().resetTo(HITS_TO_CUT);
     }

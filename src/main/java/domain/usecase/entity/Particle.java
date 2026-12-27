@@ -33,8 +33,8 @@ public class Particle extends Entity {
         framesLeft = lifetimeFrames;
 
         int offset = (game.dimensions().tileSize() / 2) - (style.size() / 2);
-        worldX = origin.worldX + offset;
-        worldY = origin.worldY + offset;
+        worldX = origin.worldX() + offset;
+        worldY = origin.worldY() + offset;
     }
 
     @Override

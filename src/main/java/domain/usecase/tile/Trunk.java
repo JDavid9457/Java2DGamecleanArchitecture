@@ -12,7 +12,7 @@ public class Trunk extends InteractiveTile {
 
     public Trunk(Surroundings game, int col, int row) {
         super(game, col, row);
-        down1 = Sprite.tile(TRUNK_IMAGE);
+        useImage(Sprite.tile(TRUNK_IMAGE));
         solidArea = NO_COLLISION;
     }
 }
