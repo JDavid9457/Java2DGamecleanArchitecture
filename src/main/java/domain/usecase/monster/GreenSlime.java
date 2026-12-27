@@ -54,13 +54,13 @@ public class GreenSlime extends Monster {
     public void dropLoot() {
         int roll = RANDOM.nextInt(ROLL_SIDES) + 1;
         if (roll < COIN_BELOW) {
-            dropItem(new BronzeCoin(game));
+            dropItem(new BronzeCoin(events()));
         } else if (roll < BANKNOTE_BELOW) {
-            dropItem(new Banknote(game));
+            dropItem(new Banknote(events()));
         } else if (roll < MEDKIT_BELOW) {
-            dropItem(new Medkit(game));
+            dropItem(new Medkit(events()));
         } else if (roll < CRYSTAL_BELOW) {
-            dropItem(new ManaCrystal(game));
+            dropItem(new ManaCrystal(events()));
         }
     }
 }

@@ -3,8 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** Picked up on touch: gives life. Its images are also used by the life bar. */
@@ -15,17 +14,17 @@ public class Heart extends Pickup {
     public static final Sprite BLANK = Sprite.tile("objects/heart_blank");
     private static final int LIFE = 2;
 
-    public Heart(Surroundings game) {
-        super(game);
+    public Heart(GameEvents events) {
+        super(events);
         name = GameText.HEART;
-        down1 = FULL;
+        image = FULL;
     }
 
     @Override
-    protected void applyTo(Player player) {
+    protected void applyTo(ItemUser user) {
         events().playSound(SoundId.POWER_UP);
         events().showMessage(GameText.LIFE_GAINED.formatted(LIFE));
-        player.life().restore(LIFE);
+        user.life().restore(LIFE);
     }
 
     @Override

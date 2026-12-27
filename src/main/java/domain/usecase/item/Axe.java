@@ -3,7 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** Weapon that can also cut trees, green or dry. */
@@ -14,10 +14,10 @@ public class Axe extends Weapon {
     private static final WeaponStats STATS = new WeaponStats(2, 30, 5);
     private static final int PRICE = 65;
 
-    public Axe(Surroundings game) {
-        super(game, STATS, SWING_IMAGES);
+    public Axe(GameEvents events) {
+        super(events, STATS, SWING_IMAGES);
         name = GameText.AXE;
-        down1 = Sprite.tile(AXE_IMAGE);
+        image = Sprite.tile(AXE_IMAGE);
         description = GameText.itemDescription(name, GameText.AXE_DESCRIPTION);
         price = PRICE;
     }

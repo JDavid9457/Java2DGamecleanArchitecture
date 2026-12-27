@@ -25,14 +25,14 @@ class FlashlightTest {
 
     @Test
     void byDayItStaysOff() {
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
 
         assertFalse(game.isFlashlightOn());
     }
 
     @Test
     void atNightOutsideItLightsItself() {
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
         game.clock().advance(NIGHT);
 
         assertTrue(game.isFlashlightOn());
@@ -40,7 +40,7 @@ class FlashlightTest {
 
     @Test
     void indoorsItIsNeverDark() {
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
         game.clock().advance(NIGHT);
         game.world().goToMap(GameMap.values()[1].ordinal());
 
@@ -62,7 +62,7 @@ class FlashlightTest {
     @Test
     void withTheFlashlightZombiesStalkTheLightSlowly() {
         Zombie zombie = new Zombie(game);
-        player.inventory().add(new Flashlight(game));
+        player.inventory().add(new Flashlight(game.events()));
         game.clock().advance(NIGHT);
 
         zombie.setAction();

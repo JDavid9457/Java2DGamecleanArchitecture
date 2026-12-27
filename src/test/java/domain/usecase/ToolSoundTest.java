@@ -38,7 +38,7 @@ class ToolSoundTest {
 
     @Test
     void theChainsawRoars() {
-        player.equip(new Chainsaw(game));
+        player.equip(new Chainsaw(game.events()));
 
         swingAtATree();
 
@@ -48,7 +48,7 @@ class ToolSoundTest {
 
     @Test
     void theAxeChops() {
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
 
         swingAtATree();
 

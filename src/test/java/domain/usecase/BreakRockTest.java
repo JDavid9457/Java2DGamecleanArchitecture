@@ -47,7 +47,7 @@ class BreakRockTest {
     @Test
     void threePickaxeSwingsBreakARockOnGrass() {
         tileRightOfPlayer(BreakableTiles.ROCK_ON_GRASS);
-        player.equip(new Pickaxe(game));
+        player.equip(new Pickaxe(game.events()));
 
         swing(2);
         assertEquals(BreakableTiles.ROCK_ON_GRASS, tileRight());
@@ -59,7 +59,7 @@ class BreakRockTest {
     @Test
     void aRockOnSandLeavesSand() {
         tileRightOfPlayer(BreakableTiles.ROCK_ON_SAND);
-        player.equip(new Pickaxe(game));
+        player.equip(new Pickaxe(game.events()));
 
         swing(3);
 
@@ -69,7 +69,7 @@ class BreakRockTest {
     @Test
     void theAxeDoesNotBreakRocks() {
         tileRightOfPlayer(BreakableTiles.ROCK_ON_GRASS);
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
 
         swing(5);
 
@@ -79,7 +79,7 @@ class BreakRockTest {
     @Test
     void thePickaxeDoesNotCutTrees() {
         tileRightOfPlayer(BreakableTiles.TREE);
-        player.equip(new Pickaxe(game));
+        player.equip(new Pickaxe(game.events()));
 
         swing(6);
 

@@ -3,8 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** Picked up on touch: gives mana. Its images are also used by the mana bar. */
@@ -14,17 +13,17 @@ public class ManaCrystal extends Pickup {
     public static final Sprite BLANK = Sprite.tile("objects/manacrystal_blank");
     private static final int MANA = 1;
 
-    public ManaCrystal(Surroundings game) {
-        super(game);
+    public ManaCrystal(GameEvents events) {
+        super(events);
         name = GameText.MANA_CRYSTAL;
-        down1 = FULL;
+        image = FULL;
     }
 
     @Override
-    protected void applyTo(Player player) {
+    protected void applyTo(ItemUser user) {
         events().playSound(SoundId.POWER_UP);
         events().showMessage(GameText.MANA_GAINED.formatted(MANA));
-        player.mana().restore(MANA);
+        user.mana().restore(MANA);
     }
 
     @Override

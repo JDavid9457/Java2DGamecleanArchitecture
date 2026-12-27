@@ -46,7 +46,7 @@ class CutTreeTest {
     @Test
     void fourAxeSwingsCutDownATree() {
         treeAt(col + 1, row);
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
         player.direction = Direction.RIGHT;
 
         swing(3);
@@ -60,7 +60,7 @@ class CutTreeTest {
     @Test
     void itWorksFacingUpToo() {
         treeAt(col, row - 1);
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
         player.direction = Direction.UP;
 
         swing(4);
@@ -71,7 +71,7 @@ class CutTreeTest {
     @Test
     void theChainsawCutsATreeInTwoSwings() {
         treeAt(col + 1, row);
-        player.equip(new Chainsaw(game));
+        player.equip(new Chainsaw(game.events()));
         player.direction = Direction.RIGHT;
 
         swing(1);
@@ -86,7 +86,7 @@ class CutTreeTest {
         treeAt(0, 0);
         DryTree dry = new DryTree(game, col + 1, row);
         game.world().interactiveTilesHere()[0] = dry;
-        player.equip(new Chainsaw(game));
+        player.equip(new Chainsaw(game.events()));
         player.direction = Direction.RIGHT;
 
         swing(1);

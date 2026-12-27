@@ -40,7 +40,7 @@ public class SpeechBubbleRenderer {
     public void draw(Graphics2D g2) {
         Font before = g2.getFont();
         g2.setFont(before.deriveFont(Font.BOLD, FONT_SIZE));
-        for (Entity entity : game.world().entitiesToDraw(game.player())) {
+        for (Entity entity : game.world().speakers(game.player())) {
             entity.speech().line().ifPresent(line -> drawBubble(g2, entity, line));
         }
         g2.setFont(before);

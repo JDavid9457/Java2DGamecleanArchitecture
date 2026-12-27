@@ -20,7 +20,7 @@ import domain.usecase.view.WorldView;
  * With a speed tonic, see-through copies of them trail behind as they run.
  * In the water only their head and shoulders are seen.
  */
-public class PlayerRenderer implements EntityRenderer {
+public class PlayerRenderer implements EntityRenderer<Player> {
 
     // Size of the raised shield, and how far down the body it is held, as parts of a tile
     private static final float SHIELD_SIZE = 0.6f;
@@ -49,7 +49,7 @@ public class PlayerRenderer implements EntityRenderer {
     }
 
     @Override
-    public void draw(Graphics2D g2, Entity entity) {
+    public void draw(Graphics2D g2, Player entity) {
         if (game.player().isSwimming()) {
             drawSwimming(g2, entity, new Point(game.player().screenX, game.player().screenY));
         } else {
@@ -148,7 +148,7 @@ public class PlayerRenderer implements EntityRenderer {
                 x += (tile - size) / 2;
                 break;
         }
-        BufferedImage shield = sprites.image(game.player().equipment().shield().down1);
+        BufferedImage shield = sprites.image(game.player().equipment().shield().image());
         g2.drawImage(shield, x, y, size, size, null);
     }
 }

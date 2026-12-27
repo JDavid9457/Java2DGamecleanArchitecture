@@ -15,7 +15,7 @@ import domain.usecase.view.WorldView;
  * frame (or the gun raised, for a monster that aims), the monster health bar, the hit / dying effects, and stars or a
  * spiral over the head of a knocked out or dizzy entity.
  */
-public class CharacterRenderer implements EntityRenderer {
+public class CharacterRenderer implements EntityRenderer<Entity> {
 
     // An entity that was just hit is drawn semi-transparent
     static final float HIT_OPACITY = 0.4f;

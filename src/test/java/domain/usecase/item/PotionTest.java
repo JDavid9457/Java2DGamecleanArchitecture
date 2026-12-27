@@ -25,7 +25,7 @@ class PotionTest {
         player.life().drain(5);
         int before = player.inventory().size();
 
-        drink(new RedPotion(game));
+        drink(new RedPotion(game.events()));
 
         assertEquals(player.life().max(), player.life().current());
         assertEquals(before, player.inventory().size());
@@ -35,7 +35,7 @@ class PotionTest {
     void theBluePotionIsASpeedTonicAndIsUsedUp() {
         int before = player.inventory().size();
 
-        drink(new BluePotion(game));
+        drink(new BluePotion(game.events()));
 
         assertTrue(player.haste().isActive());
         assertEquals(before, player.inventory().size());

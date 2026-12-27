@@ -1,13 +1,14 @@
 package domain.usecase.item;
 
+import java.util.Objects;
+
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.game.Sprite;
+import domain.model.gateways.GameEvents;
+import domain.usecase.object.WorldObject;
 import domain.usecase.text.GameText;
 
 /**
@@ -15,15 +16,16 @@ import domain.usecase.text.GameText;
  * decides what happens when it is picked up and when it is used from the
  * inventory, so nobody has to ask "what type is this?".
  */
-public abstract class Item extends Entity {
+public abstract class Item extends WorldObject {
 
+    private final GameEvents events;
+    protected Sprite image;
     protected int price;
     protected String description = "";
     private int amount = 1;
 
-    protected Item(Surroundings game) {
-        super(game);
-        type = EntityType.ITEM;
+    protected Item(GameEvents events) {
+        this.events = Objects.requireNonNull(events, "events");
     }
 
     /**
@@ -53,6 +55,16 @@ public abstract class Item extends Entity {
         this.amount = amount;
     }
 
+    /** @return its picture, on the map and in the inventory */
+    public Sprite image() {
+        return image;
+    }
+
+    /** Where to report what happens (messages, dialogues, sounds). */
+    protected GameEvents events() {
+        return events;
+    }
+
     /** What the merchant asks for it, in coins. */
     public int price() {
         return price;
@@ -66,12 +78,12 @@ public abstract class Item extends Entity {
     /**
      * The player touches the item. By default it goes to the inventory.
      *
-     * @param player who touches it, not null
+     * @param user   who touches it, not null
      * @return true if the item leaves the map
      * @throws BusinessException INVENTORY_FULL if the player cannot carry it; nothing changes then
      */
-    public boolean pickUp(Player player) {
-        ItemBag.store(player.inventory(), this);
+    public boolean pickUp(ItemUser user) {
+        ItemBag.store(user.inventory(), this);
         events().playSound(SoundId.COIN);
         events().showMessage(GameText.GOT_ITEM.formatted(name));
         return true;
@@ -81,20 +93,20 @@ public abstract class Item extends Entity {
      * The player presses Enter while facing the item on the map. By default
      * nothing happens.
      *
-     * @param player who acts, not null
+     * @param user   who acts, not null
      * @return true if the item did something (then the player does not swing the weapon)
      */
-    public boolean interact(Player player) {
+    public boolean interact(ItemUser user) {
         return false;
     }
 
     /**
      * The player selects the item in the inventory.
      *
-     * @param player who uses it, not null
+     * @param user   who uses it, not null
      * @throws BusinessException CANNOT_USE for items with no use (the default)
      */
-    public void useFromInventory(Player player) {
+    public void useFromInventory(ItemUser user) {
         throw new BusinessException(BusinessErrorMessage.CANNOT_USE);
     }
 }

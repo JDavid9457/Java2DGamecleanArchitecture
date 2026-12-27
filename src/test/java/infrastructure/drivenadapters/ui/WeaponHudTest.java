@@ -51,7 +51,7 @@ class WeaponHudTest {
     void theBoxChangesWhenAnotherWeaponIsEquipped() {
         int[] sword = insideTheBox();
 
-        game.player().equip(new Axe(game));
+        game.player().equip(new Axe(game.events()));
         int[] axe = insideTheBox();
 
         assertTrue(Arrays.stream(sword).distinct().count() > 2, "the sword picture should be drawn");

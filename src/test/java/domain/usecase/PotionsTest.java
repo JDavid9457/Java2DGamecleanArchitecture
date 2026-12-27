@@ -29,7 +29,7 @@ class PotionsTest {
 
     @Test
     void withFullLifeTheRedPotionIsKeptForLater() {
-        RedPotion potion = new RedPotion(game);
+        RedPotion potion = new RedPotion(game.events());
 
         drink(potion);
 
@@ -43,7 +43,7 @@ class PotionsTest {
         player.life().drain(4);
         int life = player.life().current();
 
-        drink(new RedPotion(game));
+        drink(new RedPotion(game.events()));
 
         assertTrue(player.life().current() > life);
         assertEquals(1, player.pouch().count(Ammo.BOTTLE));
@@ -53,7 +53,7 @@ class PotionsTest {
     void theBluePotionDoublesTheSpeedForFifteenSeconds() {
         int normal = player.speed;
 
-        drink(new BluePotion(game));
+        drink(new BluePotion(game.events()));
         assertEquals(2 * normal, player.speed);
         assertEquals(1, player.pouch().count(Ammo.BOTTLE));
 
@@ -67,16 +67,16 @@ class PotionsTest {
     @Test
     void aHeavyWeaponStillSlowsTheTonicDown() {
         int normal = player.speed;
-        player.equip(new MachineGun(game));
+        player.equip(new MachineGun(game.events()));
 
-        drink(new BluePotion(game));
+        drink(new BluePotion(game.events()));
 
         assertEquals(2 * normal - 1, player.speed);
     }
 
     @Test
     void aNewGameHasNoTonicAtWork() {
-        drink(new BluePotion(game));
+        drink(new BluePotion(game.events()));
 
         game.restart();
 

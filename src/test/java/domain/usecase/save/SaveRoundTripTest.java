@@ -38,7 +38,7 @@ class SaveRoundTripTest {
     private static final int COMPUTER_COL = 52;
     private static final int COMPUTER_ROW = 52;
     private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final ItemCatalog catalog = new ItemCatalog(game);
+    private final ItemCatalog catalog = new ItemCatalog(game.events());
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
             List.of(new WorldSave(game, catalog), new PlayerSave(game, catalog)), Clock.systemDefaultZone());
@@ -91,7 +91,7 @@ class SaveRoundTripTest {
 
     @Test
     void moneyOnTheFloorKeepsItsValue() {
-        CashBundle pay = new CashBundle(game);
+        CashBundle pay = new CashBundle(game.events());
         pay.setAmount(6);
         game.world().objects[0][AXE_SLOT] = pay;
 

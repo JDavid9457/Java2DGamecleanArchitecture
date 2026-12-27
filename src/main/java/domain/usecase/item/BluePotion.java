@@ -3,8 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** A speed tonic: for fifteen seconds the player runs twice as fast. */
@@ -14,18 +13,18 @@ public class BluePotion extends Potion {
     private static final int SECONDS = 15;
     private static final int PRICE = 45;
 
-    public BluePotion(Surroundings game) {
-        super(game);
+    public BluePotion(GameEvents events) {
+        super(events);
         name = GameText.BLUE_POTION;
-        down1 = Sprite.tile(IMAGE);
+        image = Sprite.tile(IMAGE);
         description = GameText.itemDescription(name, GameText.BLUE_POTION_DESCRIPTION.formatted(SECONDS));
         price = PRICE;
     }
 
     @Override
-    protected void drink(Player player) {
+    protected void drink(ItemUser user) {
         events().showDialogue(GameText.HASTE_DRUNK.formatted(name, SECONDS));
-        player.hasten(SECONDS * 60);
+        user.hasten(SECONDS * 60);
         events().playSound(SoundId.POWER_UP);
     }
 

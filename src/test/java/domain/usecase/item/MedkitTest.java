@@ -22,7 +22,7 @@ class MedkitTest {
         int life = player.life().current();
         int slots = player.inventory().size();
 
-        assertTrue(new Medkit(game).pickUp(player));
+        assertTrue(new Medkit(game.events()).pickUp(player));
 
         assertEquals(life + 4, player.life().current());
         assertEquals(slots, player.inventory().size());
@@ -32,9 +32,9 @@ class MedkitTest {
     void withFullLifeMedkitsAreKeptInOneSlot() {
         int slots = player.inventory().size();
 
-        new Medkit(game).pickUp(player);
-        new Medkit(game).pickUp(player);
-        new Medkit(game).pickUp(player);
+        new Medkit(game.events()).pickUp(player);
+        new Medkit(game.events()).pickUp(player);
+        new Medkit(game.events()).pickUp(player);
 
         assertEquals(slots + 1, player.inventory().size());
         assertEquals(3, player.inventory().get(slots).amount());
@@ -42,8 +42,8 @@ class MedkitTest {
 
     @Test
     void aKeptMedkitHealsLaterAndIsNotWastedAtFullLife() {
-        new Medkit(game).pickUp(player);
-        new Medkit(game).pickUp(player);
+        new Medkit(game.events()).pickUp(player);
+        new Medkit(game.events()).pickUp(player);
         Item stack = player.inventory().get(player.inventory().size() - 1);
 
         stack.useFromInventory(player);

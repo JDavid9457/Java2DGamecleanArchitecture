@@ -6,7 +6,9 @@ import java.util.function.Supplier;
 import domain.model.game.GameDimensions;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
+import domain.usecase.item.Item;
 import domain.usecase.map.TileMap;
+import domain.usecase.object.WorldObject;
 
 /**
  * Answers "if this entity takes one step in the direction it faces, what does
@@ -76,7 +78,7 @@ public class CollisionChecker {
      * @return slot of the item touched (only for the player), or NO_HIT
      */
     public int checkObject(Entity entity, boolean player) {
-        Entity[] objects = world.objectsHere();
+        Item[] objects = world.objectsHere();
         int index = NO_HIT;
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] == null || !touchesAfterStep(entity, objects[i])) {
@@ -119,7 +121,7 @@ public class CollisionChecker {
         return contact;
     }
 
-    private static boolean touchesAfterStep(Entity entity, Entity other) {
+    private static boolean touchesAfterStep(Entity entity, WorldObject other) {
         return boxAfterStep(entity).intersects(other.solidBoxInWorld());
     }
 

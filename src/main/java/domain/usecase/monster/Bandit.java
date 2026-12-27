@@ -99,10 +99,10 @@ public class Bandit extends Monster {
     public void dropLoot() {
         int left = stolen;
         for (; left >= BILL; left -= BILL) {
-            dropItem(new Banknote(game));
+            dropItem(new Banknote(events()));
         }
         for (; left >= COIN; left -= COIN) {
-            dropItem(new BronzeCoin(game));
+            dropItem(new BronzeCoin(events()));
         }
         dropFrom(LOOT);
     }

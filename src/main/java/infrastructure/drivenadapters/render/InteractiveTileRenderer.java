@@ -2,10 +2,10 @@ package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
 
-import domain.usecase.entity.Entity;
+import domain.usecase.tile.InteractiveTile;
 
 /** Interactive tiles (trees, trunks) always show the same image. */
-public class InteractiveTileRenderer implements EntityRenderer {
+public class InteractiveTileRenderer implements EntityRenderer<InteractiveTile> {
 
     private final Camera camera;
     private final SpriteRepository sprites;
@@ -16,7 +16,7 @@ public class InteractiveTileRenderer implements EntityRenderer {
     }
 
     @Override
-    public void draw(Graphics2D g2, Entity entity) {
+    public void draw(Graphics2D g2, InteractiveTile entity) {
         if (camera.isVisible(entity)) {
             g2.drawImage(sprites.image(entity.down1), camera.toScreenX(entity.worldX), camera.toScreenY(entity.worldY), null);
         }

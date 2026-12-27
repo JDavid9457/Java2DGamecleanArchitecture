@@ -60,7 +60,7 @@ class LightingRendererTest {
     // With a flashlight the player's surroundings are lit
     @Test
     void atNightTheFlashlightLightsAroundThePlayer() {
-        game.player().inventory().add(new Flashlight(game));
+        game.player().inventory().add(new Flashlight(game.events()));
         game.clock().advance(15 * 60);
 
         BufferedImage screen = whiteScreenWithLight();

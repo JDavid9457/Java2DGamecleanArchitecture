@@ -90,13 +90,14 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private final Weather weather = new Weather(new Random());
     private final RainSounds rainSounds;
     private final NightShift nightShift = new NightShift(this, clock, new Random());
-    private final ItemCatalog items = new ItemCatalog(this);
+    private final ItemCatalog items;
     private SaveGameUseCase saves;
 
     private GameContext(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
         this.dimensions = Objects.requireNonNull(dimensions, "dimensions");
         this.ui = Objects.requireNonNull(ui, "ui");
         this.events = Objects.requireNonNull(events, "events");
+        this.items = new ItemCatalog(events);
         this.audio = ports.audio();
         this.input = ports.input();
         this.mapLoader = ports.storage().maps();
@@ -204,11 +205,6 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public TileBreaker tileBreaker() {
         return tileBreaker;
-    }
-
-    @Override
-    public ItemCatalog items() {
-        return items;
     }
 
     @Override

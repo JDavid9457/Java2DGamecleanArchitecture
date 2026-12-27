@@ -1,5 +1,8 @@
 package domain.usecase.entity;
 
+import domain.model.gateways.GameEvents;
+import domain.usecase.FakePorts;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,8 +17,10 @@ import org.junit.jupiter.api.Test;
 
 class EquipmentTest {
 
-    private final Weapon sword = new NormalSword(null);
-    private final WoodShield woodShield = new WoodShield(null);
+    private static final GameEvents EVENTS = new FakePorts.Events();
+
+    private final Weapon sword = new NormalSword(EVENTS);
+    private final WoodShield woodShield = new WoodShield(EVENTS);
     private final Equipment equipment = new Equipment(sword, woodShield);
 
     @Test
@@ -26,7 +31,7 @@ class EquipmentTest {
 
     @Test
     void aWeaponReplacesTheWeaponOnly() {
-        Axe axe = new Axe(null);
+        Axe axe = new Axe(EVENTS);
         equipment.equip(axe);
         assertSame(axe, equipment.weapon());
         assertSame(woodShield, equipment.shield());
@@ -34,7 +39,7 @@ class EquipmentTest {
 
     @Test
     void aShieldReplacesTheShieldOnly() {
-        BlueShield blueShield = new BlueShield(null);
+        BlueShield blueShield = new BlueShield(EVENTS);
         equipment.equip(blueShield);
         assertSame(sword, equipment.weapon());
         assertSame(blueShield, equipment.shield());
@@ -44,7 +49,7 @@ class EquipmentTest {
     void knowsWhatIsInHand() {
         assertTrue(equipment.isEquipped(sword));
         assertTrue(equipment.isEquipped(woodShield));
-        assertFalse(equipment.isEquipped(new NormalSword(null)));
+        assertFalse(equipment.isEquipped(new NormalSword(EVENTS)));
         assertFalse(equipment.isEquipped(null));
     }
 

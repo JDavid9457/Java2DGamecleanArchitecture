@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
 
@@ -20,12 +20,12 @@ public final class LootTable {
     /** The most things it leaves when beaten. */
     public static final int MOST_DROPS = 2;
 
-    private record Entry(int weight, Function<Surroundings, Item> make) {
+    private record Entry(int weight, Function<GameEvents, Item> make) {
     }
 
     private final List<Entry> entries = new ArrayList<>();
     private int totalWeight;
-    private Function<Surroundings, Item> jackpot;
+    private Function<GameEvents, Item> jackpot;
     private int jackpotOneIn;
 
     /**
@@ -34,7 +34,7 @@ public final class LootTable {
      * @return this table
      * @throws IllegalArgumentException if weight is below 1
      */
-    public LootTable add(int weight, Function<Surroundings, Item> make) {
+    public LootTable add(int weight, Function<GameEvents, Item> make) {
         if (weight < 1) {
             throw new IllegalArgumentException("weight must be >= 1 but was " + weight);
         }
@@ -48,7 +48,7 @@ public final class LootTable {
      * @param make  builds the big money, not null
      * @return this table
      */
-    public LootTable jackpot(int oneIn, Function<Surroundings, Item> make) {
+    public LootTable jackpot(int oneIn, Function<GameEvents, Item> make) {
         this.jackpotOneIn = Math.max(1, oneIn);
         this.jackpot = Objects.requireNonNull(make, "make");
         return this;
@@ -63,28 +63,28 @@ public final class LootTable {
      * @param random picks how many steps, not null
      * @return a maker of that money
      */
-    public static Function<Surroundings, Item> money(Function<Surroundings, Cash> make, int units, int step,
+    public static Function<GameEvents, Item> money(Function<GameEvents, Cash> make, int units, int step,
             RandomGenerator random) {
-        return game -> {
-            Cash cash = make.apply(game);
+        return events -> {
+            Cash cash = make.apply(events);
             cash.setAmount(step * (1 + random.nextInt(units)));
             return cash;
         };
     }
 
     /**
-     * @param game   the game the things belong to
+     * @param events  the game the things belong to
      * @param random the dice, not null
      * @return one or two things, plus the jackpot when it comes up; never null
      */
-    public List<Item> roll(Surroundings game, RandomGenerator random) {
+    public List<Item> roll(GameEvents events, RandomGenerator random) {
         List<Item> loot = new ArrayList<>();
         int drops = 1 + random.nextInt(MOST_DROPS);
         for (int i = 0; i < drops && totalWeight > 0; i++) {
-            loot.add(pick(random).make().apply(game));
+            loot.add(pick(random).make().apply(events));
         }
         if (jackpot != null && random.nextInt(jackpotOneIn) == 0) {
-            loot.add(jackpot.apply(game));
+            loot.add(jackpot.apply(events));
         }
         return loot;
     }

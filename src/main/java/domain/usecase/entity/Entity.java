@@ -12,15 +12,16 @@ import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.item.Item;
+import domain.usecase.object.WorldObject;
 
 /**
- * Base class of everything that lives in the world: player, NPCs, monsters,
- * items, projectiles, particles and interactive tiles.
+ * Base class of everything that lives or moves in the world: player, NPCs,
+ * monsters, projectiles, particles and interactive tiles.
  *
  * It holds the data and the behavior (moving, colliding, animating).
  * It does NOT draw itself: drawing lives in infrastructure.drivenadapters.render.
  */
-public class Entity {
+public class Entity extends WorldObject {
 
     protected static final Random RANDOM = new Random();
 
@@ -43,8 +44,6 @@ public class Entity {
     // Walking animation: every character alternates between two frames
     public static final int FIRST_FRAME = 1;
     public static final int SECOND_FRAME = 2;
-    // Solid area of an entity that does not define its own: the whole tile
-    private static final int DEFAULT_SOLID_SIZE = 48;
     // File name endings of the walking frames: name_up_1, name_up_2 ... name_right_2
     protected static final String UP_1 = "_up_1";
     protected static final String UP_2 = "_up_2";
@@ -60,15 +59,11 @@ public class Entity {
     public Sprite up1, up2, down1, down2, left1, left2, right1, right2;
     public Sprite attackUp1, attackUp2, attackDown1, attackDown2, attackLeft1, attackLeft2, attackRight1,
             attackRight2;
-    // Part of the sprite that collides, relative to (worldX, worldY)
-    public Box solidArea = new Box(0, 0, DEFAULT_SOLID_SIZE, DEFAULT_SOLID_SIZE);
     // Reach of a weapon in front of whoever holds it
     public Box attackArea = Box.EMPTY;
-    public boolean collision = false;
     List<String> dialogues = List.of();
 
     // STATE
-    public int worldX, worldY;
     public Direction direction = Direction.DOWN;
     public int spriteFrame = FIRST_FRAME;
     int dialogueIndex = 0;
@@ -96,7 +91,6 @@ public class Entity {
     private final Speech speech = new Speech();
 
     // CHARACTER ATTRIBUTES
-    protected String name;
     protected int defaultSpeed;
     public int speed;
     private final Gauge life = new Gauge(0);
@@ -123,12 +117,6 @@ public class Entity {
         this.game = game;
     }
 
-    /** Life points; for an interactive tile, the hits it can still take. */
-    /** @return the name shown in messages ("Green Slime"); null for things without one */
-    public String name() {
-        return name;
-    }
-
     /** @return attack power, weapon included */
     public int attack() {
         return attack;
@@ -149,6 +137,7 @@ public class Entity {
         return dyingCounter;
     }
 
+    /** Life points; for an interactive tile, the hits it can still take. */
     public Gauge life() {
         return life;
     }
@@ -498,11 +487,6 @@ public class Entity {
         if (collisionOn) {
             direction = goalIsLeft ? Direction.LEFT : Direction.RIGHT;
         }
-    }
-
-    /** The solid area in world coordinates. */
-    public Box solidBoxInWorld() {
-        return solidArea.movedBy(worldX, worldY);
     }
 
     // ------------------------------------------------------------------

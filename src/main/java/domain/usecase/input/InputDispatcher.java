@@ -6,6 +6,7 @@ import java.util.Map;
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
+import domain.usecase.trade.TradeUseCase;
 
 /**
  * Runs on the game thread at the start of every frame: takes the key
@@ -30,7 +31,7 @@ public class InputDispatcher {
         handlers.put(GameState.GRAPHICS, new GraphicsInput(desk, game.settings()));
         handlers.put(GameState.SOUND, new SoundInput(desk, game.settings()));
         handlers.put(GameState.GAME_OVER, new GameOverInput(desk, game));
-        handlers.put(GameState.TRADE, new TradeInput(desk, game));
+        handlers.put(GameState.TRADE, new TradeInput(desk, game.player(), new TradeUseCase(game.tradeRules()), game.events()));
         handlers.put(GameState.SAVE, new SaveInput(desk, game.saves(), game.events()));
         handlers.put(GameState.SLOTS, new SlotsInput(desk, game));
         // TRANSITION ignores input on purpose (the screen is fading)

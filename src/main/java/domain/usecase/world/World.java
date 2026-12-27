@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
+import domain.usecase.object.WorldObject;
 import domain.usecase.tile.InteractiveTile;
 
 /**
@@ -141,8 +142,8 @@ public class World {
      * @param player the player, not null (drawn together with the others)
      * @return a new list; interactive tiles are not included (they are drawn first)
      */
-    public List<Entity> entitiesToDraw(Entity player) {
-        List<Entity> entities = new ArrayList<>();
+    public List<WorldObject> entitiesToDraw(Entity player) {
+        List<WorldObject> entities = new ArrayList<>();
         entities.add(Objects.requireNonNull(player, "player"));
         addPresent(entities, npcs[currentMap]);
         addPresent(entities, objects[currentMap]);
@@ -153,8 +154,24 @@ public class World {
         return entities;
     }
 
-    private static void addPresent(List<Entity> target, Entity[] entities) {
-        for (Entity entity : entities) {
+    /**
+     * Who can say something: the player, the NPCs and the monsters of the
+     * current map, sorted from top to bottom.
+     *
+     * @param player the player, not null
+     * @return a new list
+     */
+    public List<Entity> speakers(Entity player) {
+        List<Entity> speakers = new ArrayList<>();
+        speakers.add(Objects.requireNonNull(player, "player"));
+        addPresent(speakers, npcs[currentMap]);
+        addPresent(speakers, monsters[currentMap]);
+        speakers.sort(Comparator.comparingInt(speaker -> speaker.worldY));
+        return speakers;
+    }
+
+    private static <T> void addPresent(List<? super T> target, T[] entities) {
+        for (T entity : entities) {
             if (entity != null) {
                 target.add(entity);
             }

@@ -50,7 +50,7 @@ class PlayerShieldDrawingTest {
         game.player().guard().hold();
         int[] wood = drawn();
 
-        game.player().equip(new BlueShield(game));
+        game.player().equip(new BlueShield(game.events()));
 
         assertNotEquals(Arrays.hashCode(wood), Arrays.hashCode(drawn()));
     }

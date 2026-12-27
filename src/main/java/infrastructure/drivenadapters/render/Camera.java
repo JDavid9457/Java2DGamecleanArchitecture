@@ -1,6 +1,6 @@
 package infrastructure.drivenadapters.render;
 
-import domain.usecase.entity.Entity;
+import domain.usecase.object.WorldObject;
 import domain.usecase.view.WorldView;
 
 /**
@@ -24,7 +24,7 @@ public class Camera {
     }
 
     /** @return true if the entity is at least partly inside the screen (one tile of margin) */
-    public boolean isVisible(Entity entity) {
+    public boolean isVisible(WorldObject entity) {
         return isVisible(entity.worldX, entity.worldY);
     }
 

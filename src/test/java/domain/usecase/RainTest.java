@@ -68,7 +68,7 @@ class RainTest {
 
     @Test
     void theRainCoolsAHotChainsawTwiceAsFast() {
-        Chainsaw saw = new Chainsaw(game);
+        Chainsaw saw = new Chainsaw(game.events());
         game.player().equip(saw);
         Overheat heat = saw.overheat().orElseThrow();
         while (!heat.isHot()) {

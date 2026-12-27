@@ -18,6 +18,7 @@ import domain.usecase.monster.GreenSlime;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
+import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
 
 /**
@@ -50,7 +51,7 @@ public class EntityCatalog {
     /** @throws NullPointerException if game is null */
     public EntityCatalog(Surroundings game) {
         this.game = Objects.requireNonNull(game, "game");
-        this.items = new ItemCatalog(game);
+        this.items = new ItemCatalog(game.events());
     }
 
     /**
@@ -58,8 +59,8 @@ public class EntityCatalog {
      * @return a new entity, already in the placement's tile
      * @throws TechnicalException MAP_INVALID if no entity of that kind has that name
      */
-    public Entity create(Placement placement) {
-        Entity entity = switch (placement.kind()) {
+    public WorldObject create(Placement placement) {
+        WorldObject entity = switch (placement.kind()) {
             case ITEM -> items.create(itemId(placement));
             case NPC -> known(NPCS.get(placement.name()), placement).apply(game);
             case MONSTER -> known(MONSTERS.get(placement.name()), placement).apply(game);

@@ -1,0 +1,62 @@
+package domain.usecase.item;
+
+import java.util.List;
+
+import domain.model.character.Gauge;
+import domain.model.character.Inventory;
+import domain.model.character.Pouch;
+import domain.model.character.Wallet;
+
+/**
+ * Whoever picks up and uses items, as the items see it: what they can fill,
+ * give or change. The player is one.
+ */
+public interface ItemUser {
+
+    /** @return life points */
+    Gauge life();
+
+    /** @return mana points */
+    Gauge mana();
+
+    /** @return the items carried */
+    Inventory<Item> inventory();
+
+    /** @return the stones, bottles and bullets carried */
+    Pouch pouch();
+
+    /** @return the money carried */
+    Wallet wallet();
+
+    /**
+     * Says one of those lines out loud, any of them, in a bubble over the head.
+     *
+     * @param lines what can be said, at least one
+     */
+    void sayOneOf(List<String> lines);
+
+    /**
+     * Runs twice as fast for a while.
+     *
+     * @param frames how long, &gt;= 1 (60 a second)
+     * @throws IllegalArgumentException if frames is less than 1
+     */
+    void hasten(int frames);
+
+    /**
+     * Takes this weapon in hand.
+     *
+     * @param weapon not null
+     */
+    void equip(Weapon weapon);
+
+    /**
+     * Takes this shield in hand.
+     *
+     * @param shield not null
+     */
+    void equip(Shield shield);
+
+    /** Opens the list of slots to save the game (at a save point). */
+    void chooseSaveSlot();
+}

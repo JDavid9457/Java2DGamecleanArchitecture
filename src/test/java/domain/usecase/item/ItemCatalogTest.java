@@ -1,5 +1,8 @@
 package domain.usecase.item;
 
+import domain.model.gateways.GameEvents;
+import domain.usecase.FakePorts;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,8 +18,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class ItemCatalogTest {
 
+    private static final GameEvents EVENTS = new FakePorts.Events();
+
     private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
-    private final ItemCatalog catalog = new ItemCatalog(game);
+    private final ItemCatalog catalog = new ItemCatalog(game.events());
 
     // A save file says "RED_POTION": loading it must give back a red potion
     @ParameterizedTest

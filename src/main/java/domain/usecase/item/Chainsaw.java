@@ -6,7 +6,7 @@ import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /**
@@ -28,10 +28,10 @@ public class Chainsaw extends Weapon {
 
     private final Overheat heat = new Overheat(TREES_TO_OVERHEAT, COOLING_FRAMES);
 
-    public Chainsaw(Surroundings game) {
-        super(game, STATS, SWING_IMAGES);
+    public Chainsaw(GameEvents events) {
+        super(events, STATS, SWING_IMAGES);
         name = GameText.CHAINSAW;
-        down1 = Sprite.tile(CHAINSAW_IMAGE);
+        image = Sprite.tile(CHAINSAW_IMAGE);
         description = GameText.itemDescription(name, GameText.CHAINSAW_DESCRIPTION);
         price = PRICE;
     }

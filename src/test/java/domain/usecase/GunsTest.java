@@ -54,7 +54,7 @@ class GunsTest {
 
     @Test
     void thePistolShootsOneBulletPerPress() {
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 10);
 
         pressEnter();
@@ -65,7 +65,7 @@ class GunsTest {
 
     @Test
     void holdingEnterWithThePistolDoesNotKeepShooting() {
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 10);
         input.held.add(GameAction.CONFIRM);
 
@@ -79,7 +79,7 @@ class GunsTest {
 
     @Test
     void theMachineGunKeepsShootingWhileEnterIsHeld() {
-        player.equip(new MachineGun(game));
+        player.equip(new MachineGun(game.events()));
         player.pouch().add(Ammo.BULLET, 100);
         input.held.add(GameAction.CONFIRM);
 
@@ -93,7 +93,7 @@ class GunsTest {
 
     @Test
     void withoutBulletsTheGunClicksAndThePlayerSwears() {
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
 
         pressEnter();
 
@@ -110,7 +110,7 @@ class GunsTest {
         slime.worldY = player.worldY;
         game.world().monstersHere()[0] = slime;
         player.direction = Direction.RIGHT;
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 1);
         int life = slime.life().current();
 
@@ -132,7 +132,7 @@ class GunsTest {
         game.tileMap().setLayout(game.world().currentMap(), layout);
         game.tileMap().setSolid(WALL, true);
         player.direction = Direction.RIGHT;
-        player.equip(new Pistol(game));
+        player.equip(new Pistol(game.events()));
         player.pouch().add(Ammo.BULLET, 1);
 
         pressEnter();
@@ -147,7 +147,7 @@ class GunsTest {
 
     @Test
     void anAmmoBoxGivesThirtyBullets() {
-        new AmmoBox(game).pickUp(player);
+        new AmmoBox(game.events()).pickUp(player);
 
         assertEquals(30, player.pouch().count(Ammo.BULLET));
     }

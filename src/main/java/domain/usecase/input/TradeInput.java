@@ -1,7 +1,10 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.exceptions.BusinessException;
 import domain.model.game.GameAction;
+import domain.model.gateways.GameEvents;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
@@ -23,15 +26,17 @@ public class TradeInput extends StateInput {
     public static final int SELL_OPTION = 1;
     public static final int LEAVE_OPTION = 2;
 
-    private final GameControls game;
+    private final Player player;
+    private final GameEvents events;
     private final TradeUseCase trade;
     private final ItemCatalog catalog;
 
-    public TradeInput(MenuDesk desk, GameControls game) {
+    public TradeInput(MenuDesk desk, Player player, TradeUseCase trade, GameEvents events) {
         super(desk);
-        this.game = game;
-        this.trade = new TradeUseCase(game.tradeRules());
-        this.catalog = game.items();
+        this.player = Objects.requireNonNull(player, "player");
+        this.trade = Objects.requireNonNull(trade, "trade");
+        this.events = Objects.requireNonNull(events, "events");
+        this.catalog = new ItemCatalog(events);
     }
 
     @Override
@@ -77,7 +82,6 @@ public class TradeInput extends StateInput {
 
     private void buySelectedItem() {
         Entity merchant = ui.merchant;
-        Player player = game.player();
         int itemIndex = UiState.itemIndexOnSlot(ui.merchantSlotCol, ui.merchantSlotRow);
         if (!merchant.inventory().hasItemAt(itemIndex)) {
             return; // Empty slot
@@ -96,7 +100,6 @@ public class TradeInput extends StateInput {
     }
 
     private void sellSelectedItem() {
-        Player player = game.player();
         int itemIndex = UiState.itemIndexOnSlot(ui.playerSlotCol, ui.playerSlotRow);
         if (!player.inventory().hasItemAt(itemIndex)) {
             return; // Empty slot
@@ -117,7 +120,7 @@ public class TradeInput extends StateInput {
     }
 
     private void showDialogue(String text) {
-        game.events().showDialogue(text);
+        events.showDialogue(text);
     }
 
     private void backOnEscape(GameAction action) {

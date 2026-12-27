@@ -1,13 +1,15 @@
 package domain.usecase.entity;
 
+import java.util.List;
+
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
+import domain.model.character.Experience;
 import domain.model.character.Pouch;
 import domain.model.character.TimedEffect;
-import domain.model.game.Ammo;
-import domain.model.character.Experience;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessException;
+import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
@@ -16,6 +18,7 @@ import domain.model.geometry.Direction;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemUser;
 import domain.usecase.item.Key;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Overheat;
@@ -30,7 +33,7 @@ import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
-public class Player extends Entity {
+public class Player extends Entity implements ItemUser {
 
     private static final String WALK_SPRITES = "player/boy";
     private static final int WALK_ANIMATION_FRAMES = 13;
@@ -111,7 +114,7 @@ public class Player extends Entity {
         exp = 0;
         nextLevelExp = START_NEXT_LEVEL_EXP;
         wallet = new Wallet(START_COINS);
-        equipment = new Equipment(new NormalSword(game), new WoodShield(game));
+        equipment = new Equipment(new NormalSword(events()), new WoodShield(events()));
         projectile = new Fireball(game);
         pouch.clear();
         haste.stop();
@@ -136,11 +139,11 @@ public class Player extends Entity {
         inventory().clear();
         inventory().add(equipment.weapon());
         inventory().add(equipment.shield());
-        inventory().add(new Key(game));
+        inventory().add(new Key(events()));
     }
 
     public int calculateAttack() {
-        attackArea = equipment.weapon().attackArea;
+        attackArea = equipment.weapon().attackArea();
 
         return attack = surroundings.combatRules().attackPower(strength, equipment.weapon().attackValue());
     }
@@ -314,12 +317,12 @@ public class Player extends Entity {
         if (pouch.count(Ammo.BULLET) == 0) {
             if (pressedNow) {
                 events().playSound(SoundId.DRY_FIRE);
-                speech().say(GameText.pick(GameText.NO_BULLETS_LINES, RANDOM));
+                sayOneOf(GameText.NO_BULLETS_LINES);
             }
             return;
         }
         pouch.use(Ammo.BULLET, 1);
-        fireProjectile(new Bullet(game, attack, gun.knockBackPower));
+        fireProjectile(new Bullet(game, attack, gun.knockBackPower()));
         events().playSound(SoundId.GUNSHOT);
         attacking = true;
         spriteCounter = 0;
@@ -404,7 +407,7 @@ public class Player extends Entity {
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
         combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters),
-                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower));
+                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower()));
         combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
         combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
         hitTileInFront();
@@ -512,6 +515,7 @@ public class Player extends Entity {
     }
 
     /** Takes this weapon in hand: attack, reach and swing images change. */
+    @Override
     public void equip(Weapon weapon) {
         equipment.equip(weapon);
         updateSpeed();
@@ -520,6 +524,7 @@ public class Player extends Entity {
     }
 
     /** Takes this shield in hand: defense changes. */
+    @Override
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
@@ -546,6 +551,7 @@ public class Player extends Entity {
      * @param frames how long, &gt;= 1 (60 a second)
      * @throws IllegalArgumentException if frames is less than 1
      */
+    @Override
     public void hasten(int frames) {
         haste.start(frames);
         updateSpeed();
@@ -563,6 +569,7 @@ public class Player extends Entity {
     }
 
     /** @return the stones, bottles and bullets carried */
+    @Override
     public Pouch pouch() {
         return pouch;
     }
@@ -592,12 +599,18 @@ public class Player extends Entity {
         pouch.use(Ammo.STONE, amount);
     }
 
-    /** Opens the list of slots to save the game (at a save point). */
+    @Override
+    public void sayOneOf(List<String> lines) {
+        speech().say(GameText.pick(lines, RANDOM));
+    }
+
+    @Override
     public void chooseSaveSlot() {
         surroundings.openSaveSlots();
     }
 
     /** The coins the player carries. */
+    @Override
     public Wallet wallet() {
         return wallet;
     }

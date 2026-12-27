@@ -83,8 +83,8 @@ public class CharacterScreen implements Screen {
     private void drawEquipment(Graphics2D g2, Rectangle frame, int y) {
         Player p = game.player();
         int imageX = tailX(frame) - game.dimensions().tileSize();
-        g2.drawImage(sprites.image(p.equipment().weapon().down1), imageX, y - IMAGE_RAISE, null);
-        g2.drawImage(sprites.image(p.equipment().shield().down1), imageX, y + game.dimensions().tileSize() - IMAGE_RAISE, null);
+        g2.drawImage(sprites.image(p.equipment().weapon().image()), imageX, y - IMAGE_RAISE, null);
+        g2.drawImage(sprites.image(p.equipment().shield().image()), imageX, y + game.dimensions().tileSize() - IMAGE_RAISE, null);
 
         int weaponY = y + WEAPON_GAP;
         g2.drawString(GameText.WEAPON, labelX(frame), weaponY);

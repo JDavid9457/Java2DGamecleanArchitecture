@@ -46,7 +46,7 @@ class StonesTest {
         int[][] layout = new int[120][120];
         layout[player.worldX / TILE + 1][player.worldY / TILE] = BreakableTiles.ROCK_ON_GRASS;
         game.tileMap().setLayout(game.world().currentMap(), layout);
-        player.equip(new Pickaxe(game));
+        player.equip(new Pickaxe(game.events()));
         player.direction = Direction.RIGHT;
 
         for (int n = 0; n < 3; n++) {
@@ -119,7 +119,7 @@ class StonesTest {
     @Test
     void stonesAreSavedAndANewGameHasNone() {
         player.addStones(7);
-        PlayerSave save = new PlayerSave(game, new ItemCatalog(game));
+        PlayerSave save = new PlayerSave(game, new ItemCatalog(game.events()));
         SaveSection saved = new SaveSection();
         save.writeTo(saved);
 

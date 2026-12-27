@@ -156,9 +156,9 @@ public class Zombie extends Monster {
     public void dropLoot() {
         int roll = RANDOM.nextInt(ROLL_SIDES);
         if (roll < BANKNOTE_BELOW) {
-            dropMoney(new Banknote(game), 1 + RANDOM.nextInt(MOST_BILLS));
+            dropMoney(new Banknote(events()), 1 + RANDOM.nextInt(MOST_BILLS));
         } else if (roll < MEDKIT_BELOW) {
-            dropItem(new Medkit(game));
+            dropItem(new Medkit(events()));
         }
     }
 

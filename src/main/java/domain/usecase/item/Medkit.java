@@ -4,8 +4,7 @@ import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /**
@@ -19,10 +18,10 @@ public class Medkit extends Consumable {
     private static final int LIFE = 4;
     private static final int PRICE = 30;
 
-    public Medkit(Surroundings game) {
-        super(game);
+    public Medkit(GameEvents events) {
+        super(events);
         name = GameText.MEDKIT;
-        down1 = Sprite.tile(MEDKIT_IMAGE);
+        image = Sprite.tile(MEDKIT_IMAGE);
         description = GameText.itemDescription(name, GameText.MEDKIT_DESCRIPTION.formatted(LIFE));
         price = PRICE;
     }
@@ -33,34 +32,34 @@ public class Medkit extends Consumable {
      * @throws BusinessException INVENTORY_FULL if it must be kept and there is no room; nothing changes then
      */
     @Override
-    public boolean pickUp(Player player) {
-        if (!isUsefulFor(player)) {
-            return super.pickUp(player);
+    public boolean pickUp(ItemUser user) {
+        if (!isUsefulFor(user)) {
+            return super.pickUp(user);
         }
-        heal(player);
+        heal(user);
         events().showMessage(GameText.LIFE_GAINED.formatted(LIFE));
         return true;
     }
 
     // With full life it would be wasted: it stays in the inventory for later
     @Override
-    protected boolean isUsefulFor(Player player) {
-        return player.life().current() < player.life().max();
+    protected boolean isUsefulFor(ItemUser user) {
+        return user.life().current() < user.life().max();
     }
 
     @Override
-    protected void refuse(Player player) {
+    protected void refuse(ItemUser user) {
         events().showDialogue(GameText.LIFE_ALREADY_FULL_MEDKIT);
     }
 
     @Override
-    protected void consume(Player player) {
-        heal(player);
+    protected void consume(ItemUser user) {
+        heal(user);
         events().showDialogue(GameText.MEDKIT_USED.formatted(LIFE));
     }
 
-    private void heal(Player player) {
-        player.life().restore(LIFE);
+    private void heal(ItemUser user) {
+        user.life().restore(LIFE);
         events().playSound(SoundId.POWER_UP);
     }
 

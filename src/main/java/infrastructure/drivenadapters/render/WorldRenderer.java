@@ -2,7 +2,7 @@ package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
 
-import domain.usecase.entity.Entity;
+import domain.usecase.object.WorldObject;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.view.WorldView;
 
@@ -34,7 +34,7 @@ public class WorldRenderer {
             }
         }
 
-        for (Entity entity : game.world().entitiesToDraw(game.player())) {
+        for (WorldObject entity : game.world().entitiesToDraw(game.player())) {
             renderSystem.draw(g2, entity);
         }
 

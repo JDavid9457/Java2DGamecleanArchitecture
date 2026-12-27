@@ -116,7 +116,7 @@ class BottlesTest {
 
     @Test
     void anEmptyBottleOnTheGroundGivesOne() {
-        new EmptyBottle(game).pickUp(player);
+        new EmptyBottle(game.events()).pickUp(player);
 
         assertEquals(1, player.pouch().count(Ammo.BOTTLE));
     }
@@ -124,7 +124,7 @@ class BottlesTest {
     @Test
     void aBoughtPackGoesStraightToThePouch() {
         TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
-        BottlePack pack = new BottlePack(game);
+        BottlePack pack = new BottlePack(game.events());
         int coins = player.wallet().coins();
         int slots = player.inventory().freeSlots();
 
@@ -140,7 +140,7 @@ class BottlesTest {
         TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
         player.setCoins(0);
 
-        assertThrows(BusinessException.class, () -> trade.buyAndUse(player.wallet(), new BottlePack(game), player));
+        assertThrows(BusinessException.class, () -> trade.buyAndUse(player.wallet(), new BottlePack(game.events()), player));
         assertEquals(0, player.pouch().count(Ammo.BOTTLE));
     }
 
@@ -148,7 +148,7 @@ class BottlesTest {
     void bottlesAndBulletsAreSaved() {
         player.pouch().add(Ammo.BOTTLE, 4);
         player.pouch().add(Ammo.BULLET, 30);
-        PlayerSave save = new PlayerSave(game, new ItemCatalog(game));
+        PlayerSave save = new PlayerSave(game, new ItemCatalog(game.events()));
         SaveSection saved = new SaveSection();
         save.writeTo(saved);
 

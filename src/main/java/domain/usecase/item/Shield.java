@@ -1,8 +1,7 @@
 package domain.usecase.item;
 
+import domain.model.gateways.GameEvents;
 import domain.model.validation.Preconditions;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
 
 /** Held in the shield hand. Selecting it in the inventory equips it. */
 public abstract class Shield extends Item {
@@ -13,8 +12,8 @@ public abstract class Shield extends Item {
      * @param defenseValue multiplied by the player's dexterity, &gt;= 0
      * @throws IllegalArgumentException if defenseValue is negative
      */
-    protected Shield(Surroundings game, int defenseValue) {
-        super(game);
+    protected Shield(GameEvents events, int defenseValue) {
+        super(events);
         this.defenseValue = Preconditions.requireNonNegative(defenseValue, "defenseValue");
     }
 
@@ -24,7 +23,7 @@ public abstract class Shield extends Item {
     }
 
     @Override
-    public void useFromInventory(Player player) {
-        player.equip(this);
+    public void useFromInventory(ItemUser user) {
+        user.equip(this);
     }
 }

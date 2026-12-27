@@ -2,8 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /**
@@ -15,22 +14,22 @@ public class SavePoint extends Item {
 
     private static final String SAVE_POINT_IMAGE = "objects/save_point";
 
-    public SavePoint(Surroundings game) {
-        super(game);
+    public SavePoint(GameEvents events) {
+        super(events);
         name = GameText.SAVE_POINT;
-        down1 = Sprite.tile(SAVE_POINT_IMAGE);
+        image = Sprite.tile(SAVE_POINT_IMAGE);
         collision = true;
     }
 
     @Override
-    public boolean pickUp(Player player) {
+    public boolean pickUp(ItemUser user) {
         return false;
     }
 
     /** Opens the list of slots to choose where to save. */
     @Override
-    public boolean interact(Player player) {
-        player.chooseSaveSlot();
+    public boolean interact(ItemUser user) {
+        user.chooseSaveSlot();
         return true;
     }
 

@@ -36,7 +36,7 @@ class DescriptionFitsTest {
 
     @Test
     void everyItemsDescriptionFits() {
-        ItemCatalog catalog = new ItemCatalog(game);
+        ItemCatalog catalog = new ItemCatalog(game.events());
         for (ItemId id : ItemId.values()) {
             Item item = catalog.create(id);
             if (item.description() != null && !item.description().isEmpty()) {

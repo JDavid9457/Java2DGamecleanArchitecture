@@ -189,7 +189,7 @@ public abstract class Monster extends Entity {
      * @param table what it may carry, not null
      */
     protected void dropFrom(LootTable table) {
-        for (Item item : table.roll(game, RANDOM)) {
+        for (Item item : table.roll(events(), RANDOM)) {
             dropItem(item);
         }
     }

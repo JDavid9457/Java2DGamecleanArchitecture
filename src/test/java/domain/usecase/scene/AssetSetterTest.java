@@ -41,7 +41,7 @@ class AssetSetterTest {
     @Test
     void placingAgainEmptiesWhatWasThere() {
         game.placeAllEntities();
-        game.world().objects[0][World.MAX_OBJECTS - 1] = new ItemCatalog(game).create(ItemId.BRONZE_COIN);
+        game.world().objects[0][World.MAX_OBJECTS - 1] = new ItemCatalog(game.events()).create(ItemId.BRONZE_COIN);
 
         game.assetSetter().placeObjects();
 

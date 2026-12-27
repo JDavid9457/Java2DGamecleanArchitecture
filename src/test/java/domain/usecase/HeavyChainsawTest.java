@@ -25,7 +25,7 @@ class HeavyChainsawTest {
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             FakePorts.ports(), new UiState(), events);
     private final Player player = game.player();
-    private final Chainsaw chainsaw = new Chainsaw(game);
+    private final Chainsaw chainsaw = new Chainsaw(game.events());
     private final int col = player.worldX / TILE;
     private final int row = player.worldY / TILE;
 
@@ -56,7 +56,7 @@ class HeavyChainsawTest {
 
     @Test
     void aChainsawSwingIsSlowerThanAnAxeSwing() {
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
         int axe = swing();
         player.equip(chainsaw);
 
@@ -69,7 +69,7 @@ class HeavyChainsawTest {
         player.equip(chainsaw);
         assertEquals(normal - 1, player.speed);
 
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
         assertEquals(normal, player.speed);
     }
 
@@ -97,7 +97,7 @@ class HeavyChainsawTest {
         cutATree();
         cutATree();
         player.inventory().add(chainsaw);
-        player.equip(new Axe(game));
+        player.equip(new Axe(game.events()));
 
         for (int frame = 0; frame < COOLING_FRAMES; frame++) {
             player.update();

@@ -53,7 +53,7 @@ public class WeaponHud {
 
         Weapon weapon = game.player().equipment().weapon();
         int tile = game.dimensions().tileSize();
-        g2.drawImage(sprites.image(weapon.down1), box.x + (box.width - tile) / 2, box.y + (box.height - tile) / 2,
+        g2.drawImage(sprites.image(weapon.image()), box.x + (box.width - tile) / 2, box.y + (box.height - tile) / 2,
                 tile, tile, null);
         frames++;
         weapon.overheat().filter(heat -> heat.isHot()).ifPresent(heat -> drawHeat(g2, box, heat.heatLeft()));

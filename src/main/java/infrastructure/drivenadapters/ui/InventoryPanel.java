@@ -78,7 +78,7 @@ public class InventoryPanel {
                 g2.setColor(EQUIPPED_BACKGROUND);
                 g2.fillRoundRect(slot.x, slot.y, game.dimensions().tileSize(), game.dimensions().tileSize(), ROUNDING, ROUNDING);
             }
-            g2.drawImage(sprites.image(item.down1), slot.x, slot.y, null);
+            g2.drawImage(sprites.image(item.image()), slot.x, slot.y, null);
             drawAmount(g2, item.amount(), slot);
         }
     }

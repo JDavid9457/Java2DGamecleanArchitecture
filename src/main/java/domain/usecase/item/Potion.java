@@ -1,8 +1,7 @@
 package domain.usecase.item;
 
 import domain.model.game.Ammo;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.model.gateways.GameEvents;
 
 /**
  * A potion or tonic: drunk from the inventory, it gives its power and leaves
@@ -10,16 +9,16 @@ import domain.usecase.entity.Surroundings;
  */
 public abstract class Potion extends Consumable {
 
-    protected Potion(Surroundings game) {
-        super(game);
+    protected Potion(GameEvents events) {
+        super(events);
     }
 
-    /** What drinking it does to the player. */
-    protected abstract void drink(Player player);
+    /** What drinking it does to the user. */
+    protected abstract void drink(ItemUser user);
 
     @Override
-    protected final void consume(Player player) {
-        drink(player);
-        player.pouch().add(Ammo.BOTTLE, 1);
+    protected final void consume(ItemUser user) {
+        drink(user);
+        user.pouch().add(Ammo.BOTTLE, 1);
     }
 }
