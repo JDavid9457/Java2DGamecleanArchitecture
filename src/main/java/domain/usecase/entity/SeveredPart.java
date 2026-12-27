@@ -31,6 +31,12 @@ public class SeveredPart extends Entity {
         map = game.world().currentMap();
     }
 
+    // On the ground: whoever stands there is drawn over it
+    @Override
+    public int depth() {
+        return worldY - game.dimensions().tileSize();
+    }
+
     @Override
     public void update() {
         if (map != game.world().currentMap()) {

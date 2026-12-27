@@ -41,7 +41,7 @@ public class Zombie extends Monster {
             BodyPart.RIGHT_ARM, Sprite.tile("monster/zombie/part_arm"),
             BodyPart.LEGS, Sprite.tile("monster/zombie/part_legs"));
     private static final int SPEED = 1;
-    private static final int MAX_LIFE = 10;
+    private static final int MAX_LIFE = 12;
     private static final int ATTACK = 3;
     private static final int DEFENSE = 1;
     private static final int EXP_REWARD = 4;
@@ -58,8 +58,8 @@ public class Zombie extends Monster {
     private static final int NIGHT_ATTACK = 5;
     private static final int NIGHT_DEFENSE = 2;
     // What each part takes before it comes off, in attack power of the hits that reach it
-    private static final Map<BodyPart, Integer> TOUGHNESS = Map.of(BodyPart.HEAD, 7, BodyPart.LEFT_ARM, 4,
-            BodyPart.RIGHT_ARM, 4, BodyPart.LEGS, 5);
+    private static final Map<BodyPart, Integer> TOUGHNESS = Map.of(BodyPart.HEAD, 7, BodyPart.LEFT_ARM, 5,
+            BodyPart.RIGHT_ARM, 5, BodyPart.LEGS, 5);
     private static final int ARMLESS_ATTACK = 1;
     // Crawling it moves one frame out of two
     private static final int CRAWL_SPEED = 1;

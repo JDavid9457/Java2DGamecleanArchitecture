@@ -4,7 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import domain.model.character.BodyPart;
 import domain.model.game.GameDimensions;
@@ -19,6 +25,7 @@ import domain.usecase.entity.PlayerCombat;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.item.Axe;
 import domain.usecase.item.NormalSword;
+import domain.usecase.object.WorldObject;
 import domain.usecase.projectile.Bullet;
 
 /** Bullets and blades tear parts off the zombie, and each part it loses changes what it can do. */
@@ -178,6 +185,31 @@ class DismemberTest {
         legs.update();
 
         assertFalse(legs.isAlive());
+    }
+
+    @Test
+    void theLostPartIsDrawnUnderWhoeverStandsOnIt() {
+        game.world().monstersHere()[0] = zombie;
+        tearOff(LOW);
+
+        List<WorldObject> drawn = game.world().entitiesToDraw(player);
+        int legs = IntStream.range(0, drawn.size()).filter(i -> drawn.get(i) instanceof SeveredPart).findFirst()
+                .orElseThrow();
+
+        assertTrue(legs < drawn.indexOf(zombie));
+    }
+
+    // At the first level the pistol hits with 3 and the machine gun with 2
+    @ParameterizedTest(name = "with attack {0}, {2} shots {1} pixels lower")
+    @CsvSource({ "3, -20, 3", "3, 0, 2", "3, 20, 2", "2, -20, 4", "2, 0, 3", "2, 20, 3" })
+    void thePistolNeedsFewerShotsThanTheMachineGun(int attack, int lower, int shots) {
+        int fired = 0;
+        while (Stream.of(BodyPart.values()).allMatch(zombie::has)) {
+            zombie.struck(fromTheLeft(lower, true), attack);
+            fired++;
+        }
+
+        assertEquals(shots, fired);
     }
 
     @Test
