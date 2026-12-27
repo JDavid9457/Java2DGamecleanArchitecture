@@ -1,27 +1,34 @@
 package domain.usecase.monster;
 
 import domain.model.game.SoundId;
+import domain.model.game.Sprite;
 import domain.usecase.entity.ParticleStyle;
 
-/** A thief blinks away while the money it stole, if any, flies out of its pockets. */
+/** A thief falls to the ground while the money it stole, if any, flies out of its pockets. */
 public class CoinShowerDeath implements DeathStyle {
 
+    private static final int SHOWER_FRAMES = 40;
     private static final int SHOWER_EVERY = 10;
     private static final ParticleStyle GOLD = new ParticleStyle(0xFFD23C, 7, 2, 20);
 
-    private final DeathStyle blink = new BlinkDeath();
+    private final DeathStyle lying;
+
+    /** @param fallen how it looks on the ground, not null */
+    public CoinShowerDeath(Sprite fallen) {
+        lying = new LyingDeath(fallen);
+    }
 
     @Override
     public boolean advance(Monster dying, int frame) {
-        if (dying.carriesLoot() && frame % SHOWER_EVERY == 1) {
+        if (dying.carriesLoot() && frame <= SHOWER_FRAMES && frame % SHOWER_EVERY == 1) {
             dying.surroundings().events().playSound(SoundId.COIN);
             dying.burst(GOLD);
         }
-        return blink.advance(dying, frame);
+        return lying.advance(dying, frame);
     }
 
     @Override
     public boolean hides(int frame) {
-        return blink.hides(frame);
+        return lying.hides(frame);
     }
 }

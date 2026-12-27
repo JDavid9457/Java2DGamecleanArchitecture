@@ -133,6 +133,19 @@ class DeathStyleTest {
     }
 
     @Test
+    void theBanditFallsAndLiesThereForAWhile() {
+        Bandit bandit = dyingFarAway(new Bandit(game));
+
+        for (int i = 0; i < 60; i++) {
+            bandit.updateDying();
+            assertFalse(bandit.isUnseen());
+        }
+
+        assertEquals("monster/bandit_fallen", bandit.walkFrame().name());
+        assertTrue(bandit.isAlive());
+    }
+
+    @Test
     void aBanditThatStoleNothingShowsNoCoins() {
         Bandit bandit = dyingFarAway(new Bandit(game));
 

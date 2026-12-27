@@ -3,6 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.game.SoundId;
+import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
@@ -20,8 +21,8 @@ import domain.usecase.text.GameText;
 
 /**
  * Quick and greedy: it goes after the player and, when it lands a hit, steals
- * some of their money and runs off with it. Beat it and all it took flies
- * around it.
+ * some of their money and runs off with it. Beat it: it falls to the ground
+ * and all it took flies around it.
  */
 public class Bandit extends Monster {
 
@@ -29,6 +30,7 @@ public class Bandit extends Monster {
     public static final int MOST_STOLEN = 50;
 
     private static final String SPRITES = "monster/bandit";
+    private static final Sprite FALLEN = Sprite.tile("monster/bandit_fallen");
     private static final int SPEED = 3;
     private static final int MAX_LIFE = 6;
     private static final int ATTACK = 1;
@@ -69,7 +71,7 @@ public class Bandit extends Monster {
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
         useWalkSprites(SPRITES);
-        useDeath(new CoinShowerDeath());
+        useDeath(new CoinShowerDeath(FALLEN));
     }
 
     /** @return the money it carries, stolen from the player */
