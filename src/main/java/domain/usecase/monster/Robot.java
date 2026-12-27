@@ -73,6 +73,9 @@ public class Robot extends Monster implements Hackable {
     private static final String ALLY_SPRITES = "monster/robot_ally";
     // As an ally it hurries to keep up with the player
     private static final int ALLY_SPEED = 3;
+    // faster than the player walks when it has been left behind
+    private static final int CATCH_UP_SPEED = 5;
+    private static final double LEFT_BEHIND_TILES = 4.5;
     // it is repaired and holds out four times as long
     private static final int ALLY_LIFE = 4 * MAX_LIFE;
     // and its laser goes at full power: two shots for a soldier or a bandit, three for another robot
@@ -199,6 +202,7 @@ public class Robot extends Monster implements Hackable {
         projectile = new Laser(game, ALLY_LASER, Edge.CUTTING);
         life().resetTo(ALLY_LIFE);
         useBrain(new GuardBrain());
+        dress();
         walkAt(ALLY_SPEED);
         speech().say(GameText.ROBOT_ALLY);
     }
@@ -231,6 +235,14 @@ public class Robot extends Monster implements Hackable {
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
         }
+    }
+
+    @Override
+    public void setAction() {
+        if (followsPlayer()) {
+            walkAt(tilesToPlayer() > LEFT_BEHIND_TILES ? CATCH_UP_SPEED : ALLY_SPEED);
+        }
+        super.setAction();
     }
 
     @Override
@@ -342,7 +354,6 @@ public class Robot extends Monster implements Hackable {
     }
 
     private void walkAt(int pace) {
-        dress();
         defaultSpeed = pace;
         speed = pace;
     }

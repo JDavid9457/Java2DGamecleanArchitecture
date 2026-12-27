@@ -11,6 +11,7 @@ import domain.model.geometry.Box;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
+import domain.usecase.entity.Entity;
 import domain.usecase.map.TileMap;
 import domain.usecase.pathfinding.AStarPathSearch;
 import domain.usecase.tile.InteractiveTile;
@@ -83,9 +84,28 @@ public class PathFinder {
                 solid[tile.worldX() / dimensions.tileSize()][tile.worldY() / dimensions.tileSize()] = true;
             }
         }
-        Stream.of(world.npcsHere()).filter(npc -> npc != null && npc.isObstacle())
-                .forEach(npc -> block(solid, npc.solidBoxInWorld()));
+        blockWhatStandsThere(solid);
         return solid;
+    }
+
+    // Things that cannot be walked through (a computer, a vehicle) and people, who are gone round
+    private void blockWhatStandsThere(boolean[][] solid) {
+        Stream.of(world.objectsHere()).filter(item -> item != null && item.isSolid())
+                .forEach(item -> blockItsTile(solid, item.solidBoxInWorld()));
+        for (Entity npc : world.npcsHere()) {
+            if (npc != null && npc.isObstacle()) {
+                block(solid, npc.solidBoxInWorld());
+            } else if (npc != null) {
+                blockItsTile(solid, npc.solidBoxInWorld());
+            }
+        }
+    }
+
+    // Only the tile its middle is on: it may be leaving the others
+    private void blockItsTile(boolean[][] solid, Box box) {
+        int middleX = box.x() + box.width() / 2;
+        int middleY = box.y() + box.height() / 2;
+        block(solid, new Box(middleX, middleY, 1, 1));
     }
 
     private void block(boolean[][] solid, Box box) {
