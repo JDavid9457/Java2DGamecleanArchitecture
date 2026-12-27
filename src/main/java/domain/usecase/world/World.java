@@ -66,6 +66,24 @@ public class World {
         return monsters[currentMap];
     }
 
+    /**
+     * A monster appears on a map, in its first free slot.
+     *
+     * @param map     0..MAX_MAPS-1
+     * @param monster not null
+     * @return false if the map is full: it is not there
+     */
+    public boolean addMonster(int map, Entity monster) {
+        Entity[] slots = monsters[map];
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == null) {
+                slots[i] = Objects.requireNonNull(monster, "monster");
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** @return the interactive tiles of the current map; empty slots are null */
     public InteractiveTile[] interactiveTilesHere() {
         return interactiveTiles[currentMap];

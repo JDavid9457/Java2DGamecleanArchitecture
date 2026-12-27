@@ -50,8 +50,8 @@ class PreyTest {
 
     @Test
     void thePreyIsWhoeverIsCloser() {
-        assertSame(ally, enemyTilesRight(new Zombie(game), 8).prey());
-        assertSame(player, enemyTilesRight(new Zombie(game), 1).prey());
+        assertSame(ally, enemyTilesRight(new Bandit(game), 8).prey());
+        assertSame(player, enemyTilesRight(new Bandit(game), 1).prey());
     }
 
     @Test
@@ -62,14 +62,13 @@ class PreyTest {
     }
 
     @Test
-    void aZombieBitesTheRobot() {
-        enemyTilesRight(new Zombie(game), 7);
-        int life = player.life().current();
+    void aZombieOnlyWantsTheLiving() {
+        Zombie zombie = enemyTilesRight(new Zombie(game), 7);
+        assertSame(player, zombie.prey());
 
         frames(150);
 
-        assertTrue(ally.life().current() < ally.life().max());
-        assertEquals(life, player.life().current());
+        assertEquals(ally.life().max(), ally.life().current());
     }
 
     @Test

@@ -14,6 +14,7 @@ import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.Boots;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
@@ -465,6 +466,18 @@ public class Player extends Entity implements ItemUser {
     @Override
     public void wear(BulletproofVest vest) {
         equipment.wear(vest);
+    }
+
+    /** Puts these boots on, or takes them off. */
+    @Override
+    public void wear(Boots boots) {
+        equipment.wear(boots);
+        events().showMessage(equipment.boots().isPresent() ? GameText.BOOTS_ON : GameText.BOOTS_OFF);
+    }
+
+    /** @return how easy they are to notice for whoever looks and listens: 1, or less with silent boots */
+    public double noticeability() {
+        return equipment.boots().isPresent() ? Boots.NOTICEABILITY : 1;
     }
 
     /** The shield raised with Space: blocks what comes from the front. */

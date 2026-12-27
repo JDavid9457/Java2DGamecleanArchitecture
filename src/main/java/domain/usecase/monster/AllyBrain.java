@@ -10,6 +10,8 @@ public abstract class AllyBrain implements MonsterBrain {
     private static final double NEAR_TILES = 2.5;
     // Its laser does not fly much farther
     private static final double RANGE_TILES = 8;
+    // So close they are almost touching: it cannot miss, even if they stand diagonally and block each other
+    private static final double POINT_BLANK_TILES = 0.9;
 
     /**
      * Goes for the nearest enemy of the player: it lines up with it and shoots.
@@ -32,10 +34,11 @@ public abstract class AllyBrain implements MonsterBrain {
     /**
      * @param ally  who shoots, not null
      * @param enemy who at, not null
-     * @return true if it was in line and in range, so it stopped to shoot
+     * @return true if it was in line and in range (or almost touching), so it stopped to shoot
      */
     protected static boolean shootIfInLine(Monster ally, Entity enemy) {
-        if (ally.tilesTo(enemy) > RANGE_TILES || !ally.inClearLine(enemy)) {
+        double tiles = ally.tilesTo(enemy);
+        if (tiles > POINT_BLANK_TILES && (tiles > RANGE_TILES || !ally.inClearLine(enemy))) {
             return false;
         }
         ally.faceTowards(enemy);

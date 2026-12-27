@@ -21,6 +21,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 - Sword, axe, pickaxe, chainsaw (it overheats), pistol, machine gun and laser gun, plus stones and empty bottles to throw.
 - A shield that blocks and, raised at the right moment, parries.
 - A bulletproof vest that stops 10 shots or thrown things before it is torn apart. It does not stop bites nor blows.
+- Silent boots: soldiers and robots notice you from half as far.
 
 **Enemies**
 
@@ -30,10 +31,10 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 **Hacking robots**
 
 - With a phone, come up to a robot from behind and press H. The two ways in take turns:
-  - **Password**: choose one of eight words. A wrong one tells how many of its letters are in their place.
+  - **Password**: the terminal of the robot fills the screen, with eight words lost among signs. A wrong one tells how many of its letters are in their place, and the signs between `<` and `>` take away a wrong word.
   - **Signal**: stop three moving pieces in the middle.
 - Two mistakes are forgiven; the third raises the alarm and locks the phone for a while.
-- A hacked robot (green eyes) protects you, attacks, goes where you say, gets repaired, shuts down or blows up on an enemy.
+- A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, gets repaired, shuts down or blows up on an enemy.
 
 **Inventory and shop**
 

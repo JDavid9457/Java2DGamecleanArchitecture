@@ -46,7 +46,8 @@ public class HackInput extends StateInput {
     private void move(GameAction action) {
         switch (hacking.phase()) {
             case MENU -> moveMenuCursor(action, MENU_LAST, true);
-            case GUESSING -> moveOverWords(action);
+            case GUESSING -> hacking.terminal()
+                    .ifPresent(terminal -> moveOverTerminal(action, terminal.entries().size()));
             case CHOOSING -> moveMenuCursor(action, ORDERS.length - 1, true);
             case PLACING -> {
                 if (ARROWS.containsKey(action)) {
@@ -80,17 +81,17 @@ public class HackInput extends StateInput {
         }
     }
 
-    // Two columns: up and down go through all the words, left and right change the column
-    private void moveOverWords(GameAction action) {
+    // Two columns: up and down go through all the words and hints, left and right change the column
+    private void moveOverTerminal(GameAction action, int entries) {
         if (action == GameAction.LEFT || action == GameAction.RIGHT) {
-            selectOption((ui.selectedOption + Hacking.WORDS / 2) % Hacking.WORDS, true);
+            selectOption((ui.selectedOption + entries / 2) % entries, true);
         } else {
-            moveMenuCursor(action, Hacking.WORDS - 1, true);
+            moveMenuCursor(action, entries - 1, true);
         }
     }
 
     private void tryWord() {
-        hacking.guess(ui.selectedOption);
+        hacking.choose(ui.selectedOption);
         if (hacking.phase() != HackPhase.GUESSING) {
             ui.selectedOption = 0;
         }

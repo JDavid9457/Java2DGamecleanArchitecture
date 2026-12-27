@@ -2,17 +2,18 @@ package domain.usecase.monster;
 
 import java.util.List;
 
+import domain.model.character.Edge;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.hack.HackOrder;
+import domain.model.hack.Hackable;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Smoke;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
-import domain.model.hack.Hackable;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
@@ -29,7 +30,7 @@ import domain.usecase.text.GameText;
  * damaged it gives off smoke. Broken, it shuts down and collapses; only too
  * much energy (the laser gun, another explosion) makes it blow up.
  * It only looks ahead: from behind, a phone can get into it while it has not
- * noticed the player.
+ * noticed the player; from then on it is theirs, until it breaks.
  */
 public class Robot extends Monster implements Hackable {
 
@@ -63,11 +64,10 @@ public class Robot extends Monster implements Hackable {
     private static final String ALLY_SPRITES = "monster/robot_ally";
     // As an ally it hurries to keep up with the player
     private static final int ALLY_SPEED = 3;
-    // and it is repaired and holds out twice as long
-    private static final int ALLY_LIFE = 2 * MAX_LIFE;
-    /** Frames it does what the phone says before it starts again as an enemy. */
-    public static final int CONTROL_FRAMES = 90 * 60;
-    private static final int WARNING_FRAMES = 10 * 60;
+    // it is repaired and holds out four times as long
+    private static final int ALLY_LIFE = 4 * MAX_LIFE;
+    // and its laser goes at full power: two shots for a soldier or a bandit, three for another robot
+    private static final int ALLY_LASER = 5;
     // Told to blow up: with nobody to run at, three seconds counting the beeps; if not, as long as it may take
     private static final int OVERLOAD_FRAMES = 3 * 60 - ExplodingDeath.FUSE_FRAMES;
     private static final int RUN_FRAMES = 8 * 60;
@@ -77,7 +77,7 @@ public class Robot extends Monster implements Hackable {
     private final HunterBrain ownBrain;
     private boolean overloaded;
     private int framesToSmoke;
-    private int controlFrames;
+    private boolean controlled;
     private int fuse = ExplodingDeath.FUSE_FRAMES;
     private int overloadFrames;
 
@@ -183,7 +183,8 @@ public class Robot extends Monster implements Hackable {
 
     @Override
     public void takeOver() {
-        controlFrames = CONTROL_FRAMES;
+        controlled = true;
+        projectile = new Laser(game, ALLY_LASER, Edge.CUTTING);
         life().resetTo(ALLY_LIFE);
         useBrain(new GuardBrain());
         walkAt(ALLY_SPEED);
@@ -193,6 +194,12 @@ public class Robot extends Monster implements Hackable {
     @Override
     public boolean isUnderControl() {
         return isOnPlayersSide() && alive && !dying;
+    }
+
+    // Unless it was sent to guard a place
+    @Override
+    public boolean followsPlayer() {
+        return isUnderControl() && !(brain() instanceof PostBrain);
     }
 
     // Any new order stops the countdown of the one to blow up
@@ -248,16 +255,6 @@ public class Robot extends Monster implements Hackable {
         breakDown(true);
     }
 
-    // Its own program starts again
-    private void reboot() {
-        useBrain(ownBrain);
-        int lost = Math.max(0, MAX_LIFE - life().current());
-        life().resetTo(MAX_LIFE);
-        life().drain(lost);
-        walkAt(SPEED);
-        speech().say(GameText.ROBOT_REBOOTED);
-    }
-
     private void walkAt(int pace) {
         dress();
         defaultSpeed = pace;
@@ -266,7 +263,7 @@ public class Robot extends Monster implements Hackable {
 
     @Override
     public boolean isOnPlayersSide() {
-        return controlFrames > 0;
+        return controlled;
     }
 
     // Under control it stays with the player also at night
@@ -287,18 +284,6 @@ public class Robot extends Monster implements Hackable {
         smokeIfBadlyDamaged();
         if (overloadFrames > 0 && --overloadFrames == 0) {
             breakDown(true);
-        }
-        if (controlFrames > 0 && overloadFrames == 0) {
-            loseControl();
-        }
-    }
-
-    private void loseControl() {
-        controlFrames--;
-        if (controlFrames == WARNING_FRAMES) {
-            speech().say(GameText.ROBOT_LAST_SECONDS);
-        } else if (controlFrames == 0) {
-            reboot();
         }
     }
 

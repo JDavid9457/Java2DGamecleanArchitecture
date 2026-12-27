@@ -5,15 +5,29 @@ import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
-/** Carried in the inventory. Not placed in any map yet. */
+/**
+ * Silent soles: whoever looks and listens (soldiers, robots) notices the
+ * player only from much closer. Those that smell are not fooled. Selecting
+ * them in the inventory puts them on or takes them off.
+ */
 public class Boots extends Item {
 
+    /** With them on, how far the player is noticed is multiplied by this. */
+    public static final double NOTICEABILITY = 0.5;
     private static final String BOOTS_IMAGE = "objects/boots";
+    private static final int PRICE = 120;
 
     public Boots(GameEvents events) {
         super(events);
         name = GameText.BOOTS;
         image = Sprite.tile(BOOTS_IMAGE);
+        description = GameText.itemDescription(name, GameText.BOOTS_DESCRIPTION);
+        price = PRICE;
+    }
+
+    @Override
+    public void useFromInventory(ItemUser user) {
+        user.wear(this);
     }
 
     @Override

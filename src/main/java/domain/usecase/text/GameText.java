@@ -167,10 +167,14 @@ public final class GameText {
     public static final String HACK_HELP = "[Enter] when it is in the middle";
     /** %d: how many mistakes are still forgiven. */
     public static final String HACK_TRIES = "Mistakes left: %d";
-    public static final String PASSWORD_TITLE = "GUESS THE PASSWORD";
-    public static final String PASSWORD_HELP = "Number: letters in their place";
+    public static final String TERMINAL_TITLE = "ROBOT TERMINAL - FIND THE PASSWORD";
+    public static final String TERMINAL_HELP = "One of the words is the password. Each try says how many letters are right, in their place."
+            + "\nSigns between < > take away a wrong word.    [WASD] Move   [Enter] Choose   [Esc] Leave";
+    public static final String TERMINAL_ADDRESS = "%04X";
+    public static final String TERMINAL_TRIED = "> %s";
     /** Letters in their place, of all the letters. */
-    public static final String PASSWORD_MATCH = "%d/%d";
+    public static final String TERMINAL_MATCH = "%d of %d letters right";
+    public static final String TERMINAL_REMOVED = "Wrong word removed";
     /** Five letters each, like one another, so each wrong one tells something. */
     public static final List<String> PASSWORDS = List.of("LASER", "LAYER", "LATER", "WATER", "POWER", "TOWER", "TIGER",
             "RIVER", "ROBOT", "MOTOR", "METAL", "MEDAL", "PEDAL", "PANEL", "CABLE", "TABLE", "PLATE", "SLATE",
@@ -237,7 +241,10 @@ public final class GameText {
     public static final String BLUE_POTION = "Blue Potion";
     /** %d seconds the speed lasts. */
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
-    public static final String BOOTS = "Boots";
+    public static final String BOOTS = "Silent Boots";
+    public static final String BOOTS_DESCRIPTION = "Soldiers and robots \nnotice you later.";
+    public static final String BOOTS_ON = "Your steps make no noise.";
+    public static final String BOOTS_OFF = "You take off the silent boots.";
     public static final String VEST = "Bulletproof Vest";
     /** %d shots it stops. */
     public static final String VEST_DESCRIPTION = "Put it on: it stops \n%d shots.";
@@ -309,9 +316,7 @@ public final class GameText {
     public static final String ROBOT_GOES = "On my way.";
     public static final String ROBOT_REPAIRING = "Repairing... that tickles. Beep.";
     public static final String ROBOT_REPAIRED = "Good as new! Thank you, friend.";
-    public static final String ROBOT_LAST_SECONDS = "Weak signal... 10 seconds left.";
     public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
-    public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");

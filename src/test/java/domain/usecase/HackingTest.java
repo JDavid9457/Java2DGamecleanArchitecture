@@ -19,7 +19,7 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
-import domain.model.hack.PasswordPuzzle;
+import domain.model.hack.PasswordTerminal;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
@@ -71,19 +71,26 @@ class HackingTest {
         beginHacking();
     }
 
+    private PasswordTerminal terminal() {
+        return game.hacking().terminal().orElseThrow();
+    }
+
     private int word(boolean right) {
-        PasswordPuzzle puzzle = game.hacking().password().orElseThrow();
-        return IntStream.range(0, Hacking.WORDS)
-                .filter(i -> !puzzle.isTried(i) && puzzle.matches(i) == puzzle.words().get(i).length() == right)
+        return IntStream.range(0, terminal().entries().size())
+                .filter(i -> !terminal().isUsed(i) && !terminal().entries().get(i).isHint())
+                .filter(i -> right == (terminal().puzzle().matches(terminal().entries().get(i).word()) == 5))
                 .findFirst().orElseThrow();
     }
 
-    private void tryWord(boolean right) {
-        int word = word(right);
-        while (ui.selectedOption != word) {
+    private void choose(int entry) {
+        while (ui.selectedOption != entry) {
             tap(GameAction.DOWN);
         }
         tap(GameAction.CONFIRM);
+    }
+
+    private void tryWord(boolean right) {
+        choose(word(right));
     }
 
     @Test
@@ -112,11 +119,35 @@ class HackingTest {
     }
 
     @Test
+    void aHintCostsNoMistake() {
+        beginGuessing();
+        int hint = IntStream.range(0, terminal().entries().size())
+                .filter(i -> terminal().entries().get(i).isHint()).findFirst().orElseThrow();
+
+        choose(hint);
+
+        assertEquals(HackPhase.GUESSING, game.hacking().phase());
+        assertEquals(Hacking.FORGIVEN, terminal().puzzle().mistakesLeft());
+        assertEquals(1, terminal().chosen().size());
+    }
+
+    // The terminal covers the game: nobody can be hurt behind it
+    @Test
+    void theWorldWaitsWhileTheTerminalIsOpen() {
+        beginGuessing();
+        long before = game.playTime().seconds();
+
+        frames(120);
+
+        assertEquals(before, game.playTime().seconds());
+    }
+
+    @Test
     void rightChangesTheColumnOfWordsAndComesBack() {
         beginGuessing();
 
         tap(GameAction.RIGHT);
-        assertEquals(Hacking.WORDS / 2, ui.selectedOption);
+        assertEquals(terminal().entries().size() / 2, ui.selectedOption);
 
         tap(GameAction.RIGHT);
         assertEquals(0, ui.selectedOption);

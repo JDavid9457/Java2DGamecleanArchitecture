@@ -48,7 +48,7 @@ public class HunterBrain implements MonsterBrain {
             monster.fleeFromPlayer();
             return;
         }
-        if (distance <= senses.sightTiles() && eyes.notice(monster)) {
+        if (distance <= eyes.reach(monster, senses.sightTiles()) && eyes.notice(monster)) {
             chasing = true;
         } else if (distance > senses.giveUpTiles()) {
             chasing = false;

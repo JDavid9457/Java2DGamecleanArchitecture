@@ -18,6 +18,7 @@ import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
 import domain.model.hack.Hackable;
 import domain.model.hack.PasswordPuzzle;
+import domain.model.hack.PasswordTerminal;
 import domain.model.hack.PuzzleStatus;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
@@ -29,8 +30,9 @@ import domain.usecase.text.GameText;
 /**
  * The phone: it gets into a robot the player has come up to without being
  * noticed, by guessing its password or lining up its signal (they take turns),
- * and then tells it what to do. Too many mistakes raise the alarm and lock the phone for a while. The world does not stop
- * meanwhile.
+ * and then tells it what to do. Too many mistakes raise the alarm and lock the
+ * phone for a while. The world does not stop meanwhile, except while guessing
+ * the password: the terminal covers it.
  */
 public class Hacking {
 
@@ -53,7 +55,7 @@ public class Hacking {
     private HackPhase phase = HackPhase.OFF;
     private Entity robot;
     private SignalPuzzle signal;
-    private PasswordPuzzle password;
+    private PasswordTerminal terminal;
     // The two ways in take turns
     private boolean signalNext;
     private PlaceMarker marker;
@@ -157,7 +159,7 @@ public class Hacking {
         phase = HackPhase.OFF;
         robot = null;
         signal = null;
-        password = null;
+        terminal = null;
         marker = null;
     }
 
@@ -213,20 +215,21 @@ public class Hacking {
             signal = new SignalPuzzle(SIGNAL, FORGIVEN, random);
             phase = HackPhase.ALIGNING;
         } else {
-            password = new PasswordPuzzle(GameText.PASSWORDS, WORDS, FORGIVEN, random);
+            terminal = new PasswordTerminal(new PasswordPuzzle(GameText.PASSWORDS, WORDS, FORGIVEN, random), random);
             phase = HackPhase.GUESSING;
         }
         signalNext = !signalNext;
     }
 
     /**
-     * The player tries a word as the password. Only while guessing it.
+     * The player tries a word as the password, or uses a hint. Only while guessing it.
      *
-     * @param word its place in the list shown
+     * @param entry its place in the terminal
      */
-    public void guess(int word) {
+    public void choose(int entry) {
         if (phase == HackPhase.GUESSING) {
-            goOn(password.guess(word), false);
+            boolean hint = terminal.entries().get(entry).isHint() && !terminal.isUsed(entry);
+            goOn(terminal.choose(entry), hint);
         }
     }
 
@@ -359,9 +362,9 @@ public class Hacking {
         return phase == HackPhase.ALIGNING ? Optional.of(signal) : Optional.empty();
     }
 
-    /** @return the password to guess; empty if it is not being done */
-    public Optional<PasswordPuzzle> password() {
-        return Optional.ofNullable(password).filter(puzzle -> phase == HackPhase.GUESSING);
+    /** @return the screen of the robot with the possible passwords; empty if it is not being guessed */
+    public Optional<PasswordTerminal> terminal() {
+        return phase == HackPhase.GUESSING ? Optional.of(terminal) : Optional.empty();
     }
 
     /** @return the tile the player is pointing at; empty if they are not choosing a place */

@@ -14,7 +14,9 @@ import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
 import domain.model.save.Saveable;
+import domain.usecase.entity.Equipment;
 import domain.usecase.entity.Player;
+import domain.usecase.item.Boots;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
@@ -57,6 +59,7 @@ public class PlayerSave implements Saveable {
     private static final String WEAPON_SLOT = "weaponSlot";
     private static final String SHIELD_SLOT = "shieldSlot";
     private static final String VEST_SLOT = "vestSlot";
+    private static final String BOOTS_SLOT = "bootsSlot";
     private static final String VEST_SHOTS = "vestShots";
     private static final int NONE = -1;
 
@@ -191,22 +194,19 @@ public class PlayerSave implements Saveable {
     // Items by their stable id; what is held is saved as its place in the inventory
     private static void writeInventory(SaveSection out, Player player) {
         List<SaveSection> items = new ArrayList<>();
-        int weaponSlot = NONE;
-        int shieldSlot = NONE;
-        int vestSlot = NONE;
         for (Item item : player.inventory().items()) {
-            if (item == player.equipment().weapon()) {
-                weaponSlot = items.size();
-            } else if (item == player.equipment().shield()) {
-                shieldSlot = items.size();
-            } else if (player.isEquipped(item)) {
-                vestSlot = items.size();
-            }
             items.add(new SaveSection().putString(ITEM_ID, item.id().name()).putInt(AMOUNT, item.amount()));
         }
-        out.putSections(INVENTORY, items).putInt(WEAPON_SLOT, weaponSlot).putInt(SHIELD_SLOT, shieldSlot)
-                .putInt(VEST_SLOT, vestSlot);
+        Equipment used = player.equipment();
+        out.putSections(INVENTORY, items).putInt(WEAPON_SLOT, slotOf(player, used.weapon()))
+                .putInt(SHIELD_SLOT, slotOf(player, used.shield()))
+                .putInt(VEST_SLOT, slotOf(player, used.vest().orElse(null)))
+                .putInt(BOOTS_SLOT, slotOf(player, used.boots().orElse(null)));
         player.equipment().vest().ifPresent(vest -> out.putInt(VEST_SHOTS, vest.shotsLeft()));
+    }
+
+    private static int slotOf(Player player, Item item) {
+        return item == null ? NONE : player.inventory().items().indexOf(item);
     }
 
     // An older save without an inventory keeps the one of a new game
@@ -221,7 +221,7 @@ public class PlayerSave implements Saveable {
             ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, catalog.create(id),
                     entry.getInt(AMOUNT, 1)));
         }
-        for (String slot : List.of(WEAPON_SLOT, SHIELD_SLOT, VEST_SLOT)) {
+        for (String slot : List.of(WEAPON_SLOT, SHIELD_SLOT, VEST_SLOT, BOOTS_SLOT)) {
             carriedFrom(player, saved, in.getInt(slot, NONE)).ifPresent(item -> putOn(player, item));
         }
         player.equipment().vest().ifPresent(vest -> vest.setShotsLeft(in.getInt(VEST_SHOTS, BulletproofVest.SHOTS)));
@@ -250,6 +250,8 @@ public class PlayerSave implements Saveable {
             player.equip(shield);
         } else if (item instanceof BulletproofVest vest) {
             player.wear(vest);
+        } else if (item instanceof Boots boots) {
+            player.equipment().wear(boots);
         }
     }
 

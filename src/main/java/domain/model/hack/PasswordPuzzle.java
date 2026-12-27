@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.random.RandomGenerator;
+import java.util.stream.IntStream;
 
 import domain.model.validation.Preconditions;
 
@@ -56,6 +57,18 @@ public class PasswordPuzzle {
         return status();
     }
 
+    /**
+     * One of the wrong words not tried yet is taken away: it cannot be tried any more, and costs nothing.
+     *
+     * @param random which one, not null
+     */
+    public void ruleOut(RandomGenerator random) {
+        int[] wrong = IntStream.range(0, words.size()).filter(i -> i != password && !tried[i]).toArray();
+        if (status() == PuzzleStatus.RUNNING && wrong.length > 0) {
+            tried[wrong[random.nextInt(wrong.length)]] = true;
+        }
+    }
+
     /** @return how it is going */
     public PuzzleStatus status() {
         if (solved) {
@@ -69,7 +82,7 @@ public class PasswordPuzzle {
         return words;
     }
 
-    /** @return true if that word was already tried */
+    /** @return true if that word was already tried, or taken away */
     public boolean isTried(int word) {
         return tried[word];
     }
