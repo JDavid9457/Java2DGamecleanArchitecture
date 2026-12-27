@@ -26,31 +26,32 @@ public class PlayerRenderer implements EntityRenderer<Player> {
 
     // Size of the raised shield, and how far down the body it is held, as parts of a tile
     private static final float SHIELD_SIZE = 0.6f;
-    private static final float SHIELD_HEIGHT = 0.38f;
-    private static final float SHIELD_HEIGHT_UP = -0.3f;
+    private static final float SHIELD_HEIGHT = 0.18f;
+    private static final float SHIELD_HEIGHT_UP = -0.6f;
     // How far the shield sticks out past the body when facing left or right
     private static final float SHIELD_OUT = 0.1f;
     // The flame of a hot tool: half a tile, by the hand on the side they face
     private static final float FLAME_SIZE = 0.5f;
-    private static final float FLAME_HEIGHT = 0.3f;
+    private static final float FLAME_HEIGHT = 0.1f;
 
     private final WorldView game;
     private final SpriteRepository sprites;
+    private final PlayerFigure figure;
     private final SwimmingLook swimming;
     private long frames;
     // Where the player was in the last frames, for the speed trail
     private final Deque<Point> trail = new ArrayDeque<>();
     // Where the mouth is in the pictures, in their pixels
-    private static final int PIXELS_IN_A_TILE = 16;
-    private static final int CIGARETTE_LENGTH = 3;
-    private static final int MOUTH_LEFT = 2;
-    private static final int MOUTH_RIGHT = 11;
-    private static final int MOUTH_FRONT = 8;
-    private static final int MOUTH_HEIGHT = 8;
+    private static final int PIXELS_IN_A_TILE = 24;
+    private static final int CIGARETTE_LENGTH = 4;
+    private static final int MOUTH_LEFT = 5;
+    private static final int MOUTH_RIGHT = 15;
+    private static final int MOUTH_FRONT = 12;
+    private static final int MOUTH_HEIGHT = 1;
     private static final Sprite WRENCH = Sprite.tile("objects/wrench");
     private static final double WRENCH_SWING = 45;
     private static final double WRENCH_SPEED = 0.12;
-    private static final int WORK_BAR_RAISE = 14;
+    private static final int WORK_BAR_RAISE = 28;
     private static final int WORK_BAR_HEIGHT = 8;
     private static final Color WORK_BAR = new Color(255, 200, 60);
     private static final Color EMBER = new Color(255, 110, 30);
@@ -61,6 +62,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     public PlayerRenderer(WorldView game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
+        this.figure = new PlayerFigure(game.dimensions().tileSize());
         this.swimming = new SwimmingLook(game.dimensions().tileSize());
     }
 
@@ -80,30 +82,20 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     }
 
     private void drawOnLand(Graphics2D g2, Entity entity) {
-        int x = game.player().screenX;
-        int y = game.player().screenY;
-        Sprite sprite = entity.walkFrame();
         boolean shieldUp = game.player().guard().isUp() && !entity.isAttacking();
-
+        Sprite sprite = shieldUp ? entity.standingFrame() : entity.walkFrame();
         if (entity.isAttacking()) {
             sprite = entity.attackFrame();
-            // Attack images facing up or left are twice as big towards that side
-            if (entity.direction() == Direction.UP) {
-                y -= game.dimensions().tileSize();
-            } else if (entity.direction() == Direction.LEFT) {
-                x -= game.dimensions().tileSize();
-            }
-        } else if (shieldUp) {
-            sprite = entity.standingFrame();
         }
+        Point at = figure.corner(sprite, entity.direction(), new Point(game.player().screenX, game.player().screenY));
 
-        drawSpeedTrail(g2, sprite, new Point(x, y));
+        drawSpeedTrail(g2, sprite, at);
         Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
         boolean shieldBehind = shieldUp && entity.direction() == Direction.UP;
         if (shieldBehind) {
             drawShield(g2, entity.direction());
         }
-        g2.drawImage(sprites.image(sprite), x, y, null);
+        g2.drawImage(figure.image(sprite), at.x, at.y, null);
         if (shieldUp && !shieldBehind) {
             drawShield(g2, entity.direction());
         }
@@ -114,7 +106,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     private void drawSwimming(Graphics2D g2, Entity entity, Point at) {
         frames++;
         Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
-        swimming.draw(g2, sprites.image(entity.walkFrame()), at, frames);
+        swimming.draw(g2, figure.image(entity.walkFrame()), at, frames);
         Sprites.setOpacity(g2, 1f);
     }
 
@@ -133,7 +125,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             if (GHOSTS[ghost] < past.length) {
                 Point then = past[GHOSTS[ghost]];
                 Sprites.setOpacity(g2, GHOST_OPACITY[ghost]);
-                g2.drawImage(sprites.image(sprite), screen.x + then.x - player.worldX(),
+                g2.drawImage(figure.image(sprite), screen.x + then.x - player.worldX(),
                         screen.y + then.y - player.worldY(), null);
             }
         }

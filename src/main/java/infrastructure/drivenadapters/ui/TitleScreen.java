@@ -9,7 +9,7 @@ import domain.model.geometry.Direction;
 import domain.usecase.input.TitleInput;
 import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
-import infrastructure.drivenadapters.render.SpriteRepository;
+import infrastructure.drivenadapters.render.PlayerFigure;
 
 /** Title screen: game name, the hero and the main menu. */
 public class TitleScreen implements Screen {
@@ -25,12 +25,12 @@ public class TitleScreen implements Screen {
     private static final int HERO_SCALE = 2;
 
     private final ScreenView game;
-    private final SpriteRepository sprites;
+    private final PlayerFigure hero;
     private final MenuCursor cursor;
 
-    public TitleScreen(ScreenView game, SpriteRepository sprites) {
+    public TitleScreen(ScreenView game) {
         this.game = game;
-        this.sprites = sprites;
+        this.hero = new PlayerFigure(game.dimensions().tileSize());
         this.cursor = new MenuCursor(game.dimensions().tileSize());
     }
 
@@ -43,9 +43,11 @@ public class TitleScreen implements Screen {
         int y = tile * TITLE_ROW;
         drawTitle(g2, y);
 
-        int heroSize = tile * HERO_SCALE;
+        int heroSize = hero.size() * HERO_SCALE;
         y += tile * HERO_GAP;
-        g2.drawImage(sprites.image(game.player().walkSprites().frame(Direction.DOWN, true)), (game.dimensions().screenWidth() - heroSize) / 2, y, heroSize, heroSize, null);
+        // The feet stay in their place: the head goes up
+        g2.drawImage(hero.image(game.player().walkSprites().frame(Direction.DOWN, true)),
+                (game.dimensions().screenWidth() - heroSize) / 2, y + tile * HERO_SCALE - heroSize, heroSize, heroSize, null);
 
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, MENU_FONT_SIZE));
         y += (int) (tile * MENU_GAP);

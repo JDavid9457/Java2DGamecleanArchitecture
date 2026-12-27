@@ -85,13 +85,17 @@ class EntitySpritesTest {
         assertExists(Sprite.tile("objects/machine_gun"));
         Stream.of("hollow", "fire", "blast", "shock").forEach(kind -> SpriteSet.walking("projectile/bullet_" + kind).all()
                 .forEach(this::assertExists));
-        SpriteSet.swinging("player/boy_shotgun", 2).all().forEach(this::assertExists);
         assertExists(Sprite.tile("effect/vomit"));
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
-        SpriteSet.swinging("player/boy_laser", 2).all().forEach(this::assertExists);
         SpriteSet.walking("monster/robot_ally").all().forEach(this::assertExists);
         SpriteSet.walking("monster/robot_lit").all().forEach(this::assertExists);
         Stream.of(1, 2, 3, 4).forEach(number -> assertExists(new Sprite("effect/explosion_" + number, 3, 3)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "attack", "axe", "pick", "saw", "pistol", "mgun", "shotgun", "laser" })
+    void thePlayerHasPicturesWithEveryWeapon(String weapon) {
+        SpriteSet.swinging("player/boy_" + weapon, 2).all().forEach(this::assertExists);
     }
 
     // Every mix of lost parts: bit 0 the legs, 1 and 2 the arms, 3 the head

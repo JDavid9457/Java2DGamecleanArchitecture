@@ -15,6 +15,7 @@ import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
+import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.item.Boots;
@@ -36,7 +37,9 @@ import domain.usecase.world.CollisionChecker;
 public class Player extends Entity implements ItemUser {
 
     private static final String WALK_SPRITES = "player/boy";
-    private static final int WALK_ANIMATION_FRAMES = 13;
+    // Pictures of a whole cycle of steps, and frames each one is seen
+    private static final int STEPS = 8;
+    private static final int STEP_FRAMES = 4;
     private static final int INVINCIBLE_FRAMES = 60;
 
     // Where a new game starts (world map tile)
@@ -74,6 +77,9 @@ public class Player extends Entity implements ItemUser {
     private final Vices vices;
     private final Driving driving;
     private final Work work = new Work();
+    // They are walking in this frame; and how long they have walked, for the picture of the step
+    private boolean stepping;
+    private int stride;
     private final ShieldGuard guard = new ShieldGuard();
     // Each swing of the weapon gets a new number: a tree takes one hit per swing
     private int swings;
@@ -100,7 +106,7 @@ public class Player extends Entity implements ItemUser {
         hands = new ItemPicker(game, this);
 
         setDefaultValues();
-        useWalkSprites(WALK_SPRITES);
+        useWalkSprites(SpriteSet.striding(WALK_SPRITES, STEPS));
         useAttackSprites();
         setItems();
     }
@@ -187,6 +193,7 @@ public class Player extends Entity implements ItemUser {
 
     // One frame on foot (or swimming)
     private void walkAndAct() {
+        stepping = false;
         updateSwimming();
         work.tick();
         boolean busy = surroundings.isPlayerBusy() || vices.state().isSick() || work.isActive();
@@ -336,7 +343,14 @@ public class Player extends Entity implements ItemUser {
         }
 
         startAttackIfRequested();
-        animateWalk(WALK_ANIMATION_FRAMES);
+        stepping = true;
+        stride = (stride + 1) % (STEPS * STEP_FRAMES);
+    }
+
+    /** @return the picture of this step, or standing still if they are not walking */
+    @Override
+    public Sprite walkFrame() {
+        return stepping ? walkSprites().step(direction, stride / STEP_FRAMES) : standingFrame();
     }
 
     // Space held: the shield stays up and the player stands still, but can turn to face a monster
