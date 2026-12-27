@@ -2,16 +2,21 @@ package domain.usecase.monster;
 
 import java.util.Optional;
 
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
 
 /** Base of what a robot does on the player's side: how it fights and how it follows them. */
 public abstract class AllyBrain implements MonsterBrain {
 
     private static final double NEAR_TILES = 2.5;
+    // From farther than this it needs a longer look for the way back
+    private static final double FAR_TILES = 10;
     // Its laser does not fly much farther
     private static final double RANGE_TILES = 8;
     // So close they are almost touching: it cannot miss, even if they stand diagonally and block each other
     private static final double POINT_BLANK_TILES = 0.9;
+
+    private final LongWalk wayBack = new LongWalk();
 
     /**
      * Goes for the nearest enemy of the player: it lines up with it and shoots.
@@ -47,8 +52,11 @@ public abstract class AllyBrain implements MonsterBrain {
         return true;
     }
 
-    /** Stays close to the player. */
-    protected static void follow(Monster ally) {
-        ally.accompanyPlayer(NEAR_TILES);
+    /** Stays close to the player, or comes back to them from wherever it is. */
+    protected void follow(Monster ally) {
+        GridPoint player = ally.tileOf(ally.surroundings().player());
+        if (ally.tilesToPlayer() <= FAR_TILES || !wayBack.advance(ally, player::equals)) {
+            ally.accompanyPlayer(NEAR_TILES);
+        }
     }
 }

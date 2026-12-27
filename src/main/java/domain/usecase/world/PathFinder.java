@@ -2,9 +2,11 @@ package domain.usecase.world;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
 import domain.usecase.map.TileMap;
@@ -47,6 +49,18 @@ public class PathFinder {
     /** @return the last path found (drawn on screen as a debug aid) */
     public List<GridPoint> getLastPath() {
         return lastPath;
+    }
+
+    /**
+     * The way to the nearest tile of a kind, however far it is.
+     *
+     * @param start where from, not null
+     * @param goal  true for the tiles that are looked for, not null
+     * @return the tiles to go through, without the first one; empty if there is no such tile that can be reached,
+     *         or it is there already
+     */
+    public List<GridPoint> wayToNearest(GridPoint start, Predicate<GridPoint> goal) {
+        return new FloodSearch(blockedTiles()).wayToNearest(start, goal);
     }
 
     private boolean[][] blockedTiles() {

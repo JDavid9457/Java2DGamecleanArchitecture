@@ -196,10 +196,10 @@ public class Robot extends Monster implements Hackable {
         return isOnPlayersSide() && alive && !dying;
     }
 
-    // Unless it was sent to guard a place
+    // Unless it was sent to guard a place or to explore
     @Override
     public boolean followsPlayer() {
-        return isUnderControl() && !(brain() instanceof PostBrain);
+        return isUnderControl() && !(brain() instanceof PostBrain) && !(brain() instanceof ExploreBrain);
     }
 
     // Any new order stops the countdown of the one to blow up
@@ -210,6 +210,8 @@ public class Robot extends Monster implements Hackable {
             case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS);
             case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS);
             case GO_TO -> goTo(ownTile());
+            case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED),
+                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_EXPLORES);
             case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING);
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
@@ -219,6 +221,10 @@ public class Robot extends Monster implements Hackable {
     @Override
     public boolean isDamaged() {
         return life().current() < life().max();
+    }
+
+    private void comeBack(String answer) {
+        follow(new GuardBrain(), answer);
     }
 
     private void finishRepair() {
@@ -235,12 +241,6 @@ public class Robot extends Monster implements Hackable {
     private void follow(MonsterBrain orders, String answer) {
         useBrain(orders);
         speech().say(answer);
-    }
-
-    private GridPoint ownTile() {
-        Box me = solidBoxInWorld();
-        int tile = game.dimensions().tileSize();
-        return new GridPoint((me.x() + me.width() / 2) / tile, (me.y() + me.height() / 2) / tile);
     }
 
     private void runAndBlowUp() {

@@ -413,6 +413,18 @@ public abstract class Monster extends Entity {
         return ahead > 0 && aside <= ahead && noWallBetween(prey);
     }
 
+    /** @return the tile it stands on */
+    public GridPoint ownTile() {
+        return tileOf(this);
+    }
+
+    /** @return the tile someone stands on, not null */
+    public GridPoint tileOf(Entity who) {
+        Box box = who.solidBoxInWorld();
+        int tile = game.dimensions().tileSize();
+        return new GridPoint(centerX(box) / tile, centerY(box) / tile);
+    }
+
     /** @return who it hunts: the player, or a robot on their side that is closer to it (if it attacks machines) */
     public Entity prey() {
         Entity player = game.player();

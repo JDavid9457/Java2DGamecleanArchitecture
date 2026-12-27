@@ -186,6 +186,7 @@ public final class GameText {
             HackOrder.PROTECT, "Protect me",
             HackOrder.ATTACK, "Attack the enemies",
             HackOrder.GO_TO, "Go to a place",
+            HackOrder.EXPLORE, "Explore",
             HackOrder.REPAIR, "Repair (5 charges)",
             HackOrder.SHUT_DOWN, "Shut down",
             HackOrder.BLOW_UP, "Blow up on an enemy");
@@ -323,6 +324,9 @@ public final class GameText {
     public static final String ROBOT_BOMB = "Overload! Hugs for everyone!";
     public static final String ROBOT_PROTECTS = "Protecting you. Beep.";
     public static final String ROBOT_ATTACKS = "Attack mode: ON. Bzzt!";
+    public static final String ROBOT_EXPLORES = "Exploring. I will draw you a map!";
+    public static final String ROBOT_EXPLORED = "Nothing left to explore. Coming back.";
+    public static final String ROBOT_TIRED = "Badly damaged! Coming back.";
     public static final String ROBOT_GOES = "On my way.";
     public static final String ROBOT_REPAIRING = "Repairing... that tickles. Beep.";
     public static final String ROBOT_REPAIRED = "Good as new! Thank you, friend.";
