@@ -14,6 +14,8 @@ import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.Boots;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
@@ -286,9 +288,14 @@ public class Player extends Entity implements ItemUser {
         game.collisionChecker().checkTile(this);
         hands.touch(game.collisionChecker().checkObject(this, true));
         interactWithNpc(game.collisionChecker().checkEntity(this, game.world().npcs));
-        combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters));
+        combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay));
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
         surroundings.checkMapEvents();
+    }
+
+    // Their own robots let them pass, and their weapon does not touch them
+    private static boolean isInTheWay(Entity monster) {
+        return !monster.isOnPlayersSide();
     }
 
     private void startAttackIfRequested() {
@@ -359,7 +366,7 @@ public class Player extends Entity implements ItemUser {
         worldY += direction.dy() * attackArea.height();
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
-        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters),
+        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay),
                 new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower(), impact));
         combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
         combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
@@ -458,6 +465,24 @@ public class Player extends Entity implements ItemUser {
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
+    }
+
+    /** Puts this vest on, or takes it off. */
+    @Override
+    public void wear(BulletproofVest vest) {
+        equipment.wear(vest);
+    }
+
+    /** Puts these boots on, or takes them off. */
+    @Override
+    public void wear(Boots boots) {
+        equipment.wear(boots);
+        events().showMessage(equipment.boots().isPresent() ? GameText.BOOTS_ON : GameText.BOOTS_OFF);
+    }
+
+    /** @return how easy they are to notice for whoever looks and listens: 1, or less with silent boots */
+    public double noticeability() {
+        return equipment.boots().isPresent() ? Boots.NOTICEABILITY : 1;
     }
 
     /** The shield raised with Space: blocks what comes from the front. */

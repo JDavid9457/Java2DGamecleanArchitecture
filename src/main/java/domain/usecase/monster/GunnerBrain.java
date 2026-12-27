@@ -31,10 +31,12 @@ public class GunnerBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        if (monster.tilesToPrey() <= hearingTiles) {
+        // Silent boots only help while it is not looking for the player
+        double share = isSearching() ? 1 : monster.preyNoticeability();
+        if (monster.tilesToPrey() <= hearingTiles * share) {
             monster.facePrey();
         }
-        if (monster.seesPrey(sightTiles)) {
+        if (monster.seesPrey(sightTiles * share)) {
             searchLeft = searchFrames;
             monster.aimAtPrey();
             return;

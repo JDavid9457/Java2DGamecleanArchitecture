@@ -36,5 +36,8 @@ public enum ItemId {
     MONEY_CARD,
     PHONE,
     LASER_GUN,
-    BATTERY
+    BATTERY,
+    VEST,
+    GRENADES,
+    MOLOTOVS
 }

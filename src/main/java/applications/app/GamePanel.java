@@ -100,6 +100,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         this.setBackground(Color.black);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyHandler);
+        this.addFocusListener(keyHandler);
         this.addMouseListener(mouseHandler);
         this.addMouseMotionListener(mouseHandler);
         this.setFocusable(true); // Needed to receive keyboard input
@@ -119,7 +120,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         game.placeAllEntities();
         game.ui().changeState(GameState.TITLE);
 
-        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_ARGB);
+        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
         g2 = (Graphics2D) frameBuffer.getGraphics();
     }
 

@@ -413,14 +413,37 @@ public abstract class Monster extends Entity {
         return ahead > 0 && aside <= ahead && noWallBetween(prey);
     }
 
-    /** @return who it hunts: the player, or a robot on their side that is closer to it */
+    /** @return the tile it stands on */
+    public GridPoint ownTile() {
+        return tileOf(this);
+    }
+
+    /** @return the tile someone stands on, not null */
+    public GridPoint tileOf(Entity who) {
+        Box box = who.solidBoxInWorld();
+        int tile = game.dimensions().tileSize();
+        return new GridPoint(centerX(box) / tile, centerY(box) / tile);
+    }
+
+    /** @return who it hunts: the player, or a robot on their side that is closer to it (if it attacks machines) */
     public Entity prey() {
         Entity player = game.player();
+        if (!attacksMachines()) {
+            return player;
+        }
         double toPlayer = tilesTo(player);
         return Arrays.stream(game.world().monstersHere())
                 .filter(other -> other != null && other != this && other.isOnPlayersSide() && !other.isDying())
                 .filter(other -> tilesTo(other) < toPlayer)
                 .min(Comparator.comparingDouble(this::tilesTo)).orElse(player);
+    }
+
+    /**
+     * @return how easy its prey is to notice: 1, or less if it is the player with silent boots. How far a
+     *         monster that looks and listens notices them is multiplied by it
+     */
+    public double preyNoticeability() {
+        return prey() == game.player() ? game.player().noticeability() : 1;
     }
 
     /** @return straight-line distance to its prey, in tiles */

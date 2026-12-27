@@ -52,6 +52,7 @@ public class EventHandler {
     private final Surroundings game;
     private final UiState ui;
     private final Runnable bringMonstersBack;
+    private final Companions companions;
     private final GameEvents events;
     private final List<MapEvent> mapEvents;
 
@@ -66,6 +67,7 @@ public class EventHandler {
         this.ui = Objects.requireNonNull(ui, "ui");
         this.bringMonstersBack = Objects.requireNonNull(bringMonstersBack, "bringMonstersBack");
         this.events = game.events();
+        this.companions = new Companions(game);
         // Checked in this order; only the first one that matches happens
         mapEvents = List.of(
                 new MapEvent(PIT, Direction.RIGHT, this::damagePit),
@@ -151,8 +153,11 @@ public class EventHandler {
         TileLocation target = Objects.requireNonNull(teleportTarget, "transition without a target");
 
         ui.changeState(GameState.PLAY);
-        game.world().goToMap(target.map());
-        game.player().moveTo(game.dimensions().tileSize() * target.col(), game.dimensions().tileSize() * target.row());
+        companions.travel(() -> {
+            game.world().goToMap(target.map());
+            game.player().moveTo(game.dimensions().tileSize() * target.col(),
+                    game.dimensions().tileSize() * target.row());
+        });
         previousEventX = game.player().worldX();
         previousEventY = game.player().worldY();
     }

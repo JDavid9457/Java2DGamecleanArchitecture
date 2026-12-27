@@ -9,7 +9,6 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import domain.model.hack.SignalPuzzle.Status;
 
 class SignalPuzzleTest {
 
@@ -24,25 +23,25 @@ class SignalPuzzleTest {
     @Test
     void stoppingEachPieceInTheMiddleSolvesIt() {
         waitUntilCentered(true);
-        assertEquals(Status.RUNNING, puzzle.stop());
+        assertEquals(PuzzleStatus.RUNNING, puzzle.stop());
         assertEquals(1, puzzle.aligned());
         assertEquals(0, puzzle.position(0));
 
         waitUntilCentered(true);
-        assertEquals(Status.SOLVED, puzzle.stop());
-        assertEquals(Status.SOLVED, puzzle.stop());
+        assertEquals(PuzzleStatus.SOLVED, puzzle.stop());
+        assertEquals(PuzzleStatus.SOLVED, puzzle.stop());
     }
 
     @Test
     void oneMistakeIsForgivenTheSecondIsNot() {
         waitUntilCentered(false);
-        assertEquals(Status.RUNNING, puzzle.stop());
+        assertEquals(PuzzleStatus.RUNNING, puzzle.stop());
         assertEquals(0, puzzle.mistakesLeft());
         assertEquals(0, puzzle.aligned());
 
-        assertEquals(Status.FAILED, puzzle.stop());
+        assertEquals(PuzzleStatus.FAILED, puzzle.stop());
         waitUntilCentered(true);
-        assertEquals(Status.FAILED, puzzle.stop());
+        assertEquals(PuzzleStatus.FAILED, puzzle.stop());
         assertEquals(0, puzzle.mistakesLeft());
     }
 

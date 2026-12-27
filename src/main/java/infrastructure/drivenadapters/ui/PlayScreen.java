@@ -7,8 +7,8 @@ import java.awt.Graphics2D;
 import domain.usecase.view.ScreenView;
 
 /**
- * During normal play: life/mana, the clock, the weapon in hand, the money and
- * the pick-up messages ("You got a Key!"); under them, red edges when badly hurt.
+ * During normal play: life/mana, the clock, the weapon in hand, the money,
+ * the little map and the pick-up messages ("You got a Key!"); under them, red edges when badly hurt.
  */
 public class PlayScreen implements Screen {
 
@@ -22,12 +22,14 @@ public class PlayScreen implements Screen {
     private final ScreenView game;
     private final PlayerStatusHud hud;
     private final TopRightHud corner;
+    private final MinimapHud minimap;
     private final DamageVignette damage;
 
-    public PlayScreen(ScreenView game, PlayerStatusHud hud, TopRightHud corner) {
+    public PlayScreen(ScreenView game, PlayerStatusHud hud, TopRightHud corner, MinimapHud minimap) {
         this.game = game;
         this.hud = hud;
         this.corner = corner;
+        this.minimap = minimap;
         this.damage = new DamageVignette(game);
     }
 
@@ -36,6 +38,7 @@ public class PlayScreen implements Screen {
         damage.draw(g2);
         int hudBottom = hud.draw(g2);
         corner.draw(g2);
+        minimap.draw(g2);
         drawMessages(g2, hudBottom);
     }
 

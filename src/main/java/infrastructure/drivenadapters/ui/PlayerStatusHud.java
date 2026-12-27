@@ -6,9 +6,11 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 
 import domain.model.game.Ammo;
 import domain.model.game.Sprite;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ManaCrystal;
 import domain.usecase.view.ScreenView;
@@ -40,7 +42,9 @@ public class PlayerStatusHud {
             Ammo.STONE, Sprite.tile("projectile/stone"),
             Ammo.BOTTLE, Sprite.tile("objects/bottle"),
             Ammo.BULLET, Sprite.tile("objects/bullets"),
-            Ammo.BATTERY, Sprite.tile("objects/battery"));
+            Ammo.BATTERY, Sprite.tile("objects/battery"),
+            Ammo.GRENADE, Sprite.tile("projectile/grenade_1"),
+            Ammo.MOLOTOV, Sprite.tile("projectile/molotov_1"));
 
     private final ScreenView game;
     private final SpriteRepository sprites;
@@ -71,6 +75,11 @@ public class PlayerStatusHud {
         drawLife(g2);
         drawMana(g2);
         int y = drawSupplies(g2);
+        Optional<BulletproofVest> vest = game.player().equipment().vest();
+        if (vest.isPresent()) {
+            drawSupply(g2, sprites.image(BulletproofVest.PICTURE), vest.get().shotsLeft(), y);
+            y += (int) (game.dimensions().tileSize() * SUPPLY_ROW_HEIGHT);
+        }
         if (game.player().haste().isActive()) {
             drawHaste(g2, y);
             y += (int) (game.dimensions().tileSize() * SUPPLY_ROW_HEIGHT);
@@ -98,17 +107,17 @@ public class PlayerStatusHud {
         for (Ammo kind : Ammo.values()) {
             int count = game.player().pouch().count(kind);
             if (count > 0) {
-                drawSupply(g2, kind, count, y);
+                drawSupply(g2, pictures.get(kind), count, y);
                 y += (int) (tile * SUPPLY_ROW_HEIGHT);
             }
         }
         return y;
     }
 
-    private void drawSupply(Graphics2D g2, Ammo kind, int count, int y) {
+    private void drawSupply(Graphics2D g2, BufferedImage picture, int count, int y) {
         int tile = game.dimensions().tileSize();
         int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
-        g2.drawImage(pictures.get(kind), x, y, null);
+        g2.drawImage(picture, x, y, null);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, STONES_FONT));
         String text = "x " + count;
         int textX = x + tile;

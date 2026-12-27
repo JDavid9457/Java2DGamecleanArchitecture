@@ -16,6 +16,7 @@ import domain.usecase.item.CashBundle;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Item;
 import domain.usecase.item.Medkit;
+import domain.usecase.item.MolotovPack;
 import domain.usecase.item.RedPotion;
 import domain.usecase.text.GameText;
 
@@ -55,6 +56,7 @@ public class Bandit extends Monster {
             .add(2, AmmoBox::new)
             .add(2, Medkit::new)
             .add(1, Flashlight::new)
+            .add(2, MolotovPack::new)
             .add(1, Axe::new)
             .jackpot(6, LootTable.money(CashBundle::new, 5, 2, RANDOM));
 

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.stream.IntStream;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +19,7 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
+import domain.model.hack.PasswordTerminal;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
@@ -55,6 +58,99 @@ class HackingTest {
         robot.moveTo(player.worldX() + 2 * TILE, player.worldY());
         robot.face(Direction.RIGHT);
         game.world().monstersHere()[0] = robot;
+        // The two ways in take turns: put the password away, and the next one is the signal
+        game.hacking().start();
+        game.hacking().hack();
+        game.hacking().cancel();
+        events.sounds.clear();
+    }
+
+    private void beginGuessing() {
+        beginHacking();
+        tap(GameAction.HACK);
+        beginHacking();
+    }
+
+    private PasswordTerminal terminal() {
+        return game.hacking().terminal().orElseThrow();
+    }
+
+    private int word(boolean right) {
+        return IntStream.range(0, terminal().entries().size())
+                .filter(i -> !terminal().isUsed(i) && !terminal().entries().get(i).isHint())
+                .filter(i -> right == (terminal().puzzle().matches(terminal().entries().get(i).word()) == 5))
+                .findFirst().orElseThrow();
+    }
+
+    private void choose(int entry) {
+        while (ui.selectedOption != entry) {
+            tap(GameAction.DOWN);
+        }
+        tap(GameAction.CONFIRM);
+    }
+
+    private void tryWord(boolean right) {
+        choose(word(right));
+    }
+
+    @Test
+    void thePasswordAlsoOpensTheRobot() {
+        beginGuessing();
+        assertEquals(HackPhase.GUESSING, game.hacking().phase());
+
+        tryWord(false);
+        tryWord(true);
+
+        assertEquals(HackPhase.CHOOSING, game.hacking().phase());
+        assertEquals(0, ui.selectedOption);
+        assertTrue(robot.isUnderControl());
+    }
+
+    @Test
+    void threeWrongWordsRaiseTheAlarm() {
+        beginGuessing();
+
+        tryWord(false);
+        tryWord(false);
+        tryWord(false);
+
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.isOnGuard());
+    }
+
+    @Test
+    void aHintCostsNoMistake() {
+        beginGuessing();
+        int hint = IntStream.range(0, terminal().entries().size())
+                .filter(i -> terminal().entries().get(i).isHint()).findFirst().orElseThrow();
+
+        choose(hint);
+
+        assertEquals(HackPhase.GUESSING, game.hacking().phase());
+        assertEquals(Hacking.FORGIVEN, terminal().puzzle().mistakesLeft());
+        assertEquals(1, terminal().chosen().size());
+    }
+
+    // The terminal covers the game: nobody can be hurt behind it
+    @Test
+    void theWorldWaitsWhileTheTerminalIsOpen() {
+        beginGuessing();
+        long before = game.playTime().seconds();
+
+        frames(120);
+
+        assertEquals(before, game.playTime().seconds());
+    }
+
+    @Test
+    void rightChangesTheColumnOfWordsAndComesBack() {
+        beginGuessing();
+
+        tap(GameAction.RIGHT);
+        assertEquals(terminal().entries().size() / 2, ui.selectedOption);
+
+        tap(GameAction.RIGHT);
+        assertEquals(0, ui.selectedOption);
     }
 
     private void frame() {
@@ -190,9 +286,11 @@ class HackingTest {
     }
 
     @Test
-    void theSecondMistakeRaisesTheAlarmAndLocksThePhone() {
+    void twoMistakesAreForgivenAndTheThirdRaisesTheAlarmAndLocksThePhone() {
         beginHacking();
         stopPiece(false);
+        stopPiece(false);
+        assertEquals(0, signal().mistakesLeft());
         assertEquals(HackPhase.ALIGNING, game.hacking().phase());
 
         stopPiece(false);
@@ -268,7 +366,7 @@ class HackingTest {
         assertEquals(GameState.PLAY, ui.state());
         frames(300);
 
-        assertEquals(place, new GridPoint((robot.worldX() + TILE / 2) / TILE, (robot.worldY() + TILE / 2) / TILE));
+        assertEquals(place, robot.ownTile());
     }
 
     @Test

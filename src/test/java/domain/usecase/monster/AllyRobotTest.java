@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
@@ -16,7 +17,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 
-/** A hacked robot told to fight for the player: it shoots monsters, not them, until it starts again. */
+/** A hacked robot told to fight for the player: it shoots monsters, not them. */
 class AllyRobotTest {
 
     private static final int TILE = 48;
@@ -72,6 +73,31 @@ class AllyRobotTest {
 
         assertFalse(slime.isAlive());
         assertEquals(before + slime.exp(), player.progress().experience().exp());
+    }
+
+    @Test
+    void itDoesNotStandInThePlayersWay() {
+        robot.stun(10_000);
+        int start = player.worldX();
+        FakePorts.Input input = (FakePorts.Input) game.input();
+        input.held.add(GameAction.RIGHT);
+
+        for (int i = 0; i < 90; i++) {
+            player.update();
+        }
+
+        assertTrue(player.worldX() > start + 4 * TILE, "walked " + (player.worldX() - start));
+        assertEquals(robot.life().max(), robot.life().current());
+    }
+
+    @Test
+    void onTopOfThePlayerItCanWalkAway() {
+        robot.moveTo(player.worldX(), player.worldY());
+
+        robot.goTo(new GridPoint(player.worldX() / TILE + 4, player.worldY() / TILE));
+        frames(200);
+
+        assertTrue(robot.tilesToPlayer() > 3, "at " + robot.tilesToPlayer());
     }
 
     // Out of its sight if it only protects the player
@@ -138,15 +164,8 @@ class AllyRobotTest {
     }
 
     @Test
-    void itHoldsOutLongerOnlyWhileItIsAnAlly() {
-        int whole = new Robot(game).life().max();
-        assertEquals(2 * whole, robot.life().current());
-        robot.life().drain(robot.life().max() - 3);
-
-        frames(Robot.CONTROL_FRAMES);
-
-        assertEquals(whole, robot.life().max());
-        assertEquals(3, robot.life().current());
+    void itHoldsOutFourTimesLongerThanAnEnemy() {
+        assertEquals(4 * new Robot(game).life().max(), robot.life().current());
     }
 
     @Test
@@ -156,15 +175,46 @@ class AllyRobotTest {
     }
 
     @Test
-    void afterAWhileItIsAnEnemyAgain() {
-        frames(Robot.CONTROL_FRAMES - 1);
-        assertTrue(robot.isOnPlayersSide());
+    void itStaysOnThePlayersSideForGood() {
+        frames(5 * 60 * 60);
+
+        assertTrue(robot.isUnderControl());
+        assertFalse(robot.isHostile());
         assertFalse(robot.canBeHacked());
+    }
 
-        frames(1);
+    @Test
+    void aZombieCannotHurtIt() {
+        Zombie zombie = zombieTilesRight(3);
+        zombie.stun(0);
+        robot.stun(1000);
 
-        assertFalse(robot.isOnPlayersSide());
-        assertTrue(robot.isHostile());
-        assertTrue(robot.canBeHacked());
+        frames(400);
+
+        assertEquals(robot.life().max(), robot.life().current());
+    }
+
+    // Blocking each other in a diagonal, neither in its row nor in its column
+    @Test
+    void itAlsoShootsAnEnemyStuckToItDiagonally() {
+        Zombie zombie = zombieTilesRight(2);
+        zombie.moveTo(robot.worldX() + 27, robot.worldY() + 29);
+        zombie.stun(1000);
+
+        frames(60);
+
+        assertTrue(zombie.life().current() < zombie.life().max());
+    }
+
+    @Test
+    void itFinishesOffASoldierThatShootsAtThem() {
+        Soldier soldier = new Soldier(game);
+        soldier.moveTo(player.worldX() + 6 * TILE, player.worldY());
+        game.world().monstersHere()[1] = soldier;
+
+        frames(300);
+
+        assertTrue(soldier.isDying() || !soldier.isAlive());
+        assertTrue(robot.isUnderControl());
     }
 }

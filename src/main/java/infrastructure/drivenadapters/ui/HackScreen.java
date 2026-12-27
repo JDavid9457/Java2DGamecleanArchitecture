@@ -49,6 +49,7 @@ public class HackScreen implements Screen {
     private final Screen playing;
     private final MenuCursor cursor = new MenuCursor(CURSOR_OFFSET);
     private final SignalLines lines = new SignalLines();
+    private final TerminalPanel terminal;
 
     /**
      * @param game    what to draw, not null
@@ -57,6 +58,7 @@ public class HackScreen implements Screen {
     public HackScreen(ScreenView game, Screen playing) {
         this.game = game;
         this.playing = playing;
+        this.terminal = new TerminalPanel(game);
     }
 
     @Override
@@ -65,6 +67,7 @@ public class HackScreen implements Screen {
         switch (game.hacking().phase()) {
             case MENU -> drawMenu(g2, GameText.HACK_MENU_TITLE, GameText.HACK_MENU);
             case ALIGNING -> game.hacking().signal().ifPresent(signal -> drawSignal(g2, signal));
+            case GUESSING -> game.hacking().terminal().ifPresent(screen -> terminal.draw(g2, screen));
             case CHOOSING -> drawMenu(g2, GameText.HACK_CHOOSE,
                     Arrays.stream(HackOrder.values()).map(GameText.HACK_ORDERS::get).toList());
             case PLACING -> drawHelpStrip(g2);

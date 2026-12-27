@@ -172,6 +172,12 @@ public class Zombie extends Monster {
         }
     }
 
+    // It is hungry: metal is of no use to it
+    @Override
+    public boolean attacksMachines() {
+        return false;
+    }
+
     // The only ones out at night
     @Override
     public boolean comesOutAtNight() {

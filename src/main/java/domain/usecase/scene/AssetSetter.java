@@ -53,6 +53,17 @@ public class AssetSetter {
         place(Placement.Kind.MONSTER, world.monsters, Entity.class);
     }
 
+    /** Monsters come back, all of them alive, but those on the player's side stay as they are. */
+    public void bringMonstersBack() {
+        Map<GameMap, List<Entity>> allies = new EnumMap<>(GameMap.class);
+        for (GameMap map : GameMap.values()) {
+            allies.put(map, Arrays.stream(world.monsters[map.ordinal()])
+                    .filter(monster -> monster != null && monster.isOnPlayersSide()).toList());
+        }
+        placeMonsters();
+        allies.forEach((map, here) -> here.forEach(ally -> world.addMonster(map.ordinal(), ally)));
+    }
+
     /** Cut trees grow again. */
     public void placeInteractiveTiles() {
         place(Placement.Kind.TILE, world.interactiveTiles, InteractiveTile.class);

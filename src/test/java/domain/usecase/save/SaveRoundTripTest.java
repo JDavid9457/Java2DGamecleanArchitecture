@@ -4,28 +4,36 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.geometry.Direction;
+import domain.model.pathfinding.GridPoint;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.item.Boots;
+import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.CashBundle;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import domain.usecase.monster.Robot;
 
 /** A real game saved, changed and loaded back: what the player sees must be the same. */
 class SaveRoundTripTest {
@@ -41,7 +49,8 @@ class SaveRoundTripTest {
     private final ItemCatalog catalog = new ItemCatalog(game.events());
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
-            List.of(new WorldSave(game, catalog), new PlayerSave(game, catalog)), Clock.systemDefaultZone());
+            List.of(new WorldSave(game, catalog), new AllySave(game, () -> new Robot(game)),
+                    new PlayerSave(game, catalog), new ExplorationSave(game.explored())), Clock.systemDefaultZone());
     private Player player;
 
     @BeforeEach
@@ -157,6 +166,88 @@ class SaveRoundTripTest {
         assertEquals(ItemId.AXE, game.world().objects[0][AXE_SLOT].id());
         assertEquals(5, game.player().wallet().coins());
         assertEquals(ItemId.NORMAL_SWORD, game.player().equipment().weapon().id());
+    }
+
+    // Older saves gave each weapon a slot: now they share one, and what was held is still held
+    @Test
+    void repeatedWeaponsOfAnOlderSaveComeTogether() {
+        List<SaveSection> items = List.of("PISTOL", "AXE", "PISTOL", "AXE", "WOOD_SHIELD", "PISTOL", "BLUE_SHIELD").stream()
+                .map(id -> new SaveSection().putString("id", id)).toList();
+        repository.save(1, new SaveGame(1, Map.of("player", new SaveSection().putSections("inventory", items)
+                .putInt("weaponSlot", 3).putInt("shieldSlot", 6))));
+
+        saves.load(1);
+
+        Player loaded = game.player();
+        assertEquals(List.of(3, 2, 1, 1), loaded.inventory().items().stream().map(Item::amount).toList());
+        assertEquals(ItemId.AXE, loaded.equipment().weapon().id());
+        assertEquals(ItemId.BLUE_SHIELD, loaded.equipment().shield().id());
+        assertSame(loaded.inventory().get(1), loaded.equipment().weapon());
+    }
+
+    @Test
+    void theVestComesBackWornAndAsDamagedAsItWas() {
+        BulletproofVest vest = (BulletproofVest) catalog.create(ItemId.VEST);
+        player.inventory().add(vest);
+        player.wear(vest);
+        vest.stopShot();
+
+        saveAndStartAgain();
+
+        assertEquals(BulletproofVest.SHOTS - 1, player.equipment().vest().orElseThrow().shotsLeft());
+    }
+
+    @Test
+    void theBootsComeBackWorn() {
+        Boots boots = (Boots) catalog.create(ItemId.BOOTS);
+        player.inventory().add(boots);
+        player.wear(boots);
+
+        saveAndStartAgain();
+
+        assertTrue(player.equipment().boots().isPresent());
+        assertTrue(player.equipment().vest().isEmpty());
+    }
+
+    @Test
+    void theHackedRobotComesBackWhereItWasAndAsDamagedAsItWas() {
+        Robot robot = new Robot(game);
+        robot.takeOver();
+        robot.moveTo(11 * TILE + 5, 12 * TILE);
+        robot.life().drain(7);
+        game.world().addMonster(0, robot);
+
+        saveAndStartAgain();
+
+        List<Entity> allies = Arrays.stream(game.world().monsters[0])
+                .filter(monster -> monster != null && monster.isOnPlayersSide()).toList();
+        assertEquals(1, allies.size());
+        assertEquals(11 * TILE + 5, allies.getFirst().worldX());
+        assertEquals(allies.getFirst().life().max() - 7, allies.getFirst().life().current());
+    }
+
+    @Test
+    void grenadesAndWhatWasExploredComeBack() {
+        player.pouch().add(Ammo.GRENADE, 4);
+        player.pouch().add(Ammo.MOLOTOV, 2);
+        game.explored().reveal(0, new GridPoint(90, 20), 3);
+
+        saveAndStartAgain();
+
+        assertEquals(4, player.pouch().count(Ammo.GRENADE));
+        assertEquals(2, player.pouch().count(Ammo.MOLOTOV));
+        assertTrue(game.explored().isExplored(0, 91, 20));
+        assertFalse(game.explored().isExplored(0, 30, 90));
+    }
+
+    @Test
+    void aDamagedExplorationDoesNotStopTheGameFromLoading() {
+        repository.save(1, new SaveGame(1, Map.of("explored", new SaveSection()
+                .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putString("map0", "not base 64!"))));
+
+        saves.load(1);
+
+        assertFalse(game.explored().isExplored(0, 30, 90));
     }
 
     @Test

@@ -13,9 +13,6 @@ import domain.model.validation.Preconditions;
  */
 public class SignalPuzzle {
 
-    /** How it is going. */
-    public enum Status { RUNNING, SOLVED, FAILED }
-
     /** How far from the middle a piece still counts as lined up (the ends are at -1 and 1). */
     public static final double TOLERANCE = 0.12;
 
@@ -51,8 +48,8 @@ public class SignalPuzzle {
      *
      * @return how it is going after it
      */
-    public Status stop() {
-        if (status() == Status.RUNNING) {
+    public PuzzleStatus stop() {
+        if (status() == PuzzleStatus.RUNNING) {
             if (isCentered(aligned)) {
                 aligned++;
             } else {
@@ -63,11 +60,11 @@ public class SignalPuzzle {
     }
 
     /** @return how it is going */
-    public Status status() {
+    public PuzzleStatus status() {
         if (mistakesLeft < 0) {
-            return Status.FAILED;
+            return PuzzleStatus.FAILED;
         }
-        return aligned == periods.size() ? Status.SOLVED : Status.RUNNING;
+        return aligned == periods.size() ? PuzzleStatus.SOLVED : PuzzleStatus.RUNNING;
     }
 
     /** @return how many lines there are */

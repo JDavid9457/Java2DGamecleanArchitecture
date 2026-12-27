@@ -87,7 +87,9 @@ public class TradeUseCase {
     public void sell(Wallet wallet, Inventory<Item> inventory, int itemIndex, boolean equipped) {
         Objects.requireNonNull(wallet, "wallet");
         Item item = inventory.get(itemIndex);
-        if (rules.checkSale(equipped) == SaleResult.ITEM_EQUIPPED) {
+        // Of several alike, only the last one is in use: the spare ones can be sold
+        boolean inUse = equipped && item.amount() == 1;
+        if (rules.checkSale(inUse) == SaleResult.ITEM_EQUIPPED) {
             throw new BusinessException(BusinessErrorMessage.ITEM_EQUIPPED);
         }
         ItemBag.takeOne(inventory, item);

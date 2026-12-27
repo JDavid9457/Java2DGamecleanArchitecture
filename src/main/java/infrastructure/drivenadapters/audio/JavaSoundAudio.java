@@ -45,41 +45,51 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.LASER, "laser");
     }
 
+    // Opening a sound takes longer than a whole frame: each channel works on its own thread, so the game never waits
     private final SoundChannel music = new SoundChannel(Volume.DEFAULT);
     private final SoundChannel effects = new SoundChannel(Volume.DEFAULT);
+    private final SoundThread musicThread = new SoundThread("music");
+    private final SoundThread effectsThread = new SoundThread("sound-effects");
 
     @Override
     public void playMusic(SoundId song) {
-        // Stop the current song first so two songs never loop at the same time
-        music.stop();
-        music.load(pathOf(song));
-        music.play();
-        music.loop();
+        String path = pathOf(song);
+        musicThread.run(() -> {
+            // Stop the current song first so two songs never loop at the same time
+            music.stop();
+            music.load(path);
+            music.play();
+            music.loop();
+        });
     }
 
     @Override
     public void stopMusic() {
-        music.stop();
+        musicThread.run(music::stop);
     }
 
     @Override
     public void playSoundEffect(SoundId effect) {
         String path = pathOf(effect);
-        if (effects.isMuted()) {
-            return; // Nothing would be heard: do not even load the file
-        }
-        effects.load(path);
-        effects.play();
+        effectsThread.runUnlessBusy(() -> {
+            if (effects.isMuted()) {
+                return; // Nothing would be heard: do not even load the file
+            }
+            effects.load(path);
+            effects.play();
+        });
     }
 
     @Override
     public void setMusicVolume(Volume volume) {
-        music.setVolume(Objects.requireNonNull(volume, "volume"));
+        Objects.requireNonNull(volume, "volume");
+        musicThread.run(() -> music.setVolume(volume));
     }
 
     @Override
     public void setSoundEffectVolume(Volume volume) {
-        effects.setVolume(Objects.requireNonNull(volume, "volume"));
+        Objects.requireNonNull(volume, "volume");
+        effectsThread.run(() -> effects.setVolume(volume));
     }
 
     private static String pathOf(SoundId sound) {

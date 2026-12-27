@@ -57,6 +57,20 @@ public interface ItemUser {
      */
     void equip(Shield shield);
 
+    /**
+     * Puts this vest on, or takes it off if it was on.
+     *
+     * @param vest not null
+     */
+    void wear(BulletproofVest vest);
+
+    /**
+     * Puts these boots on, or takes them off if they were on.
+     *
+     * @param boots not null
+     */
+    void wear(Boots boots);
+
     /** Opens the list of slots to save the game (at a save point). */
     void chooseSaveSlot();
 }

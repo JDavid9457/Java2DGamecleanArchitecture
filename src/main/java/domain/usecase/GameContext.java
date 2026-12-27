@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
+import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameState;
@@ -14,6 +15,7 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
+import domain.model.hack.HackPhase;
 import domain.model.pathfinding.GridPoint;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
@@ -31,17 +33,21 @@ import domain.usecase.input.UiState;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.map.TileBreaker;
 import domain.usecase.map.TileMap;
+import domain.usecase.monster.Robot;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.StoragePorts;
 import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
+import domain.usecase.save.AllySave;
+import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.WorldSave;
 import domain.usecase.save.WorldToSave;
 import domain.usecase.scene.AssetSetter;
+import domain.usecase.scene.Companions;
 import domain.usecase.scene.EventHandler;
 import domain.usecase.scene.NightShift;
 import domain.usecase.settings.SettingsUseCase;
@@ -65,6 +71,9 @@ import domain.usecase.world.World;
  * {@link WorldToSave} and the drawing {@link WorldView} or {@link ScreenView}.
  */
 public final class GameContext implements PlayerSurroundings, WorldToSave, GameControls, WorldView, ScreenView {
+
+    // How far from the player the map is drawn
+    private static final int SIGHT_TILES = 8;
 
     private final GameDimensions dimensions;
     private final World world = new World();
@@ -91,6 +100,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private EventHandler eventHandler;
     private AssetSetter assetSetter;
     private Player player;
+    private final ExploredMap explored = new ExploredMap();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
     private final Weather weather = new Weather(new Random());
@@ -130,7 +140,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     public static GameContext create(GameDimensions dimensions, GamePorts ports, UiState ui, GameEvents events) {
         GameContext game = new GameContext(dimensions, Objects.requireNonNull(ports, "ports"), ui, events);
         game.loadAllMaps();
-        game.eventHandler = new EventHandler(game, ui, () -> game.assetSetter.placeMonsters());
+        game.eventHandler = new EventHandler(game, ui, () -> game.assetSetter.bringMonstersBack());
         game.assetSetter = new AssetSetter(game, game.mapLoader);
         game.player = new Player(game);
         game.saves = game.createSaves(ports.storage());
@@ -140,7 +150,8 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     // Every part of the game that is kept in saved games; the world first: the player is placed in it
     private SaveGameUseCase createSaves(StoragePorts storage) {
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
-                List.of(tileBreaker, new WorldSave(this, items), new PlayerSave(this, items), playTime, clock),
+                List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
+                        new PlayerSave(this, items), new ExplorationSave(explored), playTime, clock),
                 Clock.systemDefaultZone());
     }
 
@@ -202,6 +213,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public CollisionChecker collisionChecker() {
         return collisionChecker;
+    }
+
+    @Override
+    public ExploredMap explored() {
+        return explored;
     }
 
     @Override
@@ -355,10 +371,10 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     /** After game over: back to the start with full life; monsters and NPCs come back. */
     @Override
     public void retry() {
-        player.setDefaultPositions();
+        new Companions(this).travel(player::setDefaultPositions);
         player.restoreLifeAndMana();
         assetSetter.placeNpcs();
-        assetSetter.placeMonsters();
+        assetSetter.bringMonstersBack();
     }
 
     /** Back to the title screen: everything starts again from zero. */
@@ -372,13 +388,19 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         placeAllEntities();
         playTime.reset();
         clock.reset();
+        explored.clear();
         weather.reset();
         hacking.reset();
     }
 
-    /** One frame of game logic while playing. */
+    /** One frame of game logic while playing. With a robot's terminal open, which covers the game, all waits. */
     public void updateWorld() {
+        if (hacking.phase() == HackPhase.GUESSING) {
+            hacking.tick();
+            return;
+        }
         player.update();
+        lookAround();
         playTime.tick();
         clock.tick();
         rainSounds.update();
@@ -386,6 +408,13 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         ui.update();
         world.update();
         updateHacking();
+    }
+
+    // What the player sees goes on the map
+    private void lookAround() {
+        int tile = dimensions.tileSize();
+        explored.reveal(world.currentMap(), new GridPoint((player.worldX() + tile / 2) / tile,
+                (player.worldY() + tile / 2) / tile), SIGHT_TILES);
     }
 
     // Another screen on top (a level up, game over) puts the phone away

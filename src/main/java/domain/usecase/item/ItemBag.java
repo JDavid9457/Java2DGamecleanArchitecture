@@ -7,8 +7,8 @@ import domain.model.character.Inventory;
 import domain.model.exceptions.BusinessException;
 
 /**
- * Puts items into an inventory and takes them out, keeping alike items that
- * stack (potions, medkits) together in one slot with a count, so the
+ * Puts items into an inventory and takes them out, keeping alike items
+ * (potions, pistols, axes...) together in one slot with a count, so the
  * inventory stays tidy.
  */
 public final class ItemBag {
@@ -59,9 +59,6 @@ public final class ItemBag {
 
     // A stack of the same kind with room for the newcomer
     private static Optional<Item> stackFor(Inventory<Item> inventory, Item item) {
-        if (!item.stacks()) {
-            return Optional.empty();
-        }
         return inventory.items().stream()
                 .filter(held -> held != item && held.id() == item.id())
                 .filter(held -> held.amount() + item.amount() <= MOST_IN_A_SLOT)

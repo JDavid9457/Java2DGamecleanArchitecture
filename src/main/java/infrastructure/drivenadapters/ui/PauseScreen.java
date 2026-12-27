@@ -1,5 +1,6 @@
 package infrastructure.drivenadapters.ui;
 
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
@@ -25,6 +26,8 @@ public class PauseScreen implements Screen {
     public void draw(Graphics2D g2) {
         hud.draw(g2);
         corner.draw(g2);
+        // The money above leaves its green behind
+        g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
         int x = UiDraw.centeredX(g2, GameText.PAUSED, game.dimensions().screenWidth());
         g2.drawString(GameText.PAUSED, x, game.dimensions().screenHeight() / 2);

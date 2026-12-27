@@ -38,10 +38,4 @@ public abstract class Consumable extends Item {
         }
         ItemBag.takeOne(user.inventory(), this);
     }
-
-    // Alike ones go together in one slot
-    @Override
-    public boolean stacks() {
-        return true;
-    }
 }

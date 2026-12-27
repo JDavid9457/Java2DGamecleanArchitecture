@@ -39,7 +39,7 @@ public class World {
     }
 
     /**
-     * The player goes to another map.
+     * The player goes to another map. Fire, smoke and sparks do not come along.
      *
      * @param map 0..MAX_MAPS-1
      * @throws IllegalArgumentException if there is no such map
@@ -49,6 +49,7 @@ public class World {
             throw new IllegalArgumentException("map must be 0.." + (MAX_MAPS - 1) + " but was " + map);
         }
         currentMap = map;
+        particles.clear();
     }
 
     /** @return the items of the current map; empty slots are null. The array itself, so it can be changed */
@@ -64,6 +65,24 @@ public class World {
     /** @return the monsters of the current map; empty slots are null */
     public Entity[] monstersHere() {
         return monsters[currentMap];
+    }
+
+    /**
+     * A monster appears on a map, in its first free slot.
+     *
+     * @param map     0..MAX_MAPS-1
+     * @param monster not null
+     * @return false if the map is full: it is not there
+     */
+    public boolean addMonster(int map, Entity monster) {
+        Entity[] slots = monsters[map];
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == null) {
+                slots[i] = Objects.requireNonNull(monster, "monster");
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @return the interactive tiles of the current map; empty slots are null */

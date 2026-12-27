@@ -5,14 +5,16 @@ import java.util.Objects;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
+import domain.usecase.item.BulletproofVest;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.Overheat;
-import domain.usecase.text.GameText;
-import domain.usecase.tile.InteractiveTile;
 import domain.usecase.map.BreakableTiles;
 import domain.usecase.map.BreakableTiles.Breakable;
-import domain.usecase.world.CollisionChecker;
 import domain.usecase.map.TileBreaker;
 import domain.usecase.map.TileSpot;
+import domain.usecase.text.GameText;
+import domain.usecase.tile.InteractiveTile;
+import domain.usecase.world.CollisionChecker;
 
 /**
  * What happens when the player and something hit each other: the player
@@ -73,11 +75,46 @@ public class PlayerCombat {
             block(attacker);
             return true;
         }
+        if (attacker instanceof Projectile && player.equipment().vest().isPresent()) {
+            player.equipment().vest().ifPresent(this::stopWithVest);
+            return true;
+        }
         player.events().playSound(SoundId.RECEIVE_DAMAGE);
         player.life().drain(game.combatRules().damageToPlayer(attacker.attack(), player.defense()));
         player.becomeInvincible();
         attacker.landedHitOn(player);
         return false;
+    }
+
+    /**
+     * The player stands in the fire: nothing stops it, but it does not burn them again at once.
+     *
+     * @param damage life points, &gt;= 0
+     */
+    public void burn(int damage) {
+        if (player.isInvincible()) {
+            return;
+        }
+        player.events().playSound(SoundId.RECEIVE_DAMAGE);
+        player.life().drain(damage);
+        player.becomeInvincible();
+    }
+
+    // The vest takes the shot; a torn one leaves the inventory, and a spare one takes its place
+    private void stopWithVest(BulletproofVest vest) {
+        player.events().playSound(SoundId.BLOCK);
+        player.becomeInvincible();
+        if (!vest.stopShot()) {
+            return;
+        }
+        boolean spare = vest.amount() > 1;
+        ItemBag.takeOne(player.inventory(), vest);
+        if (spare) {
+            vest.setShotsLeft(BulletproofVest.SHOTS);
+        } else {
+            player.equipment().wear(vest);
+        }
+        player.events().showMessage(spare ? GameText.VEST_REPLACED : GameText.VEST_TORN);
     }
 
     // A projectile comes from where it flies from; a monster, from where it stands

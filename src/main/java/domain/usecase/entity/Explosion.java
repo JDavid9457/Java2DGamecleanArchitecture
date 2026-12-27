@@ -2,36 +2,30 @@ package domain.usecase.entity;
 
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
-import domain.model.game.Sprite;
-import domain.model.geometry.Box;
-import domain.model.geometry.Direction;
 import domain.usecase.text.GameText;
 
 /**
  * A blast that hurts the player (their shield can stop it) and every monster
  * near it, and is then seen for a moment. It can also tear parts off the
- * monsters, or set off another one that explodes when it dies.
+ * monsters, or set off another one that explodes when it dies. One that comes
+ * from the player's side does nothing to their robots.
  */
-public class Explosion extends Entity {
+public class Explosion extends AreaEffect {
 
     /** How far it reaches, in pixels between centers (a tile is 48). */
     public static final int REACH = 84;
-
     private static final int PLAYER_DAMAGE = 4;
     private static final int MONSTER_DAMAGE = 8;
     private static final int PICTURES = 4;
     private static final int PICTURE_FRAMES = 6;
-    private static final int TILES = 3;
     private static final String IMAGES = "effect/explosion_";
 
     private int frames;
 
     private Explosion(Surroundings game, Entity origin) {
-        super(game);
+        super(game, origin, IMAGES);
         name = GameText.EXPLOSION;
         attack = PLAYER_DAMAGE;
-        moveTo(origin.worldX(), origin.worldY());
-        showPicture(1);
     }
 
     /**
@@ -41,41 +35,26 @@ public class Explosion extends Entity {
      * @param origin what blows up; it is not hurt itself. Not null
      */
     public static void at(Surroundings game, Entity origin) {
+        at(game, origin, MONSTER_DAMAGE);
+    }
+
+    /**
+     * Something blows up: everyone near is hurt at once.
+     *
+     * @param game     the place, not null
+     * @param origin   what blows up; it is not hurt itself. Not null
+     * @param strength how hard it hits the monsters, &gt;= 0
+     */
+    public static void at(Surroundings game, Entity origin, int strength) {
         Explosion blast = new Explosion(game, origin);
         game.events().playSound(SoundId.EXPLOSION);
-        blast.hurtMonsters(origin);
-        if (blast.reaches(game.player())) {
+        blast.forEachMonsterWithin(REACH, i -> game.player().combat().damageMonster(i, new PlayerCombat.Hit(strength,
+                0, blast.impactOn(game.world().monstersHere()[i], Edge.BLAST))));
+        if (blast.reaches(game.player(), REACH)) {
             game.player().combat().takeHit(blast);
         }
-        // Its picture is three tiles wide, around what blew up
-        int tile = game.dimensions().tileSize();
-        blast.moveBy(-tile, -tile);
+        blast.spreadOut();
         game.world().particles.add(blast);
-    }
-
-    private void hurtMonsters(Entity origin) {
-        Entity[] monsters = game.world().monstersHere();
-        for (int i = 0; i < monsters.length; i++) {
-            Entity monster = monsters[i];
-            if (monster != null && monster != origin && !monster.isDying() && reaches(monster)) {
-                Direction away = Direction.toward(monster.worldX() - worldX, monster.worldY() - worldY);
-                Impact impact = new Impact(away, worldX, worldY, Edge.BLAST);
-                game.player().combat().damageMonster(i, new PlayerCombat.Hit(MONSTER_DAMAGE, 0, impact));
-            }
-        }
-    }
-
-    private boolean reaches(Entity who) {
-        Box box = who.solidBoxInWorld();
-        int half = game.dimensions().tileSize() / 2;
-        int dx = box.x() + box.width() / 2 - (worldX + half);
-        int dy = box.y() + box.height() / 2 - (worldY + half);
-        return Math.hypot(dx, dy) <= REACH;
-    }
-
-    private void showPicture(int number) {
-        Sprite picture = new Sprite(IMAGES + number, TILES, TILES);
-        useFramesForAllDirections(picture, picture);
     }
 
     @Override

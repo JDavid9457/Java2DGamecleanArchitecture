@@ -19,12 +19,11 @@ class MedkitTest {
     @Test
     void aHurtPlayerIsHealedAtOnceAndKeepsNothing() {
         player.life().drain(6);
-        int life = player.life().current();
         int slots = player.inventory().size();
 
         assertTrue(new Medkit(game.events()).pickUp(player));
 
-        assertEquals(life + 4, player.life().current());
+        assertEquals(player.life().max(), player.life().current());
         assertEquals(slots, player.inventory().size());
     }
 

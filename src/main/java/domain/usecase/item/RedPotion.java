@@ -10,14 +10,15 @@ import domain.usecase.text.GameText;
 public class RedPotion extends Potion {
 
     private static final String POTION_RED_IMAGE = "objects/potion_red";
-    private static final int LIFE = 5;
+    private static final int LIFE_PER_HEART = 2;
+    private static final int LIFE = 6;
     private static final int PRICE = 25;
 
     public RedPotion(GameEvents events) {
         super(events);
         name = GameText.RED_POTION;
         image = Sprite.tile(POTION_RED_IMAGE);
-        description = GameText.itemDescription(name, GameText.RED_POTION_DESCRIPTION.formatted(LIFE));
+        description = GameText.itemDescription(name, GameText.RED_POTION_DESCRIPTION.formatted(LIFE / LIFE_PER_HEART));
         price = PRICE;
     }
 
@@ -34,7 +35,7 @@ public class RedPotion extends Potion {
 
     @Override
     protected void drink(ItemUser user) {
-        events().showDialogue(GameText.POTION_DRUNK.formatted(name, LIFE));
+        events().showDialogue(GameText.POTION_DRUNK.formatted(name, LIFE / LIFE_PER_HEART));
         user.life().restore(LIFE);
         events().playSound(SoundId.POWER_UP);
     }

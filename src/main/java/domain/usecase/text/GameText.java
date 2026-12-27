@@ -66,8 +66,9 @@ public final class GameText {
             List.of("Confirm/Attack", "ENTER"),
             List.of("Shoot/Cast", "F"),
             List.of("Guard (hold)", "SPACE"),
-            List.of("Throw Stone", "G"),
-            List.of("Throw Bottle", "B"),
+            List.of("Stone / Bottle", "G / B"),
+            List.of("Grenade / Molotov", "E / Q"),
+            List.of("Phone", "H"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
@@ -167,12 +168,25 @@ public final class GameText {
     public static final String HACK_HELP = "[Enter] when it is in the middle";
     /** %d: how many mistakes are still forgiven. */
     public static final String HACK_TRIES = "Mistakes left: %d";
+    public static final String TERMINAL_TITLE = "ROBOT TERMINAL - FIND THE PASSWORD";
+    public static final String TERMINAL_HELP = "One of the words is the password. Each try says how many letters are right, in their place."
+            + "\nSigns between < > take away a wrong word.    [WASD] Move   [Enter] Choose   [Esc] Leave";
+    public static final String TERMINAL_ADDRESS = "%04X";
+    public static final String TERMINAL_TRIED = "> %s";
+    /** Letters in their place, of all the letters. */
+    public static final String TERMINAL_MATCH = "%d of %d letters right";
+    public static final String TERMINAL_REMOVED = "Wrong word removed";
+    /** Five letters each, like one another, so each wrong one tells something. */
+    public static final List<String> PASSWORDS = List.of("LASER", "LAYER", "LATER", "WATER", "POWER", "TOWER", "TIGER",
+            "RIVER", "ROBOT", "MOTOR", "METAL", "MEDAL", "PEDAL", "PANEL", "CABLE", "TABLE", "PLATE", "SLATE",
+            "STATE", "STONE", "PHONE", "SPARK", "SHARK", "START");
     public static final String HACK_CHOOSE = "HACKED - ORDERS";
     public static final String HACK_PLACE_HELP = "[WASD] Choose the place   [Enter] Go   [Esc] Cancel";
     public static final Map<HackOrder, String> HACK_ORDERS = Map.of(
             HackOrder.PROTECT, "Protect me",
             HackOrder.ATTACK, "Attack the enemies",
             HackOrder.GO_TO, "Go to a place",
+            HackOrder.EXPLORE, "Explore",
             HackOrder.REPAIR, "Repair (5 charges)",
             HackOrder.SHUT_DOWN, "Shut down",
             HackOrder.BLOW_UP, "Blow up on an enemy");
@@ -213,6 +227,15 @@ public final class GameText {
     public static final String BOTTLES_GAINED = "Got %d empty bottles!";
     public static final String BOTTLE_GAINED = "Got an empty bottle!";
     public static final String BOTTLE_PACK = "Bottle Pack";
+    public static final String GRENADE = "Grenade";
+    public static final String GRENADES = "Grenades";
+    public static final String GRENADES_DESCRIPTION = "Three. Throw with [E] \nand run!";
+    public static final String GRENADES_GAINED = "You got %d grenades!";
+    public static final String MOLOTOV = "Molotov";
+    public static final String MOLOTOVS = "Molotovs";
+    public static final String MOLOTOVS_DESCRIPTION = "Three. Throw with [Q]: \nthe ground burns.";
+    public static final String MOLOTOVS_GAINED = "You got %d molotovs!";
+    public static final String FLAMES = "Fire";
     public static final String BOTTLE_PACK_DESCRIPTION = "Five empty bottles: \nthrow (B) to daze.";
     public static final String STONES_GAINED = "Got %d stones!";
     public static final String BLUE_SHIELD = "Blue Shield";
@@ -224,20 +247,29 @@ public final class GameText {
     public static final String KEY = "Key";
     public static final String KEY_DESCRIPTION = "It opens a door.";
     public static final String RED_POTION = "Red Potion";
-    /** %d life it heals. */
-    public static final String RED_POTION_DESCRIPTION = "Heals your life by %d.";
+    /** %d hearts it fills. */
+    public static final String RED_POTION_DESCRIPTION = "Fills %d hearts.";
     public static final String BLUE_POTION = "Blue Potion";
     /** %d seconds the speed lasts. */
     public static final String BLUE_POTION_DESCRIPTION = "Speed tonic: run twice \nas fast for %d seconds.";
-    public static final String BOOTS = "Boots";
+    public static final String BOOTS = "Silent Boots";
+    public static final String BOOTS_DESCRIPTION = "Soldiers and robots \nnotice you later.";
+    public static final String BOOTS_ON = "Your steps make no noise.";
+    public static final String BOOTS_OFF = "You take off the silent boots.";
+    public static final String VEST = "Bulletproof Vest";
+    /** %d shots it stops. */
+    public static final String VEST_DESCRIPTION = "Put it on: it stops \n%d shots.";
+    public static final String VEST_TORN = "Your vest is torn apart!";
+    public static final String VEST_REPLACED = "Vest torn: you put on another one.";
     public static final String PHONE = "Phone";
     public static final String PHONE_DESCRIPTION = "Go up to a robot from \nbehind and press [H].";
     public static final String FLASHLIGHT = "Flashlight";
     public static final String FLASHLIGHT_DESCRIPTION = "Lights up the night. \nZombies fear it.";
     public static final String MEDKIT = "Medkit";
     public static final String MONEY_CARD = "Money Card";
-    public static final String MEDKIT_DESCRIPTION = "Heals your life by %d.";
-    public static final String MEDKIT_USED = "You use the medkit!\nYour life has been recovered by %d.";
+    public static final String MEDKIT_DESCRIPTION = "Fills all your hearts.";
+    public static final String LIFE_FILLED = "Life full!";
+    public static final String MEDKIT_USED = "You use the medkit!\nYour life is full again.";
     public static final String LIFE_ALREADY_FULL_MEDKIT = "Your health is fine!\nKeep the medkit for later.";
     public static final String CHEST = "Chest";
     public static final String DOOR = "Door";
@@ -292,12 +324,13 @@ public final class GameText {
     public static final String ROBOT_BOMB = "Overload! Hugs for everyone!";
     public static final String ROBOT_PROTECTS = "Protecting you. Beep.";
     public static final String ROBOT_ATTACKS = "Attack mode: ON. Bzzt!";
+    public static final String ROBOT_EXPLORES = "Exploring. I will draw you a map!";
+    public static final String ROBOT_EXPLORED = "Nothing left to explore. Coming back.";
+    public static final String ROBOT_TIRED = "Badly damaged! Coming back.";
     public static final String ROBOT_GOES = "On my way.";
     public static final String ROBOT_REPAIRING = "Repairing... that tickles. Beep.";
     public static final String ROBOT_REPAIRED = "Good as new! Thank you, friend.";
-    public static final String ROBOT_LAST_SECONDS = "Weak signal... 10 seconds left.";
     public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
-    public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");

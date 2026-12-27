@@ -8,21 +8,20 @@ import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /**
- * Some enemies leave it behind. If the player is hurt it heals them at once;
+ * Some enemies leave it behind. It fills all the life. If the player is hurt it is used at once;
  * with full life it goes to the inventory, stacked with the others, to be
  * used later.
  */
 public class Medkit extends Consumable {
 
     private static final String MEDKIT_IMAGE = "objects/medkit";
-    private static final int LIFE = 4;
     private static final int PRICE = 30;
 
     public Medkit(GameEvents events) {
         super(events);
         name = GameText.MEDKIT;
         image = Sprite.tile(MEDKIT_IMAGE);
-        description = GameText.itemDescription(name, GameText.MEDKIT_DESCRIPTION.formatted(LIFE));
+        description = GameText.itemDescription(name, GameText.MEDKIT_DESCRIPTION);
         price = PRICE;
     }
 
@@ -37,7 +36,7 @@ public class Medkit extends Consumable {
             return super.pickUp(user);
         }
         heal(user);
-        events().showMessage(GameText.LIFE_GAINED.formatted(LIFE));
+        events().showMessage(GameText.LIFE_FILLED);
         return true;
     }
 
@@ -55,11 +54,11 @@ public class Medkit extends Consumable {
     @Override
     protected void consume(ItemUser user) {
         heal(user);
-        events().showDialogue(GameText.MEDKIT_USED.formatted(LIFE));
+        events().showDialogue(GameText.MEDKIT_USED);
     }
 
     private void heal(ItemUser user) {
-        user.life().restore(LIFE);
+        user.life().refill();
         events().playSound(SoundId.POWER_UP);
     }
 

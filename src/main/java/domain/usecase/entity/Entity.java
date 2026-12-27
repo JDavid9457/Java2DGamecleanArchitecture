@@ -318,6 +318,16 @@ public class Entity extends WorldObject {
         return false;
     }
 
+    /** @return true if it also attacks the robots on the player's side; a zombie only wants the living */
+    public boolean attacksMachines() {
+        return true;
+    }
+
+    /** @return true if it goes with the player when they go to another map */
+    public boolean followsPlayer() {
+        return false;
+    }
+
     /** @return true if it can swim: water does not stop it. Only the player can */
     public boolean canSwim() {
         return false;
@@ -564,7 +574,8 @@ public class Entity extends WorldObject {
         game.collisionChecker().checkEntity(this, game.world().npcs);
         int touched = game.collisionChecker().checkEntity(this, game.world().monsters);
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
-        boolean contactPlayer = game.collisionChecker().checkPlayer(this);
+        // The player's own robots and the player let each other pass
+        boolean contactPlayer = !isOnPlayersSide() && game.collisionChecker().checkPlayer(this);
 
         if (this.type == EntityType.MONSTER && contactPlayer) {
             game.player().combat().takeHit(this);
@@ -576,7 +587,7 @@ public class Entity extends WorldObject {
 
     // An enemy that bumps into a robot on the player's side hurts it
     private void touch(Entity other) {
-        if (isHostile() && other.isOnPlayersSide()) {
+        if (isHostile() && attacksMachines() && other.isOnPlayersSide()) {
             game.player().combat().hurtAlly(other, new PlayerCombat.Hit(attack, 0, Impact.of(this, Edge.BLUNT)));
         }
     }

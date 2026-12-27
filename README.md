@@ -6,23 +6,77 @@ This repository contains a Java 2D game project that I've been working on, inspi
 
 This Java 2D game project is aimed at helping me learn game development using Java. I followed along with the tutorial by Ryisnow to create this game. While the code is not yet finished, I've decided to share it here as a way to track my progress and share what I've learned.
 
+## What the Game Does Today
+
+![Hacking a robot by guessing its password](docs/hacking.png)
+
+**World**
+
+- A big outdoor map and the merchant's house, with a clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
+- Trees and rocks break with the right tool, and the water can be swum (without weapons).
+- A round map in the corner: it is drawn as you walk, or as a robot explores for you. Red dots are enemies, green ones your robots, white ones people, yellow ones things to pick up and light blue ones computers.
+- Saving in three slots at the old computer, each with its picture.
+
+**Fighting**
+
+- Sword, axe, pickaxe, chainsaw (it overheats), pistol, machine gun and laser gun, plus stones and empty bottles to throw.
+- Grenades that roll, beep and blow up, and molotov cocktails that leave the ground burning for five seconds. Both can hurt you, but not your own robots. The merchant sells them, and soldiers and bandits sometimes drop them.
+- A shield that blocks and, raised at the right moment, parries.
+- A bulletproof vest that stops 10 shots or thrown things before it is torn apart. It does not stop bites nor blows.
+- Silent boots: soldiers and robots notice you from half as far.
+
+**Enemies**
+
+- Zombies lose the arms, the legs or the head, and may get back up. They fear the flashlight.
+- Soldiers shoot, bandits steal your money and run away, robots hunt with a laser, and there are slimes too.
+
+**Hacking robots**
+
+- With a phone, come up to a robot from behind and press H. The two ways in take turns:
+  - **Password**: the terminal of the robot fills the screen, with eight words lost among signs. A wrong one tells how many of its letters are in their place, and the signs between `<` and `>` take away a wrong word.
+  - **Signal**: stop three moving pieces in the middle.
+- Two mistakes are forgiven; the third raises the alarm and locks the phone for a while.
+- A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, explores the map on its own, gets repaired, shuts down or blows up on an enemy.
+
+**Inventory and shop**
+
+- Alike items share one slot, with their number. The merchant buys and sells.
+- A red potion fills 3 hearts, a medkit fills them all, and a blue potion makes you run twice as fast.
+
+### Controls
+
+| Key | What it does |
+|---|---|
+| W A S D | Move |
+| Enter | Attack, talk, use, confirm |
+| Space | Raise the shield |
+| F | Fireball (uses mana) |
+| G / B | Throw a stone / an empty bottle |
+| E / Q | Throw a grenade / a molotov cocktail |
+| H | Take out the phone |
+| C | Character and inventory |
+| P | Pause |
+| Esc | Options |
+
+For testing: T moves the clock on, Y starts or stops the rain and R loads the map again.
+
 ## Getting Started
 
 To run this game on your local machine, you will need:
 
-1. **Java Development Kit (JDK)**: Ensure you have Java installed. You can download it from [Oracle](https://www.oracle.com/java/technologies/javase-downloads.html) or use an open-source alternative like OpenJDK.
+1. **Java Development Kit (JDK)**: Version 26 or later. You can download it from [Oracle](https://www.oracle.com/java/technologies/javase-downloads.html) or use an open-source alternative like OpenJDK.
 
 2. **Integrated Development Environment (IDE)**: You can use any Java-compatible IDE, such as Eclipse, IntelliJ IDEA, or Visual Studio Code.
 
 3. **Clone the Repository**: Use the following command to clone this repository to your local machine:
 
    ```bash
-   git clone https://github.com/auriorajaa/Java2DGame.git
+   git clone https://github.com/JDavid9457/Java2DGamecleanArchitecture.git
    ```
 
 4. **Open the Project**: Open the project in your chosen IDE.
 
-5. **Run the Game**: run `mvn package` and then `java -cp target/classes applications.app.Main`, or run `applications.app.Main` from your IDE. `mvn test` runs the tests, including the architecture rules. Please note that since this is a work in progress, there may be incomplete or buggy features.
+5. **Run the Game**: run `applications.app.Main` from your IDE. From a terminal, run `mvn package` and then start that class with `target/classes` and the Gson library in the classpath. `mvn test` runs the tests, including the architecture rules. Please note that since this is a work in progress, there may be incomplete or buggy features.
 
 ## Architecture
 
