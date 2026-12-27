@@ -74,7 +74,8 @@ class EntitySpritesTest {
 
     @Test
     void thePicturesOfTheDeathsExist() {
-        assertExists(Sprite.tile("monster/soldier_fallen"));
+        Stream.of("soldier", "bandit", "robot", "robot_ally")
+                .forEach(who -> assertExists(Sprite.tile("monster/" + who + "_fallen")));
         assertExists(Sprite.tile("objects/machine_gun"));
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
         SpriteSet.swinging("player/boy_laser", 2).all().forEach(this::assertExists);
@@ -110,35 +111,6 @@ class EntitySpritesTest {
         assertEquals(Integer.bitCount(lost), Stream.of(BodyPart.values()).filter(part -> !zombie.has(part)).count());
         zombie.walkSprites().all().forEach(this::assertExists);
         assertPartsExist(game);
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })
-    void theRobotHasPicturesWithoutAnyOfItsParts(int lost) {
-        Surroundings game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
-        Robot robot = new Robot(game);
-
-        maim(robot, lost);
-
-        assertEquals(Integer.bitCount(lost), Stream.of(BodyPart.values()).filter(part -> !robot.has(part)).count());
-        robot.walkSprites().all().forEach(this::assertExists);
-        assertPartsExist(game);
-    }
-
-    // On the player's side, and beeping before it blows up
-    @ParameterizedTest
-    @ValueSource(ints = { 0, 1, 2, 3, 4, 5, 6, 7 })
-    void aMaimedRobotCanBeAnAllyAndBlowUp(int lost) {
-        Robot robot = new Robot(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))));
-        maim(robot, lost);
-
-        robot.takeOver();
-        robot.walkSprites().all().forEach(this::assertExists);
-
-        robot.struck(new Impact(Direction.UP, 0, 48, Edge.ENERGY), 1);
-        robot.startDying();
-        robot.updateDying();
-        robot.walkSprites().all().forEach(this::assertExists);
     }
 
     @ParameterizedTest

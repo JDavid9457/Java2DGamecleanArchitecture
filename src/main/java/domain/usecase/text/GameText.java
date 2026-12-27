@@ -157,6 +157,10 @@ public final class GameText {
     public static final String HACK_FAILED = "Access denied!";
     public static final String HACK_DONE = "Hacked!";
     public static final String HACK_NO_PLACE = "It cannot go there.";
+    public static final String REPAIR_NOT_NEEDED = "Your robot is not damaged.";
+    public static final String REPAIR_TOO_FAR = "Get closer to your robot to repair it.";
+    /** %d charges. */
+    public static final String REPAIR_NO_CHARGES = "You need %d laser charges to repair it.";
     public static final String HACK_MENU_TITLE = "ROBOT FOUND";
     public static final List<String> HACK_MENU = List.of("Hack", "Put away");
     public static final String HACK_TITLE = "LINE UP THE SIGNAL";
@@ -169,6 +173,7 @@ public final class GameText {
             HackOrder.PROTECT, "Protect me",
             HackOrder.ATTACK, "Attack the enemies",
             HackOrder.GO_TO, "Go to a place",
+            HackOrder.REPAIR, "Repair (5 charges)",
             HackOrder.SHUT_DOWN, "Shut down",
             HackOrder.BLOW_UP, "Blow up on an enemy");
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
@@ -177,11 +182,6 @@ public final class GameText {
             BodyPart.LEFT_ARM, "The zombie loses an arm!",
             BodyPart.RIGHT_ARM, "The zombie loses an arm!",
             BodyPart.LEGS, "The zombie loses its legs!");
-    public static final Map<BodyPart, String> ROBOT_LOSES = Map.of(
-            BodyPart.HEAD, "Off with its head: the robot stops!",
-            BodyPart.LEFT_ARM, "The robot loses an arm!",
-            BodyPart.RIGHT_ARM, "The robot loses an arm!",
-            BodyPart.LEGS, "The robot loses its legs!");
     public static final String MONEY_STOLEN = "The bandit stole $%d!";
 
     // ------------------------------------------------------------------
@@ -293,14 +293,11 @@ public final class GameText {
     public static final String ROBOT_PROTECTS = "Protecting you. Beep.";
     public static final String ROBOT_ATTACKS = "Attack mode: ON. Bzzt!";
     public static final String ROBOT_GOES = "On my way.";
+    public static final String ROBOT_REPAIRING = "Repairing... that tickles. Beep.";
+    public static final String ROBOT_REPAIRED = "Good as new! Thank you, friend.";
     public static final String ROBOT_LAST_SECONDS = "Weak signal... 10 seconds left.";
     public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
     public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
-    public static final Map<BodyPart, String> ROBOT_MISSES = Map.of(
-            BodyPart.HEAD, "Head... not... found...",
-            BodyPart.LEFT_ARM, "Error: arm not found. Beep.",
-            BodyPart.RIGHT_ARM, "Error: arm not found. Beep.",
-            BodyPart.LEGS, "Legs.exe has stopped working.");
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");

@@ -13,7 +13,7 @@ final class SwimmingLook {
 
     // Part of the picture above the water, and how far down it sinks, as parts of a tile
     private static final float SHOWN = 0.55f;
-    private static final float SINK = 0.32f;
+    private static final float SINK = 0.12f;
     // It bobs a couple of pixels every so many frames
     private static final int BOB_FRAMES = 20;
     private static final int BOB_PIXELS = 2;

@@ -71,6 +71,58 @@ class SwimmingTest {
         assertTrue(events.messages.contains(GameText.SWIMMING));
     }
 
+    // The swimmer is drawn where the feet are: with them on the grass it would sink into the ground
+    @Test
+    void withTheFeetStillOnTheGrassThePlayerDoesNotSwim() {
+        pondOnTheRight();
+        int shore = (row + 3) * TILE;
+
+        player.moveTo((col + 2) * TILE, shore - TILE + 8);
+        player.update();
+        assertFalse(player.isSwimming());
+
+        player.moveTo((col + 2) * TILE, shore - TILE);
+        player.update();
+        assertTrue(player.isSwimming());
+    }
+
+    @Test
+    void comingFromAboveThePlayerDoesNotSwimUntilHalfInTheWater() {
+        pondOnTheRight();
+        int shore = (row - 2) * TILE;
+
+        player.moveTo((col + 2) * TILE, shore - TILE + 8);
+        player.update();
+        assertFalse(player.isSwimming());
+
+        player.moveTo((col + 2) * TILE, shore - TILE / 3);
+        player.update();
+        assertTrue(player.isSwimming());
+    }
+
+    @Test
+    void alongTheShoreThePlayerCannotWalkOnTheWater() {
+        pondOnTheRight();
+
+        for (int r = row - 2; r <= row + 2; r++) {
+            for (int x = (col + 1) * TILE; x <= (col + 3) * TILE; x += 8) {
+                player.moveTo(x, r * TILE);
+                player.update();
+                assertTrue(player.isSwimming(), "row " + r + ", x " + x);
+            }
+        }
+    }
+
+    @Test
+    void withOnlyOneFootInTheWaterThePlayerDoesNotSwim() {
+        pondOnTheRight();
+
+        player.moveTo(col * TILE + TILE / 2 + 4, row * TILE);
+        player.update();
+
+        assertFalse(player.isSwimming());
+    }
+
     @Test
     void monstersCannotGoIntoTheWater() {
         pondOnTheRight();

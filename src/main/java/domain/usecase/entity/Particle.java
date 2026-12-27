@@ -43,7 +43,7 @@ public class Particle extends Entity {
 
         // During the last third of its life the particle starts falling
         if (framesLeft < lifetimeFrames / FALLING_FRACTION) {
-            velocity = velocity.withGravity();
+            velocity = pulled(velocity);
         }
 
         worldX += velocity.dx() * speed;
@@ -52,6 +52,14 @@ public class Particle extends Entity {
         if (framesLeft == 0) {
             alive = false;
         }
+    }
+
+    /**
+     * @param before how it was moving, not null
+     * @return how it moves one frame later, at the end of its life: by default it falls faster and faster
+     */
+    protected Velocity pulled(Velocity before) {
+        return before.withGravity();
     }
 
     /** Color as 0xRRGGBB. */

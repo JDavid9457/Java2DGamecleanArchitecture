@@ -9,6 +9,8 @@ import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
+import domain.model.game.Ammo;
+import domain.model.character.Pouch;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
@@ -33,6 +35,8 @@ public class Hacking {
     public static final double REACH_TILES = 2.5;
     /** Frames each piece of the signal takes to go and come back: each line is faster. */
     public static final List<Integer> SIGNAL = List.of(170, 135, 105);
+    /** Charges of the laser gun that a repair takes. */
+    public static final int REPAIR_CHARGES = 5;
     /** Mistakes that do not raise the alarm. */
     public static final int FORGIVEN = 1;
     /** Frames the phone cannot hack after the alarm. */
@@ -232,7 +236,9 @@ public class Hacking {
 
     /**
      * The robot is told what to do; to send it somewhere, the place is chosen
-     * next. Only while choosing.
+     * next. A repair is paid with charges, and only for a damaged robot next
+     * to the player: if not, a message says why and it goes on as it was.
+     * Only while choosing.
      *
      * @param order not null
      */
@@ -246,9 +252,32 @@ public class Hacking {
             phase = HackPhase.PLACING;
             return;
         }
+        if (order == HackOrder.REPAIR && !payRepair()) {
+            end();
+            return;
+        }
         Hackable hacked = target();
         end();
         hacked.obey(order);
+    }
+
+    private boolean payRepair() {
+        Pouch pouch = game.player().pouch();
+        String problem = null;
+        if (!target().isDamaged()) {
+            problem = GameText.REPAIR_NOT_NEEDED;
+        } else if (tilesTo(robot) > REACH_TILES) {
+            problem = GameText.REPAIR_TOO_FAR;
+        } else if (pouch.count(Ammo.BATTERY) < REPAIR_CHARGES) {
+            problem = GameText.REPAIR_NO_CHARGES.formatted(REPAIR_CHARGES);
+        }
+        if (problem != null) {
+            game.events().playSound(SoundId.BLOCK);
+            game.events().showMessage(problem);
+            return false;
+        }
+        pouch.use(Ammo.BATTERY, REPAIR_CHARGES);
+        return true;
     }
 
     /** The mark moves one tile. Only while choosing the place. */

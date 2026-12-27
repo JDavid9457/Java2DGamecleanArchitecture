@@ -26,6 +26,7 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.GameControls;
 import domain.usecase.input.SlotsInput;
+import domain.usecase.input.TradeInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.map.TileBreaker;
@@ -226,6 +227,8 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public void openTradeWith(Merchant merchant) {
         ui.merchant = Objects.requireNonNull(merchant, "merchant");
+        ui.subState = TradeInput.SELECT;
+        ui.selectedOption = TradeInput.BUY_OPTION;
         events.openTrade();
     }
 

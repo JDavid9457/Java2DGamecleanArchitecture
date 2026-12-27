@@ -7,16 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
-import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
-import domain.usecase.entity.Impact;
 import domain.usecase.entity.Player;
 
 /** A hacked robot told to fight for the player: it shoots monsters, not them, until it starts again. */
@@ -129,21 +126,6 @@ class AllyRobotTest {
 
         assertTrue(robot.isUnderControl());
         assertFalse(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
-    }
-
-    // Nothing to shoot with: it does not stand there aiming
-    @Test
-    void withoutArmsItJustFollowsThePlayer() {
-        for (int i = 0; i < 2; i++) {
-            robot.face(Direction.DOWN);
-            robot.struck(new Impact(Direction.RIGHT, robot.worldX() - TILE, robot.worldY(), Edge.CUTTING), 100);
-        }
-        robot.moveTo(player.worldX() + 6 * TILE, player.worldY());
-        zombieTilesRight(9).stun(5000);
-
-        frames(150);
-
-        assertTrue(robot.tilesToPlayer() < 3, "at " + robot.tilesToPlayer() + " tiles");
     }
 
     @Test
