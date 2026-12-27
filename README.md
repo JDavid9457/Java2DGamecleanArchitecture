@@ -14,11 +14,13 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 
 - A big outdoor map and the merchant's house, with a clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
 - Trees and rocks break with the right tool, and the water can be swum (without weapons).
+- A round map in the corner: it is drawn as you walk, or as a robot explores for you. Red dots are enemies, green ones your robots, white ones people, yellow ones things to pick up and light blue ones computers.
 - Saving in three slots at the old computer, each with its picture.
 
 **Fighting**
 
 - Sword, axe, pickaxe, chainsaw (it overheats), pistol, machine gun and laser gun, plus stones and empty bottles to throw.
+- Grenades that roll, beep and blow up, and molotov cocktails that leave the ground burning for five seconds. Both can hurt you, but not your own robots. The merchant sells them, and soldiers and bandits sometimes drop them.
 - A shield that blocks and, raised at the right moment, parries.
 - A bulletproof vest that stops 10 shots or thrown things before it is torn apart. It does not stop bites nor blows.
 - Silent boots: soldiers and robots notice you from half as far.
@@ -34,7 +36,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
   - **Password**: the terminal of the robot fills the screen, with eight words lost among signs. A wrong one tells how many of its letters are in their place, and the signs between `<` and `>` take away a wrong word.
   - **Signal**: stop three moving pieces in the middle.
 - Two mistakes are forgiven; the third raises the alarm and locks the phone for a while.
-- A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, gets repaired, shuts down or blows up on an enemy.
+- A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, explores the map on its own, gets repaired, shuts down or blows up on an enemy.
 
 **Inventory and shop**
 
@@ -50,6 +52,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 | Space | Raise the shield |
 | F | Fireball (uses mana) |
 | G / B | Throw a stone / an empty bottle |
+| E / Q | Throw a grenade / a molotov cocktail |
 | H | Take out the phone |
 | C | Character and inventory |
 | P | Pause |

@@ -574,7 +574,8 @@ public class Entity extends WorldObject {
         game.collisionChecker().checkEntity(this, game.world().npcs);
         int touched = game.collisionChecker().checkEntity(this, game.world().monsters);
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
-        boolean contactPlayer = game.collisionChecker().checkPlayer(this);
+        // The player's own robots and the player let each other pass
+        boolean contactPlayer = !isOnPlayersSide() && game.collisionChecker().checkPlayer(this);
 
         if (this.type == EntityType.MONSTER && contactPlayer) {
             game.player().combat().takeHit(this);

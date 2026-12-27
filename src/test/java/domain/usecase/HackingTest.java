@@ -366,7 +366,7 @@ class HackingTest {
         assertEquals(GameState.PLAY, ui.state());
         frames(300);
 
-        assertEquals(place, new GridPoint((robot.worldX() + TILE / 2) / TILE, (robot.worldY() + TILE / 2) / TILE));
+        assertEquals(place, robot.ownTile());
     }
 
     @Test

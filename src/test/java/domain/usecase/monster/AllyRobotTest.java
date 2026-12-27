@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
@@ -72,6 +73,31 @@ class AllyRobotTest {
 
         assertFalse(slime.isAlive());
         assertEquals(before + slime.exp(), player.progress().experience().exp());
+    }
+
+    @Test
+    void itDoesNotStandInThePlayersWay() {
+        robot.stun(10_000);
+        int start = player.worldX();
+        FakePorts.Input input = (FakePorts.Input) game.input();
+        input.held.add(GameAction.RIGHT);
+
+        for (int i = 0; i < 90; i++) {
+            player.update();
+        }
+
+        assertTrue(player.worldX() > start + 4 * TILE, "walked " + (player.worldX() - start));
+        assertEquals(robot.life().max(), robot.life().current());
+    }
+
+    @Test
+    void onTopOfThePlayerItCanWalkAway() {
+        robot.moveTo(player.worldX(), player.worldY());
+
+        robot.goTo(new GridPoint(player.worldX() / TILE + 4, player.worldY() / TILE));
+        frames(200);
+
+        assertTrue(robot.tilesToPlayer() > 3, "at " + robot.tilesToPlayer());
     }
 
     // Out of its sight if it only protects the player

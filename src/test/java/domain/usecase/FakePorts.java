@@ -150,7 +150,7 @@ public final class FakePorts {
 
     /** Keys held and pressed, and mouse events, are set by the test. */
     public static final class Input implements InputPort {
-        final Set<GameAction> held = EnumSet.noneOf(GameAction.class);
+        public final Set<GameAction> held = EnumSet.noneOf(GameAction.class);
         final Queue<GameAction> pressed = new ArrayDeque<>();
         final Queue<PointerEvent> pointer = new ArrayDeque<>();
 

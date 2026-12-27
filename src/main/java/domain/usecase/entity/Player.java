@@ -288,9 +288,14 @@ public class Player extends Entity implements ItemUser {
         game.collisionChecker().checkTile(this);
         hands.touch(game.collisionChecker().checkObject(this, true));
         interactWithNpc(game.collisionChecker().checkEntity(this, game.world().npcs));
-        combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters));
+        combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay));
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
         surroundings.checkMapEvents();
+    }
+
+    // Their own robots let them pass, and their weapon does not touch them
+    private static boolean isInTheWay(Entity monster) {
+        return !monster.isOnPlayersSide();
     }
 
     private void startAttackIfRequested() {
@@ -361,7 +366,7 @@ public class Player extends Entity implements ItemUser {
         worldY += direction.dy() * attackArea.height();
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
-        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters),
+        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay),
                 new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower(), impact));
         combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
         combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
