@@ -2,6 +2,8 @@ package applications.app;
 
 import java.lang.System.Logger.Level;
 
+import java.awt.GraphicsEnvironment;
+
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
@@ -25,8 +27,14 @@ public final class CrashReport {
     public static void show(Throwable error) {
         LOG.log(Level.ERROR, "The game crashed", error);
         String text = GameText.CRASH_MESSAGE.formatted(describe(error));
-        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(Main.window, text,
-                GameText.ERROR_TITLE, JOptionPane.ERROR_MESSAGE));
+        SwingUtilities.invokeLater(() -> explainAndClose(text));
+    }
+
+    // In full screen the message could stay hidden behind the game, and a stopped game looks frozen: leave both
+    private static void explainAndClose(String text) {
+        GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().setFullScreenWindow(null);
+        JOptionPane.showMessageDialog(Main.window, text, GameText.ERROR_TITLE, JOptionPane.ERROR_MESSAGE);
+        System.exit(1);
     }
 
     // A technical error already explains itself ("[T001] Image not found: ..."); anything else is a bug
