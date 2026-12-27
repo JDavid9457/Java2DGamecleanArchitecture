@@ -122,6 +122,8 @@ public class PlayerSave implements Saveable {
             case BOTTLE -> "bottles";
             case BULLET -> "bullets";
             case BATTERY -> "batteries";
+            case GRENADE -> "grenades";
+            case MOLOTOV -> "molotovs";
         };
     }
 

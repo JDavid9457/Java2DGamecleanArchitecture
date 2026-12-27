@@ -48,6 +48,8 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.LASER_GUN, LaserGun::new);
         FACTORIES.put(ItemId.BATTERY, Battery::new);
         FACTORIES.put(ItemId.VEST, BulletproofVest::new);
+        FACTORIES.put(ItemId.GRENADES, GrenadePack::new);
+        FACTORIES.put(ItemId.MOLOTOVS, MolotovPack::new);
     }
 
     private final GameEvents events;

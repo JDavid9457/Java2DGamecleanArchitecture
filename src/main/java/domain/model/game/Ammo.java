@@ -9,7 +9,11 @@ public enum Ammo {
     /** Bullets for the pistol and the machine gun. */
     BULLET(300),
     /** Charges for the laser gun. */
-    BATTERY(100);
+    BATTERY(100),
+    /** Grenades (E): they blow up a moment after they are thrown. */
+    GRENADE(20),
+    /** Molotov cocktails (Q): they set the ground on fire. */
+    MOLOTOV(20);
 
     private final int max;
 

@@ -33,6 +33,8 @@ public class KeyHandler implements KeyListener, FocusListener {
             Map.entry(KeyEvent.VK_SPACE, GameAction.GUARD),
             Map.entry(KeyEvent.VK_G, GameAction.THROW),
             Map.entry(KeyEvent.VK_B, GameAction.THROW_BOTTLE),
+            Map.entry(KeyEvent.VK_E, GameAction.THROW_GRENADE),
+            Map.entry(KeyEvent.VK_Q, GameAction.THROW_MOLOTOV),
             Map.entry(KeyEvent.VK_H, GameAction.HACK),
             Map.entry(KeyEvent.VK_P, GameAction.PAUSE),
             Map.entry(KeyEvent.VK_C, GameAction.CHARACTER),

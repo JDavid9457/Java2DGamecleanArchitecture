@@ -42,7 +42,9 @@ public class PlayerStatusHud {
             Ammo.STONE, Sprite.tile("projectile/stone"),
             Ammo.BOTTLE, Sprite.tile("objects/bottle"),
             Ammo.BULLET, Sprite.tile("objects/bullets"),
-            Ammo.BATTERY, Sprite.tile("objects/battery"));
+            Ammo.BATTERY, Sprite.tile("objects/battery"),
+            Ammo.GRENADE, Sprite.tile("projectile/grenade_1"),
+            Ammo.MOLOTOV, Sprite.tile("projectile/molotov_1"));
 
     private final ScreenView game;
     private final SpriteRepository sprites;

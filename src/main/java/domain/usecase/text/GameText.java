@@ -66,8 +66,9 @@ public final class GameText {
             List.of("Confirm/Attack", "ENTER"),
             List.of("Shoot/Cast", "F"),
             List.of("Guard (hold)", "SPACE"),
-            List.of("Throw Stone", "G"),
-            List.of("Throw Bottle", "B"),
+            List.of("Stone / Bottle", "G / B"),
+            List.of("Grenade / Molotov", "E / Q"),
+            List.of("Phone", "H"),
             List.of("Character Screen", "C"),
             List.of("Pause", "P"),
             List.of("Options", "ESC"));
@@ -225,6 +226,15 @@ public final class GameText {
     public static final String BOTTLES_GAINED = "Got %d empty bottles!";
     public static final String BOTTLE_GAINED = "Got an empty bottle!";
     public static final String BOTTLE_PACK = "Bottle Pack";
+    public static final String GRENADE = "Grenade";
+    public static final String GRENADES = "Grenades";
+    public static final String GRENADES_DESCRIPTION = "Three. Throw with [E] \nand run!";
+    public static final String GRENADES_GAINED = "You got %d grenades!";
+    public static final String MOLOTOV = "Molotov";
+    public static final String MOLOTOVS = "Molotovs";
+    public static final String MOLOTOVS_DESCRIPTION = "Three. Throw with [Q]: \nthe ground burns.";
+    public static final String MOLOTOVS_GAINED = "You got %d molotovs!";
+    public static final String FLAMES = "Fire";
     public static final String BOTTLE_PACK_DESCRIPTION = "Five empty bottles: \nthrow (B) to daze.";
     public static final String STONES_GAINED = "Got %d stones!";
     public static final String BLUE_SHIELD = "Blue Shield";

@@ -10,6 +10,8 @@ import domain.usecase.item.Gun;
 import domain.usecase.projectile.Beam;
 import domain.usecase.projectile.Bottle;
 import domain.usecase.projectile.Bullet;
+import domain.usecase.projectile.Grenade;
+import domain.usecase.projectile.Molotov;
 import domain.usecase.projectile.Stone;
 import domain.usecase.text.GameText;
 
@@ -29,6 +31,8 @@ class RangedAttacks {
     private final Player player;
     private final Stone stone;
     private final Bottle bottle;
+    private final Grenade grenade;
+    private final Molotov molotov;
 
     /**
      * @param game   the place where the shots fly, not null
@@ -39,6 +43,8 @@ class RangedAttacks {
         this.player = player;
         this.stone = new Stone(game);
         this.bottle = new Bottle(game);
+        this.grenade = new Grenade(game);
+        this.molotov = new Molotov(game);
     }
 
     /** Shoots or throws what the keys held ask for, if it can. Called once a frame, out of the water. */
@@ -47,6 +53,8 @@ class RangedAttacks {
         tryLaunch(GameAction.SHOOT, player.projectile(), SoundId.BURNING);
         tryLaunch(GameAction.THROW, stone, SoundId.SWING_WEAPON);
         tryLaunch(GameAction.THROW_BOTTLE, bottle, SoundId.SWING_WEAPON);
+        tryLaunch(GameAction.THROW_GRENADE, grenade, SoundId.SWING_WEAPON);
+        tryLaunch(GameAction.THROW_MOLOTOV, molotov, SoundId.SWING_WEAPON);
     }
 
     // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends

@@ -39,7 +39,7 @@ public class World {
     }
 
     /**
-     * The player goes to another map.
+     * The player goes to another map. Fire, smoke and sparks do not come along.
      *
      * @param map 0..MAX_MAPS-1
      * @throws IllegalArgumentException if there is no such map
@@ -49,6 +49,7 @@ public class World {
             throw new IllegalArgumentException("map must be 0.." + (MAX_MAPS - 1) + " but was " + map);
         }
         currentMap = map;
+        particles.clear();
     }
 
     /** @return the items of the current map; empty slots are null. The array itself, so it can be changed */

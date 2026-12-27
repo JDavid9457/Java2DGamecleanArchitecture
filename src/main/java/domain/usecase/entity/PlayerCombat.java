@@ -86,6 +86,20 @@ public class PlayerCombat {
         return false;
     }
 
+    /**
+     * The player stands in the fire: nothing stops it, but it does not burn them again at once.
+     *
+     * @param damage life points, &gt;= 0
+     */
+    public void burn(int damage) {
+        if (player.isInvincible()) {
+            return;
+        }
+        player.events().playSound(SoundId.RECEIVE_DAMAGE);
+        player.life().drain(damage);
+        player.becomeInvincible();
+    }
+
     // The vest takes the shot; a torn one leaves the inventory, and a spare one takes its place
     private void stopWithVest(BulletproofVest vest) {
         player.events().playSound(SoundId.BLOCK);
