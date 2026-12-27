@@ -8,6 +8,8 @@ public enum HackOrder {
     ATTACK,
     /** It walks to a place the player chooses and guards it. */
     GO_TO,
+    /** It stands still while the player repairs it with charges of the laser gun. */
+    REPAIR,
     /** It switches itself off for good and leaves what it carried. */
     SHUT_DOWN,
     /** It runs at the nearest enemy and blows up. */

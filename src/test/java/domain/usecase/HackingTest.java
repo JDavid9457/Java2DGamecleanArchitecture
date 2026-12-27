@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
@@ -25,6 +26,7 @@ import domain.usecase.input.UiState;
 import domain.usecase.item.Phone;
 import domain.usecase.monster.AttackBrain;
 import domain.usecase.monster.GuardBrain;
+import domain.usecase.monster.RepairBrain;
 import domain.usecase.monster.Robot;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
@@ -298,6 +300,65 @@ class HackingTest {
             tap(GameAction.RIGHT);
         }
         assertTrue(game.markedPlace().orElseThrow().col() <= player.worldX() / TILE + 10);
+    }
+
+    private void hackedAndDamaged(int charges) {
+        player.pouch().add(Ammo.BATTERY, charges);
+        hack();
+        robot.life().drain(6);
+    }
+
+    @Test
+    void repairedItGetsItsLifeBackAndProtectsThePlayerAgain() {
+        hackedAndDamaged(7);
+
+        choose(HackOrder.REPAIR);
+        assertEquals(2, player.pouch().count(Ammo.BATTERY));
+        frames(30);
+        assertTrue(robot.brain() instanceof RepairBrain);
+        assertTrue(robot.isDamaged());
+
+        frames(6 * RepairBrain.FRAMES_PER_POINT);
+
+        assertFalse(robot.isDamaged());
+        assertTrue(robot.brain() instanceof GuardBrain);
+    }
+
+    @Test
+    void withoutEnoughChargesItIsNotRepaired() {
+        hackedAndDamaged(Hacking.REPAIR_CHARGES - 1);
+
+        choose(HackOrder.REPAIR);
+
+        assertNotRepaired(GameText.REPAIR_NO_CHARGES.formatted(Hacking.REPAIR_CHARGES), Hacking.REPAIR_CHARGES - 1);
+    }
+
+    @Test
+    void fromAfarItIsNotRepaired() {
+        hackedAndDamaged(10);
+        robot.moveTo(player.worldX() + 6 * TILE, player.worldY());
+
+        choose(HackOrder.REPAIR);
+
+        assertNotRepaired(GameText.REPAIR_TOO_FAR, 10);
+    }
+
+    @Test
+    void aWholeRobotIsNotRepairedAndCostsNothing() {
+        player.pouch().add(Ammo.BATTERY, 10);
+        hack();
+
+        choose(HackOrder.REPAIR);
+
+        assertNotRepaired(GameText.REPAIR_NOT_NEEDED, 10);
+    }
+
+    // It goes on protecting the player, and nothing is paid
+    private void assertNotRepaired(String why, int charges) {
+        assertTrue(events.messages.contains(why));
+        assertEquals(charges, player.pouch().count(Ammo.BATTERY));
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.brain() instanceof GuardBrain);
     }
 
     @Test

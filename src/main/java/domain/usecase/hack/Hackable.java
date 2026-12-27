@@ -28,6 +28,9 @@ public interface Hackable {
     /** @return true while it does what the phone says */
     boolean isUnderControl();
 
+    /** @return true if a repair would do it any good */
+    boolean isDamaged();
+
     /**
      * Under control, it does what it is told.
      *

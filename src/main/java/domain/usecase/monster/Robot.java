@@ -2,6 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
+import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.hack.HackOrder;
@@ -202,9 +203,20 @@ public class Robot extends Monster implements Hackable {
             case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS);
             case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS);
             case GO_TO -> goTo(ownTile());
+            case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING);
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
         }
+    }
+
+    @Override
+    public boolean isDamaged() {
+        return life().current() < life().max();
+    }
+
+    private void finishRepair() {
+        events().playSound(SoundId.POWER_UP);
+        follow(new GuardBrain(), GameText.ROBOT_REPAIRED);
     }
 
     @Override
