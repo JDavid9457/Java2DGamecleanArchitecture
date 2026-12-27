@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
-import domain.usecase.entity.OldMan;
+import domain.usecase.villager.OldMan;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
 import domain.usecase.item.SavePoint;

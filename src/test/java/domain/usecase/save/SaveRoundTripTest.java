@@ -9,13 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.errand.ErrandId;
+import domain.model.errand.ErrandState;
 import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
+import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.geometry.Direction;
@@ -50,7 +54,8 @@ class SaveRoundTripTest {
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
             List.of(new WorldSave(game, catalog), new AllySave(game, () -> new Robot(game)),
-                    new PlayerSave(game, catalog), new ExplorationSave(game.explored())), Clock.systemDefaultZone());
+                    new PlayerSave(game, catalog), new ExplorationSave(game.explored()),
+                    new ErrandSave(game.errands())), Clock.systemDefaultZone());
     private Player player;
 
     @BeforeEach
@@ -238,6 +243,29 @@ class SaveRoundTripTest {
         assertEquals(2, player.pouch().count(Ammo.MOLOTOV));
         assertTrue(game.explored().isExplored(0, 91, 20));
         assertFalse(game.explored().isExplored(0, 30, 90));
+    }
+
+    @Test
+    void whatWasAskedComesBack() {
+        game.errands().set(ErrandId.LOST_BOOK, ErrandState.ASKED);
+        game.errands().set(ErrandId.EMPTY_BOTTLES, ErrandState.DONE);
+
+        saveAndStartAgain();
+
+        assertEquals(ErrandState.ASKED, game.errands().state(ErrandId.LOST_BOOK));
+        assertEquals(ErrandState.DONE, game.errands().state(ErrandId.EMPTY_BOTTLES));
+    }
+
+    @Test
+    void aGameSavedBeforeTheVillageStillFindsItsComputers() {
+        repository.save(1, new SaveGame(1, Map.of(WorldSave.KEY, new SaveSection()
+                .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putInt(WorldSave.MAP, 0)
+                .putSections("objects", List.of()))));
+
+        saves.load(1);
+
+        assertTrue(Arrays.stream(game.world().objects[0]).allMatch(Objects::isNull));
+        assertEquals(ItemId.LAPTOP, game.world().objects[GameMap.HOUSE_WORKSHOP.ordinal()][0].id());
     }
 
     @Test

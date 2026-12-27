@@ -13,7 +13,7 @@ import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.OldMan;
+import domain.usecase.villager.OldMan;
 import domain.usecase.entity.Player;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;

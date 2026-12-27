@@ -10,7 +10,6 @@ import domain.model.game.ItemId;
 import domain.model.game.Placement;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
-import domain.usecase.entity.OldMan;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.monster.Bandit;
@@ -20,6 +19,10 @@ import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
+import domain.usecase.villager.BottlesErrand;
+import domain.usecase.villager.Neighbour;
+import domain.usecase.villager.OldMan;
+import domain.usecase.villager.Villager;
 
 /**
  * Creates what the maps' content files name (a factory): "NPC OLD_MAN" gives
@@ -35,7 +38,12 @@ public class EntityCatalog {
 
     private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.of(
             "OLD_MAN", OldMan::new,
-            "MERCHANT", Merchant::new);
+            "MERCHANT", Merchant::new,
+            "ELENA", game -> new Villager(game, Neighbour.ELENA),
+            "NICO", game -> new Villager(game, Neighbour.NICO),
+            "RAMON", game -> new Villager(game, Neighbour.RAMON),
+            "ANA", game -> new Villager(game, Neighbour.ANA),
+            "BRUNO", game -> new Villager(game, Neighbour.BRUNO, new BottlesErrand(game)));
     private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(
             "GREEN_SLIME", GreenSlime::new,
             "ZOMBIE", Zombie::new,

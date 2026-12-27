@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
+import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
@@ -40,6 +41,7 @@ import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
 import domain.usecase.save.AllySave;
+import domain.usecase.save.ErrandSave;
 import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
@@ -101,6 +103,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private AssetSetter assetSetter;
     private Player player;
     private final ExploredMap explored = new ExploredMap();
+    private final ErrandLog errands = new ErrandLog();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
     private final Weather weather = new Weather(new Random());
@@ -151,7 +154,8 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private SaveGameUseCase createSaves(StoragePorts storage) {
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
-                        new PlayerSave(this, items), new ExplorationSave(explored), playTime, clock),
+                        new PlayerSave(this, items), new ExplorationSave(explored), new ErrandSave(errands),
+                        playTime, clock),
                 Clock.systemDefaultZone());
     }
 
@@ -218,6 +222,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public ExploredMap explored() {
         return explored;
+    }
+
+    @Override
+    public ErrandLog errands() {
+        return errands;
     }
 
     @Override
@@ -389,6 +398,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         playTime.reset();
         clock.reset();
         explored.clear();
+        errands.clear();
         weather.reset();
         hacking.reset();
     }

@@ -40,7 +40,7 @@ class ItemCatalogTest {
         // Renaming a constant would break every saved game
         assertEquals(ItemId.RED_POTION, ItemId.valueOf("RED_POTION"));
         assertEquals(ItemId.PHONE, ItemId.valueOf("PHONE"));
-        assertEquals(32, ItemId.values().length);
+        assertEquals(34, ItemId.values().length);
     }
 
     @Test

@@ -25,6 +25,13 @@ public final class TileCatalog {
     private static final int FIRST_ROAD = 26;
     private static final int ROAD_IMAGES = 13;
     private static final String ROAD = "road";
+    // The houses of the village are 3x3 tiles, numbered by rows from 48: red, blue and green roof
+    private static final int FIRST_HOUSE = 48;
+    private static final int HOUSE_TILES = 9;
+    private static final List<String> HOUSES = List.of("house_red_", "house_blue_", "house_green_");
+    // Nobody walks through a house but by its door, in the middle of the last row
+    private static final int DOOR = 7;
+
     private static final List<TileDefinition> SINGLE_TILES = List.of(
             new TileDefinition(11, "grass01", WALKABLE),
             new TileDefinition(39, "earth", WALKABLE),
@@ -35,7 +42,18 @@ public final class TileCatalog {
             new TileDefinition(44, "table01", SOLID),
             new TileDefinition(45, "rock_grass", SOLID),
             new TileDefinition(46, "rock_sand", SOLID),
-            new TileDefinition(47, "stump", WALKABLE));
+            new TileDefinition(47, "stump", WALKABLE),
+            new TileDefinition(75, "mat", WALKABLE),
+            new TileDefinition(76, "rug", WALKABLE),
+            new TileDefinition(77, "plaster", SOLID),
+            new TileDefinition(78, "bed_top", SOLID),
+            new TileDefinition(79, "bed_bottom", SOLID),
+            new TileDefinition(80, "bookshelf", SOLID),
+            new TileDefinition(81, "stove", SOLID),
+            new TileDefinition(82, "workbench", SOLID),
+            new TileDefinition(83, "flowers", WALKABLE),
+            new TileDefinition(84, "fence", SOLID),
+            new TileDefinition(85, "well", SOLID));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 
@@ -54,12 +72,22 @@ public final class TileCatalog {
         }
         addSeries(tiles, new Series(FIRST_WATER, WATER, WATER_IMAGES, Ground.WATER));
         addSeries(tiles, new Series(FIRST_ROAD, ROAD, ROAD_IMAGES, Ground.WALKABLE));
+        addHouses(tiles);
         tiles.addAll(SINGLE_TILES);
         tiles.sort(Comparator.comparingInt(TileDefinition::number));
         return List.copyOf(tiles);
     }
 
     /** Tiles whose images are named prefix00, prefix01, ... and get consecutive numbers from firstNumber. */
+    private static void addHouses(List<TileDefinition> tiles) {
+        for (int house = 0; house < HOUSES.size(); house++) {
+            for (int part = 0; part < HOUSE_TILES; part++) {
+                tiles.add(new TileDefinition(FIRST_HOUSE + house * HOUSE_TILES + part, HOUSES.get(house) + part,
+                        part != DOOR));
+            }
+        }
+    }
+
     private record Series(int firstNumber, String prefix, int count, Ground ground) {
     }
 

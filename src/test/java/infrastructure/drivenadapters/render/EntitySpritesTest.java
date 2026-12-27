@@ -25,7 +25,6 @@ import domain.usecase.FakePorts;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.Merchant;
-import domain.usecase.entity.OldMan;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
@@ -42,6 +41,9 @@ import domain.usecase.projectile.Fireball;
 import domain.usecase.projectile.Laser;
 import domain.usecase.projectile.Rock;
 import domain.usecase.projectile.Stone;
+import domain.usecase.villager.Neighbour;
+import domain.usecase.villager.OldMan;
+import domain.usecase.villager.Villager;
 
 /**
  * Every item, NPC and monster can be created without a game window, and
@@ -53,6 +55,9 @@ class EntitySpritesTest {
 
     static Stream<Function<Surroundings, Entity>> entities() {
         return Stream.of(Fireball::new, Rock::new, Stone::new, Bottle::new, Laser::new, Merchant::new, OldMan::new,
+                game -> new Villager(game, Neighbour.ELENA), game -> new Villager(game, Neighbour.NICO),
+                game -> new Villager(game, Neighbour.RAMON), game -> new Villager(game, Neighbour.ANA),
+                game -> new Villager(game, Neighbour.BRUNO),
                 GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new);
     }
 

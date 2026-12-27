@@ -2,12 +2,14 @@ package domain.usecase.entity;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 import domain.model.character.Edge;
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.game.Sprite;
+import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
@@ -52,7 +54,7 @@ public class Entity extends WorldObject {
     private SpriteSet walkSprites;
     private SpriteSet attackSprites;
     private final PathWalker pathWalker;
-    List<String> dialogues = List.of();
+    protected List<String> dialogues = List.of();
 
     // STATE
     protected Direction direction = Direction.DOWN;
@@ -529,6 +531,11 @@ public class Entity extends WorldObject {
         shotAvailableCounter = 0;
     }
 
+    /** @return where they spend the night, or empty if they just go away */
+    public Optional<TileLocation> home() {
+        return Optional.empty();
+    }
+
     public void speak() {
         if (dialogues.isEmpty()) {
             return;
@@ -545,14 +552,8 @@ public class Entity extends WorldObject {
     }
 
     public void dropItem(Item droppedItem) {
-        Item[] objects = game.world().objectsHere();
-        for (int i = 0; i < objects.length; i++) {
-            if (objects[i] == null) {
-                objects[i] = droppedItem;
-                droppedItem.moveTo(worldX, worldY);
-                break;
-            }
-        }
+        droppedItem.moveTo(worldX, worldY);
+        game.world().addObject(game.world().currentMap(), droppedItem);
     }
 
     /** Throws 4 particles from {@code target} with the look defined by {@code generator}. */

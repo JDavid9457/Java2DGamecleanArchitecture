@@ -50,6 +50,8 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.VEST, BulletproofVest::new);
         FACTORIES.put(ItemId.GRENADES, GrenadePack::new);
         FACTORIES.put(ItemId.MOLOTOVS, MolotovPack::new);
+        FACTORIES.put(ItemId.LAPTOP, Laptop::new);
+        FACTORIES.put(ItemId.MAGIC_BOOK, MagicBook::new);
     }
 
     private final GameEvents events;

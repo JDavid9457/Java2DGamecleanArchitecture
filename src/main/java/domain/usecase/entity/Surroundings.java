@@ -1,5 +1,6 @@
 package domain.usecase.entity;
 
+import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.gateways.GameEvents;
@@ -31,6 +32,9 @@ public interface Surroundings {
 
     /** @return what has been seen of the maps */
     ExploredMap explored();
+
+    /** @return what the player has been asked to do */
+    ErrandLog errands();
 
     /** @return where to report what happens */
     GameEvents events();

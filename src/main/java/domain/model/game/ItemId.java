@@ -39,5 +39,7 @@ public enum ItemId {
     BATTERY,
     VEST,
     GRENADES,
-    MOLOTOVS
+    MOLOTOVS,
+    LAPTOP,
+    MAGIC_BOOK
 }

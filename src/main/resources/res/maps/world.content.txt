@@ -33,6 +33,10 @@ ITEM    BLUE_POTION   64  81
 
 # The old man waits in the village square
 NPC     OLD_MAN       47  53
+# The neighbours of the village, in the street east of the north road
+NPC     ELENA         57  47
+NPC     NICO          62  47
+NPC     RAMON         54  48
 
 MONSTER GREEN_SLIME   50  36
 MONSTER GREEN_SLIME   47  39
@@ -102,5 +106,5 @@ MONSTER SOLDIER       42  17
 MONSTER SOLDIER       70  52
 MONSTER SOLDIER       74  40
 # Two more close to the village, so they are met early
-MONSTER SOLDIER       63  47
+MONSTER SOLDIER       71  44
 MONSTER SOLDIER       53  63

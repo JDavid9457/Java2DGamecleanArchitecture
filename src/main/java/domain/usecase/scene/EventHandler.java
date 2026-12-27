@@ -1,5 +1,6 @@
 package domain.usecase.scene;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,6 +21,10 @@ import domain.usecase.text.GameText;
  * healing pool, the stairs between maps and the merchant's counter.
  */
 public class EventHandler {
+
+    // The two sides of a door: stepping on one takes the player to the other
+    private record Door(TileLocation outside, TileLocation inside) {
+    }
 
     /**
      * One event of the map.
@@ -44,8 +49,11 @@ public class EventHandler {
     private static final int INTERIOR = GameMap.INTERIOR.ordinal();
     private static final TileLocation PIT = new TileLocation(WORLD, 49, 30);
     private static final TileLocation HEALING_POOL = new TileLocation(WORLD, 49, 19);
-    private static final TileLocation STAIRS_OUTSIDE = new TileLocation(WORLD, 43, 48);
-    private static final TileLocation STAIRS_INSIDE = new TileLocation(INTERIOR, 12, 13);
+    private static final List<Door> DOORS = List.of(
+            new Door(new TileLocation(WORLD, 43, 48), new TileLocation(INTERIOR, 12, 13)),
+            new Door(new TileLocation(WORLD, 54, 45), new TileLocation(GameMap.HOUSE_FAMILY.ordinal(), 4, 7)),
+            new Door(new TileLocation(WORLD, 59, 45), new TileLocation(GameMap.HOUSE_OLD_MAN.ordinal(), 4, 7)),
+            new Door(new TileLocation(WORLD, 64, 45), new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 4, 7)));
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);
 
@@ -69,12 +77,14 @@ public class EventHandler {
         this.events = game.events();
         this.companions = new Companions(game);
         // Checked in this order; only the first one that matches happens
-        mapEvents = List.of(
+        mapEvents = new ArrayList<>(List.of(
                 new MapEvent(PIT, Direction.RIGHT, this::damagePit),
                 new MapEvent(HEALING_POOL, Direction.UP, this::healingPool),
-                new MapEvent(STAIRS_OUTSIDE, null, () -> teleport(STAIRS_INSIDE)),
-                new MapEvent(STAIRS_INSIDE, null, () -> teleport(STAIRS_OUTSIDE)),
-                new MapEvent(MERCHANT_COUNTER, Direction.UP, () -> speak(game.world().npcs[INTERIOR][0])));
+                new MapEvent(MERCHANT_COUNTER, Direction.UP, () -> speak(game.world().npcs[INTERIOR][0]))));
+        for (Door door : DOORS) {
+            mapEvents.add(new MapEvent(door.outside(), null, () -> teleport(door.inside())));
+            mapEvents.add(new MapEvent(door.inside(), null, () -> teleport(door.outside())));
+        }
     }
 
     /** Called every frame while playing: runs the event under the player, if any. */

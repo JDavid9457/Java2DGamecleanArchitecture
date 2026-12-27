@@ -1,0 +1,87 @@
+package domain.usecase.villager;
+
+import java.util.Objects;
+import java.util.Optional;
+
+import domain.model.errand.Errand;
+import domain.model.game.TileLocation;
+import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.EntityType;
+import domain.usecase.entity.Surroundings;
+
+/**
+ * Someone of the village: they stroll near the place they were put at, talk to
+ * the player, may want something from them, and go home at night.
+ */
+public class Villager extends Entity {
+
+    /** How far they stroll from their place, in tiles. */
+    public static final int STROLL_TILES = 3;
+    private static final Box SOLID_AREA = new Box(8, 16, 32, 32);
+
+    private final Neighbour who;
+    private final Errand errand;
+    private int placeX;
+    private int placeY;
+
+    /** Someone who wants nothing. */
+    public Villager(Surroundings game, Neighbour who) {
+        this(game, who, Errand.NONE);
+    }
+
+    /**
+     * @param game   the place, not null
+     * @param who    who it is, not null
+     * @param errand what they want from the player, not null
+     */
+    public Villager(Surroundings game, Neighbour who, Errand errand) {
+        super(game);
+        this.who = Objects.requireNonNull(who, "who");
+        this.errand = Objects.requireNonNull(errand, "errand");
+        type = EntityType.NPC;
+        name = who.displayName();
+        direction = Direction.DOWN;
+        speed = 1;
+        solidArea = SOLID_AREA;
+        useWalkSprites(who.sprites());
+        dialogues = who.dialogues();
+    }
+
+    /** Put there, that is their place from now on. */
+    @Override
+    public void moveTo(int x, int y) {
+        super.moveTo(x, y);
+        placeX = x;
+        placeY = y;
+    }
+
+    @Override
+    public void setAction() {
+        int far = STROLL_TILES * game.dimensions().tileSize();
+        int dx = placeX - worldX;
+        int dy = placeY - worldY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > far) {
+            direction = Direction.toward(dx, dy);
+        } else {
+            wanderRandomly();
+        }
+    }
+
+    @Override
+    public void speak() {
+        Optional<String> wish = errand.talk();
+        if (wish.isEmpty()) {
+            super.speak();
+            return;
+        }
+        events().showDialogue(wish.get());
+        direction = game.player().direction().opposite();
+    }
+
+    @Override
+    public Optional<TileLocation> home() {
+        return Optional.of(who.home());
+    }
+}

@@ -25,6 +25,6 @@ class GameSettingsTest {
     void mapIndexMatchesTheOriginalNumbering() {
         assertEquals(GameMap.WORLD, GameMap.byIndex(0));
         assertEquals(GameMap.INTERIOR, GameMap.byIndex(1));
-        assertThrows(IllegalArgumentException.class, () -> GameMap.byIndex(2));
+        assertThrows(IllegalArgumentException.class, () -> GameMap.byIndex(GameMap.values().length));
     }
 }

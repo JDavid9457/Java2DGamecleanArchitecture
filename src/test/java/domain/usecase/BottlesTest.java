@@ -16,7 +16,7 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.OldMan;
+import domain.usecase.villager.OldMan;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.item.BottlePack;

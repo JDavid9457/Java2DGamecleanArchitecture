@@ -68,6 +68,17 @@ public class World {
     }
 
     /**
+     * Puts something on a map, in the first free place.
+     *
+     * @param map  0..MAX_MAPS-1
+     * @param item already where it lies, not null
+     * @return false if that map is full
+     */
+    public boolean addObject(int map, Item item) {
+        return putInFreePlace(objects[map], Objects.requireNonNull(item, "item"));
+    }
+
+    /**
      * A monster appears on a map, in its first free slot.
      *
      * @param map     0..MAX_MAPS-1
@@ -75,10 +86,13 @@ public class World {
      * @return false if the map is full: it is not there
      */
     public boolean addMonster(int map, Entity monster) {
-        Entity[] slots = monsters[map];
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == null) {
-                slots[i] = Objects.requireNonNull(monster, "monster");
+        return putInFreePlace(monsters[map], Objects.requireNonNull(monster, "monster"));
+    }
+
+    private static <T> boolean putInFreePlace(T[] places, T newcomer) {
+        for (int i = 0; i < places.length; i++) {
+            if (places[i] == null) {
+                places[i] = newcomer;
                 return true;
             }
         }

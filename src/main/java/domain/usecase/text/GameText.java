@@ -133,11 +133,50 @@ public final class GameText {
     // ------------------------------------------------------------------
     // Characters
     // ------------------------------------------------------------------
+    public static final String OLD_MAN = "Old man";
     public static final List<String> OLD_MAN_DIALOGUES = List.of(
             "Hello, lad.",
             "So, you've come to this island to find \nthe treasure?",
             "I used to be a great wizard but now... \nI'm a bit too old for taking an adventure.",
             "Well, good luck on you!");
+    public static final String BOOK_ASKED = "Hello, lad. I used to be a great wizard, \nbut I lost my book of spells in the ruins, \nto the northwest. The dead walk there... \nBring it to me and I will pay you well!";
+    public static final String BOOK_REMINDER = "My book is still in the ruins, among the \npillars, far to the northwest. \nThe light of a flashlight scares the dead.";
+    /** %d the money. */
+    public static final String BOOK_THANKS = "My book of spells! I feel young again. \nHere, my savings: $%d. \nNow I can go with you, lad.";
+    public static final String ELENA = "Elena";
+    public static final List<String> ELENA_DIALOGUES = List.of(
+            "Welcome! Do you like my flowers?",
+            "When it gets dark we all go home. \nThe dead rise at night... stay inside!",
+            "The merchant lives alone, to the west. \nHe has a bit of everything.");
+    public static final String NICO = "Nico";
+    public static final List<String> NICO_DIALOGUES = List.of(
+            "I want a robot when I grow up!",
+            "Get behind a robot with a phone, press H \nand it will be your friend. I saw it!",
+            "A friendly robot can explore for you. \nIt draws the whole map by itself!");
+    public static final String RAMON = "Ramon";
+    public static final List<String> RAMON_DIALOGUES = List.of(
+            "I was a soldier once. Not any more.",
+            "Soldiers fire as soon as they see you. \nWith silent boots you get much closer.",
+            "A grenade in the middle of a patrol... \nand then you run. Trust me.",
+            "A bandit took your money? Run after him! \nHe drops it when he falls.");
+    public static final String ANA = "Ana";
+    public static final List<String> ANA_DIALOGUES = List.of(
+            "Make yourself at home. \nYou can save your game in that computer.",
+            "Have you seen Elena and Nico? \nThey are always out in the street.",
+            "The old man next door has been so sad \nsince he lost his book.");
+    public static final String BRUNO = "Bruno";
+    public static final List<String> BRUNO_DIALOGUES = List.of(
+            "Everything can be mended. Almost.",
+            "One day I will build something big here. \nSomething with an engine!");
+    /** %d how many. */
+    public static final String BOTTLES_ASKED = "I am Bruno, and I make useful things. \nBring me %d empty bottles and you will \nsee what comes out of them.";
+    /** %d how many he wants, %d how many the player has. */
+    public static final String BOTTLES_REMINDER = "I need %d empty bottles. You have %d. \nThere are some lying about the village.";
+    /** %d how many. */
+    public static final String BOTTLES_THANKS = "Perfect! A rag, some fuel... \nTake %d molotovs. Throw them with Q, \nand not in my workshop!";
+    public static final String LAPTOP = "Laptop";
+    public static final String MAGIC_BOOK = "Magic Book";
+    public static final String MAGIC_BOOK_DESCRIPTION = "The old man in the \nsquare wants it back.";
     public static final String MERCHANT_GREETING = "You found me! He he. \nI have some good stuff. \nDo you want to trade?";
     public static final String GREEN_SLIME = "Green Slime";
     public static final String ZOMBIE = "Zombie";
@@ -361,6 +400,6 @@ public final class GameText {
 
     /** @return the name of the map with that index, as the list of saved games shows it */
     public static String mapName(int map) {
-        return map == GameMap.INTERIOR.ordinal() ? MAP_INTERIOR : MAP_WORLD;
+        return map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR;
     }
 }

@@ -208,7 +208,7 @@ public final class FakePorts {
     /** Remembers what the world reported. */
     public static final class Events implements GameEvents {
         final List<String> messages = new ArrayList<>();
-        final List<String> dialogues = new ArrayList<>();
+        public final List<String> dialogues = new ArrayList<>();
         final List<String> notices = new ArrayList<>();
         public final List<SoundId> sounds = new ArrayList<>();
         boolean gameOver;

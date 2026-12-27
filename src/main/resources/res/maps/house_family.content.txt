@@ -1,0 +1,5 @@
+# The house with the red roof: Elena, Nico and their mother.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+ITEM    SAVE_POINT    3  1
+NPC     ANA           2  4

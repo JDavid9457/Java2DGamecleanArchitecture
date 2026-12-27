@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.random.RandomGenerator;
 
 import domain.model.game.GameMap;
+import domain.model.game.TileLocation;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.monster.Zombie;
@@ -31,7 +32,7 @@ public class NightShift {
     private static final int RISE_TRIES = 20;
 
     // Someone gone home, and the place it left
-    private record Away(Entity[] slots, int index, Entity who) {
+    private record Away(Entity[] slots, int index, Entity who, int x, int y) {
     }
 
     private final Surroundings game;
@@ -85,16 +86,45 @@ public class NightShift {
         for (int i = 0; i < slots.length; i++) {
             Entity who = slots[i];
             if (who != null && !who.comesOutAtNight() && !who.isDying() && !onScreen(who)) {
-                away.add(new Away(slots, i, who));
+                away.add(new Away(slots, i, who, who.worldX(), who.worldY()));
                 slots[i] = null;
+                who.home().ifPresent(home -> goIn(who, home));
             }
         }
+    }
+
+    private void goIn(Entity who, TileLocation home) {
+        Entity[] inside = game.world().npcs[home.map()];
+        int place = freeSlot(inside);
+        if (place >= 0) {
+            inside[place] = who;
+            who.moveTo(home.col() * game.dimensions().tileSize(), home.row() * game.dimensions().tileSize());
+        }
+    }
+
+    // From their house, if they have one, to where they were
+    private void comeOut(Away gone) {
+        gone.who().home().ifPresent(home -> {
+            Entity[] inside = game.world().npcs[home.map()];
+            for (int i = 0; i < inside.length; i++) {
+                if (inside[i] == gone.who()) {
+                    inside[i] = null;
+                }
+            }
+        });
+        gone.who().moveTo(gone.x(), gone.y());
+    }
+
+    // At home, and the player is visiting
+    private boolean isWithThePlayer(Entity who) {
+        return who.home().map(TileLocation::map).filter(map -> map == game.world().currentMap()).isPresent();
     }
 
     private void bringBack() {
         for (Iterator<Away> it = away.iterator(); it.hasNext();) {
             Away gone = it.next();
-            if (!onScreen(gone.who())) {
+            if (!onScreen(gone.x(), gone.y()) && !isWithThePlayer(gone.who())) {
+                comeOut(gone);
                 int index = gone.slots()[gone.index()] == null ? gone.index() : freeSlot(gone.slots());
                 if (index >= 0) {
                     gone.slots()[index] = gone.who();
@@ -169,14 +199,18 @@ public class NightShift {
 
     // On the world map and within the screen, with a tile to spare
     private boolean onScreen(Entity who) {
+        return onScreen(who.worldX(), who.worldY());
+    }
+
+    private boolean onScreen(int x, int y) {
         if (game.world().currentMap() != WORLD) {
             return false;
         }
         int tile = game.dimensions().tileSize();
         int halfWidth = (game.dimensions().screen().columns() / 2 + 1) * tile;
         int halfHeight = (game.dimensions().screen().rows() / 2 + 1) * tile;
-        return Math.abs(who.worldX() - game.player().worldX()) <= halfWidth
-                && Math.abs(who.worldY() - game.player().worldY()) <= halfHeight;
+        return Math.abs(x - game.player().worldX()) <= halfWidth
+                && Math.abs(y - game.player().worldY()) <= halfHeight;
     }
 
     private static int freeSlot(Entity[] slots) {
