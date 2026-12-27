@@ -1,10 +1,15 @@
 package domain.usecase.monster;
 
 import java.util.List;
+import java.util.Map;
 
+import domain.model.character.Body;
+import domain.model.character.BodyPart;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
+import domain.usecase.entity.HitZone;
+import domain.usecase.entity.Impact;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Surroundings;
@@ -17,6 +22,8 @@ import domain.usecase.text.GameText;
  * when it reaches them it bites, and blood flies. In the dark, if the player
  * has no flashlight lit, it sees much farther and runs as fast as they do. The first time it falls it
  * gets back up with half its life; only the second time is it gone for good.
+ * Bullets and blades tear parts off it: without arms it hardly bites, without
+ * legs it crawls and without its head it never gets up again.
  */
 public class Zombie extends Monster {
 
@@ -38,6 +45,13 @@ public class Zombie extends Monster {
     // At night it is stronger: it bites harder and takes hits better
     private static final int NIGHT_ATTACK = 5;
     private static final int NIGHT_DEFENSE = 2;
+    // What each part takes before it comes off, in attack power of the hits that reach it
+    private static final Map<BodyPart, Integer> TOUGHNESS = Map.of(BodyPart.HEAD, 7, BodyPart.LEFT_ARM, 4,
+            BodyPart.RIGHT_ARM, 4, BodyPart.LEGS, 5);
+    private static final int ARMLESS_ATTACK = 1;
+    // Crawling it moves one frame out of two
+    private static final int CRAWL_SPEED = 1;
+    private static final int CRAWL_RHYTHM = 2;
     // It has nothing to throw: the idle brain only wanders
     private static final int NEVER = Integer.MAX_VALUE;
     private static final int ROLL_SIDES = 100;
@@ -54,6 +68,8 @@ public class Zombie extends Monster {
     private final MonsterBrain nightBrain = new HunterBrain(NIGHT_SENSES, new WanderBrain(RANDOM, NEVER));
     private final MonsterBrain stalkerBrain = new StalkerBrain(LIGHT_EDGE_TILES, NIGHT_SENSES.giveUpTiles(),
             RANDOM, new WanderBrain(RANDOM, NEVER));
+    private final Body body = new Body(TOUGHNESS);
+    private int crawlFrames;
     private boolean gotUp;
 
     public Zombie(Surroundings game) {
@@ -83,7 +99,7 @@ public class Zombie extends Monster {
     @Override
     public void setAction() {
         boolean night = game.isDarkHere();
-        attack = night ? NIGHT_ATTACK : ATTACK;
+        attack = biteOf(night ? NIGHT_ATTACK : ATTACK);
         defense = night ? NIGHT_DEFENSE : DEFENSE;
         if (huntsInTheDark()) {
             behave(nightBrain, NIGHT_SPEED);
@@ -93,6 +109,71 @@ public class Zombie extends Monster {
             behave(dayBrain, SPEED);
         }
         super.setAction();
+        if (isCrawling()) {
+            crawl();
+        }
+    }
+
+    // It holds its prey with its arms: each one it loses makes the bite weaker
+    private int biteOf(int wholeBite) {
+        return switch (body.arms()) {
+            case 2 -> wholeBite;
+            case 1 -> Math.ceilDiv(wholeBite, 2);
+            default -> ARMLESS_ATTACK;
+        };
+    }
+
+    // Dragging itself, as slow by night as by day
+    private void crawl() {
+        defaultSpeed = CRAWL_SPEED;
+        speed = CRAWL_SPEED;
+        crawlFrames++;
+        if (crawlFrames % CRAWL_RHYTHM == 0) {
+            holdStill();
+        }
+    }
+
+    /** @return true if it has lost its legs and drags itself along the ground */
+    public boolean isCrawling() {
+        return !body.has(BodyPart.LEGS);
+    }
+
+    /** @return true if it still has that part of its body */
+    public boolean has(BodyPart part) {
+        return body.has(part);
+    }
+
+    // A bullet or a blade wears out the part it reaches, until it comes off
+    @Override
+    public void struck(Impact impact, int strength) {
+        if (!impact.severs()) {
+            return;
+        }
+        BodyPart part = standingInFor(HitZone.reachedBy(impact, this));
+        if (body.hit(part, strength)) {
+            lose(part);
+        }
+    }
+
+    // Where one arm is missing, the hit goes on and reaches the other
+    private BodyPart standingInFor(BodyPart part) {
+        if (part == BodyPart.LEFT_ARM && !body.has(part)) {
+            return BodyPart.RIGHT_ARM;
+        }
+        if (part == BodyPart.RIGHT_ARM && !body.has(part)) {
+            return BodyPart.LEFT_ARM;
+        }
+        return part;
+    }
+
+    private void lose(BodyPart part) {
+        events().playSound(SoundId.BITE);
+        bleed(this, BIG_BLOOD);
+        bleed(this, SMALL_BLOOD);
+        events().showMessage(GameText.ZOMBIE_LOSES.get(part));
+        if (part == BodyPart.HEAD) {
+            life().drain(life().current());
+        }
     }
 
     private void behave(MonsterBrain wanted, int wantedSpeed) {
@@ -117,7 +198,7 @@ public class Zombie extends Monster {
     @Override
     public void updateDying() {
         super.updateDying();
-        if (!alive && !gotUp) {
+        if (!alive && !gotUp && body.has(BodyPart.HEAD)) {
             getUp();
         }
     }
@@ -142,14 +223,14 @@ public class Zombie extends Monster {
         bleed(player, SMALL_BLOOD);
     }
 
-    private void bleed(Player player, ParticleStyle blood) {
+    private void bleed(Entity wounded, ParticleStyle blood) {
         Entity drops = new Entity(game) {
             @Override
             public ParticleStyle getParticleStyle() {
                 return blood;
             }
         };
-        generateParticle(drops, player);
+        generateParticle(drops, wounded);
     }
 
     @Override
