@@ -65,7 +65,8 @@ public class PlayerCombat {
      */
     public boolean takeHit(Entity attacker) {
         Objects.requireNonNull(attacker, "attacker");
-        if (player.isInvincible() || attacker.isDying() || attacker.isDazed()) {
+        boolean harmless = attacker.isDying() || attacker.isDazed() || !attacker.isHostile();
+        if (player.isInvincible() || harmless) {
             return false;
         }
         if (player.guard().blocks(player.direction(), comesFrom(attacker))) {
@@ -130,7 +131,7 @@ public class PlayerCombat {
         monster.becomeInvincible();
         monster.damageReaction();
         if (monster.life().isEmpty()) {
-            kill(monster);
+            defeat(monster);
         }
     }
 
@@ -235,7 +236,12 @@ public class PlayerCombat {
         }
     }
 
-    private void kill(Entity monster) {
+    /**
+     * A monster has lost: it begins to die and the player gains its experience.
+     *
+     * @param monster not null, not dying yet
+     */
+    public void defeat(Entity monster) {
         monster.startDying();
         player.events().showMessage(GameText.KILLED.formatted(monster.name()));
         player.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp()));

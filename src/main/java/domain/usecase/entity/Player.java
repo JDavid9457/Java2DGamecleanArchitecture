@@ -156,8 +156,11 @@ public class Player extends Entity implements ItemUser {
     public void update() {
         speech().tick();
         updateSwimming();
+        boolean busy = surroundings.isPlayerBusy();
         if (attacking) {
             updateAttack();
+        } else if (busy) {
+            standStill();
         } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming) {
             holdShield();
         } else {
@@ -171,7 +174,7 @@ public class Player extends Entity implements ItemUser {
         equipment.coolDown(inventory().items(), surroundings.isRainingHere() || swimming ? 2 : 1);
         haste.tick();
         updateSpeed();
-        if (!swimming) {
+        if (!swimming && !busy) {
             ranged.update();
         }
         updateInvincibility(INVINCIBLE_FRAMES);
@@ -246,6 +249,12 @@ public class Player extends Entity implements ItemUser {
     private void holdShield() {
         guard.hold();
         updateDirectionFromKeys();
+        enterPressed = false;
+    }
+
+    // With the phone in both hands
+    private void standStill() {
+        guard.lower();
         enterPressed = false;
     }
 

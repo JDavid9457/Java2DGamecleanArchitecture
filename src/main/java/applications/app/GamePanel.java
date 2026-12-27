@@ -157,7 +157,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         if (game.ui().state() == GameState.DIALOGUE) {
             game.ui().updateDialogue();
         }
-        if (game.ui().state() == GameState.PLAY) {
+        if (game.ui().worldRuns()) {
             game.updateWorld();
         }
     }

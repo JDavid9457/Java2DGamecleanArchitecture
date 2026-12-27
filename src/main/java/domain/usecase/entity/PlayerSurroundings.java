@@ -26,6 +26,9 @@ public interface PlayerSurroundings extends Surroundings {
     /** @return true if it is raining where the player is (indoors it never rains) */
     boolean isRainingHere();
 
+    /** @return true while the player is busy with the phone: they neither move nor fight */
+    boolean isPlayerBusy();
+
     /** Sets off what is under the player's feet: stairs, the pit, the healing pool... */
     void checkMapEvents();
 

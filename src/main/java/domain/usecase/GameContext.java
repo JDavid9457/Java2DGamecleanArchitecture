@@ -7,6 +7,7 @@ import java.util.Random;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
+import domain.model.game.GameState;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
@@ -19,6 +20,7 @@ import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerSurroundings;
 import domain.usecase.entity.Surroundings;
+import domain.usecase.hack.Hacking;
 import domain.usecase.input.GameControls;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.input.UiState;
@@ -90,6 +92,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private final Weather weather = new Weather(new Random());
     private final RainSounds rainSounds;
     private final NightShift nightShift = new NightShift(this, clock, new Random());
+    private final Hacking hacking = new Hacking(this, new Random());
     private final ItemCatalog items;
     private SaveGameUseCase saves;
 
@@ -262,6 +265,16 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         return nightShift;
     }
 
+    @Override
+    public Hacking hacking() {
+        return hacking;
+    }
+
+    @Override
+    public boolean isPlayerBusy() {
+        return ui.state() == GameState.HACKING;
+    }
+
     /** The weather of the world: clear or raining. */
     @Override
     public Weather weather() {
@@ -344,6 +357,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         playTime.reset();
         clock.reset();
         weather.reset();
+        hacking.reset();
     }
 
     /** One frame of game logic while playing. */
@@ -355,5 +369,17 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         nightShift.update();
         ui.update();
         world.update();
+        updateHacking();
+    }
+
+    // Another screen on top (a level up, game over) puts the phone away
+    private void updateHacking() {
+        if (!isPlayerBusy()) {
+            hacking.cancel();
+        }
+        hacking.tick();
+        if (isPlayerBusy() && !hacking.isActive()) {
+            ui.changeState(GameState.PLAY);
+        }
     }
 }

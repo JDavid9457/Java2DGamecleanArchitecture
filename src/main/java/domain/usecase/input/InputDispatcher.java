@@ -34,6 +34,7 @@ public class InputDispatcher {
         handlers.put(GameState.TRADE, new TradeInput(desk, game.player(), new TradeUseCase(game.tradeRules()), game.events()));
         handlers.put(GameState.SAVE, new SaveInput(desk, game.saves(), game.events()));
         handlers.put(GameState.SLOTS, new SlotsInput(desk, game));
+        handlers.put(GameState.HACKING, new HackInput(desk, game.hacking()));
         // TRANSITION ignores input on purpose (the screen is fading)
     }
 

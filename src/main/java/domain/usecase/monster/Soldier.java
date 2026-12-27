@@ -11,6 +11,7 @@ import domain.usecase.item.Banknote;
 import domain.usecase.item.CashBundle;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Medkit;
+import domain.usecase.item.Phone;
 import domain.usecase.item.Pistol;
 import domain.usecase.item.RedPotion;
 import domain.usecase.projectile.Bullet;
@@ -54,6 +55,7 @@ public class Soldier extends Monster {
             .add(2, RedPotion::new)
             .add(1, Flashlight::new)
             .add(1, Pistol::new)
+            .add(1, Phone::new)
             .jackpot(4, LootTable.money(CashBundle::new, 5, 2, RANDOM));
 
     private int shotsLeft = BURST;

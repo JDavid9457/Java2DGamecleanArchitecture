@@ -93,6 +93,11 @@ public class UiState {
         }
     }
 
+    /** @return true if the world goes on: playing, or with the phone out */
+    public boolean worldRuns() {
+        return gameState == GameState.PLAY || gameState == GameState.HACKING;
+    }
+
     /**
      * @return false on the title screen, also while a menu is open from it
      *         (the options and their pages, the list to load a game): there is no world to draw behind them

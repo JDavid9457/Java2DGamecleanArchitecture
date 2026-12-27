@@ -306,6 +306,11 @@ public class Entity extends WorldObject {
         return false;
     }
 
+    /** @return true if its touch hurts the player; a monster that is under control does not */
+    public boolean isHostile() {
+        return true;
+    }
+
     /** @return true if it can swim: water does not stop it. Only the player can */
     public boolean canSwim() {
         return false;

@@ -1,6 +1,7 @@
 package domain.usecase.view;
 
 import domain.model.rules.TradeRules;
+import domain.usecase.hack.Hacking;
 import domain.usecase.input.UiState;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.settings.SettingsUseCase;
@@ -18,6 +19,9 @@ public interface ScreenView extends GameView {
 
     /** @return the saved games */
     SaveGameUseCase saves();
+
+    /** @return the phone: the code being entered */
+    Hacking hacking();
 
     /** @return the prices */
     TradeRules tradeRules();
