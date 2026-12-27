@@ -1,7 +1,10 @@
 package domain.usecase.monster;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
@@ -133,8 +136,18 @@ public abstract class Monster extends Entity {
      */
     public void chasePlayer() {
         shout();
-        if (tilesToPlayer() <= STRAIGHT_AT_TILES) {
-            facePlayer();
+        chase(game.player());
+    }
+
+    /**
+     * Walks towards someone along the shortest way around walls, or straight
+     * at them when they are very close.
+     *
+     * @param target not null
+     */
+    public void chase(Entity target) {
+        if (tilesTo(target) <= STRAIGHT_AT_TILES) {
+            faceTowards(target);
             return;
         }
         if (framesToNextPath > 0 && !collisionOn) {
@@ -142,9 +155,9 @@ public abstract class Monster extends Entity {
             return;
         }
         framesToNextPath = PATH_REFRESH_FRAMES;
-        Box player = game.player().solidBoxInWorld();
+        Box goal = target.solidBoxInWorld();
         int tile = game.dimensions().tileSize();
-        searchPath((player.x() + player.width() / 2) / tile, (player.y() + player.height() / 2) / tile);
+        searchPath(centerX(goal) / tile, centerY(goal) / tile);
     }
 
     /**
@@ -189,8 +202,14 @@ public abstract class Monster extends Entity {
 
     /** Turns to face the player. */
     public void facePlayer() {
-        face(Direction.toward(playerDx(), playerDy()));
+        faceTowards(game.player());
     }
+
+    /** Turns to face someone, not null. */
+    public void faceTowards(Entity target) {
+        face(Direction.toward(dxTo(target), dyTo(target)));
+    }
+
     /**
      * Throws its projectile where it faces, if it has one and it is ready
      * (the last one has landed and the cool-down is over).
@@ -274,12 +293,20 @@ public abstract class Monster extends Entity {
 
     /** @return horizontal distance from its center to the player's, in pixels (negative: the player is left) */
     public int playerDx() {
-        return centerX(game.player().solidBoxInWorld()) - centerX(solidBoxInWorld());
+        return dxTo(game.player());
+    }
+
+    private int dxTo(Entity target) {
+        return centerX(target.solidBoxInWorld()) - centerX(solidBoxInWorld());
     }
 
     /** @return vertical distance from its center to the player's, in pixels (negative: the player is above) */
     public int playerDy() {
-        return centerY(game.player().solidBoxInWorld()) - centerY(solidBoxInWorld());
+        return dyTo(game.player());
+    }
+
+    private int dyTo(Entity target) {
+        return centerY(target.solidBoxInWorld()) - centerY(solidBoxInWorld());
     }
 
     /**
@@ -287,20 +314,28 @@ public abstract class Monster extends Entity {
      *         tile in between: a straight throw would reach them
      */
     public boolean playerInClearLine() {
-        int half = game.dimensions().tileSize() / 2;
-        boolean inLine = Math.abs(playerDx()) <= half || Math.abs(playerDy()) <= half;
-        return inLine && noWallBetween();
+        return inClearLine(game.player());
     }
 
-    // Walks tile by tile from its center to the player's, looking for a solid tile
-    private boolean noWallBetween() {
+    /**
+     * @param target not null
+     * @return true if a straight throw would reach them: in its row or its column, with no wall in between
+     */
+    public boolean inClearLine(Entity target) {
+        int half = game.dimensions().tileSize() / 2;
+        boolean inLine = Math.abs(dxTo(target)) <= half || Math.abs(dyTo(target)) <= half;
+        return inLine && noWallBetween(target);
+    }
+
+    // Walks tile by tile from its center to the target's, looking for a solid tile
+    private boolean noWallBetween(Entity target) {
         int tile = game.dimensions().tileSize();
         Box me = solidBoxInWorld();
         int col = centerX(me) / tile;
         int row = centerY(me) / tile;
-        Box player = game.player().solidBoxInWorld();
-        int goalCol = centerX(player) / tile;
-        int goalRow = centerY(player) / tile;
+        Box goal = target.solidBoxInWorld();
+        int goalCol = centerX(goal) / tile;
+        int goalRow = centerY(goal) / tile;
         while (col != goalCol || row != goalRow) {
             col += Integer.signum(goalCol - col);
             row += Integer.signum(goalRow - row);
@@ -323,7 +358,32 @@ public abstract class Monster extends Entity {
 
     /** @return straight-line distance to the player, in tiles */
     public double tilesToPlayer() {
-        return Math.hypot(playerDx(), playerDy()) / game.dimensions().tileSize();
+        return tilesTo(game.player());
+    }
+
+    /** @return straight-line distance to someone, in tiles */
+    public double tilesTo(Entity target) {
+        return Math.hypot(dxTo(target), dyTo(target)) / game.dimensions().tileSize();
+    }
+
+    /**
+     * @param tiles how far it looks, &gt; 0
+     * @return the nearest monster of its map that is the player's enemy, if there is one that close
+     */
+    public Optional<Entity> nearestEnemyOfThePlayer(double tiles) {
+        return Arrays.stream(game.world().monstersHere())
+                .filter(other -> other != null && other != this && other.isHostile() && !other.isDying())
+                .filter(other -> tilesTo(other) <= tiles)
+                .min(Comparator.comparingDouble(this::tilesTo));
+    }
+
+    /** Goes after the player to stay by their side, without getting in their way. */
+    public void accompanyPlayer(double tiles) {
+        if (tilesToPlayer() > tiles) {
+            chase(game.player());
+        } else {
+            holdStill();
+        }
     }
 
     private static int centerX(Box box) {

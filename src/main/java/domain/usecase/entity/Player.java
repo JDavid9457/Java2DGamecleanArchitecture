@@ -198,6 +198,11 @@ public class Player extends Entity implements ItemUser {
     }
 
     @Override
+    public boolean isOnPlayersSide() {
+        return true;
+    }
+
+    @Override
     public boolean canSwim() {
         return true;
     }

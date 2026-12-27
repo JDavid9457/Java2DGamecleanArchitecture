@@ -156,6 +156,7 @@ public final class GameText {
     public static final String HACK_TITLE = "HACKING...";
     public static final String HACK_CHOOSE = "ACCESS GRANTED";
     public static final Map<HackOrder, String> HACK_ORDERS = Map.of(
+            HackOrder.ALLY, "Fight for me",
             HackOrder.SHUT_DOWN, "Shut it down",
             HackOrder.OVERLOAD, "Blow it up");
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
@@ -266,6 +267,8 @@ public final class GameText {
     public static final String ROBOT_INTRUDER = "Intruder! Intruder!";
     public static final String ROBOT_SHUTS_DOWN = "Shutting... down...";
     public static final String ROBOT_OVERLOAD = "Overload! 3... 2... 1...";
+    public static final String ROBOT_ALLY = "Hello, friend. Protecting you.";
+    public static final String ROBOT_REBOOTED = "Reboot complete. Hello, human.";
     public static final String ROBOT_NOT_DIZZY = "Error 404: sleep not found. Beep.";
     public static final List<String> NO_BULLETS_LINES = List.of("F***! Out of bullets!", "Damn! I need bullets!",
             "Click?! Seriously? No ammo!", "No bullets... I need money!");

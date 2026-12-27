@@ -311,6 +311,11 @@ public class Entity extends WorldObject {
         return true;
     }
 
+    /** @return true if it fights for the player: what it shoots hurts monsters, not them */
+    public boolean isOnPlayersSide() {
+        return false;
+    }
+
     /** @return true if it can swim: water does not stop it. Only the player can */
     public boolean canSwim() {
         return false;

@@ -1,6 +1,7 @@
 package domain.usecase.world;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import domain.model.game.GameDimensions;
@@ -101,10 +102,22 @@ public class CollisionChecker {
      * @return slot of the last entity touched, or NO_HIT
      */
     public int checkEntity(Entity entity, Entity[][] target) {
+        return checkEntity(entity, target, other -> true);
+    }
+
+    /**
+     * The same, but only some of them count: the others are neither touched nor in the way.
+     *
+     * @param target one of the [map][slot] arrays of World, not null
+     * @param counts which ones count, not null
+     * @return slot of the last entity touched, or NO_HIT
+     */
+    public int checkEntity(Entity entity, Entity[][] target, Predicate<Entity> counts) {
         Entity[] others = target[world.currentMap()];
         int index = NO_HIT;
         for (int i = 0; i < others.length; i++) {
-            if (others[i] != null && others[i] != entity && touchesAfterStep(entity, others[i])) {
+            if (others[i] != null && others[i] != entity && counts.test(others[i])
+                    && touchesAfterStep(entity, others[i])) {
                 entity.block();
                 index = i;
             }

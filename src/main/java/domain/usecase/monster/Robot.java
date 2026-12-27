@@ -47,7 +47,14 @@ public class Robot extends Monster implements Hackable {
     // From the order to blow up until it begins to beep; with the beeps, three seconds
     private static final int OVERLOAD_FRAMES = 3 * 60 - ExplodingDeath.FUSE_FRAMES;
 
+    private static final String ALLY_SPRITES = "monster/robot_ally";
+    // As an ally it hurries to keep up with the player
+    private static final int ALLY_SPEED = 3;
+    /** Frames it fights for the player before it starts again as an enemy. */
+    public static final int ALLY_FRAMES = 20 * 60;
+
     private final HunterBrain ownBrain;
+    private int allyFrames;
     private int overloadFrames;
 
     public Robot(Surroundings game) {
@@ -119,6 +126,7 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void obey(HackOrder order) {
         switch (order) {
+            case ALLY -> becomeAlly();
             case SHUT_DOWN -> {
                 useDeath(new ShutDownDeath());
                 breakDown();
@@ -128,6 +136,37 @@ public class Robot extends Monster implements Hackable {
                 speech().say(GameText.ROBOT_OVERLOAD);
             }
         }
+    }
+
+    private void becomeAlly() {
+        allyFrames = ALLY_FRAMES;
+        useBrain(new AllyBrain());
+        walkAs(ALLY_SPRITES, ALLY_SPEED);
+        speech().say(GameText.ROBOT_ALLY);
+    }
+
+    // Its own program starts again
+    private void reboot() {
+        useBrain(ownBrain);
+        walkAs(SPRITES, SPEED);
+        speech().say(GameText.ROBOT_REBOOTED);
+    }
+
+    private void walkAs(String sprites, int pace) {
+        useWalkSprites(sprites);
+        defaultSpeed = pace;
+        speed = pace;
+    }
+
+    @Override
+    public boolean isOnPlayersSide() {
+        return allyFrames > 0;
+    }
+
+    // Under control it stays with the player also at night
+    @Override
+    public boolean comesOutAtNight() {
+        return !thinksForItself();
     }
 
     private void breakDown() {
@@ -140,6 +179,9 @@ public class Robot extends Monster implements Hackable {
         super.update();
         if (overloadFrames > 0 && --overloadFrames == 0) {
             breakDown();
+        }
+        if (allyFrames > 0 && --allyFrames == 0) {
+            reboot();
         }
     }
 
