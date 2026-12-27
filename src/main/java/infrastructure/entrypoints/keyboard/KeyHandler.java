@@ -1,5 +1,7 @@
 package infrastructure.entrypoints.keyboard;
 
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.Map;
@@ -19,7 +21,7 @@ import domain.model.game.GameAction;
  * (see domain.usecase.input.InputDispatcher). That way all game state is only
  * ever changed from one thread.
  */
-public class KeyHandler implements KeyListener {
+public class KeyHandler implements KeyListener, FocusListener {
 
     private static final Map<Integer, GameAction> KEY_BINDINGS = Map.ofEntries(
             Map.entry(KeyEvent.VK_W, GameAction.UP),
@@ -44,6 +46,17 @@ public class KeyHandler implements KeyListener {
 
     // Key presses not yet handled by the game thread (used for menus and commands)
     private final Queue<GameAction> pressed = new ConcurrentLinkedQueue<>();
+
+    @Override
+    public void focusGained(FocusEvent e) {
+        // Nothing to do: the keys arrive again
+    }
+
+    // In another window the keys are released without telling the game: forget them, or the player walks on alone
+    @Override
+    public void focusLost(FocusEvent e) {
+        held.clear();
+    }
 
     @Override
     public void keyTyped(KeyEvent e) {

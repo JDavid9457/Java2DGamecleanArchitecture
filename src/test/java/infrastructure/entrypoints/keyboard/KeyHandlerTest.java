@@ -1,8 +1,11 @@
 package infrastructure.entrypoints.keyboard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Canvas;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 
 import domain.model.game.GameAction;
@@ -22,6 +25,16 @@ class KeyHandlerTest {
         press(KeyEvent.VK_Y);
 
         assertEquals(GameAction.TOGGLE_RAIN, keys.pollPressed());
+    }
+
+    @Test
+    void leavingTheWindowReleasesTheKeys() {
+        press(KeyEvent.VK_W);
+        assertTrue(keys.isHeld(GameAction.UP));
+
+        keys.focusLost(new FocusEvent(new Canvas(), FocusEvent.FOCUS_LOST));
+
+        assertFalse(keys.isHeld(GameAction.UP));
     }
 
     @Test
