@@ -87,6 +87,33 @@ class SwimmingTest {
     }
 
     @Test
+    void comingFromAboveThePlayerDoesNotSwimUntilHalfInTheWater() {
+        pondOnTheRight();
+        int shore = (row - 2) * TILE;
+
+        player.moveTo((col + 2) * TILE, shore - TILE + 8);
+        player.update();
+        assertFalse(player.isSwimming());
+
+        player.moveTo((col + 2) * TILE, shore - TILE / 3);
+        player.update();
+        assertTrue(player.isSwimming());
+    }
+
+    @Test
+    void alongTheShoreThePlayerCannotWalkOnTheWater() {
+        pondOnTheRight();
+
+        for (int r = row - 2; r <= row + 2; r++) {
+            for (int x = (col + 1) * TILE; x <= (col + 3) * TILE; x += 8) {
+                player.moveTo(x, r * TILE);
+                player.update();
+                assertTrue(player.isSwimming(), "row " + r + ", x " + x);
+            }
+        }
+    }
+
+    @Test
     void withOnlyOneFootInTheWaterThePlayerDoesNotSwim() {
         pondOnTheRight();
 

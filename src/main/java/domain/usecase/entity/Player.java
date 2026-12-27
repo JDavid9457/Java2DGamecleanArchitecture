@@ -38,6 +38,8 @@ public class Player extends Entity implements ItemUser {
     private static final int START_COL = 49;
     private static final int START_ROW = 55;
     private static final int SPEED = 4;
+    // Where the swimmer is seen, inside the player's tile. It fits in one: along any row of water the player swims
+    private static final Box SWIMMER_AREA = new Box(6, 16, 36, 30);
     // Swimming is slow, whatever is carried
     private static final int SWIM_SPEED = 2;
     private static final int START_MAX_LIFE = 6;
@@ -217,10 +219,11 @@ public class Player extends Entity implements ItemUser {
         return swimming;
     }
 
-    // In the water only when both feet are over it, which is where the swimmer is drawn; jumping in splashes
+    // In the water only when all that is seen of the swimmer is clear of the shore; jumping in splashes
     private void updateSwimming() {
-        Box feet = solidBoxInWorld();
-        boolean inWater = isWaterAt(feet.x(), feet.bottom() - 1) && isWaterAt(feet.right() - 1, feet.bottom() - 1);
+        Box swimmer = SWIMMER_AREA.movedBy(worldX, worldY);
+        boolean inWater = isWaterAt(swimmer.x(), swimmer.y()) && isWaterAt(swimmer.right(), swimmer.y())
+                && isWaterAt(swimmer.x(), swimmer.bottom()) && isWaterAt(swimmer.right(), swimmer.bottom());
         if (inWater && !swimming) {
             events().playSound(SoundId.SPLASH);
             events().showMessage(GameText.SWIMMING);
