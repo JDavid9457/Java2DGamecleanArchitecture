@@ -96,4 +96,16 @@ class WeatherTest {
         assertFalse(weather.isRaining());
         assertEquals(0f, weather.intensity());
     }
+
+    @Test
+    void theHarderItRainsTheStrongerTheWind() {
+        float breeze = weather.wind().strength();
+        weather.startRain(Weather.FADE_FRAMES * 2);
+        for (int i = 0; i < Weather.FADE_FRAMES; i++) {
+            weather.tick();
+        }
+
+        assertTrue(breeze > 0f, "there is always a breeze");
+        assertEquals(1f, weather.wind().strength(), 0.001f);
+    }
 }

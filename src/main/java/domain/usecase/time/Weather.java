@@ -3,6 +3,7 @@ package domain.usecase.time;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
+import domain.model.time.Wind;
 import domain.usecase.save.PlayTime;
 
 /**
@@ -35,10 +36,14 @@ public class Weather {
     /** Frames the rain takes to reach full strength, or to fade away. */
     public static final int FADE_FRAMES = 3 * SECOND;
 
+    // With a clear sky there is only a breeze
+    private static final float BREEZE = 0.2f;
+
     private final RandomGenerator random;
     private boolean raining;
     private int framesLeft;
     private int strength;
+    private long age;
 
     /**
      * Starts with a clear spell.
@@ -57,6 +62,7 @@ public class Weather {
      * @return whether a shower began or ended in this frame
      */
     public Change tick() {
+        age++;
         strength = Math.clamp(strength + (raining ? 1 : -1), 0, FADE_FRAMES);
         framesLeft--;
         if (framesLeft > 0) {
@@ -78,6 +84,11 @@ public class Weather {
     /** @return how hard it rains now, from 0 (dry) to 1 (full shower) */
     public float intensity() {
         return (float) strength / FADE_FRAMES;
+    }
+
+    /** @return the wind of this moment: a breeze, and stronger the harder it rains; never null */
+    public Wind wind() {
+        return new Wind(BREEZE + (1f - BREEZE) * intensity(), age);
     }
 
     /**

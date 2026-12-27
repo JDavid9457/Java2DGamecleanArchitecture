@@ -28,7 +28,7 @@ public class RenderSystem {
         register(Item.class, new ItemRenderer(camera, sprites));
         register(Player.class, new PlayerRenderer(game, sprites));
         register(Particle.class, new ParticleRenderer(camera));
-        register(InteractiveTile.class, new InteractiveTileRenderer(camera, sprites));
+        register(InteractiveTile.class, new InteractiveTileRenderer(camera, sprites, new Sway(game)));
     }
 
     /**

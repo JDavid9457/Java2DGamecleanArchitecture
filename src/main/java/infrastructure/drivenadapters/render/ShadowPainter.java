@@ -21,14 +21,14 @@ import domain.usecase.view.WorldView;
 public class ShadowPainter {
 
     private static final float SPOT_STRENGTH = 0.28f;
-    private static final float SPOT_WIDTH = 0.55f;
+    private static final float SPOT_WIDTH = 0.75f;
     private static final float SPOT_HEIGHT = 0.3f;
     // With rain the sun is covered
     private static final float CLOUDS = 0.75f;
     private static final int OPAQUE = 255;
 
-    // A picture in black, and the row its feet stand on
-    private record Outline(BufferedImage black, int feet) {
+    // A picture in black, the row its feet stand on and how wide what is painted is
+    private record Outline(BufferedImage black, int feet, int width) {
     }
 
     private final WorldView game;
@@ -56,7 +56,7 @@ public class ShadowPainter {
      */
     public void drawFor(Graphics2D g2, BufferedImage picture, Point at) {
         Outline outline = outlines.computeIfAbsent(picture, ShadowPainter::outlineOf);
-        drawSpot(g2, picture.getWidth(), new Point(at.x + picture.getWidth() / 2, at.y + outline.feet()));
+        drawSpot(g2, outline.width(), new Point(at.x + picture.getWidth() / 2, at.y + outline.feet()));
         drawCast(g2, outline, at, sun());
     }
 
@@ -73,8 +73,8 @@ public class ShadowPainter {
         Sprites.setOpacity(g2, 1f);
     }
 
-    private static void drawSpot(Graphics2D g2, int pictureWidth, Point feet) {
-        int width = Math.round(pictureWidth * SPOT_WIDTH);
+    private static void drawSpot(Graphics2D g2, int figureWidth, Point feet) {
+        int width = Math.round(figureWidth * SPOT_WIDTH);
         int height = Math.round(width * SPOT_HEIGHT);
         g2.setColor(new Color(0f, 0f, 0f, SPOT_STRENGTH));
         g2.fillOval(feet.x - width / 2, feet.y - height * 2 / 3, width, height);
@@ -83,15 +83,19 @@ public class ShadowPainter {
     private static Outline outlineOf(BufferedImage picture) {
         BufferedImage black = new BufferedImage(picture.getWidth(), picture.getHeight(), BufferedImage.TYPE_INT_ARGB);
         int feet = 0;
+        int left = picture.getWidth();
+        int right = 0;
         for (int y = 0; y < picture.getHeight(); y++) {
             for (int x = 0; x < picture.getWidth(); x++) {
                 int alpha = picture.getRGB(x, y) >>> 24;
                 black.setRGB(x, y, alpha << 24);
                 if (alpha == OPAQUE) {
                     feet = y + 1;
+                    left = Math.min(left, x);
+                    right = Math.max(right, x + 1);
                 }
             }
         }
-        return new Outline(black, feet);
+        return new Outline(black, feet, Math.max(0, right - left));
     }
 }
