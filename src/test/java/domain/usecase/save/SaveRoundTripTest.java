@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.Map;
+import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +26,8 @@ import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
+import domain.model.vehicle.CarPart;
+import domain.model.vehicle.TruckState;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -55,7 +57,7 @@ class SaveRoundTripTest {
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
             List.of(new WorldSave(game, catalog), new AllySave(game, () -> new Robot(game)),
                     new PlayerSave(game, catalog), new ExplorationSave(game.explored()),
-                    new ErrandSave(game.errands())), Clock.systemDefaultZone());
+                    new ErrandSave(game.errands()), new TruckSave(game.truck())), Clock.systemDefaultZone());
     private Player player;
 
     @BeforeEach
@@ -354,5 +356,20 @@ class SaveRoundTripTest {
 
         assertEquals(49 * TILE, game.player().worldX());
         assertEquals(55 * TILE, game.player().worldY());
+    }
+
+    @Test
+    void theTruckIsWhereItWasLeftWithThePartsItHad() {
+        game.truck().fit(CarPart.WHEEL);
+        TruckState.Parking place = new TruckState.Parking(700, 900, Direction.UP);
+        game.truck().park(place);
+
+        saves.save(1);
+        game.truck().clear();
+        saves.load(1);
+
+        assertEquals(1, game.truck().fitted(CarPart.WHEEL));
+        assertEquals(1, game.truck().missing(CarPart.ENGINE));
+        assertEquals(place, game.truck().parking().orElseThrow());
     }
 }

@@ -3,6 +3,7 @@ package infrastructure.drivenadapters.render;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -46,6 +47,12 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     private static final int MOUTH_RIGHT = 11;
     private static final int MOUTH_FRONT = 8;
     private static final int MOUTH_HEIGHT = 8;
+    private static final Sprite WRENCH = Sprite.tile("objects/wrench");
+    private static final double WRENCH_SWING = 45;
+    private static final double WRENCH_SPEED = 0.12;
+    private static final int WORK_BAR_RAISE = 14;
+    private static final int WORK_BAR_HEIGHT = 8;
+    private static final Color WORK_BAR = new Color(255, 200, 60);
     private static final Color EMBER = new Color(255, 110, 30);
     private static final int TRAIL_LENGTH = 9;
     private static final int[] GHOSTS = { 4, 8 };
@@ -59,12 +66,16 @@ public class PlayerRenderer implements EntityRenderer<Player> {
 
     @Override
     public void draw(Graphics2D g2, Player entity) {
+        if (entity.isDriving()) {
+            return; // Inside the vehicle, which is drawn on its own
+        }
         if (game.player().isSwimming()) {
             drawSwimming(g2, entity, new Point(game.player().screenX, game.player().screenY));
         } else {
             drawOnLand(g2, entity);
             drawFlameIfHot(g2, entity.direction());
             drawCigarette(g2, entity);
+            drawWork(g2, entity);
         }
     }
 
@@ -127,6 +138,26 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             }
         }
         Sprites.setOpacity(g2, 1f);
+    }
+
+    // The wrench goes up and down in front of the player, under a bar of how much is done
+    private void drawWork(Graphics2D g2, Player player) {
+        if (!player.work().isActive()) {
+            return;
+        }
+        int tile = game.dimensions().tileSize();
+        int centerX = player.screenX + tile / 2 + player.direction().dx() * tile / 2;
+        int centerY = player.screenY + tile / 2 + player.direction().dy() * tile / 2;
+        double swing = Math.toRadians(WRENCH_SWING) * Math.sin(frames * WRENCH_SPEED);
+        AffineTransform before = g2.getTransform();
+        g2.rotate(swing, centerX, centerY);
+        g2.drawImage(sprites.image(WRENCH), centerX - tile / 2, centerY - tile / 2, null);
+        g2.setTransform(before);
+        g2.setColor(Color.black);
+        g2.fillRect(player.screenX - 1, player.screenY - WORK_BAR_RAISE - 1, tile + 2, WORK_BAR_HEIGHT + 2);
+        g2.setColor(WORK_BAR);
+        g2.fillRect(player.screenX, player.screenY - WORK_BAR_RAISE,
+                (int) Math.round(tile * player.work().progress()), WORK_BAR_HEIGHT);
     }
 
     // In the mouth, with the ember alight; it is not seen from behind

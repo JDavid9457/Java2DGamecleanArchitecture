@@ -21,6 +21,8 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
     static final float HIT_OPACITY = 0.4f;
 
     private static final float VISIBLE = 1f;
+    // What it carries is held over its head
+    private static final float LOAD_HEIGHT = 0.75f;
     private static final float INVISIBLE = 0f;
     // Health bar: drawn this many pixels above the monster, with a dark border around it
     private static final int BAR_OFFSET = 15;
@@ -54,6 +56,8 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
 
         Sprites.setOpacity(g2, opacity(entity));
         drawBody(g2, entity, new Point(x, y));
+        entity.carried().ifPresent(load -> g2.drawImage(sprites.image(load.image()), x,
+                y - Math.round(game.dimensions().tileSize() * LOAD_HEIGHT), null));
         Sprites.setOpacity(g2, VISIBLE);
         if (entity.isDazed() && !entity.isDying()) {
             DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions().tileSize());

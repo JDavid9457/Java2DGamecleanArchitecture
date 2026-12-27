@@ -18,6 +18,7 @@ import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
+import domain.usecase.object.WorldObject;
 import domain.usecase.text.GameText;
 
 /**
@@ -344,7 +345,7 @@ public abstract class Monster extends Entity {
         return dxTo(game.player());
     }
 
-    private int dxTo(Entity target) {
+    private int dxTo(WorldObject target) {
         return centerX(target.solidBoxInWorld()) - centerX(solidBoxInWorld());
     }
 
@@ -353,7 +354,7 @@ public abstract class Monster extends Entity {
         return dyTo(game.player());
     }
 
-    private int dyTo(Entity target) {
+    private int dyTo(WorldObject target) {
         return centerY(target.solidBoxInWorld()) - centerY(solidBoxInWorld());
     }
 
@@ -418,8 +419,8 @@ public abstract class Monster extends Entity {
         return tileOf(this);
     }
 
-    /** @return the tile someone stands on, not null */
-    public GridPoint tileOf(Entity who) {
+    /** @return the tile someone or something is on */
+    public GridPoint tileOf(WorldObject who) {
         Box box = who.solidBoxInWorld();
         int tile = game.dimensions().tileSize();
         return new GridPoint(centerX(box) / tile, centerY(box) / tile);
@@ -456,8 +457,8 @@ public abstract class Monster extends Entity {
         return tilesTo(game.player());
     }
 
-    /** @return straight-line distance to someone, in tiles */
-    public double tilesTo(Entity target) {
+    /** @return straight-line distance to someone or something, in tiles */
+    public double tilesTo(WorldObject target) {
         return Math.hypot(dxTo(target), dyTo(target)) / game.dimensions().tileSize();
     }
 

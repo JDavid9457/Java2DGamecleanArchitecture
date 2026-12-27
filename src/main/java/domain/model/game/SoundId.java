@@ -35,5 +35,8 @@ public enum SoundId {
     SHOTGUN,
     GULP,
     VOMIT,
-    LIGHTER
+    LIGHTER,
+    CLANK,
+    ENGINE_START,
+    MOTOR
 }

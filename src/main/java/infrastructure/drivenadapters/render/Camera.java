@@ -9,6 +9,8 @@ import domain.usecase.view.WorldView;
  */
 public class Camera {
 
+    private static final int BIGGEST_TILES = 2;
+
     private final WorldView game;
 
     public Camera(WorldView game) {
@@ -25,7 +27,10 @@ public class Camera {
 
     /** @return true if the entity is at least partly inside the screen (one tile of margin) */
     public boolean isVisible(WorldObject entity) {
-        return isVisible(entity.worldX(), entity.worldY());
+        // The biggest pictures start this far up and left of what is seen of them
+        int margin = BIGGEST_TILES * game.dimensions().tileSize();
+        return isVisible(entity.worldX(), entity.worldY())
+                || isVisible(entity.worldX() + margin, entity.worldY() + margin);
     }
 
     /** @return true if a tile-sized thing at (worldX, worldY) is at least partly inside the screen */

@@ -21,6 +21,7 @@ import domain.model.pathfinding.GridPoint;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
+import domain.model.vehicle.TruckState;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerSurroundings;
@@ -46,6 +47,7 @@ import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.save.SaveGameUseCase;
+import domain.usecase.save.TruckSave;
 import domain.usecase.save.WorldSave;
 import domain.usecase.save.WorldToSave;
 import domain.usecase.scene.AssetSetter;
@@ -104,6 +106,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private Player player;
     private final ExploredMap explored = new ExploredMap();
     private final ErrandLog errands = new ErrandLog();
+    private final TruckState truck = new TruckState();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
     private final Weather weather = new Weather(new Random());
@@ -155,6 +158,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
                         new PlayerSave(this, items), new ExplorationSave(explored), new ErrandSave(errands),
+                        new TruckSave(truck),
                         playTime, clock),
                 Clock.systemDefaultZone());
     }
@@ -230,6 +234,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     }
 
     @Override
+    public TruckState truck() {
+        return truck;
+    }
+
+    @Override
     public PathFinder pathFinder() {
         return pathFinder;
     }
@@ -242,6 +251,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public void checkMapEvents() {
         eventHandler.checkEvent();
+    }
+
+    @Override
+    public void callCompanions() {
+        new Companions(this).travel(() -> { });
     }
 
     @Override
@@ -337,7 +351,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     /** @return true if the player's flashlight is lit: it is dark and they carry one */
     @Override
     public boolean isFlashlightOn() {
-        return isDarkHere() && player.hasFlashlight();
+        return isDarkHere() && (player.hasFlashlight() || player.isDriving());
     }
 
     private boolean isOutside() {
@@ -399,6 +413,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         clock.reset();
         explored.clear();
         errands.clear();
+        truck.clear();
         weather.reset();
         hacking.reset();
     }

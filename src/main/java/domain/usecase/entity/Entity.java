@@ -556,6 +556,16 @@ public class Entity extends WorldObject {
         game.world().addObject(game.world().currentMap(), droppedItem);
     }
 
+    /** @return true if whoever looks for a way has to go round it: it is big and stays where it is */
+    public boolean isObstacle() {
+        return false;
+    }
+
+    /** @return what it carries in its arms, in sight of everyone; usually nothing */
+    public Optional<Item> carried() {
+        return Optional.empty();
+    }
+
     /** Throws 4 particles from {@code target} with the look defined by {@code generator}. */
     public void generateParticle(Entity generator, Entity target) {
         ParticleStyle style = generator.getParticleStyle();
@@ -619,6 +629,11 @@ public class Entity extends WorldObject {
     /** For characters that only have front images: name_down_1 / name_down_2 in every direction. */
     protected void useFrontSprites(String name) {
         useFramesForAllDirections(Sprite.tile(name + "_down_1"), Sprite.tile(name + "_down_2"));
+    }
+
+    /** Uses the pictures of something several tiles wide and high, one pair for each direction. */
+    protected void useBigSprites(String name, int tiles) {
+        walkSprites = SpriteSet.big(name, tiles);
     }
 
     /** Uses the same two walking frames whatever the direction. */

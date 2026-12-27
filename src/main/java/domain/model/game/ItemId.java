@@ -51,5 +51,8 @@ public enum ItemId {
     WEAPON_KIT,
     LIQUOR,
     CIGARETTE,
-    MUSHROOM
+    MUSHROOM,
+    CAR_WHEEL,
+    CAR_ENGINE,
+    FUEL_CAN
 }

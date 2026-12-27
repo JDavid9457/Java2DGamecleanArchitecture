@@ -7,6 +7,7 @@ import java.util.function.Function;
 
 import domain.model.game.ItemId;
 import domain.model.gateways.GameEvents;
+import domain.model.vehicle.CarPart;
 
 /**
  * Turns the stable name of an item ({@link ItemId}) back into a new item,
@@ -57,6 +58,9 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.LIQUOR, Liquor::new);
         FACTORIES.put(ItemId.CIGARETTE, Cigarette::new);
         FACTORIES.put(ItemId.MUSHROOM, Mushroom::new);
+        FACTORIES.put(ItemId.CAR_WHEEL, events -> new TruckPart(events, CarPart.WHEEL));
+        FACTORIES.put(ItemId.CAR_ENGINE, events -> new TruckPart(events, CarPart.ENGINE));
+        FACTORIES.put(ItemId.FUEL_CAN, events -> new TruckPart(events, CarPart.FUEL));
         for (Rounds rounds : Rounds.values()) {
             FACTORIES.put(rounds.id(), events -> new RoundsBox(events, rounds));
         }

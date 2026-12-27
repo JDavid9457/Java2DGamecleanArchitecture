@@ -1,13 +1,18 @@
 package domain.usecase.text;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import domain.model.character.BodyPart;
 import domain.model.game.Ammo;
 import domain.model.game.GameMap;
 import domain.model.hack.HackOrder;
+import domain.model.vehicle.CarPart;
+import domain.model.vehicle.TruckState;
 
 /**
  * Every text the player can read, in one place, so it can be reviewed or
@@ -229,6 +234,7 @@ public final class GameText {
             HackOrder.GO_TO, "Go to a place",
             HackOrder.EXPLORE, "Explore",
             HackOrder.REPAIR, "Repair (5 charges)",
+            HackOrder.FETCH_PARTS, "Bring the truck parts",
             HackOrder.SHUT_DOWN, "Shut down",
             HackOrder.BLOW_UP, "Blow up on an enemy");
     public static final String ZOMBIE_GETS_UP = "The zombie gets back up!";
@@ -261,6 +267,19 @@ public final class GameText {
     public static final String BATTERY = "Battery";
     public static final String BATTERY_DESCRIPTION = "%d shots of the \nlaser gun.";
     public static final String CHARGES_GAINED = "Got %d laser charges!";
+    public static final String TRUCK = "Old truck";
+    public static final String PART_DESCRIPTION = "For the old truck, south \nof the village.";
+    public static final String TRUCK_NEEDS = "An old pickup. With some work it would run.\nIt still needs: %s.\n%s";
+    public static final String TRUCK_HINT = "A robot could look for the parts (phone, H).";
+    public static final String REPAIRING = "Repairing the truck...";
+    public static final String REPAIRING_TOGETHER = "The robot helps: twice as fast!";
+    public static final String PART_FITTED = "%s: in its place!";
+    public static final String TRUCK_FIXED = "Cough, cough... vroooom!\nThe truck runs! Press Enter by its side\nto drive it.";
+    public static final String DRIVING_HELP = "Drive with WASD. Enter: get out";
+    public static final String NO_ROOM_TO_GET_OUT = "There is no room to get out here!";
+    public static final String ROBOT_FETCHES = "Looking for truck parts. Beep!";
+    public static final String ROBOT_FOUND = "%s found. Strong arms!";
+    public static final String ROBOT_FETCHED = "No parts left to bring. Coming back.";
     public static final String LIQUOR = "Liquor";
     public static final String LIQUOR_DESCRIPTION = "A heart back... but do \nnot drink too much.";
     public static final String CIGARETTE = "Cigarette";
@@ -457,5 +476,25 @@ public final class GameText {
             case SHOCK -> SHOCK_ROUNDS;
             default -> COMMON_ROUNDS;
         });
+    }
+
+    /** @return what a part of the truck is called, never null */
+    public static String partName(CarPart part) {
+        return switch (part) {
+            case WHEEL -> "Wheel";
+            case ENGINE -> "Engine";
+            case FUEL -> "Fuel can";
+        };
+    }
+
+    /**
+     * @param truck how it is, not null
+     * @return what it still needs
+     */
+    public static String truckNeeds(TruckState truck) {
+        String parts = Stream.of(CarPart.values()).filter(part -> truck.missing(part) > 0)
+                .map(part -> truck.missing(part) + " x " + partName(part).toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(", "));
+        return TRUCK_NEEDS.formatted(parts, TRUCK_HINT);
     }
 }

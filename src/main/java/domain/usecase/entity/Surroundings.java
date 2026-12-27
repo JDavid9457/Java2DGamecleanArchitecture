@@ -4,6 +4,7 @@ import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.gateways.GameEvents;
+import domain.model.vehicle.TruckState;
 import domain.usecase.map.TileMap;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.PathFinder;
@@ -41,6 +42,9 @@ public interface Surroundings {
 
     /** @return the player */
     Player player();
+
+    /** @return how the old truck is, never null */
+    TruckState truck();
 
     /** @return true if it is night (or dark enough) where the player is: indoors it never is */
     boolean isDarkHere();

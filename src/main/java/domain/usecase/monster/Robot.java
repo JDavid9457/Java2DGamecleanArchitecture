@@ -1,6 +1,7 @@
 package domain.usecase.monster;
 
 import java.util.List;
+import java.util.Optional;
 
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
@@ -17,11 +18,14 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
+import domain.usecase.item.Item;
 import domain.usecase.item.ManaCrystal;
 import domain.usecase.item.MoneyCard;
 import domain.usecase.item.RedPotion;
+import domain.usecase.item.TruckPart;
 import domain.usecase.projectile.Laser;
 import domain.usecase.text.GameText;
+import domain.usecase.vehicle.Truck;
 
 /**
  * A guard of metal: it shoots its laser at a player lined up with it and is
@@ -80,6 +84,8 @@ public class Robot extends Monster implements Hackable {
     private boolean controlled;
     private int fuse = ExplodingDeath.FUSE_FRAMES;
     private int overloadFrames;
+    // The part of the truck it carries, or null
+    private TruckPart load;
 
     public Robot(Surroundings game) {
         this(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN), Eyes.FORWARD));
@@ -130,6 +136,7 @@ public class Robot extends Monster implements Hackable {
     public void startDying() {
         useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.walking(LIT_SPRITES), fuse)
                 : new ShutDownDeath(isOnPlayersSide() ? ALLY_FALLEN : FALLEN));
+        putDown();
         super.startDying();
     }
 
@@ -199,13 +206,15 @@ public class Robot extends Monster implements Hackable {
     // Unless it was sent to guard a place or to explore
     @Override
     public boolean followsPlayer() {
-        return isUnderControl() && !(brain() instanceof PostBrain) && !(brain() instanceof ExploreBrain);
+        return isUnderControl() && !(brain() instanceof PostBrain) && !(brain() instanceof ExploreBrain)
+                && !(brain() instanceof FetchBrain);
     }
 
     // Any new order stops the countdown of the one to blow up
     @Override
     public void obey(HackOrder order) {
         overloadFrames = 0;
+        putDown();
         switch (order) {
             case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS);
             case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS);
@@ -213,6 +222,8 @@ public class Robot extends Monster implements Hackable {
             case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED),
                     () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_EXPLORES);
             case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING);
+            case FETCH_PARTS -> follow(new FetchBrain(this, () -> comeBack(GameText.ROBOT_FETCHED),
+                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_FETCHES);
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
         }
@@ -224,7 +235,42 @@ public class Robot extends Monster implements Hackable {
     }
 
     private void comeBack(String answer) {
+        putDown();
         follow(new GuardBrain(), answer);
+    }
+
+    @Override
+    public Optional<Item> carried() {
+        return Optional.ofNullable(load);
+    }
+
+    // Takes a part of the truck from the floor
+    void pickUp(TruckPart part) {
+        Item[] floor = game.world().objectsHere();
+        for (int i = 0; i < floor.length; i++) {
+            if (floor[i] == part) {
+                floor[i] = null;
+                load = part;
+                events().playSound(SoundId.COIN);
+                speech().say(GameText.ROBOT_FOUND.formatted(part.name()));
+                return;
+            }
+        }
+    }
+
+    // Fits on the truck the part it carries
+    void handOver(Truck truck) {
+        TruckPart part = load;
+        load = null;
+        truck.fit(part.part());
+    }
+
+    // What it carries is left on the floor
+    private void putDown() {
+        if (load != null) {
+            dropItem(load);
+            load = null;
+        }
     }
 
     private void finishRepair() {

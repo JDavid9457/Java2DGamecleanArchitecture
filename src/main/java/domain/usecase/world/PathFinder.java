@@ -3,9 +3,11 @@ package domain.usecase.world;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.geometry.Box;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
@@ -42,7 +44,10 @@ public class PathFinder {
      * @return the tiles to walk through, ending at goal; empty if there is no path
      */
     public List<GridPoint> findPath(GridPoint start, GridPoint goal) {
-        lastPath = search.findPath(blockedTiles(), start, goal);
+        boolean[][] blocked = blockedTiles();
+        // Who stands against a vehicle may share a tile with it: they are still looked for
+        blocked[goal.col()][goal.row()] = tileMap.isSolid(world.currentMap(), goal.col(), goal.row());
+        lastPath = search.findPath(blocked, start, goal);
         return lastPath;
     }
 
@@ -78,6 +83,17 @@ public class PathFinder {
                 solid[tile.worldX() / dimensions.tileSize()][tile.worldY() / dimensions.tileSize()] = true;
             }
         }
+        Stream.of(world.npcsHere()).filter(npc -> npc != null && npc.isObstacle())
+                .forEach(npc -> block(solid, npc.solidBoxInWorld()));
         return solid;
+    }
+
+    private void block(boolean[][] solid, Box box) {
+        int tile = dimensions.tileSize();
+        for (int col = Math.max(0, box.x() / tile); col <= Math.min(solid.length - 1, box.right() / tile); col++) {
+            for (int row = Math.max(0, box.y() / tile); row <= Math.min(solid[0].length - 1, box.bottom() / tile); row++) {
+                solid[col][row] = true;
+            }
+        }
     }
 }

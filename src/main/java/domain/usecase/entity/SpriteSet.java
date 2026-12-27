@@ -55,6 +55,20 @@ public final class SpriteSet {
     }
 
     /**
+     * @param name  prefix of the pictures: name_down_1, name_down_2...
+     * @param tiles how wide and how high they are, in tiles, &gt;= 1
+     * @return a pair of square pictures for each direction
+     */
+    public static SpriteSet big(String name, int tiles) {
+        SpriteSet set = new SpriteSet();
+        for (Direction way : Direction.values()) {
+            String side = name + "_" + way.name().toLowerCase(Locale.ROOT);
+            set.pairs.put(way, new Pair(new Sprite(side + "_1", tiles, tiles), new Sprite(side + "_2", tiles, tiles)));
+        }
+        return set;
+    }
+
+    /**
      * The same two pictures whatever the direction.
      *
      * @param first  not null

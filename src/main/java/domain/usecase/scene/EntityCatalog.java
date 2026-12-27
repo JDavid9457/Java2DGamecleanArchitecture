@@ -19,6 +19,7 @@ import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
+import domain.usecase.vehicle.Truck;
 import domain.usecase.villager.BottlesErrand;
 import domain.usecase.villager.Gunsmith;
 import domain.usecase.villager.Neighbour;
@@ -41,6 +42,7 @@ public class EntityCatalog {
             "OLD_MAN", OldMan::new,
             "MERCHANT", Merchant::new,
             "VERA", Gunsmith::new,
+            "TRUCK", Truck::new,
             "ELENA", game -> new Villager(game, Neighbour.ELENA),
             "NICO", game -> new Villager(game, Neighbour.NICO),
             "RAMON", game -> new Villager(game, Neighbour.RAMON),

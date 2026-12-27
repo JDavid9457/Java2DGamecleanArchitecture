@@ -55,6 +55,11 @@ public abstract class Item extends WorldObject {
         return image;
     }
 
+    /** @return how much slower whoever carries it walks, &gt;= 0; most things weigh nothing */
+    public int load() {
+        return 0;
+    }
+
     /** @return a short mark shown on its picture ("+2" on an improved weapon), empty for most things */
     public String mark() {
         return "";

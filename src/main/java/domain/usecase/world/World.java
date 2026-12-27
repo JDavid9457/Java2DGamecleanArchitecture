@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
@@ -97,6 +98,15 @@ public class World {
             }
         }
         return false;
+    }
+
+    /** @return what cannot be walked through on the current map, besides its tiles and the monsters */
+    public Stream<WorldObject> solidThingsHere() {
+        Stream<WorldObject> things = Stream.of(objectsHere()).filter(item -> item != null && item.isSolid())
+                .map(WorldObject.class::cast);
+        Stream<WorldObject> trees = Stream.of(interactiveTilesHere())
+                .filter(tile -> tile != null && tile.isDestructible()).map(WorldObject.class::cast);
+        return Stream.concat(things, Stream.concat(trees, Stream.of(npcsHere()).filter(Objects::nonNull)));
     }
 
     /** @return the interactive tiles of the current map; empty slots are null */

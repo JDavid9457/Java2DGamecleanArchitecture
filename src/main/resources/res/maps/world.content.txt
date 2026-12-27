@@ -118,3 +118,6 @@ ITEM    LIQUOR        15  18
 ITEM    LIQUOR        85  61
 ITEM    CIGARETTE     17  14
 ITEM    CIGARETTE     74  42
+
+# An old pickup truck, abandoned south of the village: it can be repaired (its parts: SpareParts)
+NPC     TRUCK         58  59
