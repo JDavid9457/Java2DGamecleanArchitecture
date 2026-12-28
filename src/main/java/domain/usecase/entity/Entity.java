@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.Predicate;
 
 import domain.model.character.Edge;
 import domain.model.character.Gauge;
@@ -11,11 +12,14 @@ import domain.model.character.Inventory;
 import domain.model.game.Sprite;
 import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
+import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
 import domain.usecase.world.CollisionChecker;
+import domain.usecase.world.Refuge;
 
 /**
  * Base class of everything that lives or moves in the world: player, NPCs,
@@ -606,9 +610,35 @@ public class Entity extends WorldObject {
         if (this.type == EntityType.MONSTER && contactPlayer) {
             game.player().combat().takeHit(this);
         }
+        if (isEnteringRefuge()) {
+            collisionOn = true;
+        }
         if (type == EntityType.MONSTER && touched != CollisionChecker.NO_HIT) {
             touch(game.world().monstersHere()[touched]);
         }
+    }
+
+    /** @return true if it neither goes into a refuge nor comes near it: monsters and machines */
+    public boolean staysOutOfRefuges() {
+        return false;
+    }
+
+    /** @return the tiles it does not walk through, even if there is nothing there; never null */
+    public Predicate<GridPoint> tilesItAvoids() {
+        int map = game.world().currentMap();
+        GridPoint here = tileAfter(0);
+        return tile -> staysOutOfRefuges() && Refuge.TOWN.isFurtherIn(map, here, tile);
+    }
+
+    private boolean isEnteringRefuge() {
+        return staysOutOfRefuges() && tilesItAvoids().test(tileAfter(speed));
+    }
+
+    // The tile its middle would be on after so many pixels ahead
+    private GridPoint tileAfter(int pixels) {
+        Box box = solidBoxInWorld();
+        return Refuge.tileAt(game.dimensions().tileSize(), box.x() + box.width() / 2 + direction.dx() * pixels,
+                box.y() + box.height() / 2 + direction.dy() * pixels);
     }
 
     // An enemy that bumps into a robot on the player's side hurts it

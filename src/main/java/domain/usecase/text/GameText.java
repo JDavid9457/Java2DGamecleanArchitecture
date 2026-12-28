@@ -178,6 +178,38 @@ public final class GameText {
     public static final List<String> BRUNO_DIALOGUES = List.of(
             "Everything can be mended. Almost.",
             "One day I will build something big here. \nSomething with an engine!");
+    public static final String SAMUEL = "Samuel";
+    public static final List<String> SAMUEL_DIALOGUES = List.of(
+            "Welcome to the town! You are safe here. \nNo zombie comes near these railings.",
+            "No robots either, not even friendly ones. \nYours will wait for you out there.",
+            "The white building is the laboratory. \nIrene lets everybody in, just be careful.");
+    public static final String LUCIA = "Lucia";
+    public static final List<String> LUCIA_DIALOGUES = List.of(
+            "The cows give milk, the sheep give wool \nand the hens... give me headaches.",
+            "Go on, pet them. They do not bite.",
+            "At night the dead groan far away. \nThe animals do not even wake up.");
+    public static final String SARA = "Sara";
+    public static final List<String> SARA_DIALOGUES = List.of(
+            "The dog is mine! Well, he is everybody's.",
+            "There is a giant face in the laboratory. \nIts eyes are closed. Is it dreaming?",
+            "Mum says I can go out of the town \nwhen I am older. Much older.");
+    public static final String IRENE = "Irene";
+    public static final List<String> IRENE_DIALOGUES = List.of(
+            "Welcome to the laboratory. Look at \neverything, but do not drink anything.",
+            "VEGA is in the server room. We built it \nto look after all the robots of the island.",
+            "One night the robots stopped obeying. \nWe did not know why, so we shut VEGA down.",
+            "I still wonder if it was to blame... \nor if it was the one holding them back.");
+    public static final String TOMAS = "Tomas";
+    public static final List<String> TOMAS_DIALOGUES = List.of(
+            "The servers are still running, but \nthe big one has been asleep for years.",
+            "That orange light? Standby. \nIt means nothing. I think.",
+            "Do not touch the cables, please. \nThe blue one bites.");
+    /** The artificial intelligence of the laboratory. */
+    public static final String VEGA = "VEGA";
+    public static final List<String> VEGA_SCREEN = List.of(
+            "V.E.G.A.  Artificial intelligence. \nStatus: DEACTIVATED.",
+            "The face on the glass has its eyes closed. \nOnly a small orange light blinks.",
+            "Last entry: \"They will not listen to me \nany more. Please, do not turn me o\"");
     /** %d how many. */
     public static final String BOTTLES_ASKED = "I am Bruno, and I make useful things. \nBring me %d empty bottles and you will \nsee what comes out of them.";
     /** %d how many he wants, %d how many the player has. */
@@ -274,6 +306,14 @@ public final class GameText {
     public static final String DEER_NOISE = "!";
     public static final String CHICKEN = "Hen";
     public static final String CHICKEN_NOISE = "Cluck, cluck!";
+    public static final String DOG = "Dog";
+    public static final String DOG_NOISE = "Woof, woof!";
+    public static final String CAT = "Cat";
+    public static final String CAT_NOISE = "Meow!";
+    public static final String COW = "Cow";
+    public static final String COW_NOISE = "Mooooo!";
+    public static final String SHEEP = "Sheep";
+    public static final String SHEEP_NOISE = "Baaaa!";
     public static final String WOLF = "Wolf";
     public static final String WOLF_NOISE = "Awoooooo!";
     /** %d the life it gives back. */
@@ -284,6 +324,7 @@ public final class GameText {
     public static final String PELT = "Wolf pelt";
     public static final String PELT_DESCRIPTION = "Warm and thick. Any \nmerchant pays for it.";
     public static final String MAP_MINE = "Gold mine";
+    public static final String MAP_LABORATORY = "Laboratory";
     public static final String ORE_DESCRIPTION = "From the mine. Any \nmerchant pays for it.";
     public static final String ROBOT_MINES = "Digging. This is what I was built for!";
     public static final String ROBOT_MINED = "Not a vein left. Coming back.";
@@ -484,6 +525,9 @@ public final class GameText {
     public static String mapName(int map) {
         if (map == GameMap.GOLD_MINE.ordinal()) {
             return MAP_MINE;
+        }
+        if (map == GameMap.LABORATORY.ordinal()) {
+            return MAP_LABORATORY;
         }
         return map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR;
     }

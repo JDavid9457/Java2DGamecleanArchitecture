@@ -6,7 +6,7 @@ import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.usecase.text.GameText;
 
-/** Who is who in the village: their name, their pictures, what they say and where they spend the night. */
+/** Who is who in the village and in the fenced town: their name, their pictures, what they say and where they spend the night. */
 public enum Neighbour {
     /** The old wizard, in the square. */
     OLD_MAN(GameText.OLD_MAN, "npc/oldman", GameText.OLD_MAN_DIALOGUES,
@@ -25,7 +25,22 @@ public enum Neighbour {
             new TileLocation(GameMap.HOUSE_FAMILY.ordinal(), 2, 4)),
     /** He mends and makes things in the workshop. */
     BRUNO(GameText.BRUNO, "npc/bruno", GameText.BRUNO_DIALOGUES,
-            new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 3, 3));
+            new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 3, 3)),
+    /** The guard of the gate of the fenced town. */
+    SAMUEL(GameText.SAMUEL, "npc/samuel", GameText.SAMUEL_DIALOGUES,
+            new TileLocation(GameMap.TOWN_COTTAGE.ordinal(), 3, 4)),
+    /** She looks after the animals of the town. */
+    LUCIA(GameText.LUCIA, "npc/lucia", GameText.LUCIA_DIALOGUES,
+            new TileLocation(GameMap.TOWN_FARM.ordinal(), 5, 5)),
+    /** Her daughter, who has never been out of the town. */
+    SARA(GameText.SARA, "npc/sara", GameText.SARA_DIALOGUES,
+            new TileLocation(GameMap.TOWN_FARM.ordinal(), 2, 3)),
+    /** The scientist who built the intelligence of the laboratory, and switched it off. */
+    IRENE(GameText.IRENE, "npc/irene", GameText.IRENE_DIALOGUES,
+            new TileLocation(GameMap.LABORATORY.ordinal(), 4, 6)),
+    /** The technician of the servers. */
+    TOMAS(GameText.TOMAS, "npc/tomas", GameText.TOMAS_DIALOGUES,
+            new TileLocation(GameMap.LABORATORY.ordinal(), 17, 9));
 
     private final String displayName;
     private final String sprites;

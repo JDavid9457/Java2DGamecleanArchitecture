@@ -21,6 +21,8 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 - Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
 - Wind that bends the trees: now and then from noon to the evening, never late at night, and always when it rains.
 - Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.
+- A fenced town by the lake, southwest of the village: no zombie, robot nor any other monster goes in or comes near its railings, and an allied robot waits outside. A guard, a farmer and her daughter live there with a dog, a cat, cows, sheep and hens that answer when you speak to them.
+- The town's laboratory: two labs, a room full of servers and VEGA, an artificial intelligence that was switched off years ago.
 - A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
 - Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
 - A clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.

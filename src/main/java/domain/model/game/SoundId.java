@@ -40,5 +40,9 @@ public enum SoundId {
     ENGINE_START,
     MOTOR,
     CLUCK,
-    HOWL
+    HOWL,
+    WOOF,
+    MEOW,
+    MOO,
+    BAA
 }

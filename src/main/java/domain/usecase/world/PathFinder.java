@@ -46,10 +46,20 @@ public class PathFinder {
      *         the map
      */
     public List<GridPoint> findPath(GridPoint start, GridPoint goal) {
-        if (!isInside(start) || !isInside(goal)) {
+        return findPath(start, goal, tile -> false);
+    }
+
+    /**
+     * The same, for someone who does not walk through some tiles although they could.
+     *
+     * @param avoided true for those tiles, not null
+     * @return the way without them; empty if there is none, or the goal is one of them
+     */
+    public List<GridPoint> findPath(GridPoint start, GridPoint goal, Predicate<GridPoint> avoided) {
+        if (!isInside(start) || !isInside(goal) || avoided.test(goal)) {
             return List.of();
         }
-        boolean[][] blocked = blockedTiles();
+        boolean[][] blocked = blockedTiles(avoided);
         // Who stands against a vehicle may share a tile with it: they are still looked for
         blocked[goal.col()][goal.row()] = tileMap.isSolid(world.currentMap(), goal.col(), goal.row());
         lastPath = search.findPath(blocked, start, goal);
@@ -70,21 +80,23 @@ public class PathFinder {
      *
      * @param start where from, not null
      * @param goal  true for the tiles that are looked for, not null
+     * @param avoided true for the tiles that are not walked through although they could be, not null
      * @return the tiles to go through, without the first one; empty if there is no such tile that can be reached,
      *         or it is there already
      */
-    public List<GridPoint> wayToNearest(GridPoint start, Predicate<GridPoint> goal) {
-        return new FloodSearch(blockedTiles()).wayToNearest(start, goal);
+    public List<GridPoint> wayToNearest(GridPoint start, Predicate<GridPoint> goal, Predicate<GridPoint> avoided) {
+        return new FloodSearch(blockedTiles(avoided)).wayToNearest(start, goal);
     }
 
-    private boolean[][] blockedTiles() {
+    private boolean[][] blockedTiles(Predicate<GridPoint> avoided) {
         GridSize size = tileMap.size(world.currentMap());
         int columns = size.columns();
         int rows = size.rows();
         boolean[][] solid = new boolean[columns][rows];
         for (int col = 0; col < columns; col++) {
             for (int row = 0; row < rows; row++) {
-                solid[col][row] = tileMap.isSolid(world.currentMap(), col, row);
+                solid[col][row] = tileMap.isSolid(world.currentMap(), col, row)
+                        || avoided.test(new GridPoint(col, row));
             }
         }
         for (InteractiveTile tile : world.interactiveTilesHere()) {

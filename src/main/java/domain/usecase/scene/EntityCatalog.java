@@ -1,5 +1,7 @@
 package domain.usecase.scene;
 
+import static java.util.Map.entry;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -11,11 +13,14 @@ import domain.model.game.Ore;
 import domain.model.game.Placement;
 import domain.usecase.animal.Chicken;
 import domain.usecase.animal.Deer;
+import domain.usecase.animal.Pet;
+import domain.usecase.animal.PetKind;
 import domain.usecase.animal.Wolf;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.ItemCatalog;
+import domain.usecase.machine.AiCore;
 import domain.usecase.monster.Bandit;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.monster.Robot;
@@ -43,16 +48,26 @@ public class EntityCatalog {
         Entity create(Surroundings game, int col, int row);
     }
 
-    private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.of(
-            "OLD_MAN", OldMan::new,
-            "MERCHANT", Merchant::new,
-            "VERA", Gunsmith::new,
-            "TRUCK", Truck::new,
-            "ELENA", game -> new Villager(game, Neighbour.ELENA),
-            "NICO", game -> new Villager(game, Neighbour.NICO),
-            "RAMON", game -> new Villager(game, Neighbour.RAMON),
-            "ANA", game -> new Villager(game, Neighbour.ANA),
-            "BRUNO", game -> new Villager(game, Neighbour.BRUNO, new BottlesErrand(game)));
+    private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.ofEntries(
+            entry("OLD_MAN", OldMan::new),
+            entry("MERCHANT", Merchant::new),
+            entry("VERA", Gunsmith::new),
+            entry("TRUCK", Truck::new),
+            entry("AI_CORE", AiCore::new),
+            entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
+            entry("NICO", game -> new Villager(game, Neighbour.NICO)),
+            entry("RAMON", game -> new Villager(game, Neighbour.RAMON)),
+            entry("ANA", game -> new Villager(game, Neighbour.ANA)),
+            entry("BRUNO", game -> new Villager(game, Neighbour.BRUNO, new BottlesErrand(game))),
+            entry("SAMUEL", game -> new Villager(game, Neighbour.SAMUEL)),
+            entry("LUCIA", game -> new Villager(game, Neighbour.LUCIA)),
+            entry("SARA", game -> new Villager(game, Neighbour.SARA)),
+            entry("IRENE", game -> new Villager(game, Neighbour.IRENE)),
+            entry("TOMAS", game -> new Villager(game, Neighbour.TOMAS)),
+            entry("DOG", game -> new Pet(game, PetKind.DOG)),
+            entry("CAT", game -> new Pet(game, PetKind.CAT)),
+            entry("COW", game -> new Pet(game, PetKind.COW)),
+            entry("SHEEP", game -> new Pet(game, PetKind.SHEEP)));
     private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(
             "GREEN_SLIME", GreenSlime::new,
             "ZOMBIE", Zombie::new,

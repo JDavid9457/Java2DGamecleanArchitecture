@@ -1,0 +1,4 @@
+# The house with the blue roof of the fenced town: Samuel, the guard.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+ITEM    AMMO_BOX       6  6

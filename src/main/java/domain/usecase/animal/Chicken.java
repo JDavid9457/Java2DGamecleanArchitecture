@@ -57,6 +57,12 @@ public class Chicken extends ShyAnimal {
         }
     }
 
+    /** It lives with people. */
+    @Override
+    public boolean staysOutOfRefuges() {
+        return false;
+    }
+
     @Override
     public boolean comesOutAtNight() {
         return false;

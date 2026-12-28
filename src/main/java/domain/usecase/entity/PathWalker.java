@@ -30,7 +30,7 @@ class PathWalker {
         int tile = game.dimensions().tileSize();
         Box box = walker.solidBoxInWorld();
         List<GridPoint> path = game.pathFinder().findPath(new GridPoint(box.x() / tile, box.y() / tile),
-                new GridPoint(goalCol, goalRow));
+                new GridPoint(goalCol, goalRow), walker.tilesItAvoids());
 
         if (!path.isEmpty()) {
             GridPoint next = path.get(0);

@@ -1,0 +1,4 @@
+# The house with the red roof of the fenced town: Lucia and Sara.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+ITEM    RED_POTION     7  6

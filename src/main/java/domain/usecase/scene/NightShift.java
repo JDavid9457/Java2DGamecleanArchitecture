@@ -8,10 +8,12 @@ import java.util.random.RandomGenerator;
 
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.monster.Zombie;
 import domain.usecase.time.GameClock;
+import domain.usecase.world.Refuge;
 
 /**
  * What changes in the open when it gets dark. Everyone but the zombies goes
@@ -185,7 +187,8 @@ public class NightShift {
     }
 
     private boolean isFree(int col, int row) {
-        if (!game.tileMap().contains(WORLD, col, row) || game.tileMap().isSolid(WORLD, col, row)) {
+        if (!game.tileMap().contains(WORLD, col, row) || game.tileMap().isSolid(WORLD, col, row)
+                || Refuge.TOWN.keepsAway(WORLD, new GridPoint(col, row))) {
             return false;
         }
         int tile = game.dimensions().tileSize();

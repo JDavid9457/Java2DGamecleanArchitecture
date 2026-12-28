@@ -14,6 +14,7 @@ import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
+import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
@@ -141,7 +142,9 @@ public class Player extends Entity implements ItemUser {
         defense = calculateDefense();
     }
 
+    /** Where a new game starts, on the world map, wherever they were. */
     public void setDefaultPositions() {
+        game.world().goToMap(GameMap.WORLD.ordinal());
         driving.leave();
         work.giveUp();
         worldX = game.dimensions().tileSize() * START_COL;
