@@ -4,7 +4,7 @@
 
 # Village: the old computer next to where the player starts
 ITEM    SAVE_POINT    52  52
-# East road: the axe, to cut the dry trees
+# East road: spare tools, besides the ones Don Rogelio gives
 ITEM    AXE           63  55
 ITEM    PICKAXE       68  54
 ITEM    RED_POTION    47  56
@@ -40,7 +40,7 @@ NPC     RAMON         54  48
 
 MONSTER GREEN_SLIME   50  36
 MONSTER GREEN_SLIME   47  39
-MONSTER GREEN_SLIME   50  26
+MONSTER GREEN_SLIME   46  20
 MONSTER GREEN_SLIME   35  17
 MONSTER GREEN_SLIME   28  17
 MONSTER GREEN_SLIME   75  45
@@ -102,7 +102,7 @@ MONSTER BANDIT        59  73
 
 # Soldiers patrol the north road and the edge of the desert: in their sight, they fire
 MONSTER SOLDIER       30  17
-MONSTER SOLDIER       42  17
+MONSTER SOLDIER       24  19
 MONSTER SOLDIER       70  52
 MONSTER SOLDIER       74  40
 # Two more close to the village, so they are met early
@@ -146,3 +146,9 @@ NPC     SHEEP         38 75
 NPC     SHEEP         42 74
 MONSTER CHICKEN       35 75
 MONSTER CHICKEN       44 76
+
+# The clearing of the crash, in the forest east of the north road
+NPC     PLANE_WRECK   57  30
+# By the mouth of the mine: gold for whoever is not ready to go in
+TILE    GOLD_VEIN     59  39
+TILE    GOLD_VEIN     61  39

@@ -54,6 +54,8 @@ public class EntityCatalog {
             entry("VERA", Gunsmith::new),
             entry("TRUCK", Truck::new),
             entry("AI_CORE", AiCore::new),
+            entry("PLANE_WRECK", PlaneWreck::new),
+            entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO)),
             entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
             entry("NICO", game -> new Villager(game, Neighbour.NICO)),
             entry("RAMON", game -> new Villager(game, Neighbour.RAMON)),

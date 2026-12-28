@@ -45,6 +45,7 @@ import domain.usecase.projectile.Laser;
 import domain.usecase.projectile.Rock;
 import domain.usecase.projectile.Stone;
 import domain.usecase.villager.Gunsmith;
+import domain.usecase.scene.PlaneWreck;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
 import domain.usecase.villager.Villager;
@@ -64,7 +65,8 @@ class EntitySpritesTest {
                 game -> new Villager(game, Neighbour.BRUNO),
                 game -> new Villager(game, Neighbour.SAMUEL), game -> new Villager(game, Neighbour.LUCIA),
                 game -> new Villager(game, Neighbour.SARA), game -> new Villager(game, Neighbour.IRENE),
-                game -> new Villager(game, Neighbour.TOMAS), AiCore::new,
+                game -> new Villager(game, Neighbour.TOMAS), AiCore::new, PlaneWreck::new,
+                game -> new Villager(game, Neighbour.ROGELIO),
                 game -> new Pet(game, PetKind.DOG), game -> new Pet(game, PetKind.CAT),
                 game -> new Pet(game, PetKind.COW), game -> new Pet(game, PetKind.SHEEP),
                 GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new);

@@ -33,7 +33,7 @@ class AssetSetterTest {
         assertEquals(ItemId.AXE, axe.id());
         assertEquals(63 * TILE, axe.worldX());
         assertEquals(55 * TILE, axe.worldY());
-        assertEquals(26 * TILE, game.world().monsters[0][2].worldY());
+        assertEquals(20 * TILE, game.world().monsters[0][2].worldY());
         assertEquals(12 * TILE, game.world().npcs[1][0].worldX());
     }
 

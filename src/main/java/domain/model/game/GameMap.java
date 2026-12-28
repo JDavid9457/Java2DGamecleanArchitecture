@@ -20,7 +20,9 @@ public enum GameMap {
     /** The house with the red roof of the fenced town: whoever looks after the animals. */
     TOWN_FARM("town_farm"),
     /** The house with the blue roof of the fenced town: the guard of the gate. */
-    TOWN_COTTAGE("town_cottage");
+    TOWN_COTTAGE("town_cottage"),
+    /** In the forest where the plane fell: whoever took the player in. */
+    ROGELIO_REFUGE("rogelio_refuge");
 
     private final String fileName;
 

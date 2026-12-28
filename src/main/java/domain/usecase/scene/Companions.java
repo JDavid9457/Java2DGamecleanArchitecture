@@ -30,7 +30,7 @@ public class Companions {
      * @param playerMoves what takes the player there, not null
      */
     public void travel(Runnable playerMoves) {
-        if (Refuge.TOWN.sheltersPlayer(game)) {
+        if (Refuge.ANY.sheltersPlayer(game)) {
             playerMoves.run();
             return;
         }

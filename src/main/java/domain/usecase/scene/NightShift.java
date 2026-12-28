@@ -188,7 +188,7 @@ public class NightShift {
 
     private boolean isFree(int col, int row) {
         if (!game.tileMap().contains(WORLD, col, row) || game.tileMap().isSolid(WORLD, col, row)
-                || Refuge.TOWN.keepsAway(WORLD, new GridPoint(col, row))) {
+                || Refuge.ANY.keepsAway(WORLD, new GridPoint(col, row))) {
             return false;
         }
         int tile = game.dimensions().tileSize();

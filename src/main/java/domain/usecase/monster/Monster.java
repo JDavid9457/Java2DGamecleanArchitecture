@@ -127,7 +127,7 @@ public abstract class Monster extends Entity {
 
     /** @return true if the player is in a refuge: there is no getting to them */
     public boolean isPlayerSheltered() {
-        return Refuge.TOWN.sheltersPlayer(game);
+        return Refuge.ANY.sheltersPlayer(game);
     }
 
     @Override
