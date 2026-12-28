@@ -39,6 +39,8 @@ public class EventHandler {
     // The trigger is a small 2x2 square in the middle of the tile
     private static final int TRIGGER_OFFSET = 23;
     private static final int TRIGGER_SIZE = 2;
+    // Part of a tile to walk away for an event to be ready again: a single step, even a short one, is enough
+    private static final double STEPPED_OFF = 0.75;
     // How many frames the fade to black lasts before changing map
     private static final int TRANSITION_FRAMES = 50;
     // The black fade gets this much more opaque each frame, up to fully opaque
@@ -93,10 +95,10 @@ public class EventHandler {
 
     /** Called every frame while playing: runs the event under the player, if any. */
     public void checkEvent() {
-        // After an event, the player must move one tile away before it can happen again
+        // After an event, the player must step off its tile before it can happen again
         int distance = Math.max(Math.abs(game.player().worldX() - previousEventX),
                 Math.abs(game.player().worldY() - previousEventY));
-        if (distance > game.dimensions().tileSize()) {
+        if (distance >= game.dimensions().tileSize() * STEPPED_OFF) {
             canTouchEvent = true;
         }
         if (!canTouchEvent) {

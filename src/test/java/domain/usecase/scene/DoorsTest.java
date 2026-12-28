@@ -3,6 +3,7 @@ package domain.usecase.scene;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -59,5 +60,19 @@ class DoorsTest {
         assertEquals(0, game.world().currentMap());
         assertEquals(col, game.player().worldX() / TILE);
         assertFalse(game.tileMap().isSolid(0, col, row + 1), "there is room to go out");
+    }
+
+    // In a small room there is only one tile to step back
+    @Test
+    void oneStepAwayIsEnoughForTheDoorToOpenAgain() {
+        stepOn(54, 45);
+        assertEquals(2, game.world().currentMap());
+
+        stepOn(4, 7);
+        assertEquals(2, game.world().currentMap(), "it does not throw out whoever has just come in");
+
+        stepOn(4, 6);
+        stepOn(4, 7);
+        assertEquals(0, game.world().currentMap());
     }
 }
