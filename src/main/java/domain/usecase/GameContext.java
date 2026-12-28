@@ -18,6 +18,7 @@ import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
 import domain.model.hack.HackPhase;
 import domain.model.pathfinding.GridPoint;
+import domain.model.quest.QuestLog;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
@@ -46,6 +47,7 @@ import domain.usecase.save.ErrandSave;
 import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
+import domain.usecase.save.QuestSave;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.TruckSave;
 import domain.usecase.save.WorldSave;
@@ -106,6 +108,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private Player player;
     private final ExploredMap explored = new ExploredMap();
     private final ErrandLog errands = new ErrandLog();
+    private final QuestLog quests = new QuestLog();
     private final TruckState truck = new TruckState();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
@@ -158,7 +161,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
                         new PlayerSave(this, items), new ExplorationSave(explored), new ErrandSave(errands),
-                        new TruckSave(truck),
+                        new TruckSave(truck), new QuestSave(quests),
                         playTime, clock),
                 Clock.systemDefaultZone());
     }
@@ -231,6 +234,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public ErrandLog errands() {
         return errands;
+    }
+
+    @Override
+    public QuestLog quests() {
+        return quests;
     }
 
     @Override
@@ -417,6 +425,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         clock.reset();
         explored.clear();
         errands.clear();
+        quests.clear();
         truck.clear();
         weather.reset();
         hacking.reset();

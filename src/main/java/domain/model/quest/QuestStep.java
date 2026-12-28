@@ -1,0 +1,33 @@
+package domain.model.quest;
+
+/**
+ * What the player has to do now in the story, in order. The names are written
+ * in saved games: they must not change.
+ */
+public enum QuestStep {
+    /** They have just woken up in the refuge of Don Rogelio. */
+    WAKE_UP,
+    /** Water from the pond, for Don Rogelio. */
+    FILL_CANTEEN,
+    /** The canteen is full: he is waiting for it. */
+    BRING_WATER,
+    /** The copper of the plane, before the looters take it. */
+    SALVAGE_WIRE,
+    /** Wood, with the axe he gave them. */
+    CHOP_WOOD,
+    /** Stones, and gold from the mine: it conducts. */
+    MINE_CONDUCTORS,
+    /** A hunter robot has to change sides, with the phone. */
+    HACK_ROBOT,
+    /** The data center that was switched off: what does it need? */
+    ASSESS_DATA_CENTER,
+    /** Back to Don Rogelio with the list. */
+    TELL_ROGELIO,
+    /** This part of the story is over. */
+    COMPLETE;
+
+    /** @return the step after this one; the last one stays */
+    public QuestStep next() {
+        return this == COMPLETE ? this : values()[ordinal() + 1];
+    }
+}

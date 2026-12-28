@@ -1,6 +1,8 @@
 package domain.usecase.input;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -10,6 +12,7 @@ import domain.model.save.SlotSummary;
 
 import domain.model.game.GameState;
 import domain.usecase.entity.Entity;
+import domain.usecase.text.StoryText;
 
 /**
  * What the screen is showing: the current game state, the menus and the
@@ -42,6 +45,8 @@ public class UiState {
     // The slot chosen to save in, while the player confirms it
     public int slotToSave;
 
+    // The pages of the dialogue still to be read
+    private final Deque<String> nextPages = new ArrayDeque<>();
     // Frames until the dialogue box closes by itself; 0: it waits for Enter
     private int dialogueFramesLeft;
 
@@ -161,7 +166,7 @@ public class UiState {
     /**
      * Opens the dialogue box.
      *
-     * @param text       what to show, not null
+     * @param text       what to show, in pages separated by {@link StoryText#PAGE}, not null
      * @param closeAfter frames until it closes by itself and the game goes on; 0 to wait for Enter
      * @throws NullPointerException     if text is null
      * @throws IllegalArgumentException if closeAfter is negative
@@ -170,9 +175,25 @@ public class UiState {
         if (closeAfter < 0) {
             throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
         }
-        currentDialogue = Objects.requireNonNull(text, "text");
+        nextPages.clear();
+        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(StoryText.PAGE)));
+        currentDialogue = nextPages.poll();
         dialogueFramesLeft = closeAfter;
         gameState = GameState.DIALOGUE;
+    }
+
+    /** The page has been read: here comes the next one or, after the last, the box closes. */
+    public void turnPage() {
+        if (nextPages.isEmpty()) {
+            closeDialogue();
+        } else {
+            currentDialogue = nextPages.poll();
+        }
+    }
+
+    /** @return true if the dialogue goes on in another page */
+    public boolean hasNextPage() {
+        return !nextPages.isEmpty();
     }
 
     /** Closes the dialogue box and goes back to playing. */
