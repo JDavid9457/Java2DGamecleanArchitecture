@@ -5,7 +5,6 @@ import java.util.Objects;
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
-import domain.model.game.SoundId;
 
 /**
  * Title screen: New Game / Load Game / Options / Quit. Works with the keys
@@ -71,8 +70,6 @@ public class TitleInput extends StateInput {
 
     // A new game always starts from zero, also after ending or failing to load another one
     private void startGame() {
-        game.restart();
-        ui.changeState(GameState.PLAY);
-        audio.playMusic(SoundId.MAIN_THEME);
+        game.beginStory();
     }
 }

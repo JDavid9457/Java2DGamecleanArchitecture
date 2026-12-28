@@ -4,6 +4,7 @@ import domain.model.gateways.AudioPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.rules.TradeRules;
+import domain.usecase.cutscene.CutscenePlayer;
 import domain.usecase.settings.SettingsUseCase;
 
 /**
@@ -26,6 +27,9 @@ public interface GameControls extends GameSession, PlayControls {
 
     /** @return volumes, full screen and window size */
     SettingsUseCase settings();
+
+    /** @return the scene being played, if there is one */
+    CutscenePlayer cutscene();
 
     /** @return prices and what can be bought or sold */
     TradeRules tradeRules();

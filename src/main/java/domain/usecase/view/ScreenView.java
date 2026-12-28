@@ -2,6 +2,7 @@ package domain.usecase.view;
 
 import domain.model.exploration.ExploredMap;
 import domain.model.rules.TradeRules;
+import domain.usecase.cutscene.CutscenePlayer;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.UiState;
 import domain.usecase.map.TileMap;
@@ -34,6 +35,9 @@ public interface ScreenView extends GameView {
 
     /** @return the phone: the code being entered */
     Hacking hacking();
+
+    /** @return the scene being played, if there is one */
+    CutscenePlayer cutscene();
 
     /** @return the prices */
     TradeRules tradeRules();

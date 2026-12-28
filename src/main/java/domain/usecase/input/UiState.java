@@ -104,11 +104,11 @@ public class UiState {
     }
 
     /**
-     * @return false on the title screen, also while a menu is open from it
+     * @return false during a scene and on the title screen, also while a menu is open from it
      *         (the options and their pages, the list to load a game): there is no world to draw behind them
      */
     public boolean showsWorld() {
-        return gameState != GameState.TITLE && !menuOverTitle();
+        return gameState != GameState.TITLE && gameState != GameState.CUTSCENE && !menuOverTitle();
     }
 
     /** @return true if a menu opened from the title screen is showing: the options or the list to load a game */

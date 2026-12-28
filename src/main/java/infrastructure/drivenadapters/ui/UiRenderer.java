@@ -13,6 +13,7 @@ import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.resource.ClasspathResource;
 import infrastructure.drivenadapters.save.ThumbnailFiles;
+import infrastructure.drivenadapters.ui.cutscene.CutsceneScreen;
 
 /**
  * Draws the screen of the current game state (title, play, menus...).
@@ -57,6 +58,7 @@ public class UiRenderer {
         screens.put(GameState.SOUND, new SoundScreen(game));
         screens.put(GameState.GAME_OVER, new GameOverScreen(game));
         screens.put(GameState.TRANSITION, new TransitionScreen(game));
+        screens.put(GameState.CUTSCENE, new CutsceneScreen(game, sprites));
         screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
         SlotsScreen slots = new SlotsScreen(game, thumbnails);
         screens.put(GameState.SLOTS, slots);

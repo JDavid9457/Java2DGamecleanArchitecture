@@ -119,7 +119,7 @@ class LoadGameTest {
 
         press(GameAction.CONFIRM);
 
-        assertEquals(GameState.PLAY, game.ui().state());
+        assertEquals(GameState.CUTSCENE, game.ui().state());
         assertTrue(game.player().wallet().coins() != 999);
     }
 }

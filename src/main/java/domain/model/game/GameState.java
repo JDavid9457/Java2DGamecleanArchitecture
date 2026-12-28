@@ -18,5 +18,6 @@ public enum GameState {
     TRADE,
     SAVE,
     SLOTS,
-    HACKING
+    HACKING,
+    CUTSCENE
 }
