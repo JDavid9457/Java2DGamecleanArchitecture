@@ -119,9 +119,14 @@ public abstract class Weapon extends Item {
         upgrades = Math.clamp(times, 0, MOST_UPGRADES);
     }
 
+    /** @return false if there is nothing to swing: empty hands */
+    public boolean canFight() {
+        return true;
+    }
+
     /** @return false if it cannot get any better */
     public final boolean canImprove() {
-        return upgrades < MOST_UPGRADES;
+        return canFight() && upgrades < MOST_UPGRADES;
     }
 
     @Override

@@ -60,5 +60,9 @@ public enum ItemId {
     RUBY,
     MEAT,
     EGG,
-    PELT
+    PELT,
+    WOOD,
+    COPPER_WIRE,
+    BARE_HANDS,
+    NO_SHIELD
 }

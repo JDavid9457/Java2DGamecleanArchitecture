@@ -19,6 +19,7 @@ import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.usecase.item.BareHands;
 import domain.usecase.item.Boots;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
@@ -26,6 +27,7 @@ import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemUser;
 import domain.usecase.item.Key;
+import domain.usecase.item.NoShield;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Shield;
 import domain.usecase.item.SwingTiming;
@@ -33,6 +35,7 @@ import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
 import domain.usecase.text.GameText;
+import domain.usecase.text.StoryText;
 import domain.usecase.world.CollisionChecker;
 
 public class Player extends Entity implements ItemUser {
@@ -165,6 +168,20 @@ public class Player extends Entity implements ItemUser {
         inventory().add(new Key(events()));
     }
 
+    /** Whoever survives a crash wakes up with nothing: no weapon, no shield, no money, nothing in the bag. */
+    public void loseEverything() {
+        inventory().clear();
+        pouch.clear();
+        setCoins(0);
+        disarm();
+    }
+
+    /** Nothing in the hands: neither a weapon nor a shield. */
+    public void disarm() {
+        equip(new BareHands(events()));
+        equip(new NoShield(events()));
+    }
+
     public int calculateAttack() {
         attackArea = equipment.weapon().attackArea();
 
@@ -204,7 +221,7 @@ public class Player extends Entity implements ItemUser {
             updateAttack();
         } else if (busy) {
             standStill();
-        } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming) {
+        } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming && equipment.shield().canBeRaised()) {
             holdShield();
         } else {
             guard.lower();
@@ -403,7 +420,9 @@ public class Player extends Entity implements ItemUser {
             attackCanceled = false;
             return;
         }
-        if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
+        if (enterPressed && !attackCanceled && !equipment.weapon().canFight()) {
+            events().showMessage(StoryText.NOTHING_TO_FIGHT_WITH);
+        } else if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
             ranged.shoot(gun, true);
         } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
             events().showMessage(GameText.CHAINSAW_HOT);

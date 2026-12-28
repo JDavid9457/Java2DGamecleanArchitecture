@@ -226,11 +226,15 @@ public class PlayerSave implements Saveable {
     // An older save without an inventory keeps the one of a new game
     private void readInventory(SaveSection in, Player player) {
         List<SaveSection> saved = in.getSections(INVENTORY);
-        if (saved.isEmpty()) {
+        if (saved.isEmpty() && !in.has(INVENTORY)) {
             player.setItems();
             return;
         }
         player.inventory().clear();
+        // What is held is always in the bag: held nowhere, the hands were empty
+        if (in.getInt(WEAPON_SLOT, 0) == NONE) {
+            player.disarm();
+        }
         for (SaveSection entry : saved) {
             ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, itemOf(entry, id),
                     entry.getInt(AMOUNT, 1)));
