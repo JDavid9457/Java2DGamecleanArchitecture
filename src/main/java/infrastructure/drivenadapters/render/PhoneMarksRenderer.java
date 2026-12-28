@@ -57,7 +57,8 @@ public class PhoneMarksRenderer {
 
     private void drawKey(Graphics2D g2, Entity robot) {
         int x = camera.toScreenX(robot.worldX()) + (game.dimensions().tileSize() - KEY_SIZE) / 2;
-        int y = camera.toScreenY(robot.worldY()) - KEY_SIZE - GAP;
+        int y = camera.toScreenY(robot.worldY()) - KEY_SIZE - GAP
+                - Figure.above(robot, game.dimensions().tileSize());
         g2.setColor(KEY);
         g2.fillRoundRect(x, y, KEY_SIZE, KEY_SIZE, ROUNDING, ROUNDING);
         g2.setColor(GLOW);

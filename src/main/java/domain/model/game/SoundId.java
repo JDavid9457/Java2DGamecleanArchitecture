@@ -31,5 +31,14 @@ public enum SoundId {
     BEEP,
     EXPLOSION,
     ALARM,
-    LASER
+    LASER,
+    SHOTGUN,
+    GULP,
+    VOMIT,
+    LIGHTER,
+    CLANK,
+    ENGINE_START,
+    MOTOR,
+    CLUCK,
+    HOWL
 }

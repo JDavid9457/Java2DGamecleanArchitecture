@@ -16,7 +16,7 @@ public abstract class AllyBrain implements MonsterBrain {
     // So close they are almost touching: it cannot miss, even if they stand diagonally and block each other
     private static final double POINT_BLANK_TILES = 0.9;
 
-    private final LongWalk wayBack = new LongWalk();
+    private LongWalk wayBack = new LongWalk();
 
     /**
      * Goes for the nearest enemy of the player: it lines up with it and shoots.
@@ -55,7 +55,11 @@ public abstract class AllyBrain implements MonsterBrain {
     /** Stays close to the player, or comes back to them from wherever it is. */
     protected void follow(Monster ally) {
         GridPoint player = ally.tileOf(ally.surroundings().player());
-        if (ally.tilesToPlayer() <= FAR_TILES || !wayBack.advance(ally, player::equals)) {
+        if (ally.tilesToPlayer() <= FAR_TILES) {
+            // The next time it is far, the player will be somewhere else: that way is forgotten
+            wayBack = new LongWalk();
+            ally.accompanyPlayer(NEAR_TILES);
+        } else if (!wayBack.advance(ally, player::equals)) {
             ally.accompanyPlayer(NEAR_TILES);
         }
     }

@@ -13,11 +13,16 @@ import domain.usecase.item.Axe;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
 import domain.usecase.item.CashBundle;
+import domain.usecase.item.Cigarette;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Item;
+import domain.usecase.item.Liquor;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.MolotovPack;
+import domain.usecase.item.Mushroom;
 import domain.usecase.item.RedPotion;
+import domain.usecase.item.Rounds;
+import domain.usecase.item.RoundsBox;
 import domain.usecase.text.GameText;
 
 /**
@@ -27,6 +32,7 @@ import domain.usecase.text.GameText;
  */
 public class Bandit extends Monster {
 
+    private static final int STEPS = 8;
     /** The most it takes in one go. */
     public static final int MOST_STOLEN = 50;
 
@@ -58,6 +64,11 @@ public class Bandit extends Monster {
             .add(1, Flashlight::new)
             .add(2, MolotovPack::new)
             .add(1, Axe::new)
+            .add(3, Liquor::new)
+            .add(1, LootTable.several(Cigarette::new, 3))
+            .add(1, Mushroom::new)
+            .add(2, events -> new RoundsBox(events, Rounds.SHELLS))
+            .add(1, events -> new RoundsBox(events, Rounds.INCENDIARY))
             .jackpot(6, LootTable.money(CashBundle::new, 5, 2, RANDOM));
 
     private int stolen;
@@ -72,7 +83,7 @@ public class Bandit extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
         useDeath(new CoinShowerDeath(FALLEN));
     }
 

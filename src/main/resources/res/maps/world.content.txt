@@ -33,6 +33,10 @@ ITEM    BLUE_POTION   64  81
 
 # The old man waits in the village square
 NPC     OLD_MAN       47  53
+# The neighbours of the village, in the street east of the north road
+NPC     ELENA         57  47
+NPC     NICO          62  47
+NPC     RAMON         54  48
 
 MONSTER GREEN_SLIME   50  36
 MONSTER GREEN_SLIME   47  39
@@ -102,5 +106,31 @@ MONSTER SOLDIER       42  17
 MONSTER SOLDIER       70  52
 MONSTER SOLDIER       74  40
 # Two more close to the village, so they are met early
-MONSTER SOLDIER       63  47
+MONSTER SOLDIER       71  44
 MONSTER SOLDIER       53  63
+
+# Odd mushrooms grow in the damp corners; a bottle and some cigarettes that someone forgot
+ITEM    MUSHROOM      56  39
+ITEM    MUSHROOM      34  17
+ITEM    MUSHROOM      62  80
+ITEM    MUSHROOM      46  75
+ITEM    LIQUOR        15  18
+ITEM    LIQUOR        85  61
+ITEM    CIGARETTE     17  14
+ITEM    CIGARETTE     74  42
+
+# An old pickup truck, abandoned south of the village: it can be repaired (its parts: SpareParts)
+NPC     TRUCK         58  59
+
+# Animals: hens in the village street, deer in the meadows and a pack of wolves by the south-west forest
+MONSTER CHICKEN       56  47
+MONSTER CHICKEN       60  46
+MONSTER CHICKEN       65  47
+MONSTER DEER          38  45
+MONSTER DEER          35  47
+MONSTER DEER          40  42
+MONSTER DEER          60  64
+MONSTER DEER          63  71
+MONSTER WOLF          33  72
+MONSTER WOLF          31  74
+MONSTER WOLF          36  75

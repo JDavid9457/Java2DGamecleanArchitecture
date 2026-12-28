@@ -11,10 +11,17 @@ import domain.model.geometry.Box;
 /** Held in the weapon hand. Selecting it in the inventory equips it. */
 public abstract class Weapon extends Item {
 
+    /** How many times a weapon can be improved. */
+    public static final int MOST_UPGRADES = 3;
+
+    // What each upgrade adds to its price
+    private static final int UPGRADE_WORTH = 120;
+
     private final int attackValue;
     private final String attackSprites;
     private final Box attackArea;
     private final int knockBackPower;
+    private int upgrades;
 
     /**
      * @param events    the game
@@ -41,7 +48,7 @@ public abstract class Weapon extends Item {
 
     /** Multiplied by the player's strength to get the attack. */
     public int attackValue() {
-        return attackValue;
+        return attackValue + upgrades;
     }
 
     /** Base name of the swing images, for example "player/boy_attack". */
@@ -98,6 +105,33 @@ public abstract class Weapon extends Item {
     /** True if it can cut trees. */
     public final boolean cutsTrees() {
         return powerAgainst(Material.WOOD) > 0;
+    }
+
+    /** @return how many times it has been improved: 0..{@link #MOST_UPGRADES} */
+    public final int upgrades() {
+        return upgrades;
+    }
+
+    /**
+     * @param times how many times it has been improved; kept within 0..{@link #MOST_UPGRADES}
+     */
+    public final void setUpgrades(int times) {
+        upgrades = Math.clamp(times, 0, MOST_UPGRADES);
+    }
+
+    /** @return false if it cannot get any better */
+    public final boolean canImprove() {
+        return upgrades < MOST_UPGRADES;
+    }
+
+    @Override
+    public final String mark() {
+        return upgrades == 0 ? "" : "+" + upgrades;
+    }
+
+    @Override
+    public int price() {
+        return super.price() + upgrades * UPGRADE_WORTH;
     }
 
     @Override

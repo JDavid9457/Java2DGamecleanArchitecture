@@ -39,6 +39,7 @@ public class InventoryPanel {
     private static final float AMOUNT_FONT_SIZE = 22f;
     private static final int AMOUNT_MARGIN = 2;
     private static final int AMOUNT_EDGE = 2;
+    private static final Color MARK = new Color(255, 214, 92);
 
     private final ScreenView game;
     private final SpriteRepository sprites;
@@ -80,6 +81,7 @@ public class InventoryPanel {
             }
             g2.drawImage(sprites.image(item.image()), slot.x, slot.y, null);
             drawAmount(g2, item.amount(), slot);
+            drawMark(g2, item.mark(), slot);
         }
     }
 
@@ -101,6 +103,15 @@ public class InventoryPanel {
         }
         g2.setColor(Color.white);
         g2.drawString(text, x, y);
+    }
+
+    // "+2" in the top left corner of an improved weapon
+    private static void drawMark(Graphics2D g2, String mark, Point slot) {
+        if (!mark.isEmpty()) {
+            g2.setFont(g2.getFont().deriveFont(Font.BOLD, AMOUNT_FONT_SIZE));
+            g2.setColor(MARK);
+            g2.drawString(mark, slot.x + AMOUNT_MARGIN, slot.y + g2.getFontMetrics().getAscent() - AMOUNT_MARGIN);
+        }
     }
 
     private void drawCursor(Graphics2D g2, Rectangle frame, Point slot) {

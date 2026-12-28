@@ -13,7 +13,7 @@ final class SwimmingLook {
 
     // Part of the picture above the water, and how far down it sinks, as parts of a tile
     private static final float SHOWN = 0.55f;
-    private static final float SINK = 0.12f;
+    private static final float SINK = 0.3f;
     // It bobs a couple of pixels every so many frames
     private static final int BOB_FRAMES = 20;
     private static final int BOB_PIXELS = 2;
@@ -40,8 +40,9 @@ final class SwimmingLook {
     void draw(Graphics2D g2, BufferedImage picture, Point at, long frame) {
         int shown = Math.round(picture.getHeight() * SHOWN);
         int bob = (frame / BOB_FRAMES) % 2 == 0 ? 0 : BOB_PIXELS;
-        int top = at.y + Math.round(tile * SINK) + bob;
-        g2.drawImage(picture.getSubimage(0, 0, picture.getWidth(), shown), at.x, top, null);
+        int top = at.y - (picture.getHeight() - tile) + Math.round(tile * SINK) + bob;
+        int left = at.x + (tile - picture.getWidth()) / 2;
+        g2.drawImage(picture.getSubimage(0, 0, picture.getWidth(), shown), left, top, null);
         int waterLine = top + shown;
         drawRing(g2, at.x + tile / 2, waterLine, (int) (frame % RING_FRAMES));
         drawRing(g2, at.x + tile / 2, waterLine, (int) ((frame + RING_FRAMES / 2) % RING_FRAMES));

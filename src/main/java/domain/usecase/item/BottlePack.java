@@ -12,7 +12,7 @@ public class BottlePack extends Pickup {
 
     private static final String PACK_IMAGE = "objects/bottle_pack";
     private static final int BOTTLES = 5;
-    private static final int PRICE = 30;
+    private static final int PRICE = BOTTLES * EmptyBottle.PRICE;
 
     public BottlePack(GameEvents events) {
         super(events);

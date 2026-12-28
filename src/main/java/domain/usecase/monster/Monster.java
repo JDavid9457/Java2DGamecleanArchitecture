@@ -18,6 +18,7 @@ import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
+import domain.usecase.object.WorldObject;
 import domain.usecase.text.GameText;
 
 /**
@@ -162,10 +163,22 @@ public abstract class Monster extends Entity {
             framesToNextPath--;
             return;
         }
-        framesToNextPath = PATH_REFRESH_FRAMES;
         Box goal = target.solidBoxInWorld();
         int tile = game.dimensions().tileSize();
         searchPath(centerX(goal) / tile, centerY(goal) / tile);
+        framesToNextPath = framesToTheNextTile();
+    }
+
+    // It looks at its way again as soon as it fits in the next row or column. After a fixed time, a
+    // fast one could go past it, come back just as far, and never leave.
+    private int framesToTheNextTile() {
+        int tile = game.dimensions().tileSize();
+        Box me = solidBoxInWorld();
+        int pace = Math.max(1, speed);
+        int into = Math.floorMod(direction.dx() == 0 ? me.y() : me.x(), tile);
+        boolean backwards = direction == Direction.UP || direction == Direction.LEFT;
+        int left = backwards ? into / pace : (tile - into + pace - 1) / pace;
+        return left == 0 ? PATH_REFRESH_FRAMES : Math.min(PATH_REFRESH_FRAMES, left);
     }
 
     /**
@@ -184,8 +197,8 @@ public abstract class Monster extends Entity {
         if (framesToNextPath > 0 && !collisionOn) {
             framesToNextPath--;
         } else {
-            framesToNextPath = PATH_REFRESH_FRAMES;
             wayFound = searchPath(place.col(), place.row()) || stepInto(place);
+            framesToNextPath = framesToTheNextTile();
         }
         if (!wayFound) {
             holdStill();
@@ -319,14 +332,19 @@ public abstract class Monster extends Entity {
     @Override
     public void stun(int frames) {
         super.stun(frames);
-        speech().say(GameText.pick(GameText.STUNNED_LINES, RANDOM));
+        complain(GameText.STUNNED_LINES);
     }
 
     // A bottle makes it dizzy: half asleep
     @Override
     public void makeDizzy(int frames) {
         super.makeDizzy(frames);
-        speech().say(GameText.pick(GameText.DIZZY_LINES, RANDOM));
+        complain(GameText.DIZZY_LINES);
+    }
+
+    /** Says one of these when it is knocked out or dizzy; those who cannot talk make their own noise. */
+    protected void complain(List<String> lines) {
+        speech().say(GameText.pick(lines, RANDOM));
     }
 
     /** @return true if it carries something it stole from the player (a thief then runs away) */
@@ -344,7 +362,7 @@ public abstract class Monster extends Entity {
         return dxTo(game.player());
     }
 
-    private int dxTo(Entity target) {
+    private int dxTo(WorldObject target) {
         return centerX(target.solidBoxInWorld()) - centerX(solidBoxInWorld());
     }
 
@@ -353,7 +371,7 @@ public abstract class Monster extends Entity {
         return dyTo(game.player());
     }
 
-    private int dyTo(Entity target) {
+    private int dyTo(WorldObject target) {
         return centerY(target.solidBoxInWorld()) - centerY(solidBoxInWorld());
     }
 
@@ -418,8 +436,8 @@ public abstract class Monster extends Entity {
         return tileOf(this);
     }
 
-    /** @return the tile someone stands on, not null */
-    public GridPoint tileOf(Entity who) {
+    /** @return the tile someone or something is on */
+    public GridPoint tileOf(WorldObject who) {
         Box box = who.solidBoxInWorld();
         int tile = game.dimensions().tileSize();
         return new GridPoint(centerX(box) / tile, centerY(box) / tile);
@@ -456,8 +474,8 @@ public abstract class Monster extends Entity {
         return tilesTo(game.player());
     }
 
-    /** @return straight-line distance to someone, in tiles */
-    public double tilesTo(Entity target) {
+    /** @return straight-line distance to someone or something, in tiles */
+    public double tilesTo(WorldObject target) {
         return Math.hypot(dxTo(target), dyTo(target)) / game.dimensions().tileSize();
     }
 

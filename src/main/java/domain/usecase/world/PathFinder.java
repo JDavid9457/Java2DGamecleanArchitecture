@@ -3,12 +3,15 @@ package domain.usecase.world;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.geometry.Box;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
 import domain.model.pathfinding.PathSearch;
+import domain.usecase.entity.Entity;
 import domain.usecase.map.TileMap;
 import domain.usecase.pathfinding.AStarPathSearch;
 import domain.usecase.tile.InteractiveTile;
@@ -37,13 +40,24 @@ public class PathFinder {
     }
 
     /**
-     * @param start where the entity is, inside the map, not null
-     * @param goal  where it wants to go, inside the map, not null
-     * @return the tiles to walk through, ending at goal; empty if there is no path
+     * @param start where the entity is, not null
+     * @param goal  where it wants to go, not null
+     * @return the tiles to walk through, ending at goal; empty if there is no path, or if one of them is outside
+     *         the map
      */
     public List<GridPoint> findPath(GridPoint start, GridPoint goal) {
-        lastPath = search.findPath(blockedTiles(), start, goal);
+        if (!isInside(start) || !isInside(goal)) {
+            return List.of();
+        }
+        boolean[][] blocked = blockedTiles();
+        // Who stands against a vehicle may share a tile with it: they are still looked for
+        blocked[goal.col()][goal.row()] = tileMap.isSolid(world.currentMap(), goal.col(), goal.row());
+        lastPath = search.findPath(blocked, start, goal);
         return lastPath;
+    }
+
+    private boolean isInside(GridPoint place) {
+        return tileMap.contains(world.currentMap(), place.col(), place.row());
     }
 
     /** @return the last path found (drawn on screen as a debug aid) */
@@ -78,6 +92,36 @@ public class PathFinder {
                 solid[tile.worldX() / dimensions.tileSize()][tile.worldY() / dimensions.tileSize()] = true;
             }
         }
+        blockWhatStandsThere(solid);
         return solid;
+    }
+
+    // Things that cannot be walked through (a computer, a vehicle) and people, who are gone round
+    private void blockWhatStandsThere(boolean[][] solid) {
+        Stream.of(world.objectsHere()).filter(item -> item != null && item.isSolid())
+                .forEach(item -> blockItsTile(solid, item.solidBoxInWorld()));
+        for (Entity npc : world.npcsHere()) {
+            if (npc != null && npc.isObstacle()) {
+                block(solid, npc.solidBoxInWorld());
+            } else if (npc != null) {
+                blockItsTile(solid, npc.solidBoxInWorld());
+            }
+        }
+    }
+
+    // Only the tile its middle is on: it may be leaving the others
+    private void blockItsTile(boolean[][] solid, Box box) {
+        int middleX = box.x() + box.width() / 2;
+        int middleY = box.y() + box.height() / 2;
+        block(solid, new Box(middleX, middleY, 1, 1));
+    }
+
+    private void block(boolean[][] solid, Box box) {
+        int tile = dimensions.tileSize();
+        for (int col = Math.max(0, box.x() / tile); col <= Math.min(solid.length - 1, box.right() / tile); col++) {
+            for (int row = Math.max(0, box.y() / tile); row <= Math.min(solid[0].length - 1, box.bottom() / tile); row++) {
+                solid[col][row] = true;
+            }
+        }
     }
 }

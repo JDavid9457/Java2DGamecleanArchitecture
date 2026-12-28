@@ -1,10 +1,13 @@
 package domain.usecase.entity;
 
 import java.util.List;
+import java.util.Objects;
 
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
+import domain.model.character.Intoxication;
+import domain.model.character.Magazine;
 import domain.model.character.Pouch;
 import domain.model.character.TimedEffect;
 import domain.model.character.Wallet;
@@ -12,6 +15,7 @@ import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
+import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.item.Boots;
@@ -33,7 +37,9 @@ import domain.usecase.world.CollisionChecker;
 public class Player extends Entity implements ItemUser {
 
     private static final String WALK_SPRITES = "player/boy";
-    private static final int WALK_ANIMATION_FRAMES = 13;
+    // Pictures of a whole cycle of steps, and frames each one is seen
+    private static final int STEPS = 8;
+    private static final int STEP_FRAMES = 4;
     private static final int INVINCIBLE_FRAMES = 60;
 
     // Where a new game starts (world map tile)
@@ -50,7 +56,7 @@ public class Player extends Entity implements ItemUser {
     private static final int START_COINS = 150;
     // A speed tonic doubles the walking speed
     private static final int HASTE_BONUS = 4;
-    private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
+    static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
 
@@ -68,11 +74,18 @@ public class Player extends Entity implements ItemUser {
     private final RangedAttacks ranged;
     private Wallet wallet;
     private final PlayerCombat combat;
+    private final Vices vices;
+    private final Driving driving;
+    private final Work work = new Work();
+    // They are walking in this frame; and how long they have walked, for the picture of the step
+    private boolean stepping;
+    private int stride;
     private final ShieldGuard guard = new ShieldGuard();
     // Each swing of the weapon gets a new number: a tree takes one hit per swing
     private int swings;
     // Stones (G), bottles (B) and bullets carried
     private final Pouch pouch = new Pouch();
+    private final Magazine magazine = new Magazine();
     // A speed tonic (blue potion) at work
     private boolean swimming;
     private final TimedEffect haste = new TimedEffect();
@@ -88,10 +101,12 @@ public class Player extends Entity implements ItemUser {
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
         ranged = new RangedAttacks(game, this);
+        vices = new Vices(game, this);
+        driving = new Driving(game, this);
         hands = new ItemPicker(game, this);
 
         setDefaultValues();
-        useWalkSprites(WALK_SPRITES);
+        useFigureSprites(WALK_SPRITES, STEPS);
         useAttackSprites();
         setItems();
     }
@@ -116,6 +131,10 @@ public class Player extends Entity implements ItemUser {
         equipment = new Equipment(new NormalSword(events()), new WoodShield(events()));
         projectile = new Fireball(game);
         pouch.clear();
+        magazine.clear();
+        vices.state().clear();
+        driving.leave();
+        work.giveUp();
         haste.stop();
         guard.lower();
         attack = calculateAttack();
@@ -123,6 +142,8 @@ public class Player extends Entity implements ItemUser {
     }
 
     public void setDefaultPositions() {
+        driving.leave();
+        work.giveUp();
         worldX = game.dimensions().tileSize() * START_COL;
         worldY = game.dimensions().tileSize() * START_ROW;
         direction = Direction.DOWN;
@@ -159,8 +180,23 @@ public class Player extends Entity implements ItemUser {
     @Override
     public void update() {
         speech().tick();
+        vices.update();
+        if (isDriving()) {
+            drive();
+        } else {
+            walkAndAct();
+        }
+        updateInvincibility(INVINCIBLE_FRAMES);
+        tickShotCooldown();
+        checkGameOver();
+    }
+
+    // One frame on foot (or swimming)
+    private void walkAndAct() {
+        stepping = false;
         updateSwimming();
-        boolean busy = surroundings.isPlayerBusy();
+        work.tick();
+        boolean busy = surroundings.isPlayerBusy() || vices.state().isSick() || work.isActive();
         if (attacking) {
             updateAttack();
         } else if (busy) {
@@ -181,9 +217,58 @@ public class Player extends Entity implements ItemUser {
         if (!swimming && !busy) {
             ranged.update();
         }
-        updateInvincibility(INVINCIBLE_FRAMES);
-        tickShotCooldown();
-        checkGameOver();
+    }
+
+    private void drive() {
+        boolean getOut = enterPressed;
+        enterPressed = false;
+        driving.update(getOut, !vices.state().isSick());
+        haste.tick();
+    }
+
+    // The same keys as on foot; the drunk do not drive straight either
+    void steer() {
+        updateDirectionFromKeys();
+        direction = vices.stagger(direction);
+    }
+
+    // What of them collides: their body, or the vehicle they are in
+    void takeUp(Box area) {
+        solidArea = area;
+    }
+
+    void touchThings() {
+        hands.touch(game.collisionChecker().checkObject(this, true));
+    }
+
+    /**
+     * Gets into a vehicle; Enter gets out again.
+     *
+     * @param vehicle not null
+     */
+    public void getInto(Vehicle vehicle) {
+        attackCanceled = true;
+        driving.start(Objects.requireNonNull(vehicle, "vehicle"));
+    }
+
+    /** True while they drive: they are not seen, and no hand reaches them. */
+    public boolean isDriving() {
+        return driving.isActive();
+    }
+
+    /**
+     * Works with their hands for a while.
+     *
+     * @param frames how long, &gt;= 1
+     * @param done   what happens at the end, not null
+     */
+    public void workOn(int frames, Runnable done) {
+        work.start(frames, done);
+    }
+
+    /** @return what they are doing with their hands, never null */
+    public Work work() {
+        return work;
     }
 
     /** Enter was pressed: this frame the player talks, uses what is in front or attacks. */
@@ -208,7 +293,7 @@ public class Player extends Entity implements ItemUser {
 
     @Override
     public boolean canSwim() {
-        return true;
+        return !isDriving();
     }
 
     /** @return true if a flashlight is carried: it lights itself in the dark */
@@ -248,6 +333,9 @@ public class Player extends Entity implements ItemUser {
     // Walk with W/A/S/D; Enter talks, attacks or interacts instead of walking
     private void moveOrAct() {
         updateDirectionFromKeys();
+        if (!enterPressed) {
+            direction = vices.stagger(direction);
+        }
         checkCollisionsAndInteractions();
 
         if (!collisionOn && !enterPressed) {
@@ -255,7 +343,14 @@ public class Player extends Entity implements ItemUser {
         }
 
         startAttackIfRequested();
-        animateWalk(WALK_ANIMATION_FRAMES);
+        stepping = true;
+        stride = (stride + 1) % (STEPS * STEP_FRAMES);
+    }
+
+    /** @return the picture of this step, or standing still if they are not walking */
+    @Override
+    public Sprite walkFrame() {
+        return stepping ? walkSprites().step(direction, stride / STEP_FRAMES) : standingFrame();
     }
 
     // Space held: the shield stays up and the player stands still, but can turn to face a monster
@@ -462,6 +557,30 @@ public class Player extends Entity implements ItemUser {
 
     /** Takes this shield in hand: defense changes. */
     @Override
+    public Weapon weapon() {
+        return equipment.weapon();
+    }
+
+    /** Chooses other bullets for the gun in hand, among the special ones carried, and says which. */
+    public void changeRounds() {
+        if (!(equipment.weapon() instanceof Gun gun) || !gun.takesSpecialRounds()) {
+            events().showMessage(GameText.NO_ROUNDS_FOR_IT);
+            return;
+        }
+        magazine.next(pouch);
+        events().playSound(SoundId.CURSOR);
+        events().showMessage(GameText.roundsLoaded(loadedRound(gun)));
+    }
+
+    /**
+     * @param gun the gun, not null
+     * @return what it would fire now: the special rounds chosen while there are some, or its usual ones
+     */
+    public Ammo loadedRound(Gun gun) {
+        return gun.takesSpecialRounds() ? magazine.special(pouch).orElse(gun.ammo()) : gun.ammo();
+    }
+
+    @Override
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
@@ -506,6 +625,26 @@ public class Player extends Entity implements ItemUser {
      * @param frames how long, &gt;= 1 (60 a second)
      * @throws IllegalArgumentException if frames is less than 1
      */
+    /** @return how drunk they are, what they see and whether they are being sick, never null */
+    public Intoxication intoxication() {
+        return vices.state();
+    }
+
+    @Override
+    public void drinkLiquor() {
+        vices.drink();
+    }
+
+    @Override
+    public void smoke() {
+        vices.smoke();
+    }
+
+    @Override
+    public void hallucinate() {
+        vices.hallucinate();
+    }
+
     @Override
     public void hasten(int frames) {
         haste.start(frames);
@@ -519,7 +658,8 @@ public class Player extends Entity implements ItemUser {
 
     // Heavy weapons slow the player down; a speed tonic makes them faster
     private void updateSpeed() {
-        int base = swimming ? SWIM_SPEED : defaultSpeed - equipment.weapon().slowdown();
+        int load = inventory().items().stream().mapToInt(Item::load).max().orElse(0);
+        int base = swimming ? SWIM_SPEED : defaultSpeed - Math.max(load, equipment.weapon().slowdown());
         speed = base + (haste.isActive() ? HASTE_BONUS : 0);
     }
 

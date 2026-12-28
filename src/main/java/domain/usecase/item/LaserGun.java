@@ -38,6 +38,11 @@ public class LaserGun extends Gun {
     }
 
     @Override
+    public boolean takesSpecialRounds() {
+        return false;
+    }
+
+    @Override
     public SoundId shotSound() {
         return SoundId.LASER;
     }

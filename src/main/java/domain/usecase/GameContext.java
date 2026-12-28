@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
+import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
@@ -20,11 +21,12 @@ import domain.model.pathfinding.GridPoint;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
+import domain.model.vehicle.TruckState;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Merchant;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerSurroundings;
 import domain.usecase.entity.Surroundings;
+import domain.usecase.entity.Trader;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.GameControls;
 import domain.usecase.input.SlotsInput;
@@ -40,10 +42,12 @@ import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
 import domain.usecase.save.AllySave;
+import domain.usecase.save.ErrandSave;
 import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.save.SaveGameUseCase;
+import domain.usecase.save.TruckSave;
 import domain.usecase.save.WorldSave;
 import domain.usecase.save.WorldToSave;
 import domain.usecase.scene.AssetSetter;
@@ -101,6 +105,8 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private AssetSetter assetSetter;
     private Player player;
     private final ExploredMap explored = new ExploredMap();
+    private final ErrandLog errands = new ErrandLog();
+    private final TruckState truck = new TruckState();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
     private final Weather weather = new Weather(new Random());
@@ -151,7 +157,9 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private SaveGameUseCase createSaves(StoragePorts storage) {
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
-                        new PlayerSave(this, items), new ExplorationSave(explored), playTime, clock),
+                        new PlayerSave(this, items), new ExplorationSave(explored), new ErrandSave(errands),
+                        new TruckSave(truck),
+                        playTime, clock),
                 Clock.systemDefaultZone());
     }
 
@@ -221,6 +229,16 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     }
 
     @Override
+    public ErrandLog errands() {
+        return errands;
+    }
+
+    @Override
+    public TruckState truck() {
+        return truck;
+    }
+
+    @Override
     public PathFinder pathFinder() {
         return pathFinder;
     }
@@ -236,12 +254,17 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     }
 
     @Override
+    public void callCompanions() {
+        new Companions(this).travel(() -> { });
+    }
+
+    @Override
     public void openSaveSlots() {
         SlotsInput.openToSave(ui, saves);
     }
 
     @Override
-    public void openTradeWith(Merchant merchant) {
+    public void openTradeWith(Trader merchant) {
         ui.merchant = Objects.requireNonNull(merchant, "merchant");
         ui.subState = TradeInput.SELECT;
         ui.selectedOption = TradeInput.BUY_OPTION;
@@ -319,16 +342,20 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         return weather.isRaining() && isOutside();
     }
 
-    /** @return true if it is night (or dark enough) where the player is: indoors it never is */
+    /** @return true if it is night (or dark enough) where the player is: in the houses it never is, in the mine always */
     @Override
     public boolean isDarkHere() {
-        return isOutside() && clock.daylight().playerLightShows();
+        return isUnderground() || isOutside() && clock.daylight().playerLightShows();
     }
 
     /** @return true if the player's flashlight is lit: it is dark and they carry one */
     @Override
     public boolean isFlashlightOn() {
-        return isDarkHere() && player.hasFlashlight();
+        return isDarkHere() && (player.hasFlashlight() || player.isDriving());
+    }
+
+    private boolean isUnderground() {
+        return world.currentMap() == GameMap.GOLD_MINE.ordinal();
     }
 
     private boolean isOutside() {
@@ -389,6 +416,8 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         playTime.reset();
         clock.reset();
         explored.clear();
+        errands.clear();
+        truck.clear();
         weather.reset();
         hacking.reset();
     }

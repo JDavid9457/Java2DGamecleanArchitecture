@@ -10,6 +10,7 @@ import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.character.Gauge;
 import domain.model.game.Ammo;
+import domain.model.game.ItemId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
@@ -56,6 +57,8 @@ public class PlayerSave implements Saveable {
     private static final String INVENTORY = "inventory";
     private static final String AMOUNT = "amount";
     private static final String ITEM_ID = "id";
+    // Times a weapon has been improved; not there in older saves
+    private static final String UPGRADES = "upgrades";
     private static final String WEAPON_SLOT = "weaponSlot";
     private static final String SHIELD_SLOT = "shieldSlot";
     private static final String VEST_SLOT = "vestSlot";
@@ -124,6 +127,11 @@ public class PlayerSave implements Saveable {
             case BATTERY -> "batteries";
             case GRENADE -> "grenades";
             case MOLOTOV -> "molotovs";
+            case SHELL -> "shells";
+            case HOLLOW_POINT -> "hollowPoints";
+            case INCENDIARY -> "incendiaries";
+            case EXPLOSIVE -> "explosives";
+            case SHOCK -> "shocks";
         };
     }
 
@@ -197,7 +205,11 @@ public class PlayerSave implements Saveable {
     private static void writeInventory(SaveSection out, Player player) {
         List<SaveSection> items = new ArrayList<>();
         for (Item item : player.inventory().items()) {
-            items.add(new SaveSection().putString(ITEM_ID, item.id().name()).putInt(AMOUNT, item.amount()));
+            SaveSection entry = new SaveSection().putString(ITEM_ID, item.id().name()).putInt(AMOUNT, item.amount());
+            if (item instanceof Weapon weapon) {
+                entry.putInt(UPGRADES, weapon.upgrades());
+            }
+            items.add(entry);
         }
         Equipment used = player.equipment();
         out.putSections(INVENTORY, items).putInt(WEAPON_SLOT, slotOf(player, used.weapon()))
@@ -220,13 +232,21 @@ public class PlayerSave implements Saveable {
         }
         player.inventory().clear();
         for (SaveSection entry : saved) {
-            ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, catalog.create(id),
+            ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, itemOf(entry, id),
                     entry.getInt(AMOUNT, 1)));
         }
         for (String slot : List.of(WEAPON_SLOT, SHIELD_SLOT, VEST_SLOT, BOOTS_SLOT)) {
             carriedFrom(player, saved, in.getInt(slot, NONE)).ifPresent(item -> putOn(player, item));
         }
         player.equipment().vest().ifPresent(vest -> vest.setShotsLeft(in.getInt(VEST_SHOTS, BulletproofVest.SHOTS)));
+    }
+
+    private Item itemOf(SaveSection entry, ItemId id) {
+        Item item = catalog.create(id);
+        if (item instanceof Weapon weapon) {
+            weapon.setUpgrades(entry.getInt(UPGRADES, 0));
+        }
+        return item;
     }
 
     private static void addIfRoom(Player player, Item item, int amount) {

@@ -32,6 +32,9 @@ public interface PlayerSurroundings extends Surroundings {
     /** Sets off what is under the player's feet: stairs, the pit, the healing pool... */
     void checkMapEvents();
 
+    /** The robots that follow the player come to their side at once: they rode in the back. */
+    void callCompanions();
+
     /** Opens the list of slots to save the game. */
     void openSaveSlots();
 }

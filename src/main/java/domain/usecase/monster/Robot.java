@@ -1,8 +1,11 @@
 package domain.usecase.monster;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import domain.model.character.Edge;
+import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
@@ -17,11 +20,17 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Battery;
 import domain.usecase.item.BluePotion;
+import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.ManaCrystal;
 import domain.usecase.item.MoneyCard;
 import domain.usecase.item.RedPotion;
+import domain.usecase.item.TruckPart;
 import domain.usecase.projectile.Laser;
 import domain.usecase.text.GameText;
+import domain.usecase.tile.InteractiveTile;
+import domain.usecase.tile.OreVein;
+import domain.usecase.vehicle.Truck;
 
 /**
  * A guard of metal: it shoots its laser at a player lined up with it and is
@@ -34,6 +43,7 @@ import domain.usecase.text.GameText;
  */
 public class Robot extends Monster implements Hackable {
 
+    private static final int STEPS = 8;
     private static final String SPRITES = "monster/robot";
     private static final String LIT_SPRITES = "monster/robot_lit";
     private static final ParticleStyle SPARKS = new ParticleStyle(0xFFD24A, 5, 2, 18);
@@ -64,6 +74,9 @@ public class Robot extends Monster implements Hackable {
     private static final String ALLY_SPRITES = "monster/robot_ally";
     // As an ally it hurries to keep up with the player
     private static final int ALLY_SPEED = 3;
+    // faster than the player walks when it has been left behind
+    private static final int CATCH_UP_SPEED = 5;
+    private static final double LEFT_BEHIND_TILES = 4.5;
     // it is repaired and holds out four times as long
     private static final int ALLY_LIFE = 4 * MAX_LIFE;
     // and its laser goes at full power: two shots for a soldier or a bandit, three for another robot
@@ -80,6 +93,8 @@ public class Robot extends Monster implements Hackable {
     private boolean controlled;
     private int fuse = ExplodingDeath.FUSE_FRAMES;
     private int overloadFrames;
+    // What it carries for the player (a part of the truck, a mineral), or null
+    private Item load;
 
     public Robot(Surroundings game) {
         this(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN), Eyes.FORWARD));
@@ -97,7 +112,7 @@ public class Robot extends Monster implements Hackable {
         exp = EXP_REWARD;
         projectile = new Laser(game);
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
     }
 
     // Metal does not get dizzy: it only makes fun of the bottle
@@ -123,13 +138,14 @@ public class Robot extends Monster implements Hackable {
 
     // How it looks now: blue if it is on the player's side
     private void dress() {
-        useWalkSprites(isOnPlayersSide() ? ALLY_SPRITES : SPRITES);
+        useFigureSprites(isOnPlayersSide() ? ALLY_SPRITES : SPRITES, STEPS);
     }
 
     @Override
     public void startDying() {
-        useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.walking(LIT_SPRITES), fuse)
+        useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.striding(LIT_SPRITES, STEPS), fuse)
                 : new ShutDownDeath(isOnPlayersSide() ? ALLY_FALLEN : FALLEN));
+        putDown();
         super.startDying();
     }
 
@@ -187,6 +203,7 @@ public class Robot extends Monster implements Hackable {
         projectile = new Laser(game, ALLY_LASER, Edge.CUTTING);
         life().resetTo(ALLY_LIFE);
         useBrain(new GuardBrain());
+        dress();
         walkAt(ALLY_SPEED);
         speech().say(GameText.ROBOT_ALLY);
     }
@@ -199,13 +216,15 @@ public class Robot extends Monster implements Hackable {
     // Unless it was sent to guard a place or to explore
     @Override
     public boolean followsPlayer() {
-        return isUnderControl() && !(brain() instanceof PostBrain) && !(brain() instanceof ExploreBrain);
+        return isUnderControl() && !(brain() instanceof PostBrain) && !(brain() instanceof ExploreBrain)
+                && !(brain() instanceof FetchBrain) && !(brain() instanceof MineBrain);
     }
 
     // Any new order stops the countdown of the one to blow up
     @Override
     public void obey(HackOrder order) {
         overloadFrames = 0;
+        putDown();
         switch (order) {
             case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS);
             case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS);
@@ -213,9 +232,18 @@ public class Robot extends Monster implements Hackable {
             case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED),
                     () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_EXPLORES);
             case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING);
+            case WORK -> work();
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
         }
+    }
+
+    @Override
+    public void setAction() {
+        if (followsPlayer()) {
+            walkAt(tilesToPlayer() > LEFT_BEHIND_TILES ? CATCH_UP_SPEED : ALLY_SPEED);
+        }
+        super.setAction();
     }
 
     @Override
@@ -223,8 +251,79 @@ public class Robot extends Monster implements Hackable {
         return life().current() < life().max();
     }
 
+    private void work() {
+        if (game.world().currentMap() == GameMap.GOLD_MINE.ordinal()) {
+            follow(new MineBrain(this, () -> comeBack(GameText.ROBOT_MINED),
+                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_MINES);
+        } else {
+            follow(new FetchBrain(this, () -> comeBack(GameText.ROBOT_FETCHED),
+                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_FETCHES);
+        }
+    }
+
     private void comeBack(String answer) {
+        putDown();
         follow(new GuardBrain(), answer);
+    }
+
+    @Override
+    public Optional<Item> carried() {
+        return Optional.ofNullable(load);
+    }
+
+    // Takes a part of the truck from the floor
+    void pickUp(TruckPart part) {
+        Item[] floor = game.world().objectsHere();
+        for (int i = 0; i < floor.length; i++) {
+            if (floor[i] == part) {
+                floor[i] = null;
+                load = part;
+                events().playSound(SoundId.COIN);
+                speech().say(GameText.ROBOT_FOUND.formatted(part.name()));
+                return;
+            }
+        }
+    }
+
+    // Fits on the truck the part it carries
+    void handOver(Truck truck) {
+        if (load instanceof TruckPart part) {
+            load = null;
+            truck.fit(part.part());
+        }
+    }
+
+    // One blow at a vein of the mine: when it breaks, what was in it goes to its arms
+    void hit(OreVein vein) {
+        vein.playSe();
+        generateParticle(vein, vein);
+        vein.life().drain(1);
+        if (vein.life().isEmpty()) {
+            InteractiveTile[] tiles = game.world().interactiveTilesHere();
+            tiles[Arrays.asList(tiles).indexOf(vein)] = vein.getDestroyedForm();
+            load = vein.mineral();
+            speech().say(GameText.ROBOT_FOUND.formatted(load.name()));
+        }
+    }
+
+    // What it carries goes to the player's bag, or to the floor if it is full
+    void giveToPlayer() {
+        if (ItemBag.hasRoomFor(game.player().inventory(), load)) {
+            ItemBag.store(game.player().inventory(), load);
+            events().playSound(SoundId.COIN);
+            events().showMessage(GameText.ROBOT_GIVES.formatted(load.name()));
+            load = null;
+        } else {
+            putDown();
+        }
+    }
+
+    // What it carries is left on the floor
+    private void putDown() {
+        if (load != null) {
+            dropItem(load);
+            load = null;
+        }
     }
 
     private void finishRepair() {
@@ -256,7 +355,6 @@ public class Robot extends Monster implements Hackable {
     }
 
     private void walkAt(int pace) {
-        dress();
         defaultSpeed = pace;
         speed = pace;
     }

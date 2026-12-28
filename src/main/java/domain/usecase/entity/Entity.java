@@ -2,12 +2,14 @@ package domain.usecase.entity;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 import domain.model.character.Edge;
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.game.Sprite;
+import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
@@ -51,8 +53,10 @@ public class Entity extends WorldObject {
 
     private SpriteSet walkSprites;
     private SpriteSet attackSprites;
+    private boolean tall;
+    private final Gait gait = new Gait();
     private final PathWalker pathWalker;
-    List<String> dialogues = List.of();
+    protected List<String> dialogues = List.of();
 
     // STATE
     protected Direction direction = Direction.DOWN;
@@ -68,6 +72,7 @@ public class Entity extends WorldObject {
     protected boolean healthBarVisible = false;
     protected boolean onPath = false;
     protected boolean knockBack = false;
+    private Direction pushedTowards = Direction.DOWN;
 
     // COUNTER
     protected int spriteCounter = 0;
@@ -268,6 +273,7 @@ public class Entity extends WorldObject {
      */
     public void pushBack(Direction towards, int power) {
         face(towards);
+        pushedTowards = towards;
         speed += power;
         knockBack = true;
     }
@@ -311,6 +317,11 @@ public class Entity extends WorldObject {
     /** @return true if its touch hurts the player; a monster that is under control does not */
     public boolean isHostile() {
         return true;
+    }
+
+    /** @return true if the player's shots hit it instead of flying past; by default, only its enemies */
+    public boolean canBeShot() {
+        return isHostile();
     }
 
     /** @return true if it fights for the player: what it shoots hurts monsters, not them */
@@ -366,9 +377,11 @@ public class Entity extends WorldObject {
         } else {
             setAction();
             checkCollision();
-            if (!collisionOn && !standStill) {
+            boolean moves = !collisionOn && !standStill;
+            if (moves) {
                 moveForward(direction);
             }
+            gait.advance(moves ? speed : 0);
             standStill = false;
         }
 
@@ -380,15 +393,16 @@ public class Entity extends WorldObject {
         tickShotCooldown();
     }
 
-    // Pushed in the direction the player is facing until it hits something
+    // Pushed the way of the hit until it runs into something, wherever it or the player look meanwhile
     private void updateKnockBack() {
+        face(pushedTowards);
         checkCollision();
         if (collisionOn) {
             stopKnockBack();
             return;
         }
 
-        moveForward(game.player().direction());
+        moveForward(pushedTowards);
         knockBackCounter++;
         if (knockBackCounter == KNOCK_BACK_FRAMES) {
             stopKnockBack();
@@ -529,6 +543,11 @@ public class Entity extends WorldObject {
         shotAvailableCounter = 0;
     }
 
+    /** @return where they spend the night, or empty if they just go away */
+    public Optional<TileLocation> home() {
+        return Optional.empty();
+    }
+
     public void speak() {
         if (dialogues.isEmpty()) {
             return;
@@ -545,19 +564,26 @@ public class Entity extends WorldObject {
     }
 
     public void dropItem(Item droppedItem) {
-        Item[] objects = game.world().objectsHere();
-        for (int i = 0; i < objects.length; i++) {
-            if (objects[i] == null) {
-                objects[i] = droppedItem;
-                droppedItem.moveTo(worldX, worldY);
-                break;
-            }
-        }
+        droppedItem.moveTo(worldX, worldY);
+        game.world().addObject(game.world().currentMap(), droppedItem);
     }
 
-    /** Throws 4 particles from {@code target} with the look defined by {@code generator}. */
+    /** @return true if whoever looks for a way has to go round it: it is big and stays where it is */
+    public boolean isObstacle() {
+        return false;
+    }
+
+    /** @return what it carries in its arms, in sight of everyone; usually nothing */
+    public Optional<Item> carried() {
+        return Optional.empty();
+    }
+
+    /** Throws 4 particles from {@code target} with the look defined by {@code generator}; none if it has no look for them. */
     public void generateParticle(Entity generator, Entity target) {
         ParticleStyle style = generator.getParticleStyle();
+        if (style == null) {
+            return; // A grenade hit with a sword, for example
+        }
         for (Velocity velocity : PARTICLE_VELOCITIES) {
             game.world().particles.add(new Particle(game, target, style, velocity));
         }
@@ -610,6 +636,18 @@ public class Entity extends WorldObject {
         walkSprites = SpriteSet.walking(name);
     }
 
+    /**
+     * Someone taller than a tile, with a picture standing still, name_down_1,
+     * and a whole cycle of steps after it.
+     *
+     * @param name  base name of the pictures, not null
+     * @param steps how many pictures the cycle has, &gt;= 2
+     */
+    protected void useFigureSprites(String name, int steps) {
+        walkSprites = SpriteSet.striding(name, steps);
+        tall = true;
+    }
+
     /** Looks like these pictures from now on. */
     protected void useWalkSprites(SpriteSet pictures) {
         walkSprites = Objects.requireNonNull(pictures, "pictures");
@@ -618,6 +656,11 @@ public class Entity extends WorldObject {
     /** For characters that only have front images: name_down_1 / name_down_2 in every direction. */
     protected void useFrontSprites(String name) {
         useFramesForAllDirections(Sprite.tile(name + "_down_1"), Sprite.tile(name + "_down_2"));
+    }
+
+    /** Uses the pictures of something several tiles wide and high, one pair for each direction. */
+    protected void useBigSprites(String name, int tiles) {
+        walkSprites = SpriteSet.big(name, tiles);
     }
 
     /** Uses the same two walking frames whatever the direction. */
@@ -640,8 +683,16 @@ public class Entity extends WorldObject {
         return attackSprites != null;
     }
 
+    /** @return true if its pictures are those of a grown-up, a third bigger than a tile */
+    public boolean isTall() {
+        return tall;
+    }
+
     /** @return the picture of this moment: walking or standing */
     public Sprite walkFrame() {
+        if (walkSprites.isStride()) {
+            return gait.picture(walkSprites, direction);
+        }
         return walkSprites.frame(direction, spriteFrame == FIRST_FRAME);
     }
 

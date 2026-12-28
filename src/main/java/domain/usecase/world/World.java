@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
@@ -21,7 +22,7 @@ public class World {
     // How many of each thing fit on one map
     public static final int MAX_OBJECTS = 50;
     public static final int MAX_NPCS = 10;
-    public static final int MAX_MONSTERS = 40;
+    public static final int MAX_MONSTERS = 60;
     public static final int MAX_INTERACTIVE_TILES = 50;
     public static final int MAX_PROJECTILES = 40;
 
@@ -68,6 +69,17 @@ public class World {
     }
 
     /**
+     * Puts something on a map, in the first free place.
+     *
+     * @param map  0..MAX_MAPS-1
+     * @param item already where it lies, not null
+     * @return false if that map is full
+     */
+    public boolean addObject(int map, Item item) {
+        return putInFreePlace(objects[map], Objects.requireNonNull(item, "item"));
+    }
+
+    /**
      * A monster appears on a map, in its first free slot.
      *
      * @param map     0..MAX_MAPS-1
@@ -75,14 +87,26 @@ public class World {
      * @return false if the map is full: it is not there
      */
     public boolean addMonster(int map, Entity monster) {
-        Entity[] slots = monsters[map];
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == null) {
-                slots[i] = Objects.requireNonNull(monster, "monster");
+        return putInFreePlace(monsters[map], Objects.requireNonNull(monster, "monster"));
+    }
+
+    private static <T> boolean putInFreePlace(T[] places, T newcomer) {
+        for (int i = 0; i < places.length; i++) {
+            if (places[i] == null) {
+                places[i] = newcomer;
                 return true;
             }
         }
         return false;
+    }
+
+    /** @return what cannot be walked through on the current map, besides its tiles and the monsters */
+    public Stream<WorldObject> solidThingsHere() {
+        Stream<WorldObject> things = Stream.of(objectsHere()).filter(item -> item != null && item.isSolid())
+                .map(WorldObject.class::cast);
+        Stream<WorldObject> trees = Stream.of(interactiveTilesHere())
+                .filter(tile -> tile != null && tile.isDestructible()).map(WorldObject.class::cast);
+        return Stream.concat(things, Stream.concat(trees, Stream.of(npcsHere()).filter(Objects::nonNull)));
     }
 
     /** @return the interactive tiles of the current map; empty slots are null */
@@ -145,8 +169,9 @@ public class World {
         }
     }
 
+    // A copy: while they move, some throw others (flames that tear a zombie's arm off)
     private void updateParticles() {
-        for (Entity particle : particles) {
+        for (Entity particle : List.copyOf(particles)) {
             if (particle.isAlive()) {
                 particle.update();
             }

@@ -7,10 +7,13 @@ import java.util.function.Function;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.ItemId;
+import domain.model.game.Ore;
 import domain.model.game.Placement;
+import domain.usecase.animal.Chicken;
+import domain.usecase.animal.Deer;
+import domain.usecase.animal.Wolf;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Merchant;
-import domain.usecase.entity.OldMan;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.monster.Bandit;
@@ -20,6 +23,13 @@ import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.DryTree;
+import domain.usecase.tile.OreVein;
+import domain.usecase.vehicle.Truck;
+import domain.usecase.villager.BottlesErrand;
+import domain.usecase.villager.Gunsmith;
+import domain.usecase.villager.Neighbour;
+import domain.usecase.villager.OldMan;
+import domain.usecase.villager.Villager;
 
 /**
  * Creates what the maps' content files name (a factory): "NPC OLD_MAN" gives
@@ -35,15 +45,28 @@ public class EntityCatalog {
 
     private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.of(
             "OLD_MAN", OldMan::new,
-            "MERCHANT", Merchant::new);
+            "MERCHANT", Merchant::new,
+            "VERA", Gunsmith::new,
+            "TRUCK", Truck::new,
+            "ELENA", game -> new Villager(game, Neighbour.ELENA),
+            "NICO", game -> new Villager(game, Neighbour.NICO),
+            "RAMON", game -> new Villager(game, Neighbour.RAMON),
+            "ANA", game -> new Villager(game, Neighbour.ANA),
+            "BRUNO", game -> new Villager(game, Neighbour.BRUNO, new BottlesErrand(game)));
     private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(
             "GREEN_SLIME", GreenSlime::new,
             "ZOMBIE", Zombie::new,
             "ROBOT", Robot::new,
             "BANDIT", Bandit::new,
-            "SOLDIER", Soldier::new);
+            "SOLDIER", Soldier::new,
+            "DEER", Deer::new,
+            "CHICKEN", Chicken::new,
+            "WOLF", Wolf::new);
     private static final Map<String, TileFactory> TILES = Map.of(
-            "DRY_TREE", DryTree::new);
+            "DRY_TREE", DryTree::new,
+            "GOLD_VEIN", (game, col, row) -> new OreVein(game, Ore.GOLD, col, row),
+            "SILVER_VEIN", (game, col, row) -> new OreVein(game, Ore.SILVER, col, row),
+            "RUBY_VEIN", (game, col, row) -> new OreVein(game, Ore.RUBY, col, row));
 
     private final Surroundings game;
     private final ItemCatalog items;

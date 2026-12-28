@@ -3,6 +3,7 @@ package domain.usecase.entity;
 import java.util.Objects;
 
 import domain.model.character.Edge;
+import domain.model.validation.Preconditions;
 import domain.usecase.world.CollisionChecker;
 
 /** Something thrown or cast (fireball, rock) that flies straight until it hits or expires. */
@@ -11,6 +12,8 @@ public class Projectile extends Entity {
     // Frames the projectile flies before it disappears; set by each kind of projectile
     protected int lifetimeFrames;
     private int framesLeft;
+    // Pixels it moves aside each frame (a pellet of a shotgun); 0 flies straight
+    private int drift;
 
     private static final int ANIMATION_FRAMES = 12;
 
@@ -46,9 +49,21 @@ public class Projectile extends Entity {
         }
 
         moveForward(direction);
+        moveBy(direction.dy() * drift, direction.dx() * drift);
         stopAtWallIfItShould();
         expireWhenLifeRunsOut();
         animateWalk(ANIMATION_FRAMES);
+    }
+
+    /**
+     * Makes it one pellet of many: it opens to one side as it flies, and does not get far.
+     *
+     * @param drift  pixels aside each frame; negative to the other side, 0 straight
+     * @param frames how long it flies, &gt;= 1
+     */
+    void scatter(int drift, int frames) {
+        this.drift = drift;
+        this.lifetimeFrames = Preconditions.requirePositive(frames, "frames");
     }
 
     // A projectile of the player's side works on the first enemy it touches, and flies past their robots
@@ -57,7 +72,7 @@ public class Projectile extends Entity {
             return;
         }
         int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters,
-                Entity::isHostile);
+                Entity::canBeShot);
         if (monsterIndex == CollisionChecker.NO_HIT) {
             return;
         }

@@ -10,18 +10,24 @@ import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.errand.ErrandId;
+import domain.model.errand.ErrandState;
 import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
+import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
+import domain.model.vehicle.CarPart;
+import domain.model.vehicle.TruckState;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -50,7 +56,8 @@ class SaveRoundTripTest {
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
             List.of(new WorldSave(game, catalog), new AllySave(game, () -> new Robot(game)),
-                    new PlayerSave(game, catalog), new ExplorationSave(game.explored())), Clock.systemDefaultZone());
+                    new PlayerSave(game, catalog), new ExplorationSave(game.explored()),
+                    new ErrandSave(game.errands()), new TruckSave(game.truck())), Clock.systemDefaultZone());
     private Player player;
 
     @BeforeEach
@@ -108,6 +115,22 @@ class SaveRoundTripTest {
         int money = java.util.Arrays.stream(game.world().objects[0]).filter(CashBundle.class::isInstance)
                 .map(CashBundle.class::cast).mapToInt(CashBundle::value).max().orElse(0);
         assertEquals(600, money);
+    }
+
+    @Test
+    void theImprovedWeaponAndItsBulletsComeBack() {
+        player.weapon().setUpgrades(2);
+        player.equip(player.weapon());
+        int attack = player.attack();
+        player.pouch().add(Ammo.SHELL, 7);
+        player.pouch().add(Ammo.EXPLOSIVE, 3);
+
+        saveAndStartAgain();
+
+        assertEquals("+2", player.weapon().mark());
+        assertEquals(attack, player.attack());
+        assertEquals(7, player.pouch().count(Ammo.SHELL));
+        assertEquals(3, player.pouch().count(Ammo.EXPLOSIVE));
     }
 
     @Test
@@ -241,6 +264,29 @@ class SaveRoundTripTest {
     }
 
     @Test
+    void whatWasAskedComesBack() {
+        game.errands().set(ErrandId.LOST_BOOK, ErrandState.ASKED);
+        game.errands().set(ErrandId.EMPTY_BOTTLES, ErrandState.DONE);
+
+        saveAndStartAgain();
+
+        assertEquals(ErrandState.ASKED, game.errands().state(ErrandId.LOST_BOOK));
+        assertEquals(ErrandState.DONE, game.errands().state(ErrandId.EMPTY_BOTTLES));
+    }
+
+    @Test
+    void aGameSavedBeforeTheVillageStillFindsItsComputers() {
+        repository.save(1, new SaveGame(1, Map.of(WorldSave.KEY, new SaveSection()
+                .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putInt(WorldSave.MAP, 0)
+                .putSections("objects", List.of()))));
+
+        saves.load(1);
+
+        assertTrue(Arrays.stream(game.world().objects[0]).allMatch(Objects::isNull));
+        assertEquals(ItemId.LAPTOP, game.world().objects[GameMap.HOUSE_WORKSHOP.ordinal()][0].id());
+    }
+
+    @Test
     void aDamagedExplorationDoesNotStopTheGameFromLoading() {
         repository.save(1, new SaveGame(1, Map.of("explored", new SaveSection()
                 .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putString("map0", "not base 64!"))));
@@ -310,5 +356,20 @@ class SaveRoundTripTest {
 
         assertEquals(49 * TILE, game.player().worldX());
         assertEquals(55 * TILE, game.player().worldY());
+    }
+
+    @Test
+    void theTruckIsWhereItWasLeftWithThePartsItHad() {
+        game.truck().fit(CarPart.WHEEL);
+        TruckState.Parking place = new TruckState.Parking(700, 900, Direction.UP);
+        game.truck().park(place);
+
+        saves.save(1);
+        game.truck().clear();
+        saves.load(1);
+
+        assertEquals(1, game.truck().fitted(CarPart.WHEEL));
+        assertEquals(1, game.truck().missing(CarPart.ENGINE));
+        assertEquals(place, game.truck().parking().orElseThrow());
     }
 }

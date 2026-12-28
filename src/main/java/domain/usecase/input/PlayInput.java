@@ -34,6 +34,7 @@ public class PlayInput extends StateInput {
             // Talk, attack or interact; consumed by Player/EventHandler
             case CONFIRM -> game.player().pressEnter();
             case HACK -> takeOutPhone();
+            case CHANGE_ROUNDS -> game.player().changeRounds();
             case RELOAD_MAP -> game.reloadMap();
             // Debug helper: see the whole day without waiting 24 minutes
             case ADVANCE_TIME -> game.clock().advance(MINUTES_PER_DEBUG_JUMP);
@@ -45,7 +46,7 @@ public class PlayInput extends StateInput {
     }
 
     private void takeOutPhone() {
-        if (game.hacking().start()) {
+        if (!game.player().isDriving() && game.hacking().start()) {
             ui.selectedOption = 0;
             ui.changeState(GameState.HACKING);
         }

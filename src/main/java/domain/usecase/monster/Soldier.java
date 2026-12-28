@@ -9,12 +9,15 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.CashBundle;
+import domain.usecase.item.Cigarette;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.GrenadePack;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.Phone;
 import domain.usecase.item.Pistol;
 import domain.usecase.item.RedPotion;
+import domain.usecase.item.Rounds;
+import domain.usecase.item.RoundsBox;
 import domain.usecase.projectile.Bullet;
 import domain.usecase.text.GameText;
 
@@ -25,6 +28,7 @@ import domain.usecase.text.GameText;
  */
 public class Soldier extends Monster {
 
+    private static final int STEPS = 8;
     /** Bullets in one burst. */
     public static final int BURST = 5;
     /** Frames between two bullets of a burst. */
@@ -58,6 +62,9 @@ public class Soldier extends Monster {
             .add(2, GrenadePack::new)
             .add(1, Pistol::new)
             .add(1, Phone::new)
+            .add(2, LootTable.several(Cigarette::new, 4))
+            .add(1, events -> new RoundsBox(events, Rounds.HOLLOW_POINT))
+            .add(1, events -> new RoundsBox(events, Rounds.SHOCK))
             .jackpot(4, LootTable.money(CashBundle::new, 5, 2, RANDOM));
 
     private int shotsLeft = BURST;
@@ -73,7 +80,7 @@ public class Soldier extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
         useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
         useDeath(new FallingDeath(FALLEN, GUN, RANDOM));
     }

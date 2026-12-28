@@ -26,6 +26,7 @@ import domain.usecase.text.GameText;
  */
 public class Zombie extends Monster {
 
+    private static final int STEPS = 4;
     private static final String SPRITES = "monster/zombie";
     // Without some of its parts: monster/zombie/no_left_arm_legs_down_1...
     private static final String MAIMED_SPRITES = "monster/zombie/no_";
@@ -84,7 +85,7 @@ public class Zombie extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
     }
 
     /** @return true while it hunts in the dark: the player has no light, it is fast and sees far */
@@ -157,7 +158,7 @@ public class Zombie extends Monster {
         bleed(this, BIG_BLOOD);
         bleed(this, SMALL_BLOOD);
         events().showMessage(GameText.ZOMBIE_LOSES.get(part));
-        useWalkSprites(limbs.look(SPRITES, MAIMED_SPRITES));
+        useFigureSprites(limbs.look(SPRITES, MAIMED_SPRITES), STEPS);
         limbs.drop(this, part, way);
         if (part == BodyPart.HEAD) {
             life().drain(life().current());

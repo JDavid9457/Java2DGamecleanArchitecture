@@ -12,10 +12,21 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 
 **World**
 
-- A big outdoor map and the merchant's house, with a clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
+- A big outdoor map with a small village: the merchant's house and three more to go into, with neighbours who give advice, stroll by day and sleep at home at night.
+- Vera, the gunsmith of the workshop: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and kits that improve any weapon up to +3.
+- Liquor (staggering, seeing double and, after too much, throwing up), cigarettes, and mushrooms that make the player see things. Empty bottles are kept to throw, or sold for half their price.
+- An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies.
+- A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
+- Villagers, soldiers, bandits, zombies and robots drawn like the main character: with volume, eight steps and their own clothes.
+- Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
+- Wind that bends the trees: now and then from noon to the evening, never late at night, and always when it rains.
+- Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.
+- A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
+- Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
+- A clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
 - Trees and rocks break with the right tool, and the water can be swum (without weapons).
 - A round map in the corner: it is drawn as you walk, or as a robot explores for you. Red dots are enemies, green ones your robots, white ones people, yellow ones things to pick up and light blue ones computers.
-- Saving in three slots at the old computer, each with its picture.
+- Saving in three slots at the old computer, or at the ones inside the houses, each with its picture.
 
 **Fighting**
 

@@ -6,7 +6,15 @@ package domain.model.game;
  */
 public enum GameMap {
     WORLD("world"),
-    INTERIOR("interior01");
+    INTERIOR("interior01"),
+    /** The house with the red roof, in the village. */
+    HOUSE_FAMILY("house_family"),
+    /** The house with the blue roof: the old man's. */
+    HOUSE_OLD_MAN("house_old_man"),
+    /** The house with the green roof: the workshop. */
+    HOUSE_WORKSHOP("house_workshop"),
+    /** North of the village, under the hill: always dark. */
+    GOLD_MINE("gold_mine");
 
     private final String fileName;
 

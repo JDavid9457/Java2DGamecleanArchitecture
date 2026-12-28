@@ -6,7 +6,10 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import domain.model.game.ItemId;
+import domain.model.game.Meal;
+import domain.model.game.Ore;
 import domain.model.gateways.GameEvents;
+import domain.model.vehicle.CarPart;
 
 /**
  * Turns the stable name of an item ({@link ItemId}) back into a new item,
@@ -50,6 +53,26 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.VEST, BulletproofVest::new);
         FACTORIES.put(ItemId.GRENADES, GrenadePack::new);
         FACTORIES.put(ItemId.MOLOTOVS, MolotovPack::new);
+        FACTORIES.put(ItemId.LAPTOP, Laptop::new);
+        FACTORIES.put(ItemId.MAGIC_BOOK, MagicBook::new);
+        FACTORIES.put(ItemId.SHOTGUN, Shotgun::new);
+        FACTORIES.put(ItemId.WEAPON_KIT, WeaponKit::new);
+        FACTORIES.put(ItemId.LIQUOR, Liquor::new);
+        FACTORIES.put(ItemId.CIGARETTE, Cigarette::new);
+        FACTORIES.put(ItemId.MUSHROOM, Mushroom::new);
+        FACTORIES.put(ItemId.CAR_WHEEL, events -> new TruckPart(events, CarPart.WHEEL));
+        FACTORIES.put(ItemId.CAR_ENGINE, events -> new TruckPart(events, CarPart.ENGINE));
+        FACTORIES.put(ItemId.FUEL_CAN, events -> new TruckPart(events, CarPart.FUEL));
+        FACTORIES.put(ItemId.PELT, Pelt::new);
+        for (Meal meal : Meal.values()) {
+            FACTORIES.put(meal.item(), events -> new Food(events, meal));
+        }
+        for (Ore ore : Ore.values()) {
+            FACTORIES.put(ore.item(), events -> new Mineral(events, ore));
+        }
+        for (Rounds rounds : Rounds.values()) {
+            FACTORIES.put(rounds.id(), events -> new RoundsBox(events, rounds));
+        }
     }
 
     private final GameEvents events;

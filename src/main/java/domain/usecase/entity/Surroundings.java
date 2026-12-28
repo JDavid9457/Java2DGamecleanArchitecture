@@ -1,8 +1,10 @@
 package domain.usecase.entity;
 
+import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.gateways.GameEvents;
+import domain.model.vehicle.TruckState;
 import domain.usecase.map.TileMap;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.PathFinder;
@@ -32,11 +34,17 @@ public interface Surroundings {
     /** @return what has been seen of the maps */
     ExploredMap explored();
 
+    /** @return what the player has been asked to do */
+    ErrandLog errands();
+
     /** @return where to report what happens */
     GameEvents events();
 
     /** @return the player */
     Player player();
+
+    /** @return how the old truck is, never null */
+    TruckState truck();
 
     /** @return true if it is night (or dark enough) where the player is: indoors it never is */
     boolean isDarkHere();
@@ -49,5 +57,5 @@ public interface Surroundings {
      *
      * @param merchant who sells, not null
      */
-    void openTradeWith(Merchant merchant);
+    void openTradeWith(Trader merchant);
 }

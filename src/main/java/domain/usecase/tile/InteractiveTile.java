@@ -1,5 +1,6 @@
 package domain.usecase.tile;
 
+import domain.model.game.Material;
 import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
@@ -33,6 +34,16 @@ public class InteractiveTile extends Entity {
     /** @return true if the entity holds the right tool to break this tile */
     public boolean isCorrectItem(Player player) {
         return false;
+    }
+
+    /** @return what it is made of: which tools break it, and how fast */
+    public Material material() {
+        return Material.WOOD;
+    }
+
+    /** It has just been broken, and what is left of it is already in its place. */
+    public void broken() {
+        // Nothing comes out of it by default
     }
 
     /** Plays the sound of being hit. */

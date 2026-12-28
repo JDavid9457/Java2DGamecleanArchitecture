@@ -68,7 +68,9 @@ public class PlayerCombat {
     public boolean takeHit(Entity attacker) {
         Objects.requireNonNull(attacker, "attacker");
         boolean harmless = attacker.isDying() || attacker.isDazed() || !attacker.isHostile();
-        if (player.isInvincible() || harmless) {
+        // Inside the truck only what is fired reaches them
+        boolean outOfReach = player.isDriving() && !(attacker instanceof Projectile);
+        if (player.isInvincible() || harmless || outOfReach) {
             return false;
         }
         if (player.guard().blocks(player.direction(), comesFrom(attacker))) {
@@ -215,17 +217,21 @@ public class PlayerCombat {
         if (!tile.isDestructible() || !tile.isCorrectItem(player) || tile.isInvincible()) {
             return;
         }
-        if (weaponWoodSound() == SoundId.CUT_TREE) {
-            tile.playSe();
-        } else {
+        boolean wood = tile.material() == Material.WOOD;
+        if (wood && weaponWoodSound() != SoundId.CUT_TREE) {
             player.events().playSound(weaponWoodSound());
+        } else {
+            tile.playSe();
         }
-        tile.life().drain(Math.max(1, player.equipment().weapon().powerAgainst(Material.WOOD)));
+        tile.life().drain(Math.max(1, player.equipment().weapon().powerAgainst(tile.material())));
         tile.becomeInvincible();
         player.generateParticle(tile, tile);
         if (tile.life().isEmpty()) {
             tiles[index] = tile.getDestroyedForm();
-            treeFell();
+            tile.broken();
+            if (wood) {
+                treeFell();
+            }
         }
     }
 

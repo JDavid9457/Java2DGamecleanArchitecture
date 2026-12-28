@@ -1,0 +1,63 @@
+package domain.usecase.scene;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import domain.model.game.GameDimensions;
+import domain.model.game.GameState;
+import domain.model.game.GridSize;
+import domain.usecase.FakePorts;
+import domain.usecase.GameContext;
+import domain.usecase.input.UiState;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.ports.StoragePorts;
+import infrastructure.drivenadapters.map.ResourceMapLoader;
+import infrastructure.drivenadapters.render.TileCatalog;
+
+/** Every house can be entered and left by its door. */
+class DoorsTest {
+
+    private static final int TILE = 48;
+
+    private final UiState ui = new UiState();
+    private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
+            new GamePorts(new FakePorts.Audio(),
+                    new StoragePorts(new ResourceMapLoader(), FakePorts.storage().saves(), FakePorts.storage().thumbnails()),
+                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+            ui, new FakePorts.Events());
+
+    private void stepOn(int col, int row) {
+        game.player().moveTo(col * TILE, row * TILE);
+        ui.changeState(GameState.PLAY);
+        game.checkMapEvents();
+        for (int i = 0; i < 60 && ui.state() == GameState.TRANSITION; i++) {
+            game.eventHandler().updateTransition();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4", "57, 38, 5" })
+    void inAndOut(int col, int row, int house) {
+        TileCatalog.definitions().forEach(tile -> game.tileMap().setSolid(tile.number(), tile.solid()));
+        assertFalse(game.tileMap().isSolid(0, col, row));
+
+        stepOn(col, row);
+
+        assertEquals(house, game.world().currentMap());
+        int insideCol = game.player().worldX() / TILE;
+        int insideRow = game.player().worldY() / TILE;
+        assertFalse(game.tileMap().isSolid(house, insideCol, insideRow));
+        assertFalse(game.tileMap().isSolid(house, insideCol, insideRow - 1), "there is room to go in");
+
+        stepOn(insideCol, insideRow - 2);
+        stepOn(insideCol, insideRow);
+
+        assertEquals(0, game.world().currentMap());
+        assertEquals(col, game.player().worldX() / TILE);
+        assertFalse(game.tileMap().isSolid(0, col, row + 1), "there is room to go out");
+    }
+}

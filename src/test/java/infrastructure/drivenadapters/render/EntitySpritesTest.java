@@ -25,7 +25,6 @@ import domain.usecase.FakePorts;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Impact;
 import domain.usecase.entity.Merchant;
-import domain.usecase.entity.OldMan;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
@@ -42,6 +41,10 @@ import domain.usecase.projectile.Fireball;
 import domain.usecase.projectile.Laser;
 import domain.usecase.projectile.Rock;
 import domain.usecase.projectile.Stone;
+import domain.usecase.villager.Gunsmith;
+import domain.usecase.villager.Neighbour;
+import domain.usecase.villager.OldMan;
+import domain.usecase.villager.Villager;
 
 /**
  * Every item, NPC and monster can be created without a game window, and
@@ -52,7 +55,10 @@ class EntitySpritesTest {
     private final SpriteRepository sprites = new SpriteRepository(48);
 
     static Stream<Function<Surroundings, Entity>> entities() {
-        return Stream.of(Fireball::new, Rock::new, Stone::new, Bottle::new, Laser::new, Merchant::new, OldMan::new,
+        return Stream.of(Fireball::new, Rock::new, Stone::new, Bottle::new, Laser::new, Merchant::new, OldMan::new, Gunsmith::new,
+                game -> new Villager(game, Neighbour.ELENA), game -> new Villager(game, Neighbour.NICO),
+                game -> new Villager(game, Neighbour.RAMON), game -> new Villager(game, Neighbour.ANA),
+                game -> new Villager(game, Neighbour.BRUNO),
                 GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new);
     }
 
@@ -77,11 +83,19 @@ class EntitySpritesTest {
         Stream.of("soldier", "bandit", "robot", "robot_ally")
                 .forEach(who -> assertExists(Sprite.tile("monster/" + who + "_fallen")));
         assertExists(Sprite.tile("objects/machine_gun"));
+        Stream.of("hollow", "fire", "blast", "shock").forEach(kind -> SpriteSet.walking("projectile/bullet_" + kind).all()
+                .forEach(this::assertExists));
+        assertExists(Sprite.tile("effect/vomit"));
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
-        SpriteSet.swinging("player/boy_laser", 2).all().forEach(this::assertExists);
-        SpriteSet.walking("monster/robot_ally").all().forEach(this::assertExists);
-        SpriteSet.walking("monster/robot_lit").all().forEach(this::assertExists);
+        SpriteSet.striding("monster/robot_ally", 8).all().forEach(this::assertExists);
+        SpriteSet.striding("monster/robot_lit", 8).all().forEach(this::assertExists);
         Stream.of(1, 2, 3, 4).forEach(number -> assertExists(new Sprite("effect/explosion_" + number, 3, 3)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "attack", "axe", "pick", "saw", "pistol", "mgun", "shotgun", "laser" })
+    void thePlayerHasPicturesWithEveryWeapon(String weapon) {
+        SpriteSet.swinging("player/boy_" + weapon, 2).all().forEach(this::assertExists);
     }
 
     // Every mix of lost parts: bit 0 the legs, 1 and 2 the arms, 3 the head

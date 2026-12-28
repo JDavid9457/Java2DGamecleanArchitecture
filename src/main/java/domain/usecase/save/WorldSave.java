@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import domain.model.game.GameMap;
 import domain.model.save.SaveSection;
 import domain.model.save.Saveable;
 import domain.usecase.item.Item;
@@ -34,6 +35,9 @@ public class WorldSave implements Saveable {
     public static final int CURRENT_LAYOUT = 2;
     // Saves made before the layout was written
     private static final int FIRST_LAYOUT = 1;
+    // How many maps the game had when it was saved, and how many before that was written
+    private static final String MAPS = "maps";
+    private static final int FIRST_MAPS = 2;
     private static final String OBJECTS = "objects";
     private static final String BROKEN_TILES = "brokenTiles";
     private static final String ITEM_ID = "id";
@@ -61,6 +65,7 @@ public class WorldSave implements Saveable {
     public void writeTo(SaveSection out) {
         out.putInt(LAYOUT, CURRENT_LAYOUT);
         out.putInt(MAP, game.world().currentMap());
+        out.putInt(MAPS, GameMap.values().length);
         out.putSections(OBJECTS, savedObjects());
         out.putSections(BROKEN_TILES, brokenTiles());
     }
@@ -78,7 +83,7 @@ public class WorldSave implements Saveable {
         }
         game.world().goToMap(Math.clamp(in.getInt(MAP, 0), 0, World.MAX_MAPS - 1));
         if (in.has(OBJECTS)) {
-            restoreObjects(in.getSections(OBJECTS));
+            restoreObjects(in.getSections(OBJECTS), Math.clamp(in.getInt(MAPS, FIRST_MAPS), 0, World.MAX_MAPS));
         }
         in.getSections(BROKEN_TILES).forEach(this::breakTile);
     }
@@ -122,9 +127,10 @@ public class WorldSave implements Saveable {
         return new SaveSection().putInt(MAP, map).putInt(COL, worldX / tile).putInt(ROW, worldY / tile);
     }
 
-    private void restoreObjects(List<SaveSection> saved) {
-        for (Item[] objects : game.world().objects) {
-            Arrays.fill(objects, null);
+    // The maps that did not exist when it was saved keep what they have at the start
+    private void restoreObjects(List<SaveSection> saved, int maps) {
+        for (int map = 0; map < maps; map++) {
+            Arrays.fill(game.world().objects[map], null);
         }
         for (SaveSection entry : saved) {
             ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> putObject(entry, catalog.create(id)));

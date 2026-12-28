@@ -3,9 +3,11 @@ package domain.usecase.trade;
 import java.util.Objects;
 
 import domain.model.character.Inventory;
+import domain.model.character.Pouch;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
+import domain.model.game.Ammo;
 import domain.model.rules.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
@@ -71,6 +73,27 @@ public class TradeUseCase {
         }
         wallet.spend(supplies.price());
         supplies.pickUp(buyer);
+    }
+
+    /**
+     * Sells one of the things carried in the pouch (an empty bottle), for half its price.
+     *
+     * @param wallet the seller's money, not null
+     * @param pouch  what they carry, not null
+     * @param kind   what is sold, not null
+     * @param price  what one costs new, &gt;= 0
+     * @return what was paid, &gt;= 0
+     * @throws BusinessException NOTHING_TO_SELL if there are none left
+     */
+    public int sellSupplies(Wallet wallet, Pouch pouch, Ammo kind, int price) {
+        Objects.requireNonNull(wallet, "wallet");
+        if (pouch.count(kind) == 0) {
+            throw new BusinessException(BusinessErrorMessage.NOTHING_TO_SELL);
+        }
+        pouch.use(kind, 1);
+        int paid = rules.sellPrice(price);
+        wallet.earn(paid);
+        return paid;
     }
 
     /**

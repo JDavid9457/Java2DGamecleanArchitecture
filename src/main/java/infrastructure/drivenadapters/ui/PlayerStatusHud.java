@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
+import domain.model.character.Intoxication;
 import domain.model.game.Ammo;
 import domain.model.game.Sprite;
 import domain.usecase.item.BulletproofVest;
@@ -36,16 +37,12 @@ public class PlayerStatusHud {
     private static final double SUPPLY_ROW_HEIGHT = 0.8;
     private static final Sprite HASTE = Sprite.tile("objects/haste");
     private static final Color HASTE_COLOR = new Color(70, 170, 255);
+    private static final Sprite DRUNK = Sprite.tile("objects/liquor");
+    private static final Color DRUNK_COLOR = new Color(224, 150, 50);
+    private static final Sprite VISIONS = Sprite.tile("objects/mushroom");
+    private static final Color VISIONS_COLOR = new Color(200, 90, 230);
     private static final int HASTE_BAR_WIDTH = 90;
     private static final int HASTE_BAR_HEIGHT = 10;
-    private static final Map<Ammo, Sprite> PICTURES = Map.of(
-            Ammo.STONE, Sprite.tile("projectile/stone"),
-            Ammo.BOTTLE, Sprite.tile("objects/bottle"),
-            Ammo.BULLET, Sprite.tile("objects/bullets"),
-            Ammo.BATTERY, Sprite.tile("objects/battery"),
-            Ammo.GRENADE, Sprite.tile("projectile/grenade_1"),
-            Ammo.MOLOTOV, Sprite.tile("projectile/molotov_1"));
-
     private final ScreenView game;
     private final SpriteRepository sprites;
     private final BufferedImage heartFull;
@@ -54,7 +51,6 @@ public class PlayerStatusHud {
     private final BufferedImage crystalFull;
     private final BufferedImage crystalBlank;
     private final Map<Ammo, BufferedImage> pictures = new EnumMap<>(Ammo.class);
-    private final BufferedImage hasteIcon;
 
     public PlayerStatusHud(ScreenView game, SpriteRepository sprites) {
         this.game = game;
@@ -66,8 +62,9 @@ public class PlayerStatusHud {
 
         crystalFull = sprites.image(ManaCrystal.FULL);
         crystalBlank = sprites.image(ManaCrystal.BLANK);
-        PICTURES.forEach((kind, sprite) -> pictures.put(kind, sprites.image(sprite)));
-        hasteIcon = sprites.image(HASTE);
+        for (Ammo kind : Ammo.values()) {
+            pictures.put(kind, sprites.image(AmmoPictures.of(kind)));
+        }
     }
 
     /** @return the y just under the last row drawn, so messages can go below it */
@@ -80,24 +77,31 @@ public class PlayerStatusHud {
             drawSupply(g2, sprites.image(BulletproofVest.PICTURE), vest.get().shotsLeft(), y);
             y += (int) (game.dimensions().tileSize() * SUPPLY_ROW_HEIGHT);
         }
-        if (game.player().haste().isActive()) {
-            drawHaste(g2, y);
-            y += (int) (game.dimensions().tileSize() * SUPPLY_ROW_HEIGHT);
-        }
-        return y;
+        Intoxication state = game.player().intoxication();
+        y = drawEffect(g2, new EffectBar(HASTE, HASTE_COLOR, game.player().haste().left()), y);
+        y = drawEffect(g2, new EffectBar(DRUNK, DRUNK_COLOR, state.drunkenness()), y);
+        return drawEffect(g2, new EffectBar(VISIONS, VISIONS_COLOR, state.visionsLeft()), y);
     }
 
-    // The lightning of the speed tonic and a bar of the time it has left
-    private void drawHaste(Graphics2D g2, int y) {
+    /** Something at work on the player: its picture, and how much of it there is (0..1). */
+    private record EffectBar(Sprite picture, Color color, double amount) {
+    }
+
+    // The picture and its bar, if there is any of it; returns where the next row goes
+    private int drawEffect(Graphics2D g2, EffectBar effect, int y) {
+        if (effect.amount() <= 0) {
+            return y;
+        }
         int tile = game.dimensions().tileSize();
         int x = tile / 2 - CRYSTAL_SHIFT_LEFT;
-        g2.drawImage(hasteIcon, x, y, null);
+        g2.drawImage(sprites.image(effect.picture()), x, y, null);
         int barX = x + tile;
         int barY = y + (tile - HASTE_BAR_HEIGHT) / 2;
         g2.setColor(Color.black);
         g2.fillRect(barX - 1, barY - 1, HASTE_BAR_WIDTH + 2, HASTE_BAR_HEIGHT + 2);
-        g2.setColor(HASTE_COLOR);
-        g2.fillRect(barX, barY, (int) Math.round(HASTE_BAR_WIDTH * game.player().haste().left()), HASTE_BAR_HEIGHT);
+        g2.setColor(effect.color());
+        g2.fillRect(barX, barY, (int) Math.round(HASTE_BAR_WIDTH * effect.amount()), HASTE_BAR_HEIGHT);
+        return y + (int) (tile * SUPPLY_ROW_HEIGHT);
     }
 
     // One row for each thing carried that there is some of: its picture and "x 12"
@@ -106,7 +110,8 @@ public class PlayerStatusHud {
         int y = (int) (tile * STONES_ROW);
         for (Ammo kind : Ammo.values()) {
             int count = game.player().pouch().count(kind);
-            if (count > 0) {
+            // The special rounds are shown with the gun, when they are loaded
+            if (count > 0 && !kind.isSpecialRound()) {
                 drawSupply(g2, pictures.get(kind), count, y);
                 y += (int) (tile * SUPPLY_ROW_HEIGHT);
             }

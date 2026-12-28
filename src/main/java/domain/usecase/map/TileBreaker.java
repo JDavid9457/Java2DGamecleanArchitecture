@@ -130,7 +130,9 @@ public class TileBreaker implements Saveable {
         }
         try {
             TileSpot spot = new TileSpot(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
-            if (tileMap.contains(spot.map(), spot.col(), spot.row())) {
+            // What stands there now may not be what was broken: the world has grown since
+            if (tileMap.contains(spot.map(), spot.col(), spot.row())
+                    && BreakableTiles.of(tileMap.tileAt(spot.map(), spot.col(), spot.row())).isPresent()) {
                 breakTile(spot, Integer.parseInt(parts[3]));
             }
         } catch (IllegalArgumentException e) {
