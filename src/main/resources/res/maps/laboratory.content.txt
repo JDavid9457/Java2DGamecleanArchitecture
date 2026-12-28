@@ -1,0 +1,8 @@
+# The laboratory: two of them to the left, the servers and the switched off intelligence to the right.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+ITEM    SAVE_POINT     8  1
+ITEM    MEDKIT         1 12
+NPC     IRENE          4  6
+NPC     TOMAS         17  9
+NPC     AI_CORE       18  3

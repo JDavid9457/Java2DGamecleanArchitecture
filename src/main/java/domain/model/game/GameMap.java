@@ -14,7 +14,13 @@ public enum GameMap {
     /** The house with the green roof: the workshop. */
     HOUSE_WORKSHOP("house_workshop"),
     /** North of the village, under the hill: always dark. */
-    GOLD_MINE("gold_mine");
+    GOLD_MINE("gold_mine"),
+    /** The big white building of the fenced town: laboratories, servers and a switched off intelligence. */
+    LABORATORY("laboratory"),
+    /** The house with the red roof of the fenced town: whoever looks after the animals. */
+    TOWN_FARM("town_farm"),
+    /** The house with the blue roof of the fenced town: the guard of the gate. */
+    TOWN_COTTAGE("town_cottage");
 
     private final String fileName;
 

@@ -52,8 +52,12 @@ public abstract class AllyBrain implements MonsterBrain {
         return true;
     }
 
-    /** Stays close to the player, or comes back to them from wherever it is. */
+    /** Stays close to the player, or comes back to them from wherever it is; it waits for them outside a refuge. */
     protected void follow(Monster ally) {
+        if (ally.isPlayerSheltered()) {
+            ally.holdStill();
+            return;
+        }
         GridPoint player = ally.tileOf(ally.surroundings().player());
         if (ally.tilesToPlayer() <= FAR_TILES) {
             // The next time it is far, the player will be somewhere else: that way is forgotten

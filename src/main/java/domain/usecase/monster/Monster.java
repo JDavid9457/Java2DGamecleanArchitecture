@@ -20,6 +20,7 @@ import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
 import domain.usecase.text.GameText;
+import domain.usecase.world.Refuge;
 
 /**
  * Base of every monster. What it does is decided by its {@link MonsterBrain};
@@ -110,7 +111,23 @@ public abstract class Monster extends Entity {
 
     @Override
     public void setAction() {
+        if (isPlayerSheltered() && isHostile() && prey() == game.player()) {
+            lowerWeapon();
+            wander();
+            return;
+        }
         brain.think(this);
+    }
+
+    /** Monsters and machines. */
+    @Override
+    public boolean staysOutOfRefuges() {
+        return true;
+    }
+
+    /** @return true if the player is in a refuge: there is no getting to them */
+    public boolean isPlayerSheltered() {
+        return Refuge.TOWN.sheltersPlayer(game);
     }
 
     @Override

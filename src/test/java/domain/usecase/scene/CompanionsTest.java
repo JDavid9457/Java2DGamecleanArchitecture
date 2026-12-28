@@ -71,6 +71,18 @@ class CompanionsTest {
     }
 
     @Test
+    void afterDyingIndoorsBothAreBackOnTheWorldMap() {
+        goInside();
+
+        game.retry();
+
+        assertEquals(0, game.world().currentMap());
+        assertTrue(isOn(0));
+        assertFalse(isOn(INSIDE));
+        assertTrue(robot.tilesToPlayer() < 3);
+    }
+
+    @Test
     void aNewGameStartsWithoutIt() {
         game.restart();
 

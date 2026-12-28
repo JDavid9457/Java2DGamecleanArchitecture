@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.object.WorldObject;
+import domain.usecase.world.Refuge;
 
 /** Those who go with the player wherever they go: when the player appears in another place, so do they, beside them. */
 public class Companions {
@@ -23,11 +24,16 @@ public class Companions {
     }
 
     /**
-     * The player goes to another place, or to another map, and they follow.
+     * The player goes to another place, or to another map, and they follow. If the player is in a refuge, where
+     * they do not go in, they wait where they are.
      *
      * @param playerMoves what takes the player there, not null
      */
     public void travel(Runnable playerMoves) {
+        if (Refuge.TOWN.sheltersPlayer(game)) {
+            playerMoves.run();
+            return;
+        }
         List<Entity> coming = leave();
         playerMoves.run();
         for (Entity companion : coming) {

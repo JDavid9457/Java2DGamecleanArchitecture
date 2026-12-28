@@ -37,7 +37,7 @@ class FollowTest {
 
     // Behind the computer of the square, coming back from afar, in the middle of the village
     @ParameterizedTest
-    @CsvSource({ "43, 52, 55, 52", "38, 52, 60, 71", "13, 11, 16, 16", "42, 60, 48, 46" })
+    @CsvSource({ "43, 52, 55, 52", "38, 52, 60, 71", "13, 11, 16, 16", "42, 56, 48, 46" })
     void itGoesRoundWhatIsInTheWay(int col, int row, int robotCol, int robotRow) {
         player.moveTo(col * TILE, row * TILE);
         robot.moveTo(robotCol * TILE, robotRow * TILE);

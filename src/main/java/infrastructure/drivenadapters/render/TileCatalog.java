@@ -32,6 +32,12 @@ public final class TileCatalog {
     // Nobody walks through a house but by its door, in the middle of the last row
     private static final int DOOR = 7;
 
+    // The laboratory of the fenced town is 5x3 tiles, numbered by rows from 122, with its door in the last row too
+    private static final int FIRST_LABORATORY = 122;
+    private static final int LABORATORY_TILES = 15;
+    private static final String LABORATORY = "lab_";
+    private static final int LABORATORY_DOOR = 12;
+
     private static final List<TileDefinition> SINGLE_TILES = List.of(
             new TileDefinition(11, "grass01", WALKABLE),
             new TileDefinition(39, "earth", WALKABLE),
@@ -67,7 +73,29 @@ public final class TileCatalog {
             new TileDefinition(96, "mine_3", SOLID),
             new TileDefinition(97, "mine_4", WALKABLE),
             new TileDefinition(98, "mine_5", SOLID),
-            new TileDefinition(99, "cave_pebbles", WALKABLE));
+            new TileDefinition(99, "cave_pebbles", WALKABLE),
+            new TileDefinition(100, "rail_h", SOLID),
+            new TileDefinition(101, "rail_v", SOLID),
+            new TileDefinition(102, "rail_tl", SOLID),
+            new TileDefinition(103, "rail_tr", SOLID),
+            new TileDefinition(104, "rail_bl", SOLID),
+            new TileDefinition(105, "rail_br", SOLID),
+            new TileDefinition(106, "gate_top", SOLID),
+            new TileDefinition(107, "gate_bottom", SOLID),
+            new TileDefinition(108, "fence_side", SOLID),
+            new TileDefinition(109, "hay", SOLID),
+            new TileDefinition(110, "lab_floor", WALKABLE),
+            new TileDefinition(111, "server_floor", WALKABLE),
+            new TileDefinition(112, "lab_cables", WALKABLE),
+            new TileDefinition(113, "lab_mat", WALKABLE),
+            new TileDefinition(114, "lab_wall", SOLID),
+            new TileDefinition(115, "lab_glass", SOLID),
+            new TileDefinition(116, "lab_bench", SOLID),
+            new TileDefinition(117, "lab_tank", SOLID),
+            new TileDefinition(118, "lab_console", SOLID),
+            new TileDefinition(119, "lab_shelf", SOLID),
+            new TileDefinition(120, "server_rack", SOLID),
+            new TileDefinition(121, "lab_plant", SOLID));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 
@@ -87,12 +115,12 @@ public final class TileCatalog {
         addSeries(tiles, new Series(FIRST_WATER, WATER, WATER_IMAGES, Ground.WATER));
         addSeries(tiles, new Series(FIRST_ROAD, ROAD, ROAD_IMAGES, Ground.WALKABLE));
         addHouses(tiles);
+        addLaboratory(tiles);
         tiles.addAll(SINGLE_TILES);
         tiles.sort(Comparator.comparingInt(TileDefinition::number));
         return List.copyOf(tiles);
     }
 
-    /** Tiles whose images are named prefix00, prefix01, ... and get consecutive numbers from firstNumber. */
     private static void addHouses(List<TileDefinition> tiles) {
         for (int house = 0; house < HOUSES.size(); house++) {
             for (int part = 0; part < HOUSE_TILES; part++) {
@@ -119,6 +147,14 @@ public final class TileCatalog {
         }
     }
 
+    private static void addLaboratory(List<TileDefinition> tiles) {
+        for (int part = 0; part < LABORATORY_TILES; part++) {
+            tiles.add(new TileDefinition(FIRST_LABORATORY + part, NUMBERED_IMAGE.formatted(LABORATORY, part),
+                    part != LABORATORY_DOOR));
+        }
+    }
+
+    /** Tiles whose images are named prefix00, prefix01, ... and get consecutive numbers from firstNumber. */
     private static void addSeries(List<TileDefinition> tiles, Series series) {
         for (int n = 0; n < series.count(); n++) {
             tiles.add(new TileDefinition(series.firstNumber() + n, NUMBERED_IMAGE.formatted(series.prefix(), n),

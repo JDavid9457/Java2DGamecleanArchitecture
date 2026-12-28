@@ -3,8 +3,10 @@ package domain.usecase.entity;
 import java.util.Objects;
 
 import domain.model.character.Edge;
+import domain.model.pathfinding.GridPoint;
 import domain.model.validation.Preconditions;
 import domain.usecase.world.CollisionChecker;
+import domain.usecase.world.Refuge;
 
 /** Something thrown or cast (fireball, rock) that flies straight until it hits or expires. */
 public class Projectile extends Entity {
@@ -51,6 +53,7 @@ public class Projectile extends Entity {
         moveForward(direction);
         moveBy(direction.dy() * drift, direction.dx() * drift);
         stopAtWallIfItShould();
+        stopAtRefuge();
         expireWhenLifeRunsOut();
         animateWalk(ANIMATION_FRAMES);
     }
@@ -156,6 +159,15 @@ public class Projectile extends Entity {
         // It flies over water
         int map = game.world().currentMap();
         if (game.tileMap().isSolid(map, col, row) && !game.tileMap().isWater(map, col, row)) {
+            alive = false;
+        }
+    }
+
+    // What a monster throws does not fly into a refuge
+    private void stopAtRefuge() {
+        int tile = game.dimensions().tileSize();
+        GridPoint here = Refuge.tileAt(tile, worldX + tile / 2, worldY + tile / 2);
+        if (user.staysOutOfRefuges() && Refuge.TOWN.shelters(game.world().currentMap(), here)) {
             alive = false;
         }
     }

@@ -28,9 +28,12 @@ import domain.usecase.entity.Merchant;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.SpriteSet;
 import domain.usecase.entity.Surroundings;
+import domain.usecase.animal.Pet;
+import domain.usecase.animal.PetKind;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.ManaCrystal;
+import domain.usecase.machine.AiCore;
 import domain.usecase.monster.Bandit;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.monster.Robot;
@@ -59,6 +62,11 @@ class EntitySpritesTest {
                 game -> new Villager(game, Neighbour.ELENA), game -> new Villager(game, Neighbour.NICO),
                 game -> new Villager(game, Neighbour.RAMON), game -> new Villager(game, Neighbour.ANA),
                 game -> new Villager(game, Neighbour.BRUNO),
+                game -> new Villager(game, Neighbour.SAMUEL), game -> new Villager(game, Neighbour.LUCIA),
+                game -> new Villager(game, Neighbour.SARA), game -> new Villager(game, Neighbour.IRENE),
+                game -> new Villager(game, Neighbour.TOMAS), AiCore::new,
+                game -> new Pet(game, PetKind.DOG), game -> new Pet(game, PetKind.CAT),
+                game -> new Pet(game, PetKind.COW), game -> new Pet(game, PetKind.SHEEP),
                 GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new);
     }
 

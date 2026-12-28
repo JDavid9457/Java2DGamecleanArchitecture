@@ -9,6 +9,7 @@ import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 
 import domain.model.geometry.Direction;
+import domain.usecase.animal.Pet;
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
@@ -72,7 +73,7 @@ public class MinimapHud {
             drawIfSeen(g2, center, item, item != null && item.isSolid() ? COMPUTER : THING);
         }
         for (Entity person : game.world().npcsHere()) {
-            drawIfSeen(g2, center, person, PERSON);
+            drawIfSeen(g2, center, person, person instanceof Pet ? ANIMAL : PERSON);
         }
         for (Entity monster : game.world().monstersHere()) {
             if (monster != null && monster.isOnPlayersSide()) {
