@@ -8,6 +8,7 @@ import domain.model.geometry.Direction;
 /** Someone who buys and sells: talking to them opens the trade. What they sell is in their inventory. */
 public abstract class Trader extends Entity {
 
+    private static final int STEPS = 8;
     private static final Box SOLID_AREA = new Box(8, 16, 32, 32);
 
     /**
@@ -21,7 +22,7 @@ public abstract class Trader extends Entity {
         direction = Direction.DOWN;
         speed = 1;
         solidArea = SOLID_AREA;
-        useFrontSprites(sprites);
+        useFigureSprites(sprites, STEPS);
         dialogues = List.of(greeting);
     }
 

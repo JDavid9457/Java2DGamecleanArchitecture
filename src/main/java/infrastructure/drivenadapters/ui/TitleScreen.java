@@ -9,7 +9,7 @@ import domain.model.geometry.Direction;
 import domain.usecase.input.TitleInput;
 import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
-import infrastructure.drivenadapters.render.PlayerFigure;
+import infrastructure.drivenadapters.render.Figure;
 
 /** Title screen: game name, the hero and the main menu. */
 public class TitleScreen implements Screen {
@@ -25,12 +25,12 @@ public class TitleScreen implements Screen {
     private static final int HERO_SCALE = 2;
 
     private final ScreenView game;
-    private final PlayerFigure hero;
+    private final Figure hero;
     private final MenuCursor cursor;
 
     public TitleScreen(ScreenView game) {
         this.game = game;
-        this.hero = new PlayerFigure(game.dimensions().tileSize());
+        this.hero = new Figure(game.dimensions().tileSize());
         this.cursor = new MenuCursor(game.dimensions().tileSize());
     }
 

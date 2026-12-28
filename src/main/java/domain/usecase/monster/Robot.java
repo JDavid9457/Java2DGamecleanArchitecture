@@ -43,6 +43,7 @@ import domain.usecase.vehicle.Truck;
  */
 public class Robot extends Monster implements Hackable {
 
+    private static final int STEPS = 8;
     private static final String SPRITES = "monster/robot";
     private static final String LIT_SPRITES = "monster/robot_lit";
     private static final ParticleStyle SPARKS = new ParticleStyle(0xFFD24A, 5, 2, 18);
@@ -111,7 +112,7 @@ public class Robot extends Monster implements Hackable {
         exp = EXP_REWARD;
         projectile = new Laser(game);
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
     }
 
     // Metal does not get dizzy: it only makes fun of the bottle
@@ -137,12 +138,12 @@ public class Robot extends Monster implements Hackable {
 
     // How it looks now: blue if it is on the player's side
     private void dress() {
-        useWalkSprites(isOnPlayersSide() ? ALLY_SPRITES : SPRITES);
+        useFigureSprites(isOnPlayersSide() ? ALLY_SPRITES : SPRITES, STEPS);
     }
 
     @Override
     public void startDying() {
-        useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.walking(LIT_SPRITES), fuse)
+        useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.striding(LIT_SPRITES, STEPS), fuse)
                 : new ShutDownDeath(isOnPlayersSide() ? ALLY_FALLEN : FALLEN));
         putDown();
         super.startDying();

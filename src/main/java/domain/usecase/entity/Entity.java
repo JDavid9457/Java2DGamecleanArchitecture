@@ -53,6 +53,8 @@ public class Entity extends WorldObject {
 
     private SpriteSet walkSprites;
     private SpriteSet attackSprites;
+    private boolean tall;
+    private final Gait gait = new Gait();
     private final PathWalker pathWalker;
     protected List<String> dialogues = List.of();
 
@@ -373,9 +375,11 @@ public class Entity extends WorldObject {
         } else {
             setAction();
             checkCollision();
-            if (!collisionOn && !standStill) {
+            boolean moves = !collisionOn && !standStill;
+            if (moves) {
                 moveForward(direction);
             }
+            gait.advance(moves ? speed : 0);
             standStill = false;
         }
 
@@ -626,6 +630,18 @@ public class Entity extends WorldObject {
         walkSprites = SpriteSet.walking(name);
     }
 
+    /**
+     * Someone taller than a tile, with a picture standing still, name_down_1,
+     * and a whole cycle of steps after it.
+     *
+     * @param name  base name of the pictures, not null
+     * @param steps how many pictures the cycle has, &gt;= 2
+     */
+    protected void useFigureSprites(String name, int steps) {
+        walkSprites = SpriteSet.striding(name, steps);
+        tall = true;
+    }
+
     /** Looks like these pictures from now on. */
     protected void useWalkSprites(SpriteSet pictures) {
         walkSprites = Objects.requireNonNull(pictures, "pictures");
@@ -661,8 +677,16 @@ public class Entity extends WorldObject {
         return attackSprites != null;
     }
 
+    /** @return true if its pictures are those of a grown-up, a third bigger than a tile */
+    public boolean isTall() {
+        return tall;
+    }
+
     /** @return the picture of this moment: walking or standing */
     public Sprite walkFrame() {
+        if (walkSprites.isStride()) {
+            return gait.picture(walkSprites, direction);
+        }
         return walkSprites.frame(direction, spriteFrame == FIRST_FRAME);
     }
 

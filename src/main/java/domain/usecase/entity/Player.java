@@ -106,7 +106,7 @@ public class Player extends Entity implements ItemUser {
         hands = new ItemPicker(game, this);
 
         setDefaultValues();
-        useWalkSprites(SpriteSet.striding(WALK_SPRITES, STEPS));
+        useFigureSprites(WALK_SPRITES, STEPS);
         useAttackSprites();
         setItems();
     }

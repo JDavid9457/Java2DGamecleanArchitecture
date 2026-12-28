@@ -34,11 +34,13 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
     private final WorldView game;
     private final SpriteRepository sprites;
     private final Camera camera;
+    private final Figure figure;
 
     public CharacterRenderer(WorldView game, Camera camera, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
         this.camera = camera;
+        this.figure = new Figure(game.dimensions().tileSize());
     }
 
     @Override
@@ -49,18 +51,19 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
 
         int x = camera.toScreenX(entity.worldX());
         int y = camera.toScreenY(entity.worldY());
+        int head = y - Figure.above(entity, game.dimensions().tileSize());
 
         if (entity.type() == EntityType.MONSTER && entity.isHealthBarVisible()) {
-            drawHealthBar(g2, entity, x, y);
+            drawHealthBar(g2, entity, x, head);
         }
 
         Sprites.setOpacity(g2, opacity(entity));
         drawBody(g2, entity, new Point(x, y));
         entity.carried().ifPresent(load -> g2.drawImage(sprites.image(load.image()), x,
-                y - Math.round(game.dimensions().tileSize() * LOAD_HEIGHT), null));
+                head - Math.round(game.dimensions().tileSize() * LOAD_HEIGHT), null));
         Sprites.setOpacity(g2, VISIBLE);
         if (entity.isDazed() && !entity.isDying()) {
-            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, y), game.dimensions().tileSize());
+            DazeEffect.draw(g2, entity.dazeKind(), new Point(x, head), game.dimensions().tileSize());
         }
     }
 
@@ -69,13 +72,25 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
     public void drawShadow(Graphics2D g2, Entity entity, ShadowPainter shadows) {
         boolean stands = entity.type() == EntityType.MONSTER || entity.type() == EntityType.NPC;
         if (stands && !entity.isDying() && camera.isVisible(entity)) {
-            shadows.drawFor(g2, sprites.image(entity.walkFrame()),
-                    new Point(camera.toScreenX(entity.worldX()), camera.toScreenY(entity.worldY())));
+            Point at = new Point(camera.toScreenX(entity.worldX()), camera.toScreenY(entity.worldY()));
+            Sprite now = entity.walkFrame();
+            if (entity.isTall()) {
+                shadows.drawFor(g2, figure.image(now), figure.corner(now, entity.direction(), at));
+            } else {
+                shadows.drawFor(g2, sprites.image(now), at);
+            }
         }
     }
 
     // A monster with its gun raised; a picture longer than a tile reaches out towards where it aims
     private void drawBody(Graphics2D g2, Entity entity, Point at) {
+        if (entity.isTall()) {
+            boolean aims = entity.isAttacking() && entity.hasAttackSprites();
+            Sprite now = aims ? entity.attackFrame() : entity.walkFrame();
+            Point corner = figure.corner(now, entity.direction(), at);
+            g2.drawImage(figure.image(now), corner.x, corner.y, null);
+            return;
+        }
         if (!entity.isAttacking() || !entity.hasAttackSprites()) {
             g2.drawImage(sprites.image(entity.walkFrame()), at.x, at.y, null);
             return;

@@ -87,8 +87,8 @@ class EntitySpritesTest {
                 .forEach(this::assertExists));
         assertExists(Sprite.tile("effect/vomit"));
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
-        SpriteSet.walking("monster/robot_ally").all().forEach(this::assertExists);
-        SpriteSet.walking("monster/robot_lit").all().forEach(this::assertExists);
+        SpriteSet.striding("monster/robot_ally", 8).all().forEach(this::assertExists);
+        SpriteSet.striding("monster/robot_lit", 8).all().forEach(this::assertExists);
         Stream.of(1, 2, 3, 4).forEach(number -> assertExists(new Sprite("effect/explosion_" + number, 3, 3)));
     }
 

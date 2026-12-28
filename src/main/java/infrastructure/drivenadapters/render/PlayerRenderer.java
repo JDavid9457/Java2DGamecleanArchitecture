@@ -36,7 +36,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
 
     private final WorldView game;
     private final SpriteRepository sprites;
-    private final PlayerFigure figure;
+    private final Figure figure;
     private final SwimmingLook swimming;
     private long frames;
     // Where the player was in the last frames, for the speed trail
@@ -62,7 +62,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     public PlayerRenderer(WorldView game, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
-        this.figure = new PlayerFigure(game.dimensions().tileSize());
+        this.figure = new Figure(game.dimensions().tileSize());
         this.swimming = new SwimmingLook(game.dimensions().tileSize());
     }
 

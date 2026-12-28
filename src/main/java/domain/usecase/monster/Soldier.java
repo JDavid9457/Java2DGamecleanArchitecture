@@ -28,6 +28,7 @@ import domain.usecase.text.GameText;
  */
 public class Soldier extends Monster {
 
+    private static final int STEPS = 8;
     /** Bullets in one burst. */
     public static final int BURST = 5;
     /** Frames between two bullets of a burst. */
@@ -79,7 +80,7 @@ public class Soldier extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
         useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
         useDeath(new FallingDeath(FALLEN, GUN, RANDOM));
     }

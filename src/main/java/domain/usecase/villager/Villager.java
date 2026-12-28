@@ -17,6 +17,7 @@ import domain.usecase.entity.Surroundings;
  */
 public class Villager extends Entity {
 
+    private static final int STEPS = 8;
     /** How far they stroll from their place, in tiles. */
     public static final int STROLL_TILES = 3;
     private static final Box SOLID_AREA = new Box(8, 16, 32, 32);
@@ -45,7 +46,7 @@ public class Villager extends Entity {
         direction = Direction.DOWN;
         speed = 1;
         solidArea = SOLID_AREA;
-        useWalkSprites(who.sprites());
+        useFigureSprites(who.sprites(), STEPS);
         dialogues = who.dialogues();
     }
 

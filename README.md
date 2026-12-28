@@ -17,6 +17,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 - Liquor (staggering, seeing double and, after too much, throwing up), cigarettes, and mushrooms that make the player see things. Empty bottles are kept to throw, or sold for half their price.
 - An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies.
 - A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
+- Villagers, soldiers, bandits, zombies and robots drawn like the main character: with volume, eight steps and their own clothes.
 - Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
 - Wind: a breeze that rocks the trees, and gusts that bend them when it rains.
 - Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.

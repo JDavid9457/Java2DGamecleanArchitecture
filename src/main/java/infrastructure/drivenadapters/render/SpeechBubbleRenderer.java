@@ -50,7 +50,7 @@ public class SpeechBubbleRenderer {
         int tile = game.dimensions().tileSize();
         int headX = camera.toScreenX(speaker.worldX()) + tile / 2;
         int headY = camera.toScreenY(speaker.worldY())
-                - (speaker == game.player() ? PlayerFigure.tallerThanATile(tile) : 0);
+                - Figure.above(speaker, tile);
         FontMetrics metrics = g2.getFontMetrics();
         int width = metrics.stringWidth(line) + 2 * PADDING;
         int height = metrics.getAscent() + 2 * PADDING;

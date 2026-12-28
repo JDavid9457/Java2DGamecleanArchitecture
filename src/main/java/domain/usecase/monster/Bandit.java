@@ -32,6 +32,7 @@ import domain.usecase.text.GameText;
  */
 public class Bandit extends Monster {
 
+    private static final int STEPS = 8;
     /** The most it takes in one go. */
     public static final int MOST_STOLEN = 50;
 
@@ -82,7 +83,7 @@ public class Bandit extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useWalkSprites(SPRITES);
+        useFigureSprites(SPRITES, STEPS);
         useDeath(new CoinShowerDeath(FALLEN));
     }
 

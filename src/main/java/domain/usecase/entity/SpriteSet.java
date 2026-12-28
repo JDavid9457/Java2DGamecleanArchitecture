@@ -113,6 +113,16 @@ public final class SpriteSet {
         return side.get(1 + number % (side.size() - 1));
     }
 
+    /** @return how many pictures its cycle of steps has */
+    public int steps() {
+        return pictures.get(Direction.DOWN).size() - 1;
+    }
+
+    /** @return true if it has a whole cycle of steps, and not only a pair of pictures that alternate */
+    public boolean isStride() {
+        return steps() >= PAIR;
+    }
+
     /** @return every picture of the set, for checking that they exist */
     public Collection<Sprite> all() {
         return pictures.values().stream().flatMap(List::stream).toList();
