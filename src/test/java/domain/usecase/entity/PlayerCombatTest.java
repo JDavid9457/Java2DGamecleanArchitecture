@@ -12,6 +12,7 @@ import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.projectile.Grenade;
 import domain.usecase.world.CollisionChecker;
 
 class PlayerCombatTest {
@@ -71,6 +72,16 @@ class PlayerCombatTest {
 
         assertTrue(afterFirst < life);
         assertEquals(afterFirst, player.life().current());
+    }
+
+    @Test
+    void hittingSomethingThatThrowsNoSparksOnlyStopsIt() {
+        Grenade grenade = new Grenade(game);
+        game.world().projectilesHere()[0] = grenade;
+
+        combat.damageProjectile(0);
+
+        assertFalse(grenade.isAlive());
     }
 
     @Test

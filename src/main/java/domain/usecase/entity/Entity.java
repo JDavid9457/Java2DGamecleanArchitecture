@@ -72,6 +72,7 @@ public class Entity extends WorldObject {
     protected boolean healthBarVisible = false;
     protected boolean onPath = false;
     protected boolean knockBack = false;
+    private Direction pushedTowards = Direction.DOWN;
 
     // COUNTER
     protected int spriteCounter = 0;
@@ -272,6 +273,7 @@ public class Entity extends WorldObject {
      */
     public void pushBack(Direction towards, int power) {
         face(towards);
+        pushedTowards = towards;
         speed += power;
         knockBack = true;
     }
@@ -391,15 +393,16 @@ public class Entity extends WorldObject {
         tickShotCooldown();
     }
 
-    // Pushed in the direction the player is facing until it hits something
+    // Pushed the way of the hit until it runs into something, wherever it or the player look meanwhile
     private void updateKnockBack() {
+        face(pushedTowards);
         checkCollision();
         if (collisionOn) {
             stopKnockBack();
             return;
         }
 
-        moveForward(game.player().direction());
+        moveForward(pushedTowards);
         knockBackCounter++;
         if (knockBackCounter == KNOCK_BACK_FRAMES) {
             stopKnockBack();
@@ -575,9 +578,12 @@ public class Entity extends WorldObject {
         return Optional.empty();
     }
 
-    /** Throws 4 particles from {@code target} with the look defined by {@code generator}. */
+    /** Throws 4 particles from {@code target} with the look defined by {@code generator}; none if it has no look for them. */
     public void generateParticle(Entity generator, Entity target) {
         ParticleStyle style = generator.getParticleStyle();
+        if (style == null) {
+            return; // A grenade hit with a sword, for example
+        }
         for (Velocity velocity : PARTICLE_VELOCITIES) {
             game.world().particles.add(new Particle(game, target, style, velocity));
         }

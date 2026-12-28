@@ -169,8 +169,9 @@ public class World {
         }
     }
 
+    // A copy: while they move, some throw others (flames that tear a zombie's arm off)
     private void updateParticles() {
-        for (Entity particle : particles) {
+        for (Entity particle : List.copyOf(particles)) {
             if (particle.isAlive()) {
                 particle.update();
             }

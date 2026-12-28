@@ -40,16 +40,24 @@ public class PathFinder {
     }
 
     /**
-     * @param start where the entity is, inside the map, not null
-     * @param goal  where it wants to go, inside the map, not null
-     * @return the tiles to walk through, ending at goal; empty if there is no path
+     * @param start where the entity is, not null
+     * @param goal  where it wants to go, not null
+     * @return the tiles to walk through, ending at goal; empty if there is no path, or if one of them is outside
+     *         the map
      */
     public List<GridPoint> findPath(GridPoint start, GridPoint goal) {
+        if (!isInside(start) || !isInside(goal)) {
+            return List.of();
+        }
         boolean[][] blocked = blockedTiles();
         // Who stands against a vehicle may share a tile with it: they are still looked for
         blocked[goal.col()][goal.row()] = tileMap.isSolid(world.currentMap(), goal.col(), goal.row());
         lastPath = search.findPath(blocked, start, goal);
         return lastPath;
+    }
+
+    private boolean isInside(GridPoint place) {
+        return tileMap.contains(world.currentMap(), place.col(), place.row());
     }
 
     /** @return the last path found (drawn on screen as a debug aid) */
