@@ -47,7 +47,7 @@ public class Sway {
         if (game.world().currentMap() != GameMap.WORLD.ordinal()) {
             return 0;
         }
-        return Math.round(game.weather().wind().leanAt(col, row) * margin(height));
+        return Math.round(game.weather().wind(game.clock().time()).leanAt(col, row) * margin(height));
     }
 
     /**

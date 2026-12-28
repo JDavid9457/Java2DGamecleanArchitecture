@@ -8,6 +8,8 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import domain.model.time.TimeOfDay;
+
 /** Clear spells and showers take turns; the rain grows and fades little by little. */
 class WeatherTest {
 
@@ -99,13 +101,13 @@ class WeatherTest {
 
     @Test
     void theHarderItRainsTheStrongerTheWind() {
-        float breeze = weather.wind().strength();
+        TimeOfDay night = TimeOfDay.of(3, 0);
+        assertEquals(0f, weather.wind(night).strength());
         weather.startRain(Weather.FADE_FRAMES * 2);
         for (int i = 0; i < Weather.FADE_FRAMES; i++) {
             weather.tick();
         }
 
-        assertTrue(breeze > 0f, "there is always a breeze");
-        assertEquals(1f, weather.wind().strength(), 0.001f);
+        assertEquals(1f, weather.wind(night).strength(), 0.001f);
     }
 }

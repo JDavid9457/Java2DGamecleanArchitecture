@@ -19,7 +19,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 - A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
 - Villagers, soldiers, bandits, zombies and robots drawn like the main character: with volume, eight steps and their own clothes.
 - Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
-- Wind: a breeze that rocks the trees, and gusts that bend them when it rains.
+- Wind that bends the trees: now and then from noon to the evening, never late at night, and always when it rains.
 - Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.
 - A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
 - Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.

@@ -3,6 +3,7 @@ package domain.usecase.time;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
+import domain.model.time.TimeOfDay;
 import domain.model.time.Wind;
 import domain.usecase.save.PlayTime;
 
@@ -35,9 +36,6 @@ public class Weather {
     static final int RAIN_MAX = 6 * 60 * SECOND;
     /** Frames the rain takes to reach full strength, or to fade away. */
     public static final int FADE_FRAMES = 3 * SECOND;
-
-    // With a clear sky there is only a breeze
-    private static final float BREEZE = 0.2f;
 
     private final RandomGenerator random;
     private boolean raining;
@@ -86,9 +84,15 @@ public class Weather {
         return (float) strength / FADE_FRAMES;
     }
 
-    /** @return the wind of this moment: a breeze, and stronger the harder it rains; never null */
-    public Wind wind() {
-        return new Wind(BREEZE + (1f - BREEZE) * intensity(), age);
+    /**
+     * It always blows while it rains, stronger the harder it rains; with a clear sky, only at some hours.
+     *
+     * @param time the hour, not null
+     * @return the wind of this moment, never null
+     */
+    public Wind wind(TimeOfDay time) {
+        Wind dry = Wind.onADryDay(time, age);
+        return new Wind(Math.max(dry.strength(), intensity()), age);
     }
 
     /**
