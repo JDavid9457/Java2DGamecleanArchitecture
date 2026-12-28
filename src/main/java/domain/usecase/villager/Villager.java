@@ -60,6 +60,10 @@ public class Villager extends Entity {
 
     @Override
     public void setAction() {
+        if (isDoorway(tileOf(centerX()), tileOf(centerY()))) {
+            leaveDoorway();
+            return;
+        }
         int far = STROLL_TILES * game.dimensions().tileSize();
         int dx = placeX - worldX;
         int dy = placeY - worldY;
@@ -68,6 +72,46 @@ public class Villager extends Entity {
         } else {
             wanderRandomly();
         }
+    }
+
+    // Nobody stops at a door: the player could not go in or out
+    @Override
+    public void checkCollision() {
+        super.checkCollision();
+        int half = game.dimensions().tileSize() / 2;
+        int col = tileOf(centerX() + direction.dx() * half);
+        int row = tileOf(centerY() + direction.dy() * half);
+        boolean isInOne = isDoorway(tileOf(centerX()), tileOf(centerY()));
+        if (!isInOne && isDoorway(col, row)) {
+            collisionOn = true;
+        }
+    }
+
+    // The street is below the doors of the houses, and the room above their mats
+    private void leaveDoorway() {
+        boolean isWallAbove = isSolid(tileOf(centerX()), tileOf(centerY()) - 1);
+        direction = isWallAbove ? Direction.DOWN : Direction.UP;
+    }
+
+    // A gap one tile wide between two walls
+    private boolean isDoorway(int col, int row) {
+        return !isSolid(col, row) && isSolid(col - 1, row) && isSolid(col + 1, row);
+    }
+
+    private boolean isSolid(int col, int row) {
+        return game.tileMap().isSolid(game.world().currentMap(), col, row);
+    }
+
+    private int centerX() {
+        return worldX + SOLID_AREA.x() + SOLID_AREA.width() / 2;
+    }
+
+    private int centerY() {
+        return worldY + SOLID_AREA.y() + SOLID_AREA.height() / 2;
+    }
+
+    private int tileOf(int pixels) {
+        return Math.floorDiv(pixels, game.dimensions().tileSize());
     }
 
     @Override

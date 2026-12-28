@@ -18,6 +18,7 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
+import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
@@ -156,5 +157,43 @@ class VillageTest {
             assertFalse(computer.pickUp(player));
             assertTrue(computer.interact(player));
         }
+    }
+
+    // A house at row 5 with its door at column 5: walls to the left, to the right and above
+    private void buildDoor() {
+        int wall = 40;
+        int map = game.world().currentMap();
+        game.tileMap().setSolid(wall, true);
+        int[][] ground = new int[20][20];
+        ground[4][5] = wall;
+        ground[6][5] = wall;
+        for (int col = 4; col <= 6; col++) {
+            ground[col][4] = wall;
+        }
+        game.tileMap().setLayout(map, ground);
+        player.moveTo(15 * TILE, 15 * TILE);
+    }
+
+    @Test
+    void nobodyWalksIntoADoorway() {
+        buildDoor();
+        bruno.moveTo(5 * TILE, 6 * TILE - TILE / 4);
+        bruno.face(Direction.UP);
+
+        bruno.checkCollision();
+
+        assertTrue(bruno.isBlocked());
+    }
+
+    @Test
+    void whoeverIsInADoorwayLeavesIt() {
+        buildDoor();
+        bruno.moveTo(5 * TILE, 5 * TILE);
+
+        for (int frame = 0; frame < TILE; frame++) {
+            bruno.update();
+        }
+
+        assertTrue(bruno.worldY() >= 6 * TILE - TILE / 2, "still at the door: " + bruno.worldY());
     }
 }
