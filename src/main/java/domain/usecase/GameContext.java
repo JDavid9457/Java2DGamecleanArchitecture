@@ -42,6 +42,8 @@ import domain.usecase.map.TileMap;
 import domain.usecase.monster.Robot;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.StoragePorts;
+import domain.usecase.quest.Story;
+import domain.usecase.quest.StoryGuide;
 import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
@@ -112,6 +114,8 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private final ExploredMap explored = new ExploredMap();
     private final ErrandLog errands = new ErrandLog();
     private final QuestLog quests = new QuestLog();
+    private final Story story = new Story(this);
+    private final StoryGuide guide = new StoryGuide(this);
     private final CutscenePlayer cutscene;
     private final TruckState truck = new TruckState();
     private final PlayTime playTime = new PlayTime();
@@ -247,6 +251,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     }
 
     @Override
+    public StoryGuide guide() {
+        return guide;
+    }
+
+    @Override
     public CutscenePlayer cutscene() {
         return cutscene;
     }
@@ -268,7 +277,9 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
 
     @Override
     public void checkMapEvents() {
-        eventHandler.checkEvent();
+        if (!story.fillCanteen()) {
+            eventHandler.checkEvent();
+        }
     }
 
     @Override
@@ -416,6 +427,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public void beginStory() {
         restart();
+        story.begin();
         audio.stopMusic();
         ui.changeState(GameState.CUTSCENE);
         cutscene.play(PlaneCrash.SHOTS, () -> {
@@ -424,13 +436,20 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         });
     }
 
-    /** After game over: back to the start with full life; monsters and NPCs come back. */
+    /** After game over: back to the start, or to the refuge during the story, with full life; monsters and NPCs come back. */
     @Override
     public void retry() {
-        new Companions(this).travel(player::setDefaultPositions);
+        new Companions(this).travel(this::goBackToTheStart);
         player.restoreLifeAndMana();
         assetSetter.placeNpcs();
         assetSetter.bringMonstersBack();
+    }
+
+    private void goBackToTheStart() {
+        player.setDefaultPositions();
+        if (quests.isRunning()) {
+            story.wakeUp();
+        }
     }
 
     /** Back to the title screen: everything starts again from zero. */
@@ -466,6 +485,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         nightShift.update();
         ui.update();
         world.update();
+        story.update();
         updateHacking();
     }
 

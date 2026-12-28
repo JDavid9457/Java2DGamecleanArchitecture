@@ -27,6 +27,7 @@ import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
+import domain.usecase.quest.RogelioErrand;
 import domain.usecase.tile.DryTree;
 import domain.usecase.tile.OreVein;
 import domain.usecase.vehicle.Truck;
@@ -55,7 +56,7 @@ public class EntityCatalog {
             entry("TRUCK", Truck::new),
             entry("AI_CORE", AiCore::new),
             entry("PLANE_WRECK", PlaneWreck::new),
-            entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO)),
+            entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO, new RogelioErrand(game))),
             entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
             entry("NICO", game -> new Villager(game, Neighbour.NICO)),
             entry("RAMON", game -> new Villager(game, Neighbour.RAMON)),

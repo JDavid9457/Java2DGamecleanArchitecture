@@ -24,6 +24,7 @@ public class PlayScreen implements Screen {
     private final TopRightHud corner;
     private final MinimapHud minimap;
     private final DamageVignette damage;
+    private final QuestHud quest;
 
     public PlayScreen(ScreenView game, PlayerStatusHud hud, TopRightHud corner, MinimapHud minimap) {
         this.game = game;
@@ -31,6 +32,7 @@ public class PlayScreen implements Screen {
         this.corner = corner;
         this.minimap = minimap;
         this.damage = new DamageVignette(game);
+        this.quest = new QuestHud(game);
     }
 
     @Override
@@ -39,6 +41,7 @@ public class PlayScreen implements Screen {
         int hudBottom = hud.draw(g2);
         corner.draw(g2);
         minimap.draw(g2);
+        quest.draw(g2);
         drawMessages(g2, hudBottom);
     }
 

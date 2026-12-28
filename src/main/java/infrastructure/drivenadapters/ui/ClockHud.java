@@ -58,11 +58,13 @@ public class ClockHud {
         int digitsTop = (int) Math.floor(new TextLayout(text, g2.getFont(), g2.getFontRenderContext()).getBounds().getY());
         int margin = Math.round(tile * MARGIN_TILES);
         int x = game.dimensions().screenWidth() - margin - textWidth;
-        outlinedText(g2, text, x, margin - digitsTop);
-
         int row = Math.round(tile * ROW_TILES);
         int icon = Math.round(tile * ICON_TILES);
-        drawIcon(g2, time.period(), new Rectangle(x + (textWidth - icon) / 2, margin + row - icon, icon, icon));
+        // Without a watch nor a phone there is only the light of the sky; the others stay where they were
+        if (game.quests().knowsTheTime()) {
+            outlinedText(g2, text, x, margin - digitsTop);
+            drawIcon(g2, time.period(), new Rectangle(x + (textWidth - icon) / 2, margin + row - icon, icon, icon));
+        }
         return new Rectangle(x, margin, textWidth, row);
     }
 

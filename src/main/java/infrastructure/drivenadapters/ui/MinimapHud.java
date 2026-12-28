@@ -34,6 +34,7 @@ public class MinimapHud {
     private static final Color ANIMAL = new Color(196, 142, 84);
     private static final Color ALLY = new Color(70, 255, 130);
     private static final Color PERSON = Color.white;
+    private static final Color GOAL = new Color(255, 120, 230);
     private static final Color THING = new Color(255, 215, 60);
     private static final Color COMPUTER = new Color(90, 220, 255);
 
@@ -57,6 +58,7 @@ public class MinimapHud {
         g2.clip(circle);
         ground.draw(g2, center);
         drawDots(g2, center);
+        drawGoal(g2, center);
         g2.setClip(before);
         Object smooth = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -82,6 +84,16 @@ public class MinimapHud {
                 drawIfSeen(g2, center, monster, monster == null || monster.isHostile() ? ENEMY : ANIMAL);
             }
         }
+    }
+
+    // Where the story goes on: on the edge of the map if it is far
+    private void drawGoal(Graphics2D g2, Point center) {
+        int tile = game.dimensions().tileSize();
+        game.guide().target().filter(goal -> goal.map() == game.world().currentMap()).ifPresent(goal -> {
+            Point dot = new Point(center.x + (goal.col() * tile - game.player().worldX()) * MinimapGround.SCALE / tile,
+                    center.y + (goal.row() * tile - game.player().worldY()) * MinimapGround.SCALE / tile);
+            drawDot(g2, onTheEdgeIfFar(center, dot), GOAL);
+        });
     }
 
     private void drawIfSeen(Graphics2D g2, Point center, WorldObject thing, Color color) {

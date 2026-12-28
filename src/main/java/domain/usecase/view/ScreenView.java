@@ -1,11 +1,13 @@
 package domain.usecase.view;
 
 import domain.model.exploration.ExploredMap;
+import domain.model.quest.QuestLog;
 import domain.model.rules.TradeRules;
 import domain.usecase.cutscene.CutscenePlayer;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.UiState;
 import domain.usecase.map.TileMap;
+import domain.usecase.quest.StoryGuide;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.world.World;
@@ -35,6 +37,12 @@ public interface ScreenView extends GameView {
 
     /** @return the phone: the code being entered */
     Hacking hacking();
+
+    /** @return how far the story has gone */
+    QuestLog quests();
+
+    /** @return what the player has to do now, and where */
+    StoryGuide guide();
 
     /** @return the scene being played, if there is one */
     CutscenePlayer cutscene();
