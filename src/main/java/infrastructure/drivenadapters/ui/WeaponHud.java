@@ -17,7 +17,8 @@ import infrastructure.drivenadapters.render.SpriteRepository;
 /**
  * A box at the top right, just left of the clock and lined up with its top,
  * with the picture of the weapon in the player's hand (sword or axe). It
- * changes as soon as another weapon is equipped. A hot tool (the chainsaw)
+ * changes as soon as another weapon is equipped. A gun has below, inside the
+ * box, what it would fire now and how many are left. A hot tool (the chainsaw)
  * has a flame in the corner and a bar that empties as it cools down.
  */
 public class WeaponHud {
@@ -31,6 +32,12 @@ public class WeaponHud {
     private static final Color MARK = new Color(255, 214, 92);
     private static final float MARK_FONT = 24f;
     private static final int MARK_MARGIN = 5;
+    private static final int MARK_FONT_HEIGHT = 20;
+    // The rounds fit in the box even with three digits
+    private static final float ROUNDS_FONT = 22f;
+    private static final int ROUND_SIZE = 20;
+    private static final int ROUND_GAP = 4;
+    private static final Color NONE_LEFT = new Color(255, 96, 80);
     private static final Color HEAT = new Color(240, 120, 24);
     private static final int HEAT_BAR_HEIGHT = 5;
     private static final int HEAT_BAR_MARGIN = 6;
@@ -59,36 +66,41 @@ public class WeaponHud {
 
         Weapon weapon = game.player().equipment().weapon();
         int tile = game.dimensions().tileSize();
-        g2.drawImage(sprites.image(weapon.image()), box.x + (box.width - tile) / 2, box.y + (box.height - tile) / 2,
-                tile, tile, null);
-        drawMark(g2, box, weapon.mark());
+        int left = box.x + (box.width - tile) / 2;
         if (weapon instanceof Gun gun) {
+            // Higher, to leave room for the rounds
+            g2.drawImage(sprites.image(weapon.image()), left, box.y, tile, tile, null);
+            drawMark(g2, box, weapon.mark(), box.y + MARK_FONT_HEIGHT);
             drawRounds(g2, box, game.player().loadedRound(gun));
+        } else {
+            g2.drawImage(sprites.image(weapon.image()), left, box.y + (box.height - tile) / 2, tile, tile, null);
+            drawMark(g2, box, weapon.mark(), box.y + box.height - MARK_MARGIN);
         }
         frames++;
         weapon.overheat().filter(heat -> heat.isHot()).ifPresent(heat -> drawHeat(g2, box, heat.heatLeft()));
     }
 
-    // "+2" in the bottom right corner of an improved weapon
-    private static void drawMark(Graphics2D g2, Rectangle box, String mark) {
+    // "+2" by the right edge of an improved weapon
+    private static void drawMark(Graphics2D g2, Rectangle box, String mark, int baseline) {
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, MARK_FONT));
         g2.setColor(MARK);
-        g2.drawString(mark, box.x + box.width - g2.getFontMetrics().stringWidth(mark) - MARK_MARGIN,
-                box.y + box.height - MARK_MARGIN);
+        g2.drawString(mark, box.x + box.width - g2.getFontMetrics().stringWidth(mark) - MARK_MARGIN, baseline);
     }
 
-    // On the left of the box: what the gun would fire now, and how many are left
+    // Along the bottom of the box: what the gun would fire now, and how many are left (red when there are none)
     private void drawRounds(Graphics2D g2, Rectangle box, Ammo round) {
-        int size = box.width / 2;
-        int x = box.x - GAP - box.width;
-        int y = box.y + (box.height - size) / 2;
-        g2.setColor(BACKGROUND);
-        g2.fillRoundRect(x, y, box.width, size, CORNER, CORNER);
-        g2.drawImage(sprites.image(AmmoPictures.of(round)), x + MARK_MARGIN, y, size, size, null);
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, MARK_FONT));
-        g2.setColor(BORDER);
-        g2.drawString(String.valueOf(game.player().pouch().count(round)), x + size + 2 * MARK_MARGIN,
-                y + size / 2 + g2.getFontMetrics().getAscent() / 2);
+        int left = game.player().pouch().count(round);
+        String count = String.valueOf(left);
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, ROUNDS_FONT));
+        int width = ROUND_SIZE + ROUND_GAP + g2.getFontMetrics().stringWidth(count);
+        int x = box.x + (box.width - width) / 2;
+        int bottom = box.y + box.height - MARK_MARGIN;
+        g2.drawImage(sprites.image(AmmoPictures.of(round)), x, bottom - ROUND_SIZE, ROUND_SIZE, ROUND_SIZE, null);
+        int textX = x + ROUND_SIZE + ROUND_GAP;
+        g2.setColor(Color.black);
+        g2.drawString(count, textX + 1, bottom - 1);
+        g2.setColor(left == 0 ? NONE_LEFT : BORDER);
+        g2.drawString(count, textX, bottom - 2);
     }
 
     // The flame in the top right corner and the bar of the heat left along the bottom

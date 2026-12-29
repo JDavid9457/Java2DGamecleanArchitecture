@@ -9,11 +9,13 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 
+import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.item.Axe;
+import domain.usecase.item.Pistol;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import org.junit.jupiter.api.Test;
 
@@ -56,5 +58,22 @@ class WeaponHudTest {
 
         assertTrue(Arrays.stream(sword).distinct().count() > 2, "the sword picture should be drawn");
         assertNotEquals(Arrays.hashCode(sword), Arrays.hashCode(axe));
+    }
+
+    // The rounds are part of the box: nothing is drawn beside it
+    @Test
+    void theRoundsOfAGunGoInsideTheBox() {
+        game.player().equip(new Pistol(game.events()));
+        int[] none = insideTheBox();
+        game.player().pouch().add(Ammo.BULLET, 281);
+        int[] many = insideTheBox();
+        assertNotEquals(Arrays.hashCode(none), Arrays.hashCode(many));
+
+        BufferedImage screen = new BufferedImage(960, 576, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = screen.createGraphics();
+        hud.draw(g2, clock);
+        g2.dispose();
+        int left = hud.box(clock).x - 4;
+        assertTrue(Arrays.stream(screen.getRGB(0, 0, left, 200, null, 0, left)).allMatch(rgb -> rgb == 0xFF000000));
     }
 }
