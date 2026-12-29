@@ -65,7 +65,7 @@ class TerminalPanel {
         }
         drawLog(g2, terminal);
         g2.setColor(TEXT);
-        UiDraw.lines(g2, GameText.TERMINAL_HELP, new Point(LEFT, HELP_BASELINE), HELP_HEIGHT);
+        UiDraw.lines(g2, GameText.TERMINAL_HELP.text(), new Point(LEFT, HELP_BASELINE), HELP_HEIGHT);
     }
 
     private void drawGlass(Graphics2D g2) {
@@ -81,7 +81,7 @@ class TerminalPanel {
     private void drawHeader(Graphics2D g2, PasswordPuzzle puzzle) {
         g2.setColor(TEXT);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_SIZE));
-        g2.drawString(GameText.TERMINAL_TITLE, LEFT, TITLE_BASELINE);
+        g2.drawString(GameText.TERMINAL_TITLE.text(), LEFT, TITLE_BASELINE);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TEXT_SIZE));
         g2.setColor(MATCH);
         g2.drawString(GameText.HACK_TRIES.formatted(puzzle.mistakesLeft()), LEFT, TRIES_BASELINE);
@@ -137,7 +137,7 @@ class TerminalPanel {
     }
 
     private static String answer(PasswordPuzzle puzzle, Entry entry) {
-        return entry.isHint() ? GameText.TERMINAL_REMOVED
+        return entry.isHint() ? GameText.TERMINAL_REMOVED.text()
                 : GameText.TERMINAL_MATCH.formatted(puzzle.matches(entry.word()), entry.text().length());
     }
 }

@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import domain.model.game.GameDimensions;
 import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
 import domain.usecase.map.TileMap;
@@ -42,22 +43,33 @@ public class CollisionChecker {
 
     /** Blocks the entity if the next step would put its leading edge on a solid tile. */
     public void checkTile(Entity entity) {
-        Box box = boxAfterStep(entity);
+        if (isWallAhead(entity, entity.direction(), entity.speed())) {
+            entity.block();
+        }
+    }
+
+    /**
+     * Only looks: nothing happens to the entity.
+     *
+     * @param entity who would walk, not null
+     * @param way    which way, not null
+     * @param pixels how far
+     * @return true if its leading edge would be on a solid tile
+     */
+    public boolean isWallAhead(Entity entity, Direction way, int pixels) {
+        Box box = entity.solidBoxInWorld().movedBy(way.dx() * pixels, way.dy() * pixels);
         int left = box.x();
         int right = box.right();
         int top = box.y();
         int bottom = box.bottom();
 
         boolean swims = entity.canSwim();
-        boolean blocked = switch (entity.direction()) {
+        return switch (way) {
             case UP -> blocks(left, top, swims) || blocks(right, top, swims);
             case DOWN -> blocks(left, bottom, swims) || blocks(right, bottom, swims);
             case LEFT -> blocks(left, top, swims) || blocks(left, bottom, swims);
             case RIGHT -> blocks(right, top, swims) || blocks(right, bottom, swims);
         };
-        if (blocked) {
-            entity.block();
-        }
     }
 
     // Outside the map counts as solid, so nothing can walk off the edge; a swimmer goes into the water

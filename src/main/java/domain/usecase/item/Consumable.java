@@ -34,7 +34,7 @@ public abstract class Consumable extends Item {
         }
         consume(user);
         if (amount() == 1) {
-            user.sayOneOf(GameText.LAST_ONE_LINES);
+            user.sayOneOf(GameText.LAST_ONE_LINES.lines());
         }
         ItemBag.takeOne(user.inventory(), this);
     }

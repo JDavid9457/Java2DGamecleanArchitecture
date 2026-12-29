@@ -37,15 +37,15 @@ public class RogelioErrand implements Errand {
 
     private String answer(QuestStep step) {
         return switch (step) {
-            case WAKE_UP -> goOn(StoryText.WELCOME);
-            case FILL_CANTEEN -> StoryText.WATER_REMINDER;
+            case WAKE_UP -> goOn(StoryText.WELCOME.text());
+            case FILL_CANTEEN -> StoryText.WATER_REMINDER.text();
             case BRING_WATER -> thankForWater();
-            case SALVAGE_WIRE -> forSupplies(step, StoryText.WIRE_REMINDER, StoryText.WIRE_THANKS);
-            case CHOP_WOOD -> forSupplies(step, StoryText.WOOD_REMINDER, StoryText.WOOD_THANKS);
-            case MINE_CONDUCTORS -> forSupplies(step, StoryText.MINE_REMINDER, StoryText.MINE_THANKS);
-            case HACK_ROBOT -> StoryText.ROBOT_REMINDER;
-            case ASSESS_DATA_CENTER -> StoryText.DATA_CENTER_REMINDER;
-            case TELL_ROGELIO, COMPLETE -> goOn(StoryText.PANELS_PLAN);
+            case SALVAGE_WIRE -> forSupplies(step, StoryText.WIRE_REMINDER.text(), StoryText.WIRE_THANKS.text());
+            case CHOP_WOOD -> forSupplies(step, StoryText.WOOD_REMINDER.text(), StoryText.WOOD_THANKS.text());
+            case MINE_CONDUCTORS -> forSupplies(step, StoryText.MINE_REMINDER.text(), StoryText.MINE_THANKS.text());
+            case HACK_ROBOT -> StoryText.ROBOT_REMINDER.text();
+            case ASSESS_DATA_CENTER -> StoryText.DATA_CENTER_REMINDER.text();
+            case TELL_ROGELIO, COMPLETE -> goOn(StoryText.PANELS_PLAN.text());
         };
     }
 
@@ -63,7 +63,7 @@ public class RogelioErrand implements Errand {
         game.player().equip(sword);
         game.player().equip(shield);
         new WireTrail(game).scatter();
-        return goOn(StoryText.WATER_THANKS);
+        return goOn(StoryText.WATER_THANKS.text());
     }
 
     private String forSupplies(QuestStep step, String reminder, String thanks) {

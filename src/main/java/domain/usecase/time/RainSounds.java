@@ -42,9 +42,9 @@ public class RainSounds {
             return;
         }
         if (change == Weather.Change.STARTED) {
-            events.showMessage(GameText.RAIN_STARTS);
+            events.showMessage(GameText.RAIN_STARTS.text());
         } else if (change == Weather.Change.STOPPED) {
-            events.showMessage(GameText.RAIN_STOPS);
+            events.showMessage(GameText.RAIN_STOPS.text());
         }
         keepTheRainSounding();
     }

@@ -38,6 +38,11 @@ public class SwingDisplay implements DisplayPort {
         SwingUtilities.invokeLater(() -> apply(fullScreen, windowSize));
     }
 
+    @Override
+    public void rename(String title) {
+        SwingUtilities.invokeLater(() -> window.setTitle(title));
+    }
+
     // The program ends here, outside the domain: the game only asks to close
     @Override
     public void close() {

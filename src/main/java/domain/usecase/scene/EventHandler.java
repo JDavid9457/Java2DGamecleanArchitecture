@@ -130,7 +130,7 @@ public class EventHandler {
 
     private void damagePit() {
         events.playSound(SoundId.RECEIVE_DAMAGE);
-        events.showDialogue(GameText.FELL_INTO_PIT);
+        events.showDialogue(GameText.FELL_INTO_PIT.text());
         game.player().life().drain(1);
         canTouchEvent = false;
     }
@@ -139,7 +139,7 @@ public class EventHandler {
         if (game.player().isEnterPressed()) {
             game.player().cancelAttack();
             events.playSound(SoundId.POWER_UP);
-            events.showDialogue(GameText.HEALING_POOL);
+            events.showDialogue(GameText.HEALING_POOL.text());
             game.player().life().refill();
             game.player().mana().refill();
             bringMonstersBack.run();

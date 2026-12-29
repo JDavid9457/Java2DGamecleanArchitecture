@@ -55,7 +55,7 @@ public class Story {
         if (Stream.of(game.world().monstersHere()).anyMatch(Story::isHacked)) {
             game.quests().advance();
             game.events().playSound(SoundId.FANFARE);
-            game.events().showMessage(StoryText.ROBOT_JOINED);
+            game.events().showMessage(StoryText.ROBOT_JOINED.text());
         } else if (isOutOfSight() && Stream.of(game.world().monsters[WORLD]).noneMatch(this::isOfTheMeadow)) {
             sendRobot();
         }
@@ -99,7 +99,7 @@ public class Story {
         player.cancelAttack();
         game.quests().advance();
         game.events().playSound(SoundId.SPLASH);
-        game.events().showDialogue(StoryText.CANTEEN_FULL);
+        game.events().showDialogue(StoryText.CANTEEN_FULL.text());
         return true;
     }
 

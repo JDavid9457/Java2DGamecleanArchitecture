@@ -8,6 +8,7 @@ import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
+import domain.model.text.Phrase;
 import domain.usecase.object.WorldObject;
 import domain.usecase.text.GameText;
 
@@ -21,7 +22,7 @@ public abstract class Item extends WorldObject {
     private final GameEvents events;
     protected Sprite image;
     protected int price;
-    protected String description = "";
+    protected Phrase description = () -> "";
     private int amount = 1;
 
     protected Item(GameEvents events) {
@@ -77,7 +78,7 @@ public abstract class Item extends WorldObject {
 
     /** Text shown under the inventory ("[Key]\nIt opens a door."). */
     public String description() {
-        return description;
+        return description.text();
     }
 
     /**

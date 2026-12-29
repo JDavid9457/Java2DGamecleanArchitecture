@@ -22,7 +22,7 @@ public class ShutDownDeath implements DeathStyle {
     @Override
     public boolean advance(Monster dying, int frame) {
         if (frame == 1) {
-            dying.speech().say(GameText.ROBOT_SHUTS_DOWN);
+            dying.speech().say(GameText.ROBOT_SHUTS_DOWN.text());
             dying.surroundings().events().playSound(SoundId.BLOCK);
         }
         if (frame <= SPARKLING_FRAMES && frame % SPARKS_EVERY == 1) {

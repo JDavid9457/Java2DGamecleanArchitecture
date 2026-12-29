@@ -6,6 +6,7 @@ import java.util.function.ToIntFunction;
 
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
+import domain.model.text.Phrase;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
@@ -18,7 +19,7 @@ import domain.usecase.item.ItemBag;
  * @param carried how many the player carries, not null
  * @param takeOne takes one away from the player, not null
  */
-record Supply(String name, int needed, ToIntFunction<Player> carried, Consumer<Player> takeOne) {
+record Supply(Phrase name, int needed, ToIntFunction<Player> carried, Consumer<Player> takeOne) {
 
     Supply {
         Objects.requireNonNull(name, "name");
@@ -30,12 +31,12 @@ record Supply(String name, int needed, ToIntFunction<Player> carried, Consumer<P
     }
 
     /** Something kept in the inventory. */
-    static Supply of(ItemId id, String name, int needed) {
+    static Supply of(ItemId id, Phrase name, int needed) {
         return new Supply(name, needed, player -> count(player, id), player -> takeOne(player, id));
     }
 
     /** Something kept in the pouch. */
-    static Supply of(Ammo kind, String name, int needed) {
+    static Supply of(Ammo kind, Phrase name, int needed) {
         return new Supply(name, needed, player -> player.pouch().count(kind), player -> player.pouch().use(kind, 1));
     }
 
@@ -51,7 +52,7 @@ record Supply(String name, int needed, ToIntFunction<Player> carried, Consumer<P
 
     /** @return "Wood 2/5", never more than what is needed */
     String progress(Player player) {
-        return name + " " + Math.min(needed, carried.applyAsInt(player)) + "/" + needed;
+        return name.text() + " " + Math.min(needed, carried.applyAsInt(player)) + "/" + needed;
     }
 
     private static int count(Player player, ItemId id) {

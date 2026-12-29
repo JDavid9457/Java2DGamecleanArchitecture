@@ -18,6 +18,8 @@ import domain.usecase.input.UiState;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The Sound page used with the keys, as a player would. */
 class SoundMenuTest {
 
@@ -26,7 +28,7 @@ class SoundMenuTest {
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(saved, new FakePorts.Display())),
+                    new SettingsPorts(saved, new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 
@@ -56,11 +58,11 @@ class SoundMenuTest {
         SoundInput.open(game.ui());
 
         press(GameAction.RIGHT);
-        assertEquals(new Volume(7), saved.saved.musicVolume());
+        assertEquals(new Volume(7), saved.saved.volumes().music());
 
         press(GameAction.DOWN, GameAction.LEFT, GameAction.LEFT);
-        assertEquals(new Volume(4), saved.saved.soundEffectVolume());
-        assertEquals(new Volume(7), saved.saved.musicVolume());
+        assertEquals(new Volume(4), saved.saved.volumes().effects());
+        assertEquals(new Volume(7), saved.saved.volumes().music());
     }
 
     @Test

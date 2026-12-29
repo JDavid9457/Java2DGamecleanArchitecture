@@ -1,19 +1,23 @@
 package domain.usecase.input;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
+import domain.model.game.SoundId;
+import domain.usecase.settings.SettingsUseCase;
 
 /**
- * Options menu: Graphics, Sound, Control, End Game and Back.
+ * Options menu: Graphics, Sound, Language, Control, End Game and Back.
  * It opens from the title screen and during the game, and leaving it (ESC or
  * "Back") returns to where it was opened from. "End Game" makes no sense on
  * the title screen, so there the cursor skips it.
  *
  * Graphics and Sound have their own pages (and handlers); Control and the
- * end game confirmation are pages of this window (ui.subState).
+ * end game confirmation are pages of this window (ui.subState). The language
+ * changes in its own row: LEFT / RIGHT, Enter or a click.
  *
  * With the mouse: pointing at a row selects it and clicking chooses it.
  */
@@ -27,16 +31,24 @@ public class OptionsInput extends StateInput {
     // Rows of the top menu (ui.selectedOption)
     public static final int GRAPHICS_ROW = 0;
     public static final int SOUND_ROW = 1;
-    public static final int CONTROLS_ROW = 2;
-    public static final int END_GAME_ROW = 3;
-    public static final int BACK_ROW = 4;
+    public static final int LANGUAGE_ROW = 2;
+    public static final int CONTROLS_ROW = 3;
+    public static final int END_GAME_ROW = 4;
+    public static final int BACK_ROW = 5;
 
     // Rows of the end game confirmation
     public static final int YES = 0;
     public static final int NO = 1;
 
-    public OptionsInput(MenuDesk desk) {
+    private final SettingsUseCase settings;
+
+    /**
+     * @param desk     what every menu uses, not null
+     * @param settings where the language is changed, not null
+     */
+    public OptionsInput(MenuDesk desk, SettingsUseCase settings) {
         super(desk);
+        this.settings = Objects.requireNonNull(settings, "settings");
     }
 
     /**
@@ -67,10 +79,22 @@ public class OptionsInput extends StateInput {
 
         moveMenuCursor(action, lastOption(), true);
         skipHiddenRow(action);
+        if (onLanguage() && (action == GameAction.LEFT || action == GameAction.RIGHT)) {
+            changeLanguage(action == GameAction.RIGHT ? 1 : -1);
+        }
 
         if (action == GameAction.CONFIRM) {
             confirm();
         }
+    }
+
+    private boolean onLanguage() {
+        return ui.subState == TOP_MENU && ui.selectedOption == LANGUAGE_ROW;
+    }
+
+    private void changeLanguage(int steps) {
+        settings.changeLanguage(steps);
+        audio.playSoundEffect(SoundId.CURSOR);
     }
 
     private int lastOption() {
@@ -86,7 +110,11 @@ public class OptionsInput extends StateInput {
 
     @Override
     public void handlePointer(PointerEvent event) {
-        if (pointAtOption(event, true)) {
+        Optional<MenuArea> arrow = clickedArea(event, MenuArea.Kind.STEP);
+        if (arrow.isPresent()) {
+            ui.selectedOption = arrow.get().option();
+            changeLanguage(arrow.get().steps());
+        } else if (pointAtOption(event, true)) {
             handle(GameAction.CONFIRM);
         }
     }
@@ -129,6 +157,9 @@ public class OptionsInput extends StateInput {
                 break;
             case SOUND_ROW:
                 SoundInput.open(ui);
+                break;
+            case LANGUAGE_ROW:
+                changeLanguage(1);
                 break;
             case CONTROLS_ROW:
                 ui.subState = CONTROLS;

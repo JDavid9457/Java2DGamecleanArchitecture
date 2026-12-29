@@ -33,7 +33,7 @@ public final class CrashReport {
     // In full screen the message could stay hidden behind the game, and a stopped game looks frozen: leave both
     private static void explainAndClose(String text) {
         GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().setFullScreenWindow(null);
-        JOptionPane.showMessageDialog(Main.window, text, GameText.ERROR_TITLE, JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(Main.window, text, GameText.ERROR_TITLE.text(), JOptionPane.ERROR_MESSAGE);
         System.exit(1);
     }
 

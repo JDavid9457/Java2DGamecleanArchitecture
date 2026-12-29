@@ -105,7 +105,7 @@ class VillageTest {
     void whoWantsNothingJustTalks() {
         new Villager(game, Neighbour.ANA).speak();
 
-        assertTrue(((FakePorts.Events) game.events()).dialogues.contains(GameText.ANA_DIALOGUES.get(0)));
+        assertTrue(((FakePorts.Events) game.events()).dialogues.contains(GameText.ANA_DIALOGUES.lines().get(0)));
     }
 
     @Test

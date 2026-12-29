@@ -37,7 +37,7 @@ public class Villager extends Stroller {
         name = who.displayName();
         solidArea = SOLID_AREA;
         useFigureSprites(who.sprites(), STEPS);
-        dialogues = who.dialogues();
+        dialogues = who.dialogues()::lines;
     }
 
     @Override

@@ -18,6 +18,7 @@ import domain.usecase.ports.SettingsPorts;
 import domain.usecase.ports.StoragePorts;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /** Every house can be entered and left by its door. */
 class DoorsTest {
@@ -28,7 +29,7 @@ class DoorsTest {
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(),
                     new StoragePorts(new ResourceMapLoader(), FakePorts.storage().saves(), FakePorts.storage().thumbnails()),
-                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             ui, new FakePorts.Events());
 
     private void stepOn(int col, int row) {

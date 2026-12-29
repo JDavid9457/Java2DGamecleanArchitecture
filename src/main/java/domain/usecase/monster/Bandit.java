@@ -112,7 +112,7 @@ public class Bandit extends Monster {
         stolen = take;
         events().playSound(SoundId.COIN);
         events().showMessage(GameText.MONEY_STOLEN.formatted(take));
-        speech().say(GameText.BANDIT_STOLE);
+        speech().say(GameText.BANDIT_STOLE.text());
     }
 
     // Gives back what it stole, in bills and coins scattered around it, and leaves what it carried
@@ -145,6 +145,6 @@ public class Bandit extends Monster {
 
     @Override
     protected List<String> battleCries() {
-        return GameText.BANDIT_LINES;
+        return GameText.BANDIT_LINES.lines();
     }
 }

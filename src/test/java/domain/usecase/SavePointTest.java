@@ -29,6 +29,8 @@ import domain.usecase.ports.StoragePorts;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.text.GameText;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The old computer on the map: facing it, Enter asks whether to save, and Yes saves. */
 class SavePointTest {
 
@@ -42,7 +44,7 @@ class SavePointTest {
     private final GameContext game = GameContext.create(
             new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, thumbnails), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 
@@ -121,7 +123,7 @@ class SavePointTest {
         assertTrue(saves.exists(2));
         assertFalse(saves.exists(1));
         assertEquals(List.of(2), thumbnails.captured);
-        assertEquals(List.of(GameText.GAME_SAVED), events.notices);
+        assertEquals(List.of(GameText.GAME_SAVED.text()), events.notices);
         assertEquals(2, game.saves().currentSlot());
     }
 
@@ -173,7 +175,7 @@ class SavePointTest {
 
         press(GameAction.CONFIRM, GameAction.CONFIRM);
 
-        assertEquals(List.of(GameText.SAVE_FAILED), events.dialogues);
+        assertEquals(List.of(GameText.SAVE_FAILED.text()), events.dialogues);
         assertEquals(List.of(), thumbnails.captured);
     }
 

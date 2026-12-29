@@ -23,6 +23,8 @@ import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.save.PlayerSave;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** Broken rocks give small stones; G throws one at a time, and it knocks out instead of hurting. */
 class StonesTest {
 
@@ -31,7 +33,7 @@ class StonesTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final Player player = game.player();
 

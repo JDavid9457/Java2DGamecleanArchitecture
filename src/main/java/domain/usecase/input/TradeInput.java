@@ -82,7 +82,7 @@ public class TradeInput extends StateInput {
                 break;
             case LEAVE_OPTION:
                 ui.selectedOption = 0;
-                showDialogue(GameText.COME_AGAIN);
+                showDialogue(GameText.COME_AGAIN.text());
                 break;
         }
     }

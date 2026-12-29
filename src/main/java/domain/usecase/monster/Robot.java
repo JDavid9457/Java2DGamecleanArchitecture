@@ -118,7 +118,7 @@ public class Robot extends Monster implements Hackable {
     // Metal does not get dizzy: it only makes fun of the bottle
     @Override
     public void makeDizzy(int frames) {
-        speech().say(GameText.ROBOT_NOT_DIZZY);
+        speech().say(GameText.ROBOT_NOT_DIZZY.text());
     }
 
     // ------------------------------------------------------------------
@@ -184,7 +184,7 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void connect() {
         useBrain(Monster::holdStill);
-        speech().say(GameText.ROBOT_CONNECTED);
+        speech().say(GameText.ROBOT_CONNECTED.text());
     }
 
     @Override
@@ -193,7 +193,7 @@ public class Robot extends Monster implements Hackable {
         if (alarmed) {
             stun(0);
             ownBrain.hurt(this);
-            speech().say(GameText.ROBOT_INTRUDER);
+            speech().say(GameText.ROBOT_INTRUDER.text());
         }
     }
 
@@ -205,7 +205,7 @@ public class Robot extends Monster implements Hackable {
         useBrain(new GuardBrain());
         dress();
         walkAt(ALLY_SPEED);
-        speech().say(GameText.ROBOT_ALLY);
+        speech().say(GameText.ROBOT_ALLY.text());
     }
 
     @Override
@@ -226,12 +226,12 @@ public class Robot extends Monster implements Hackable {
         overloadFrames = 0;
         putDown();
         switch (order) {
-            case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS);
-            case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS);
+            case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS.text());
+            case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS.text());
             case GO_TO -> goTo(ownTile());
-            case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED),
-                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_EXPLORES);
-            case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING);
+            case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED.text()),
+                    () -> comeBack(GameText.ROBOT_TIRED.text())), GameText.ROBOT_EXPLORES.text());
+            case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING.text());
             case WORK -> work();
             case SHUT_DOWN -> breakDown(false);
             case BLOW_UP -> runAndBlowUp();
@@ -253,11 +253,11 @@ public class Robot extends Monster implements Hackable {
 
     private void work() {
         if (game.world().currentMap() == GameMap.GOLD_MINE.ordinal()) {
-            follow(new MineBrain(this, () -> comeBack(GameText.ROBOT_MINED),
-                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_MINES);
+            follow(new MineBrain(this, () -> comeBack(GameText.ROBOT_MINED.text()),
+                    () -> comeBack(GameText.ROBOT_TIRED.text())), GameText.ROBOT_MINES.text());
         } else {
-            follow(new FetchBrain(this, () -> comeBack(GameText.ROBOT_FETCHED),
-                    () -> comeBack(GameText.ROBOT_TIRED)), GameText.ROBOT_FETCHES);
+            follow(new FetchBrain(this, () -> comeBack(GameText.ROBOT_FETCHED.text()),
+                    () -> comeBack(GameText.ROBOT_TIRED.text())), GameText.ROBOT_FETCHES.text());
         }
     }
 
@@ -328,13 +328,13 @@ public class Robot extends Monster implements Hackable {
 
     private void finishRepair() {
         events().playSound(SoundId.POWER_UP);
-        follow(new GuardBrain(), GameText.ROBOT_REPAIRED);
+        follow(new GuardBrain(), GameText.ROBOT_REPAIRED.text());
     }
 
     @Override
     public void goTo(GridPoint place) {
         overloadFrames = 0;
-        follow(new PostBrain(place), GameText.ROBOT_GOES);
+        follow(new PostBrain(place), GameText.ROBOT_GOES.text());
     }
 
     private void follow(MonsterBrain orders, String answer) {
@@ -345,7 +345,7 @@ public class Robot extends Monster implements Hackable {
     private void runAndBlowUp() {
         boolean someoneToRunAt = nearestEnemyOfThePlayer(BomberBrain.SIGHT_TILES).isPresent();
         overloadFrames = someoneToRunAt ? RUN_FRAMES : OVERLOAD_FRAMES;
-        follow(new BomberBrain(this::goOff), someoneToRunAt ? GameText.ROBOT_BOMB : GameText.ROBOT_OVERLOAD);
+        follow(new BomberBrain(this::goOff), someoneToRunAt ? GameText.ROBOT_BOMB.text() : GameText.ROBOT_OVERLOAD.text());
     }
 
     private void goOff() {
@@ -396,6 +396,6 @@ public class Robot extends Monster implements Hackable {
 
     @Override
     protected List<String> battleCries() {
-        return GameText.ROBOT_LINES;
+        return GameText.ROBOT_LINES.lines();
     }
 }

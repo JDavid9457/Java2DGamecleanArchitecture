@@ -113,12 +113,12 @@ public class Hacking {
 
     private String whyNot() {
         if (!hasPhone()) {
-            return GameText.HACK_NO_PHONE;
+            return GameText.HACK_NO_PHONE.text();
         }
         if (lockFrames > 0) {
             return GameText.HACK_LOCKED.formatted(Math.ceilDiv(lockFrames, FRAMES_PER_SECOND));
         }
-        return robotsNear().findAny().isPresent() ? GameText.HACK_ON_GUARD : GameText.HACK_NOTHING_NEAR;
+        return robotsNear().findAny().isPresent() ? GameText.HACK_ON_GUARD.text() : GameText.HACK_NOTHING_NEAR.text();
     }
 
     private boolean hasPhone() {
@@ -177,7 +177,7 @@ public class Hacking {
             return;
         }
         if (isLost()) {
-            game.events().showMessage(GameText.HACK_LOST);
+            game.events().showMessage(GameText.HACK_LOST.text());
             end();
         } else if (phase == HackPhase.ALIGNING) {
             signal.tick();
@@ -215,7 +215,7 @@ public class Hacking {
             signal = new SignalPuzzle(SIGNAL, FORGIVEN, random);
             phase = HackPhase.ALIGNING;
         } else {
-            terminal = new PasswordTerminal(new PasswordPuzzle(GameText.PASSWORDS, WORDS, FORGIVEN, random), random);
+            terminal = new PasswordTerminal(new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, FORGIVEN, random), random);
             phase = HackPhase.GUESSING;
         }
         signalNext = !signalNext;
@@ -249,7 +249,7 @@ public class Hacking {
             raiseAlarm();
         } else if (status == PuzzleStatus.SOLVED) {
             game.events().playSound(SoundId.UNLOCK);
-            game.events().showMessage(GameText.HACK_DONE);
+            game.events().showMessage(GameText.HACK_DONE.text());
             target().takeOver();
             phase = HackPhase.CHOOSING;
         } else {
@@ -260,7 +260,7 @@ public class Hacking {
     private void raiseAlarm() {
         lockFrames = LOCK_FRAMES;
         game.events().playSound(SoundId.ALARM);
-        game.events().showMessage(GameText.HACK_FAILED);
+        game.events().showMessage(GameText.HACK_FAILED.text());
         target().disconnect(true);
         end();
     }
@@ -300,9 +300,9 @@ public class Hacking {
         Pouch pouch = game.player().pouch();
         String problem = null;
         if (!target().isDamaged()) {
-            problem = GameText.REPAIR_NOT_NEEDED;
+            problem = GameText.REPAIR_NOT_NEEDED.text();
         } else if (tilesTo(robot) > REACH_TILES) {
-            problem = GameText.REPAIR_TOO_FAR;
+            problem = GameText.REPAIR_TOO_FAR.text();
         } else if (pouch.count(Ammo.BATTERY) < REPAIR_CHARGES) {
             problem = GameText.REPAIR_NO_CHARGES.formatted(REPAIR_CHARGES);
         }
@@ -336,7 +336,7 @@ public class Hacking {
         }
         if (!marker.isFree()) {
             game.events().playSound(SoundId.BLOCK);
-            game.events().showMessage(GameText.HACK_NO_PLACE);
+            game.events().showMessage(GameText.HACK_NO_PLACE.text());
             return;
         }
         target().goTo(marker.place());

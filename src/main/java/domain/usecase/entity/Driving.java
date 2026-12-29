@@ -48,7 +48,7 @@ class Driving {
         player.takeUp(BUMPERS);
         frames = 0;
         game.events().playSound(SoundId.ENGINE_START);
-        game.events().showMessage(GameText.DRIVING_HELP);
+        game.events().showMessage(GameText.DRIVING_HELP.text());
     }
 
     /** Out of it at once, wherever the player is taken (a new game). */
@@ -113,7 +113,7 @@ class Driving {
             }
         }
         player.moveTo(x, y);
-        game.events().showMessage(GameText.NO_ROOM_TO_GET_OUT);
+        game.events().showMessage(GameText.NO_ROOM_TO_GET_OUT.text());
     }
 
     private boolean isFree(Box body) {

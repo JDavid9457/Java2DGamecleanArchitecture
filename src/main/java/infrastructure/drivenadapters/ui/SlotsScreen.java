@@ -61,7 +61,7 @@ public class SlotsScreen implements Screen {
         int width = game.dimensions().screenWidth();
         MenuLook look = look();
         look.background(g2, width, game.dimensions().screenHeight());
-        String title = look.prompt(game.ui().choosingSlotToSave ? GameText.SAVE_TITLE : GameText.LOAD_TITLE);
+        String title = look.prompt(game.ui().choosingSlotToSave ? GameText.SAVE_TITLE.text() : GameText.LOAD_TITLE.text());
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
         g2.drawString(title, UiDraw.centeredX(g2, title, width), TITLE_Y);
@@ -73,9 +73,9 @@ public class SlotsScreen implements Screen {
 
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, NAME_FONT_SIZE));
-        Point back = new Point(UiDraw.centeredX(g2, GameText.BACK, width), BACK_Y);
-        CURSOR.option(g2, GameText.BACK, back, game.ui().selectedOption == SlotsInput.BACK);
-        game.ui().addOptionArea(SlotsInput.BACK, UiDraw.textArea(g2, GameText.BACK, back, CURSOR_OFFSET));
+        Point back = new Point(UiDraw.centeredX(g2, GameText.BACK.text(), width), BACK_Y);
+        CURSOR.option(g2, GameText.BACK.text(), back, game.ui().selectedOption == SlotsInput.BACK);
+        game.ui().addOptionArea(SlotsInput.BACK, UiDraw.textArea(g2, GameText.BACK.text(), back, CURSOR_OFFSET));
     }
 
     // The whole window is the option: pointing anywhere on it selects the slot
@@ -118,10 +118,10 @@ public class SlotsScreen implements Screen {
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, DETAILS_FONT_SIZE));
         y += LINE_HEIGHT;
         switch (slot.status()) {
-            case FREE -> g2.drawString(GameText.SLOT_EMPTY, at.x, y);
+            case FREE -> g2.drawString(GameText.SLOT_EMPTY.text(), at.x, y);
             case DAMAGED -> {
                 g2.setColor(look.alert());
-                g2.drawString(GameText.SLOT_DAMAGED, at.x, y);
+                g2.drawString(GameText.SLOT_DAMAGED.text(), at.x, y);
             }
             case SAVED -> {
                 g2.setColor(look.detail());

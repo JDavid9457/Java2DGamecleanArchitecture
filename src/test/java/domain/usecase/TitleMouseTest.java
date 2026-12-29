@@ -16,6 +16,8 @@ import domain.usecase.input.UiState;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The title menu used with the mouse, as a player would. */
 class TitleMouseTest {
 
@@ -23,7 +25,7 @@ class TitleMouseTest {
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 

@@ -35,6 +35,7 @@ import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.ports.StoragePorts;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /**
  * Test doubles of every port: the whole game runs in memory, without a window.
@@ -48,7 +49,7 @@ public final class FakePorts {
 
     /** @return a fresh set of doubles: silent audio, all-zero maps, no keys, default settings */
     public static GamePorts ports() {
-        return new GamePorts(new Audio(), storage(), new Input(), new SettingsPorts(new Settings(), new Display()));
+        return new GamePorts(new Audio(), storage(), new Input(), new SettingsPorts(new Settings(), new Display(), new ResourceTextRepository()));
     }
 
     /** @return all-zero maps and saved games kept in memory */
@@ -191,12 +192,18 @@ public final class FakePorts {
         WindowSize windowSize;
         int shows;
         boolean closed;
+        String title;
 
         @Override
         public void show(boolean fullScreen, WindowSize windowSize) {
             this.fullScreen = fullScreen;
             this.windowSize = windowSize;
             shows++;
+        }
+
+        @Override
+        public void rename(String title) {
+            this.title = title;
         }
 
         @Override

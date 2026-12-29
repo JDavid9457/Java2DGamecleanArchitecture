@@ -41,8 +41,8 @@ class TalkTest {
     @Test
     void eachEnemyShoutsItsOwnLines() {
         List<Monster> enemies = List.of(new Soldier(game), new Zombie(game), new Robot(game), new Bandit(game));
-        List<List<String>> lines = List.of(GameText.SOLDIER_LINES, GameText.ZOMBIE_LINES, GameText.ROBOT_LINES,
-                GameText.BANDIT_LINES);
+        List<List<String>> lines = List.of(GameText.SOLDIER_LINES.lines(), GameText.ZOMBIE_LINES.lines(), GameText.ROBOT_LINES.lines(),
+                GameText.BANDIT_LINES.lines());
 
         for (int i = 0; i < enemies.size(); i++) {
             Monster enemy = nextToThePlayer(enemies.get(i));
@@ -60,8 +60,8 @@ class TalkTest {
         stoned.stun(60);
         bottled.makeDizzy(60);
 
-        assertTrue(GameText.STUNNED_LINES.contains(said(stoned)));
-        assertTrue(GameText.DIZZY_LINES.contains(said(bottled)));
+        assertTrue(GameText.STUNNED_LINES.lines().contains(said(stoned)));
+        assertTrue(GameText.DIZZY_LINES.lines().contains(said(bottled)));
     }
 
     @Test
@@ -70,7 +70,7 @@ class TalkTest {
 
         robot.makeDizzy(60);
 
-        assertEquals(GameText.ROBOT_NOT_DIZZY, said(robot));
+        assertEquals(GameText.ROBOT_NOT_DIZZY.text(), said(robot));
     }
 
     @Test
@@ -81,7 +81,7 @@ class TalkTest {
 
         potion.useFromInventory(player);
 
-        assertTrue(GameText.LAST_ONE_LINES.contains(player.speech().line().orElse("")));
+        assertTrue(GameText.LAST_ONE_LINES.lines().contains(player.speech().line().orElse("")));
     }
 
     @Test

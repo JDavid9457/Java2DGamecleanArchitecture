@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import domain.model.game.SoundId;
+import domain.model.text.Phrase;
 
 /**
  * One shot of a scene.
@@ -11,9 +12,9 @@ import domain.model.game.SoundId;
  * @param id      what is seen, not null
  * @param frames  how long it lasts, &gt;= 1 (60 a second)
  * @param sound   what is heard as it starts, not null; empty for silence
- * @param caption the words under it, not null; empty for none
+ * @param caption the words under it, not null; without words for none
  */
-public record Shot(ShotId id, int frames, Optional<SoundId> sound, String caption) {
+public record Shot(ShotId id, int frames, Optional<SoundId> sound, Phrase caption) {
 
     /** @throws IllegalArgumentException if frames is less than 1 */
     public Shot {

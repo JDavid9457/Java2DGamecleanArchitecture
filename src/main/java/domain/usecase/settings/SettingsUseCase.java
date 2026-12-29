@@ -4,26 +4,33 @@ import java.util.Objects;
 
 import domain.model.game.GameSettings;
 import domain.model.game.Volume;
+import domain.model.game.Volumes;
 import domain.model.game.WindowSize;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
 import domain.model.gateways.DisplayPort;
+import domain.model.gateways.TextRepository;
+import domain.model.text.Language;
+import domain.model.text.Phrasebook;
 import domain.usecase.ports.SettingsPorts;
+import domain.usecase.text.GameText;
 
 /**
- * Full screen, window size and volumes: loaded at start, saved every time
+ * Full screen, window size, volumes and language: loaded at start, saved every time
  * they change. Changes are applied right away: the screen to the window,
- * the volumes to the audio.
+ * the volumes to the audio, the language to everything that is read.
  */
 public class SettingsUseCase {
 
     private final ConfigRepository repository;
     private final DisplayPort display;
+    private final TextRepository texts;
     private final AudioPort audio;
     private boolean fullScreen;
     private WindowSize windowSize = WindowSize.DEFAULT;
     private Volume musicVolume = Volume.DEFAULT;
     private Volume soundEffectVolume = Volume.DEFAULT;
+    private Language language = Language.DEFAULT;
 
     /**
      * @throws NullPointerException if an argument is null
@@ -32,16 +39,18 @@ public class SettingsUseCase {
         Objects.requireNonNull(ports, "ports");
         this.repository = ports.saved();
         this.display = ports.display();
+        this.texts = ports.texts();
         this.audio = Objects.requireNonNull(audio, "audio");
     }
 
-    /** Reads the saved settings and applies the volumes (the screen is applied by {@link #applyDisplay()}). */
+    /** Reads the saved settings and applies the language and the volumes (the screen is applied by {@link #applyDisplay()}). */
     public void load() {
         GameSettings settings = repository.load();
         fullScreen = settings.fullScreen();
         windowSize = settings.windowSize();
-        musicVolume = settings.musicVolume();
-        soundEffectVolume = settings.soundEffectVolume();
+        musicVolume = settings.volumes().music();
+        soundEffectVolume = settings.volumes().effects();
+        speak(settings.language());
         audio.setMusicVolume(musicVolume);
         audio.setSoundEffectVolume(soundEffectVolume);
     }
@@ -52,7 +61,7 @@ public class SettingsUseCase {
     }
 
     public void save() {
-        repository.save(new GameSettings(fullScreen, windowSize, musicVolume, soundEffectVolume));
+        repository.save(new GameSettings(fullScreen, windowSize, new Volumes(musicVolume, soundEffectVolume), language));
     }
 
     public boolean fullScreen() {
@@ -69,6 +78,26 @@ public class SettingsUseCase {
 
     public Volume soundEffectVolume() {
         return soundEffectVolume;
+    }
+
+    public Language language() {
+        return language;
+    }
+
+    /**
+     * Goes on to another language, applies it at once and saves it.
+     *
+     * @param steps how many places after the one now (positive) or before it (negative)
+     */
+    public void changeLanguage(int steps) {
+        speak(language.step(steps));
+        save();
+    }
+
+    private void speak(Language spoken) {
+        Phrasebook.use(texts.load(spoken));
+        language = spoken;
+        display.rename(GameText.WINDOW_TITLE.text());
     }
 
     /**

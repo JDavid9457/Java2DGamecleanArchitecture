@@ -1,6 +1,7 @@
 package domain.usecase.object;
 
 import domain.model.geometry.Box;
+import domain.model.text.Phrase;
 
 /**
  * Something that has a place on a map: a character, an item, a projectile, a
@@ -12,16 +13,16 @@ public abstract class WorldObject {
     // Solid area of an object that does not define its own: the whole tile
     private static final int DEFAULT_SOLID_SIZE = 48;
 
-    protected String name;
+    protected Phrase name;
     protected int worldX;
     protected int worldY;
     // Part of the sprite that collides, relative to (worldX, worldY)
     protected Box solidArea = new Box(0, 0, DEFAULT_SOLID_SIZE, DEFAULT_SOLID_SIZE);
     protected boolean solid = false;
 
-    /** @return the name shown in messages ("Green Slime"); null for things without one */
+    /** @return the name shown in messages, in the language of the game now ("Green Slime"); null for things without one */
     public String name() {
-        return name;
+        return name == null ? null : name.text();
     }
 
     /** @return pixels from the left edge of the map */

@@ -33,6 +33,7 @@ import infrastructure.drivenadapters.save.ThumbnailFiles;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.render.TileManager;
 import infrastructure.drivenadapters.render.WorldRenderer;
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 import infrastructure.drivenadapters.ui.ScreenGameEvents;
 import infrastructure.drivenadapters.ui.UiRenderer;
 import infrastructure.drivenadapters.window.Letterbox;
@@ -87,7 +88,8 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         StoragePorts storage = new StoragePorts(new ResourceMapLoader(), new FileSaveGameRepository(Path.of(SAVES_FOLDER)),
                 thumbnails);
         GamePorts ports = new GamePorts(audio, storage, new PlayerInput(keyHandler, mouseHandler),
-                new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
+                new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this),
+                        new ResourceTextRepository()));
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
         var sprites = new SpriteRepository(DIMENSIONS.tileSize());

@@ -23,7 +23,7 @@ public class Food extends Consumable {
         super(events);
         this.meal = Objects.requireNonNull(meal, "meal");
         name = GameText.mealName(meal);
-        description = GameText.itemDescription(name, GameText.FOOD_DESCRIPTION.formatted(meal.life()));
+        description = GameText.itemDescription(name, GameText.FOOD_DESCRIPTION.with(meal.life()));
         image = Sprite.tile("objects/" + meal.item().name().toLowerCase(Locale.ROOT));
         price = meal.price();
     }
@@ -36,7 +36,7 @@ public class Food extends Consumable {
 
     @Override
     protected void refuse(ItemUser user) {
-        events().showDialogue(GameText.NOT_HUNGRY);
+        events().showDialogue(GameText.NOT_HUNGRY.text());
     }
 
     @Override

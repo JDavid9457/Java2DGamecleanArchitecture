@@ -37,7 +37,7 @@ public class Pet extends Stroller {
     // No window to close: it is only heard
     @Override
     public void speak() {
-        speech().say(kind.noise());
+        speech().say(kind.noise().text());
         events().playSound(kind.sound());
         direction = game.player().direction().opposite();
     }

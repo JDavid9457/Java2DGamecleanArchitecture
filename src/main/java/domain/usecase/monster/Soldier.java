@@ -118,6 +118,6 @@ public class Soldier extends Monster {
 
     @Override
     protected List<String> battleCries() {
-        return GameText.SOLDIER_LINES;
+        return GameText.SOLDIER_LINES.lines();
     }
 }

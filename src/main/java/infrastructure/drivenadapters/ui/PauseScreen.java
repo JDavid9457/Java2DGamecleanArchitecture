@@ -29,7 +29,7 @@ public class PauseScreen implements Screen {
         // The money above leaves its green behind
         g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
-        int x = UiDraw.centeredX(g2, GameText.PAUSED, game.dimensions().screenWidth());
-        g2.drawString(GameText.PAUSED, x, game.dimensions().screenHeight() / 2);
+        int x = UiDraw.centeredX(g2, GameText.PAUSED.text(), game.dimensions().screenWidth());
+        g2.drawString(GameText.PAUSED.text(), x, game.dimensions().screenHeight() / 2);
     }
 }

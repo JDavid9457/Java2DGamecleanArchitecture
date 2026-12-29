@@ -11,6 +11,7 @@ import domain.model.geometry.Box;
 import domain.model.save.SlotSummary;
 
 import domain.model.game.GameState;
+import domain.model.text.Wording;
 import domain.usecase.entity.Entity;
 import domain.usecase.text.StoryText;
 
@@ -176,7 +177,7 @@ public class UiState {
             throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
         }
         nextPages.clear();
-        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(StoryText.PAGE)));
+        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(Wording.PAGE)));
         currentDialogue = nextPages.poll();
         dialogueFramesLeft = closeAfter;
         gameState = GameState.DIALOGUE;

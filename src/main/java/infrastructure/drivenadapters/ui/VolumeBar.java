@@ -65,7 +65,7 @@ public final class VolumeBar {
     /** @return "Off" when muted, otherwise the volume in percent, for example "60%" */
     static String label(Volume volume) {
         if (volume.isMuted()) {
-            return GameText.VOLUME_OFF;
+            return GameText.VOLUME_OFF.text();
         }
         return GameText.VOLUME_PERCENT.formatted(volume.level() * PERCENT / Volume.MAX);
     }

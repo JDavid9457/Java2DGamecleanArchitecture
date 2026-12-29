@@ -18,6 +18,13 @@ public interface DisplayPort {
      */
     void show(boolean fullScreen, WindowSize windowSize);
 
+    /**
+     * Changes what is read in the title bar of the window.
+     *
+     * @param title not null
+     */
+    void rename(String title);
+
     /** Closes the window and ends the program (QUIT on the title screen). */
     void close();
 }

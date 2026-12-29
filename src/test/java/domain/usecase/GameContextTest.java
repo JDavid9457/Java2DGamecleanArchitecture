@@ -20,6 +20,8 @@ import domain.usecase.item.SavePoint;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The whole game, built and played in memory: no window, no files, no sound card. */
 class GameContextTest {
 
@@ -30,7 +32,7 @@ class GameContextTest {
     private final GameContext game = GameContext.create(
             new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
 
     @Test

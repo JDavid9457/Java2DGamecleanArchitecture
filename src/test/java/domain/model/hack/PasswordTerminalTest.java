@@ -20,7 +20,7 @@ class PasswordTerminalTest {
 
     private final Random random = new Random(7);
     private final PasswordTerminal terminal = new PasswordTerminal(
-            new PasswordPuzzle(GameText.PASSWORDS, WORDS, 2, random), random);
+            new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, 2, random), random);
 
     private List<Integer> entries(boolean hints) {
         return IntStream.range(0, terminal.entries().size())

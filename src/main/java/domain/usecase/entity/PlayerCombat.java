@@ -118,7 +118,7 @@ public class PlayerCombat {
         } else {
             player.equipment().wear(vest);
         }
-        player.events().showMessage(spare ? GameText.VEST_REPLACED : GameText.VEST_TORN);
+        player.events().showMessage(spare ? GameText.VEST_REPLACED.text() : GameText.VEST_TORN.text());
     }
 
     // A projectile comes from where it flies from; a monster, from where it stands
@@ -137,7 +137,7 @@ public class PlayerCombat {
         boolean parry = player.guard().isParryTime();
         player.events().playSound(parry ? SoundId.PARRY : SoundId.BLOCK);
         if (parry) {
-            player.events().showMessage(GameText.PARRY);
+            player.events().showMessage(GameText.PARRY.text());
         }
         if (attacker.type() == EntityType.MONSTER) {
             attacker.pushBack(player.direction(), parry ? PARRY_KNOCK_BACK : BLOCK_KNOCK_BACK);
@@ -198,7 +198,7 @@ public class PlayerCombat {
         }
         if (monster.isOnPlayersSide()) {
             monster.startDying();
-            player.events().showMessage(GameText.ALLY_DESTROYED);
+            player.events().showMessage(GameText.ALLY_DESTROYED.text());
         } else {
             defeat(monster);
         }
@@ -275,7 +275,7 @@ public class PlayerCombat {
         keepTheWood();
         boolean overheated = player.equipment().weapon().overheat().map(Overheat::treeCut).orElse(false);
         if (overheated) {
-            player.events().showMessage(GameText.CHAINSAW_OVERHEATED);
+            player.events().showMessage(GameText.CHAINSAW_OVERHEATED.text());
             player.events().playSound(SoundId.BURNING);
         }
     }

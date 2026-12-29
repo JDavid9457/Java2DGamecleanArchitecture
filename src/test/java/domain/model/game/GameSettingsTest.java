@@ -6,19 +6,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
+import domain.model.game.Volumes;
+import domain.model.text.Language;
+
 class GameSettingsTest {
 
     @Test
     void anyWindowSizeAndVolumesAreValid() {
-        assertDoesNotThrow(() -> new GameSettings(true, WindowSize.HUGE, new Volume(0), new Volume(Volume.MAX)));
+        assertDoesNotThrow(() -> new GameSettings(true, WindowSize.HUGE, new Volumes(new Volume(0), new Volume(Volume.MAX)), Language.ENGLISH));
     }
 
     @Test
     void theWindowSizeAndTheVolumesAreRequired() {
         Volume volume = Volume.DEFAULT;
-        assertThrows(NullPointerException.class, () -> new GameSettings(false, null, volume, volume));
-        assertThrows(NullPointerException.class, () -> new GameSettings(false, WindowSize.DEFAULT, null, volume));
-        assertThrows(NullPointerException.class, () -> new GameSettings(false, WindowSize.DEFAULT, volume, null));
+        assertThrows(NullPointerException.class, () -> new GameSettings(false, null, new Volumes(volume, volume), Language.ENGLISH));
+        assertThrows(NullPointerException.class, () -> new GameSettings(false, WindowSize.DEFAULT, new Volumes(null, volume), Language.ENGLISH));
+        assertThrows(NullPointerException.class, () -> new GameSettings(false, WindowSize.DEFAULT, new Volumes(volume, null), Language.ENGLISH));
     }
 
     @Test

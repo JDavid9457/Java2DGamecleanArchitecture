@@ -5,6 +5,8 @@ import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 import domain.usecase.entity.Surroundings;
 
+import java.util.List;
+
 /** Someone peaceful who strolls near the place they were put at, and never stops in a doorway. */
 public abstract class Stroller extends Entity {
 
@@ -36,14 +38,29 @@ public abstract class Stroller extends Entity {
             leaveDoorway();
             return;
         }
-        int far = STROLL_TILES * game.dimensions().tileSize();
-        int dx = placeX - worldX;
-        int dy = placeY - worldY;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) > far) {
-            direction = Direction.toward(dx, dy);
-        } else {
-            wanderRandomly();
+        if (isGoingTooFar(direction)) {
+            direction = direction.opposite();
+            keepGoing();
         }
+        wanderRandomly();
+    }
+
+    // Far from its place, back to it if the way is open
+    @Override
+    protected Direction chooseWay(List<Direction> open) {
+        Direction home = Direction.toward(placeX - worldX, placeY - worldY);
+        List<Direction> near = open.stream().filter(way -> !isGoingTooFar(way)).toList();
+        boolean isFar = isGoingTooFar(home.opposite());
+        if (isFar && near.contains(home)) {
+            return home;
+        }
+        return super.chooseWay(near.isEmpty() ? open : near);
+    }
+
+    // Already as far as it strolls, and that way would take it farther
+    private boolean isGoingTooFar(Direction way) {
+        int gone = (worldX - placeX) * way.dx() + (worldY - placeY) * way.dy();
+        return gone >= STROLL_TILES * game.dimensions().tileSize();
     }
 
     // Nobody stops at a door: the player could not go in or out

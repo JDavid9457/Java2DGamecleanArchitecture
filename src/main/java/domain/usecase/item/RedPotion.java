@@ -18,7 +18,7 @@ public class RedPotion extends Potion {
         super(events);
         name = GameText.RED_POTION;
         image = Sprite.tile(POTION_RED_IMAGE);
-        description = GameText.itemDescription(name, GameText.RED_POTION_DESCRIPTION.formatted(LIFE / LIFE_PER_HEART));
+        description = GameText.itemDescription(name, GameText.RED_POTION_DESCRIPTION.with(LIFE / LIFE_PER_HEART));
         price = PRICE;
     }
 
@@ -30,7 +30,7 @@ public class RedPotion extends Potion {
 
     @Override
     protected void refuse(ItemUser user) {
-        events().showDialogue(GameText.LIFE_ALREADY_FULL);
+        events().showDialogue(GameText.LIFE_ALREADY_FULL.text());
     }
 
     @Override

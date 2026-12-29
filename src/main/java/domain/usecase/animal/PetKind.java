@@ -1,6 +1,7 @@
 package domain.usecase.animal;
 
 import domain.model.game.SoundId;
+import domain.model.text.Phrase;
 import domain.usecase.text.GameText;
 
 /** The animals that live with the people of the town: their name, their pictures and the noise they make. */
@@ -10,19 +11,19 @@ public enum PetKind {
     COW(GameText.COW, "animal/cow", GameText.COW_NOISE, SoundId.MOO),
     SHEEP(GameText.SHEEP, "animal/sheep", GameText.SHEEP_NOISE, SoundId.BAA);
 
-    private final String displayName;
+    private final Phrase displayName;
     private final String sprites;
-    private final String noise;
+    private final Phrase noise;
     private final SoundId sound;
 
-    PetKind(String displayName, String sprites, String noise, SoundId sound) {
+    PetKind(Phrase displayName, String sprites, Phrase noise, SoundId sound) {
         this.displayName = displayName;
         this.sprites = sprites;
         this.noise = noise;
         this.sound = sound;
     }
 
-    public String displayName() {
+    public Phrase displayName() {
         return displayName;
     }
 
@@ -32,7 +33,7 @@ public enum PetKind {
     }
 
     /** @return what is read over its head when it makes itself heard */
-    public String noise() {
+    public Phrase noise() {
         return noise;
     }
 

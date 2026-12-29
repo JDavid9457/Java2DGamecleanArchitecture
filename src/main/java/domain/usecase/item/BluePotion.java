@@ -17,7 +17,7 @@ public class BluePotion extends Potion {
         super(events);
         name = GameText.BLUE_POTION;
         image = Sprite.tile(IMAGE);
-        description = GameText.itemDescription(name, GameText.BLUE_POTION_DESCRIPTION.formatted(SECONDS));
+        description = GameText.itemDescription(name, GameText.BLUE_POTION_DESCRIPTION.with(SECONDS));
         price = PRICE;
     }
 

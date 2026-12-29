@@ -18,7 +18,7 @@ public class Battery extends Pickup {
         super(events);
         name = GameText.BATTERY;
         image = Sprite.tile(BATTERY_IMAGE);
-        description = GameText.itemDescription(name, GameText.BATTERY_DESCRIPTION.formatted(CHARGES));
+        description = GameText.itemDescription(name, GameText.BATTERY_DESCRIPTION.with(CHARGES));
         price = PRICE;
     }
 

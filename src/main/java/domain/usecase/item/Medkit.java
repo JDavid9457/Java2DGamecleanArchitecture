@@ -36,7 +36,7 @@ public class Medkit extends Consumable {
             return super.pickUp(user);
         }
         heal(user);
-        events().showMessage(GameText.LIFE_FILLED);
+        events().showMessage(GameText.LIFE_FILLED.text());
         return true;
     }
 
@@ -48,13 +48,13 @@ public class Medkit extends Consumable {
 
     @Override
     protected void refuse(ItemUser user) {
-        events().showDialogue(GameText.LIFE_ALREADY_FULL_MEDKIT);
+        events().showDialogue(GameText.LIFE_ALREADY_FULL_MEDKIT.text());
     }
 
     @Override
     protected void consume(ItemUser user) {
         heal(user);
-        events().showDialogue(GameText.MEDKIT_USED);
+        events().showDialogue(GameText.MEDKIT_USED.text());
     }
 
     private void heal(ItemUser user) {

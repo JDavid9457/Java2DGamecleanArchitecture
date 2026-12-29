@@ -31,7 +31,7 @@ public class AiCore extends Entity {
         type = EntityType.NPC;
         name = GameText.VEGA;
         solidArea = SOLID_AREA;
-        dialogues = GameText.VEGA_SCREEN;
+        dialogues = GameText.VEGA_SCREEN::lines;
         useFramesForAllDirections(new Sprite(SPRITES + 1, TILES, TILES), new Sprite(SPRITES + 2, TILES, TILES));
     }
 

@@ -81,7 +81,7 @@ class LaserGunTest {
 
         assertTrue(sounds.contains(SoundId.DRY_FIRE));
         assertFalse(sounds.contains(SoundId.LASER));
-        assertTrue(GameText.NO_CHARGE_LINES.contains(player.speech().line().orElse("")));
+        assertTrue(GameText.NO_CHARGE_LINES.lines().contains(player.speech().line().orElse("")));
     }
 
     @Test

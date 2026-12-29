@@ -53,6 +53,7 @@ import domain.usecase.text.GameText;
 import domain.usecase.villager.Villager;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /** The fenced town: people and domestic animals live there, and nothing dangerous comes near. */
 class RefugeTest {
@@ -69,7 +70,7 @@ class RefugeTest {
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(),
                     new StoragePorts(new ResourceMapLoader(), FakePorts.storage().saves(), FakePorts.storage().thumbnails()),
-                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
     private final Player player = game.player();
 
@@ -312,7 +313,7 @@ class RefugeTest {
 
         pet.speak();
 
-        assertEquals(kind.noise(), pet.speech().line().orElseThrow());
+        assertEquals(kind.noise().text(), pet.speech().line().orElseThrow());
         assertEquals(kind.sound(), events.sounds.get(events.sounds.size() - 1));
         assertEquals(windows, events.dialogues.size());
     }
@@ -330,8 +331,8 @@ class RefugeTest {
         assertEquals(x, core.worldX());
         assertEquals(y, core.worldY());
         assertTrue(core.isObstacle());
-        assertTrue(GameText.VEGA_SCREEN.get(0).contains("DEACTIVATED"));
-        assertEquals(GameText.VEGA_SCREEN.get(0), events.dialogues.get(events.dialogues.size() - 1));
+        assertTrue(GameText.VEGA_SCREEN.lines().get(0).contains("DEACTIVATED"));
+        assertEquals(GameText.VEGA_SCREEN.lines().get(0), events.dialogues.get(events.dialogues.size() - 1));
     }
 
     // Whoever comes in can get to the machine, to the laboratories and to the computer that saves the game

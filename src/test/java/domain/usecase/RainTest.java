@@ -20,6 +20,8 @@ import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The rain is heard outside, not indoors; it cools the chainsaw faster; L starts or stops it. */
 class RainTest {
 
@@ -27,7 +29,7 @@ class RainTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
 
     private void play(int frames) {
@@ -52,7 +54,7 @@ class RainTest {
 
         play(5);
 
-        assertTrue(events.messages.contains(GameText.RAIN_STOPS));
+        assertTrue(events.messages.contains(GameText.RAIN_STOPS.text()));
     }
 
     @Test

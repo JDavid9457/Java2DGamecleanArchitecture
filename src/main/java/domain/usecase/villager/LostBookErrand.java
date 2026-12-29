@@ -32,13 +32,13 @@ class LostBookErrand extends FetchErrand {
     @Override
     protected String ask() {
         leaveTheBookInItsPlace();
-        return GameText.BOOK_ASKED;
+        return GameText.BOOK_ASKED.text();
     }
 
     @Override
     protected String remind() {
         leaveTheBookInItsPlace();
-        return GameText.BOOK_REMINDER;
+        return GameText.BOOK_REMINDER.text();
     }
 
     @Override

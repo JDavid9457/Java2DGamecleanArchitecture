@@ -65,11 +65,11 @@ public class HackScreen implements Screen {
     public void draw(Graphics2D g2) {
         playing.draw(g2);
         switch (game.hacking().phase()) {
-            case MENU -> drawMenu(g2, GameText.HACK_MENU_TITLE, GameText.HACK_MENU);
+            case MENU -> drawMenu(g2, GameText.HACK_MENU_TITLE.text(), GameText.HACK_MENU.lines());
             case ALIGNING -> game.hacking().signal().ifPresent(signal -> drawSignal(g2, signal));
             case GUESSING -> game.hacking().terminal().ifPresent(screen -> terminal.draw(g2, screen));
-            case CHOOSING -> drawMenu(g2, GameText.HACK_CHOOSE,
-                    Arrays.stream(HackOrder.values()).map(GameText.HACK_ORDERS::get).toList());
+            case CHOOSING -> drawMenu(g2, GameText.HACK_CHOOSE.text(),
+                    Arrays.stream(HackOrder.values()).map(GameText::orderName).map(GameText::text).toList());
             case PLACING -> drawHelpStrip(g2);
             case OFF -> {
                 // Nothing over the game
@@ -105,11 +105,11 @@ public class HackScreen implements Screen {
     }
 
     private void drawSignal(Graphics2D g2, SignalPuzzle signal) {
-        Point corner = drawPhone(g2, GameText.HACK_TITLE, SIGNAL_HEIGHT);
+        Point corner = drawPhone(g2, GameText.HACK_TITLE.text(), SIGNAL_HEIGHT);
         lines.draw(g2, signal, new Rectangle(corner.x, corner.y + LINES_TOP, WIDTH, HELP_BASELINE - LINES_TOP));
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, HELP_SIZE));
         g2.setColor(TEXT);
-        String help = GameText.HACK_HELP + "   " + GameText.HACK_TRIES.formatted(signal.mistakesLeft());
+        String help = GameText.HACK_HELP.text() + "   " + GameText.HACK_TRIES.formatted(signal.mistakesLeft());
         g2.drawString(help, UiDraw.centeredX(g2, help, game.dimensions().screenWidth()), corner.y + HELP_BASELINE);
     }
 
@@ -120,7 +120,7 @@ public class HackScreen implements Screen {
         g2.fillRoundRect(x, y, STRIP_WIDTH, STRIP_HEIGHT, ROUNDING / 2, ROUNDING / 2);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, HELP_SIZE));
         g2.setColor(TEXT);
-        String help = GameText.HACK_PLACE_HELP;
+        String help = GameText.HACK_PLACE_HELP.text();
         g2.drawString(help, UiDraw.centeredX(g2, help, game.dimensions().screenWidth()), y + STRIP_BASELINE);
     }
 }

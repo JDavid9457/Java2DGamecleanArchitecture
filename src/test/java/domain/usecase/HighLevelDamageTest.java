@@ -19,6 +19,8 @@ import domain.usecase.ports.SettingsPorts;
 import domain.usecase.projectile.Bottle;
 import domain.usecase.projectile.Bullet;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** However strong the player gets, enemies can still hurt them. */
 class HighLevelDamageTest {
 
@@ -27,7 +29,7 @@ class HighLevelDamageTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), new FakePorts.Input(),
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
     private final Player player = game.player();
 

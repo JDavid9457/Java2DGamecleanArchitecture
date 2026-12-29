@@ -4,7 +4,6 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.util.List;
 
 import domain.usecase.input.OptionsInput;
 import domain.usecase.text.GameText;
@@ -30,6 +29,9 @@ public class OptionsScreen implements Screen {
     private static final int CONFIRMATION_GAP = 3;
     // Columns inside the window, in tiles from its left
     private static final int KEY_COL = 7;
+    private static final int LANGUAGE_COL = 4;
+    // Between what a key does and the key, in its text
+    private static final String KEY_MARK = " \\| ";
 
     private final ScreenView game;
 
@@ -58,54 +60,64 @@ public class OptionsScreen implements Screen {
 
     private void drawTopMenu(Graphics2D g2, Point frame) {
         int tile = game.dimensions().tileSize();
-        drawTitle(g2, GameText.OPTIONS, frame);
+        drawTitle(g2, GameText.OPTIONS.text(), frame);
 
         int x = frame.x + tile;
         int y = frame.y + tile * FIRST_OPTION_ROW;
-        option(g2, GameText.GRAPHICS, new Point(x, y), OptionsInput.GRAPHICS_ROW);
-        option(g2, GameText.SOUND, new Point(x, y + tile * OptionsInput.SOUND_ROW), OptionsInput.SOUND_ROW);
-        option(g2, GameText.CONTROL, new Point(x, y + tile * OptionsInput.CONTROLS_ROW), OptionsInput.CONTROLS_ROW);
+        option(g2, GameText.GRAPHICS.text(), new Point(x, y), OptionsInput.GRAPHICS_ROW);
+        option(g2, GameText.SOUND.text(), new Point(x, y + tile * OptionsInput.SOUND_ROW), OptionsInput.SOUND_ROW);
+        drawLanguage(g2, new Point(x, y + tile * OptionsInput.LANGUAGE_ROW));
+        option(g2, GameText.CONTROL.text(), new Point(x, y + tile * OptionsInput.CONTROLS_ROW), OptionsInput.CONTROLS_ROW);
         drawEndGameOption(g2, new Point(x, y + tile * OptionsInput.END_GAME_ROW));
         // "Back" at the bottom, in the same place as on the other pages
-        option(g2, GameText.BACK, new Point(x, frame.y + tile * BOTTOM_BACK_ROW), OptionsInput.BACK_ROW);
+        option(g2, GameText.BACK.text(), new Point(x, frame.y + tile * BOTTOM_BACK_ROW), OptionsInput.BACK_ROW);
+    }
+
+    // Each language is called by its own name
+    private void drawLanguage(Graphics2D g2, Point at) {
+        option(g2, GameText.LANGUAGE.text(), at, OptionsInput.LANGUAGE_ROW);
+        String value = GameText.LANGUAGE_VALUE.formatted(game.settings().language().displayName());
+        Point valueAt = new Point(at.x + game.dimensions().tileSize() * LANGUAGE_COL, at.y);
+        new StepArrows(value, OptionsInput.LANGUAGE_ROW).draw(g2, valueAt, game.ui());
     }
 
     // On the title screen there is no game to end: shown in gray, the cursor skips it
     private void drawEndGameOption(Graphics2D g2, Point at) {
         if (game.ui().optionsOverTitle()) {
             g2.setColor(Color.gray);
-            g2.drawString(GameText.END_GAME, at.x, at.y);
+            g2.drawString(GameText.END_GAME.text(), at.x, at.y);
             g2.setColor(Color.white);
         } else {
-            option(g2, GameText.END_GAME, at, OptionsInput.END_GAME_ROW);
+            option(g2, GameText.END_GAME.text(), at, OptionsInput.END_GAME_ROW);
         }
     }
 
     private void drawControls(Graphics2D g2, Point frame) {
         int tile = game.dimensions().tileSize();
-        drawTitle(g2, GameText.CONTROL, frame);
+        drawTitle(g2, GameText.CONTROL.text(), frame);
 
         int labelX = frame.x + tile;
         int keyX = frame.x + tile * KEY_COL;
         int y = frame.y + tile * CONTROLS_FIRST_ROW;
-        for (List<String> control : GameText.CONTROLS) {
-            g2.drawString(control.get(0), labelX, y);
-            g2.drawString(control.get(1), keyX, y);
+        for (String control : GameText.CONTROLS.lines()) {
+            String[] parts = control.split(KEY_MARK);
+            g2.drawString(parts[0], labelX, y);
+            g2.drawString(parts[1], keyX, y);
             y += CONTROLS_LINE_HEIGHT;
         }
 
-        option(g2, GameText.BACK, new Point(labelX, frame.y + tile * BOTTOM_BACK_ROW), 0);
+        option(g2, GameText.BACK.text(), new Point(labelX, frame.y + tile * BOTTOM_BACK_ROW), 0);
     }
 
     private void drawEndGameConfirmation(Graphics2D g2, Point frame) {
         int tile = game.dimensions().tileSize();
-        int y = UiDraw.lines(g2, GameText.END_GAME_QUESTION,
+        int y = UiDraw.lines(g2, GameText.END_GAME_QUESTION.text(),
                 new Point(frame.x + tile, frame.y + tile * FIRST_OPTION_ROW), LINE_HEIGHT);
 
         y += tile * CONFIRMATION_GAP;
-        drawCenteredOption(g2, GameText.YES, y, OptionsInput.YES);
+        drawCenteredOption(g2, GameText.YES.text(), y, OptionsInput.YES);
         y += tile;
-        drawCenteredOption(g2, GameText.NO, y, OptionsInput.NO);
+        drawCenteredOption(g2, GameText.NO.text(), y, OptionsInput.NO);
     }
 
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {

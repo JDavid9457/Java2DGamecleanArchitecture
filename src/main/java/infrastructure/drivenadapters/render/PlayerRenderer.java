@@ -63,7 +63,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
         this.game = game;
         this.sprites = sprites;
         this.figure = new Figure(game.dimensions().tileSize());
-        this.swimming = new SwimmingLook(game.dimensions().tileSize());
+        this.swimming = new SwimmingLook(figure, game.dimensions().tileSize());
     }
 
     @Override
@@ -112,11 +112,12 @@ public class PlayerRenderer implements EntityRenderer<Player> {
         Sprites.setOpacity(g2, 1f);
     }
 
-    // Only head and shoulders out of the water
-    private void drawSwimming(Graphics2D g2, Entity entity, Point at) {
+    // Front crawl, or treading water
+    private void drawSwimming(Graphics2D g2, Player entity, Point at) {
         frames++;
         Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
-        swimming.draw(g2, figure.image(entity.walkFrame()), at, frames);
+        Point place = new Point(entity.worldX(), entity.worldY());
+        swimming.draw(g2, new SwimmingLook.Swimmer(entity.direction(), place), at, frames);
         Sprites.setOpacity(g2, 1f);
     }
 
