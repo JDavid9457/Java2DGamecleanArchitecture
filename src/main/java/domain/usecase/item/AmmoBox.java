@@ -18,7 +18,7 @@ public class AmmoBox extends Pickup {
         super(events);
         name = GameText.AMMO_BOX;
         image = Sprite.tile(BULLETS_IMAGE);
-        description = GameText.itemDescription(name, GameText.AMMO_BOX_DESCRIPTION.formatted(BULLETS));
+        description = GameText.itemDescription(name, GameText.AMMO_BOX_DESCRIPTION.with(BULLETS));
         price = PRICE;
     }
 

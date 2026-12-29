@@ -20,6 +20,8 @@ import domain.usecase.input.UiState;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The options window and its Graphics page, used with the keys as a player would. */
 class GraphicsMenuTest {
 
@@ -28,7 +30,7 @@ class GraphicsMenuTest {
     private final FakePorts.Settings saved = new FakePorts.Settings();
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display)),
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display, new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 

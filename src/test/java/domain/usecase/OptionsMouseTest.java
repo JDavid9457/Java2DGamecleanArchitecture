@@ -21,6 +21,8 @@ import domain.usecase.input.UiState;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The options window and its Sound and Graphics pages used with the mouse, as a player would. */
 class OptionsMouseTest {
 
@@ -33,7 +35,7 @@ class OptionsMouseTest {
     private final FakePorts.Settings saved = new FakePorts.Settings();
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display)),
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display, new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 
@@ -65,7 +67,7 @@ class OptionsMouseTest {
         mouse(PointerEvent.Type.CLICK, 435, 210); // 4th part
 
         assertEquals(new Volume(4), game.settings().musicVolume());
-        assertEquals(new Volume(4), saved.saved.musicVolume());
+        assertEquals(new Volume(4), saved.saved.volumes().music());
         assertEquals(SoundInput.MUSIC_ROW, game.ui().selectedOption);
     }
 

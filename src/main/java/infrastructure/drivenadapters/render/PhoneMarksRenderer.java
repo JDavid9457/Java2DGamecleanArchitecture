@@ -66,8 +66,8 @@ public class PhoneMarksRenderer {
         g2.drawRoundRect(x, y, KEY_SIZE, KEY_SIZE, ROUNDING, ROUNDING);
         Font before = g2.getFont();
         g2.setFont(before.deriveFont(Font.BOLD, FONT_SIZE));
-        int textX = x + (KEY_SIZE - g2.getFontMetrics().stringWidth(GameText.HACK_KEY)) / 2 + 1;
-        g2.drawString(GameText.HACK_KEY, textX, y + (KEY_SIZE + g2.getFontMetrics().getAscent()) / 2 - 2);
+        int textX = x + (KEY_SIZE - g2.getFontMetrics().stringWidth(GameText.HACK_KEY.text())) / 2 + 1;
+        g2.drawString(GameText.HACK_KEY.text(), textX, y + (KEY_SIZE + g2.getFontMetrics().getAscent()) / 2 - 2);
         g2.setFont(before);
     }
 }

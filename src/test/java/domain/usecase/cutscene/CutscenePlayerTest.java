@@ -23,8 +23,8 @@ class CutscenePlayerTest {
     private int timesOver;
 
     private void playTwoShots() {
-        player.play(List.of(new Shot(ShotId.CABIN, 3, Optional.of(SoundId.JET), "one"),
-                new Shot(ShotId.CRASH, 2, Optional.of(SoundId.PLANE_CRASH), "two")), () -> timesOver++);
+        player.play(List.of(new Shot(ShotId.CABIN, 3, Optional.of(SoundId.JET), () -> "one"),
+                new Shot(ShotId.CRASH, 2, Optional.of(SoundId.PLANE_CRASH), () -> "two")), () -> timesOver++);
     }
 
     private ShotId now() {
@@ -78,6 +78,6 @@ class CutscenePlayerTest {
         List<Shot> none = List.of();
         assertThrows(IllegalArgumentException.class, () -> player.play(none, () -> { }));
         Optional<SoundId> silence = Optional.empty();
-        assertThrows(IllegalArgumentException.class, () -> new Shot(ShotId.BLACK, 0, silence, ""));
+        assertThrows(IllegalArgumentException.class, () -> new Shot(ShotId.BLACK, 0, silence, () -> ""));
     }
 }

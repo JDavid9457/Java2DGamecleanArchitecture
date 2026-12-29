@@ -10,8 +10,10 @@ import java.util.List;
 
 import domain.model.game.GameSettings;
 import domain.model.game.Volume;
+import domain.model.game.Volumes;
 import domain.model.game.WindowSize;
 import domain.model.gateways.ConfigRepository;
+import domain.model.text.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,7 +25,7 @@ class FileConfigRepositoryTest {
     @Test
     void savedSettingsAreLoadedBack() {
         ConfigRepository repository = new FileConfigRepository(folder.resolve("config.txt"));
-        GameSettings settings = new GameSettings(true, WindowSize.SMALL, new Volume(1), new Volume(10));
+        GameSettings settings = new GameSettings(true, WindowSize.SMALL, new Volumes(new Volume(1), new Volume(10)), Language.ENGLISH);
 
         repository.save(settings);
 
@@ -33,9 +35,9 @@ class FileConfigRepositoryTest {
     @Test
     void writesOneSettingPerLine() throws IOException {
         Path file = folder.resolve("config.txt");
-        new FileConfigRepository(file).save(new GameSettings(false, WindowSize.LARGE, new Volume(2), new Volume(4)));
+        new FileConfigRepository(file).save(new GameSettings(false, WindowSize.LARGE, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH));
 
-        assertEquals(List.of("Off", "2", "4", "1120x672"), Files.readAllLines(file));
+        assertEquals(List.of("Off", "2", "4", "1120x672", "en"), Files.readAllLines(file));
     }
 
     @Test
@@ -43,7 +45,7 @@ class FileConfigRepositoryTest {
         Path file = folder.resolve("config.txt");
         Files.write(file, List.of("On", "2", "4"));
 
-        assertEquals(new GameSettings(true, WindowSize.DEFAULT, new Volume(2), new Volume(4)), new FileConfigRepository(file).load());
+        assertEquals(new GameSettings(true, WindowSize.DEFAULT, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH), new FileConfigRepository(file).load());
     }
 
     @Test
@@ -81,5 +83,14 @@ class FileConfigRepositoryTest {
         assertThrows(NullPointerException.class, () -> new FileConfigRepository(null));
         ConfigRepository repository = new FileConfigRepository(folder.resolve("config.txt"));
         assertThrows(NullPointerException.class, () -> repository.save(null));
+    }
+
+    @Test
+    void theLanguageIsKept(@TempDir Path other) {
+        ConfigRepository repository = new FileConfigRepository(other.resolve("config.txt"));
+        Volumes volumes = new Volumes(new Volume(1), new Volume(2));
+        repository.save(new GameSettings(false, WindowSize.SMALL, volumes, Language.SPANISH));
+
+        assertEquals(Language.SPANISH, repository.load().language());
     }
 }

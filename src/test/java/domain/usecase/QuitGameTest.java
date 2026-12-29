@@ -13,6 +13,8 @@ import domain.usecase.input.UiState;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** QUIT asks the window to close: the domain never ends the program itself. */
 class QuitGameTest {
 
@@ -22,7 +24,7 @@ class QuitGameTest {
         FakePorts.Display display = new FakePorts.Display();
         GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
                 new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                        new SettingsPorts(new FakePorts.Settings(), display)),
+                        new SettingsPorts(new FakePorts.Settings(), display, new ResourceTextRepository())),
                 new UiState(), new FakePorts.Events());
         game.ui().selectedOption = TitleInput.QUIT;
 

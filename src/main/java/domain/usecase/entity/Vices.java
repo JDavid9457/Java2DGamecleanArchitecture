@@ -48,7 +48,7 @@ class Vices {
         if (state.drink()) {
             throwUp();
         } else {
-            player.sayOneOf(GameText.DRUNK_LINES);
+            player.sayOneOf(GameText.DRUNK_LINES.lines());
         }
     }
 
@@ -57,13 +57,13 @@ class Vices {
         state.smoke(CIGARETTE_FRAMES);
         player.mana().restore(SMOKE_MANA);
         hurtWithoutKilling(SMOKE_DAMAGE);
-        player.sayOneOf(GameText.SMOKING_LINES);
+        player.sayOneOf(GameText.SMOKING_LINES.lines());
     }
 
     void hallucinate() {
         game.events().playSound(SoundId.GULP);
         state.hallucinate(VISIONS_FRAMES);
-        player.sayOneOf(GameText.VISION_LINES);
+        player.sayOneOf(GameText.VISION_LINES.lines());
     }
 
     /** One frame: everything wears off a little, and shows. */
@@ -101,10 +101,10 @@ class Vices {
 
     private void throwUp() {
         game.events().playSound(SoundId.VOMIT);
-        game.events().showMessage(GameText.THREW_UP);
+        game.events().showMessage(GameText.THREW_UP.text());
         hurtWithoutKilling(SICK_DAMAGE);
         game.world().particles.add(new Puddle(game, player));
-        player.sayOneOf(GameText.SICK_LINES);
+        player.sayOneOf(GameText.SICK_LINES.lines());
     }
 
     private void hurtWithoutKilling(int damage) {

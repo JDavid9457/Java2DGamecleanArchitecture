@@ -62,8 +62,8 @@ public class SaveScreen implements Screen {
         UiDraw.lines(g2, game.ui().dialogue(), new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
 
         int optionsY = box.y + box.height - tile / 2 - PADDING_BOTTOM;
-        option(g2, GameText.YES, new Point(box.x + tile * YES_COL, optionsY), SaveInput.YES);
-        option(g2, GameText.NO, new Point(box.x + tile * NO_COL, optionsY), SaveInput.NO);
+        option(g2, GameText.YES.text(), new Point(box.x + tile * YES_COL, optionsY), SaveInput.YES);
+        option(g2, GameText.NO.text(), new Point(box.x + tile * NO_COL, optionsY), SaveInput.NO);
     }
 
     // Drawn with the "&gt;" when selected, and clickable

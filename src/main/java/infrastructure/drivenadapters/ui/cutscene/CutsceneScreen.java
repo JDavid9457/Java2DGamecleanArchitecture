@@ -85,13 +85,13 @@ public class CutsceneScreen implements Screen {
         g2.setColor(Color.white);
         int y = shot.id() == ShotId.BLACK ? height / 2
                 : height - (int) (game.dimensions().tileSize() * BOTTOM_BAR_TILES) + LINE_HEIGHT;
-        for (String line : shot.caption().split("\n")) {
+        for (String line : shot.caption().text().split("\n")) {
             g2.drawString(line, UiDraw.centeredX(g2, line, width), y);
             y += LINE_HEIGHT;
         }
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, KEYS_FONT_SIZE));
         g2.setColor(KEYS);
-        g2.drawString(StoryText.SCENE_KEYS, UiDraw.rightAlignedX(g2, StoryText.SCENE_KEYS, width - MARGIN),
+        g2.drawString(StoryText.SCENE_KEYS.text(), UiDraw.rightAlignedX(g2, StoryText.SCENE_KEYS.text(), width - MARGIN),
                 (int) (game.dimensions().tileSize() * TOP_BAR_TILES) - MARGIN);
     }
 }

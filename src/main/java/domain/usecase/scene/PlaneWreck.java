@@ -24,7 +24,7 @@ public class PlaneWreck extends Entity {
         type = EntityType.NPC;
         name = StoryText.WRECK;
         solidArea = SOLID_AREA;
-        dialogues = StoryText.WRECK_DIALOGUES;
+        dialogues = StoryText.WRECK_DIALOGUES::lines;
         useFramesForAllDirections(PICTURE, PICTURE);
     }
 

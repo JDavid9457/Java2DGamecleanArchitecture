@@ -365,14 +365,14 @@ public abstract class Monster extends Entity {
     @Override
     public void stun(int frames) {
         super.stun(frames);
-        complain(GameText.STUNNED_LINES);
+        complain(GameText.STUNNED_LINES.lines());
     }
 
     // A bottle makes it dizzy: half asleep
     @Override
     public void makeDizzy(int frames) {
         super.makeDizzy(frames);
-        complain(GameText.DIZZY_LINES);
+        complain(GameText.DIZZY_LINES.lines());
     }
 
     /** Says one of these when it is knocked out or dizzy; those who cannot talk make their own noise. */

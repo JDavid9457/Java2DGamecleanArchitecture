@@ -25,7 +25,7 @@ public class EmptyBottle extends Pickup {
     @Override
     protected void applyTo(ItemUser user) {
         events().playSound(SoundId.COIN);
-        events().showMessage(GameText.BOTTLE_GAINED);
+        events().showMessage(GameText.BOTTLE_GAINED.text());
         user.pouch().add(Ammo.BOTTLE, 1);
     }
 

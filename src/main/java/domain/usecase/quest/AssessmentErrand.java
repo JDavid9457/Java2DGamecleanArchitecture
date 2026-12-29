@@ -26,6 +26,6 @@ public class AssessmentErrand implements Errand {
         }
         game.quests().advance();
         game.events().playSound(SoundId.BEEP);
-        return Optional.of(StoryText.ASSESSMENT);
+        return Optional.of(StoryText.ASSESSMENT.text());
     }
 }

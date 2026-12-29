@@ -18,6 +18,8 @@ import domain.usecase.monster.GreenSlime;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** Space held: the shield stops monsters and rocks that come from the front. */
 class ShieldBlockTest {
 
@@ -26,7 +28,7 @@ class ShieldBlockTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final Player player = game.player();
 

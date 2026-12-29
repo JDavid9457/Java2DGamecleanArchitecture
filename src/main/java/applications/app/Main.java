@@ -3,7 +3,9 @@ package applications.app;
 import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 
-import domain.usecase.text.GameText;
+import domain.model.text.Language;
+import domain.model.text.Phrasebook;
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 public class Main {
     // MAIN METHOD
@@ -20,10 +22,11 @@ public class Main {
     }
 
     private static void start() {
+        // Until the settings are read, so that even an error at the start has its words
+        Phrasebook.use(new ResourceTextRepository().load(Language.DEFAULT));
         window = new JFrame();
         window.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE); // Close (X) button
         window.setResizable(false); // The size is chosen in Options > Graphics
-        window.setTitle(GameText.WINDOW_TITLE); // Title of the Apps
 
         GamePanel gamePanel = new GamePanel(window);
         window.add(gamePanel);

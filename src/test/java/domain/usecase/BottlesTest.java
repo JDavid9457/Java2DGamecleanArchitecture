@@ -29,6 +29,8 @@ import domain.usecase.rules.StandardTradeRules;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.trade.TradeUseCase;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** Empty bottles: picked up or bought, thrown with B, they make monsters and people dizzy. */
 class BottlesTest {
 
@@ -37,7 +39,7 @@ class BottlesTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final Player player = game.player();
 

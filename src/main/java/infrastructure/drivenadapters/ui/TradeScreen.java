@@ -82,13 +82,13 @@ public class TradeScreen implements Screen {
 
         x += tile;
         y += tile;
-        option(g2, GameText.BUY, new Point(x, y), TradeInput.BUY_OPTION);
+        option(g2, GameText.BUY.text(), new Point(x, y), TradeInput.BUY_OPTION);
         y += tile;
-        option(g2, GameText.SELL, new Point(x, y), TradeInput.SELL_OPTION);
+        option(g2, GameText.SELL.text(), new Point(x, y), TradeInput.SELL_OPTION);
         y += tile;
-        option(g2, GameText.SELL_BOTTLE, new Point(x, y), TradeInput.BOTTLES_OPTION);
+        option(g2, GameText.SELL_BOTTLE.text(), new Point(x, y), TradeInput.BOTTLES_OPTION);
         y += tile;
-        option(g2, GameText.LEAVE, new Point(x, y), TradeInput.LEAVE_OPTION);
+        option(g2, GameText.LEAVE.text(), new Point(x, y), TradeInput.LEAVE_OPTION);
     }
 
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
@@ -124,7 +124,7 @@ public class TradeScreen implements Screen {
         int tile = game.dimensions().tileSize();
         Rectangle hint = new Rectangle(tile * HINT_COL, tile * BOTTOM_ROW, tile * BOTTOM_WIDTH, tile * BOTTOM_HEIGHT);
         UiDraw.subWindow(g2, hint);
-        g2.drawString(GameText.ESC_BACK, hint.x + TEXT_LEFT, hint.y + TEXT_BASELINE);
+        g2.drawString(GameText.ESC_BACK.text(), hint.x + TEXT_LEFT, hint.y + TEXT_BASELINE);
 
         Rectangle coins = new Rectangle(hint);
         coins.x = tile * COINS_COL;

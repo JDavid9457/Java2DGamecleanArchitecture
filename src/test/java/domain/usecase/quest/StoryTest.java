@@ -24,6 +24,7 @@ import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.model.quest.QuestStep;
 import domain.model.save.SaveSection;
+import domain.model.text.Wording;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -48,6 +49,7 @@ import domain.usecase.text.StoryText;
 import domain.usecase.world.Refuge;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /** The first act, from the opening scene to what the data center needs. */
 class StoryTest {
@@ -60,7 +62,7 @@ class StoryTest {
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(),
                     new StoragePorts(new ResourceMapLoader(), FakePorts.storage().saves(), FakePorts.storage().thumbnails()),
-                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
     private final Player player = game.player();
 
@@ -80,7 +82,7 @@ class StoryTest {
     }
 
     private String rogelioSays() {
-        talkTo(REFUGE, StoryText.ROGELIO);
+        talkTo(REFUGE, StoryText.ROGELIO.text());
         return events.dialogues.getLast();
     }
 
@@ -166,7 +168,7 @@ class StoryTest {
 
         Arrays.fill(game.world().objects[WORLD], null);
         carry(ItemId.COPPER_WIRE, 1);
-        assertEquals(StoryText.WIRE_REMINDER, rogelioSays());
+        assertEquals(StoryText.WIRE_REMINDER.text(), rogelioSays());
 
         assertEquals(Supplies.WIRES - 1L, wiresLying());
     }
@@ -186,7 +188,7 @@ class StoryTest {
         assertTrue(has(ItemId.WOOD), "the one left over is kept");
 
         player.addStones(12);
-        assertEquals(StoryText.MINE_REMINDER, rogelioSays());
+        assertEquals(StoryText.MINE_REMINDER.text(), rogelioSays());
         carry(ItemId.GOLD_NUGGET, 1);
         rogelioSays();
         assertTrue(has(ItemId.PHONE));
@@ -235,13 +237,13 @@ class StoryTest {
         int laboratory = GameMap.LABORATORY.ordinal();
 
         talkTo(laboratory, "VEGA");
-        assertEquals(StoryText.ASSESSMENT, events.dialogues.getLast());
+        assertEquals(StoryText.ASSESSMENT.text(), events.dialogues.getLast());
         assertEquals(QuestStep.TELL_ROGELIO, step());
 
         rogelioSays();
         assertEquals(QuestStep.COMPLETE, step());
         assertEquals(Optional.empty(), game.guide().objective());
-        assertTrue(StoryText.ROGELIO_DIALOGUES.contains(rogelioSays()));
+        assertTrue(StoryText.ROGELIO_DIALOGUES.lines().contains(rogelioSays()));
     }
 
     @Test
@@ -305,11 +307,11 @@ class StoryTest {
 
     @Test
     void everyPageOfTheStoryFitsInItsBox() {
-        Stream.of(StoryText.WELCOME, StoryText.WATER_REMINDER, StoryText.CANTEEN_FULL, StoryText.WATER_THANKS,
-                StoryText.WIRE_REMINDER, StoryText.WIRE_THANKS, StoryText.WOOD_REMINDER, StoryText.WOOD_THANKS,
-                StoryText.MINE_REMINDER, StoryText.MINE_THANKS, StoryText.ROBOT_REMINDER,
-                StoryText.DATA_CENTER_REMINDER, StoryText.PANELS_PLAN, StoryText.ASSESSMENT)
-                .flatMap(text -> Stream.of(text.split(StoryText.PAGE))).forEach(page -> {
+        Stream.of(StoryText.WELCOME.text(), StoryText.WATER_REMINDER.text(), StoryText.CANTEEN_FULL.text(), StoryText.WATER_THANKS.text(),
+                StoryText.WIRE_REMINDER.text(), StoryText.WIRE_THANKS.text(), StoryText.WOOD_REMINDER.text(), StoryText.WOOD_THANKS.text(),
+                StoryText.MINE_REMINDER.text(), StoryText.MINE_THANKS.text(), StoryText.ROBOT_REMINDER.text(),
+                StoryText.DATA_CENTER_REMINDER.text(), StoryText.PANELS_PLAN.text(), StoryText.ASSESSMENT.text())
+                .flatMap(text -> Stream.of(text.split(Wording.PAGE))).forEach(page -> {
                     assertTrue(page.lines().count() <= 4, page);
                     page.lines().forEach(line -> assertTrue(line.strip().length() <= 46, line));
                 });
@@ -322,7 +324,7 @@ class StoryTest {
             assertFalse(game.tileMap().isSolid(WORLD, tile[0], tile[1]), Arrays.toString(tile));
         }
         for (Entity npc : game.world().npcs[WORLD]) {
-            assertFalse(npc != null && npc.name().equals(StoryText.ROGELIO), "he is in his refuge");
+            assertFalse(npc != null && npc.name().equals(StoryText.ROGELIO.text()), "he is in his refuge");
         }
         for (Item item : game.world().objects[REFUGE]) {
             assertTrue(item == null || item.id() == ItemId.LAPTOP);

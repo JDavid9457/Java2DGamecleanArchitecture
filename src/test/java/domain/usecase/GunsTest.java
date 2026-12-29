@@ -23,6 +23,8 @@ import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** With a gun in hand Enter shoots bullets: the pistol once per press, the machine gun while held. */
 class GunsTest {
 
@@ -33,7 +35,7 @@ class GunsTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
     private final Player player = game.player();
 
@@ -99,7 +101,7 @@ class GunsTest {
 
         assertEquals(0, bulletsFlying());
         assertFalse(player.isAttacking());
-        assertTrue(GameText.NO_BULLETS_LINES.contains(player.speech().line().orElse("")), "the player swears");
+        assertTrue(GameText.NO_BULLETS_LINES.lines().contains(player.speech().line().orElse("")), "the player swears");
         assertTrue(events.sounds.contains(SoundId.DRY_FIRE));
     }
 

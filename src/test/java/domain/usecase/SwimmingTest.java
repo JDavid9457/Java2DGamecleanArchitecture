@@ -20,6 +20,8 @@ import domain.usecase.ports.SettingsPorts;
 import domain.usecase.projectile.Bullet;
 import domain.usecase.text.GameText;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** Only the player goes into the water: slowly and unarmed. Shots fly over it. */
 class SwimmingTest {
 
@@ -30,7 +32,7 @@ class SwimmingTest {
     private final FakePorts.Events events = new FakePorts.Events();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), events);
     private final Player player = game.player();
     private int map;
@@ -68,7 +70,7 @@ class SwimmingTest {
 
         assertTrue(player.isSwimming());
         assertTrue(events.sounds.contains(SoundId.SPLASH));
-        assertTrue(events.messages.contains(GameText.SWIMMING));
+        assertTrue(events.messages.contains(GameText.SWIMMING.text()));
     }
 
     // The swimmer is drawn where the feet are: with them on the grass it would sink into the ground

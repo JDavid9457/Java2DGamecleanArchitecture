@@ -1,5 +1,6 @@
 package domain.usecase.animal;
 
+import domain.model.text.Phrase;
 import domain.usecase.entity.Surroundings;
 
 /** An animal that harms nobody: it grazes about its place and runs from whoever gets close or hurts it. */
@@ -13,7 +14,7 @@ public abstract class ShyAnimal extends Animal {
     protected record Nature(double sightTiles, int strollSpeed, int runSpeed) {
     }
 
-    private record Look(String sprites, String noise) {
+    private record Look(String sprites, Phrase noise) {
     }
 
     /**
@@ -22,7 +23,7 @@ public abstract class ShyAnimal extends Animal {
      * @param sprites its pictures, not null
      * @param noise   what is read over its head when it makes itself heard, not null
      */
-    protected ShyAnimal(Surroundings game, Nature nature, String sprites, String noise) {
+    protected ShyAnimal(Surroundings game, Nature nature, String sprites, Phrase noise) {
         this(game, nature, new Look(sprites, noise), new ShyBrain(nature.sightTiles(), RANDOM));
     }
 

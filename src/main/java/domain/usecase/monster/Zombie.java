@@ -157,7 +157,7 @@ public class Zombie extends Monster {
         events().playSound(SoundId.BITE);
         bleed(this, BIG_BLOOD);
         bleed(this, SMALL_BLOOD);
-        events().showMessage(GameText.ZOMBIE_LOSES.get(part));
+        events().showMessage(GameText.zombieLost(part).text());
         useFigureSprites(limbs.look(SPRITES, MAIMED_SPRITES), STEPS);
         limbs.drop(this, part, way);
         if (part == BodyPart.HEAD) {
@@ -207,7 +207,7 @@ public class Zombie extends Monster {
         life().restore(MAX_LIFE / 2);
         brain().hurt(this);
         events().playSound(SoundId.RECEIVE_DAMAGE);
-        events().showMessage(GameText.ZOMBIE_GETS_UP);
+        events().showMessage(GameText.ZOMBIE_GETS_UP.text());
     }
 
     // Each bite that gets through makes the player bleed
@@ -240,6 +240,6 @@ public class Zombie extends Monster {
 
     @Override
     protected List<String> battleCries() {
-        return GameText.ZOMBIE_LINES;
+        return GameText.ZOMBIE_LINES.lines();
     }
 }

@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import domain.model.character.Edge;
 import domain.model.character.Gauge;
@@ -60,7 +61,7 @@ public class Entity extends WorldObject {
     private final Gait gait = new Gait();
     private final PathWalker pathWalker;
     private final Wandering wandering;
-    protected List<String> dialogues = List.of();
+    protected Supplier<List<String>> dialogues = List::of;
 
     // STATE
     protected Direction direction = Direction.DOWN;
@@ -562,14 +563,15 @@ public class Entity extends WorldObject {
     }
 
     public void speak() {
-        if (dialogues.isEmpty()) {
+        List<String> lines = dialogues.get();
+        if (lines.isEmpty()) {
             return;
         }
-        if (dialogueIndex >= dialogues.size()) {
+        if (dialogueIndex >= lines.size()) {
             dialogueIndex = 0;
         }
 
-        events().showDialogue(dialogues.get(dialogueIndex));
+        events().showDialogue(lines.get(dialogueIndex));
         dialogueIndex++;
 
         // Turn to face the player

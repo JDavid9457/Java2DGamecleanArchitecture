@@ -12,8 +12,10 @@ import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameSettings;
 import domain.model.game.Volume;
+import domain.model.game.Volumes;
 import domain.model.game.WindowSize;
 import domain.model.gateways.ConfigRepository;
+import domain.model.text.Language;
 
 /**
  * Keeps the settings in a small text file, one per line:
@@ -22,8 +24,9 @@ import domain.model.gateways.ConfigRepository;
  * 6         (music volume, 0..10)
  * 6         (sound effect volume, 0..10)
  * 960x576   (window size)
+ * es        (language: en / es)
  * </pre>
- * Files from older versions have no window size line; they get the default size.
+ * Files from older versions have no window size or language line; they get the default ones.
  */
 public class FileConfigRepository implements ConfigRepository {
 
@@ -35,6 +38,7 @@ public class FileConfigRepository implements ConfigRepository {
     private static final int MUSIC_VOLUME_LINE = 1;
     private static final int SOUND_EFFECT_VOLUME_LINE = 2;
     private static final int WINDOW_SIZE_LINE = 3;
+    private static final int LANGUAGE_LINE = 4;
 
     private final Path file;
 
@@ -77,7 +81,8 @@ public class FileConfigRepository implements ConfigRepository {
         WindowSize windowSize = lines.size() > WINDOW_SIZE_LINE
                 ? WindowSize.parse(lines.get(WINDOW_SIZE_LINE))
                 : WindowSize.DEFAULT;
-        return new GameSettings(fullScreen, windowSize, musicVolume, soundEffectVolume);
+        Language language = lines.size() > LANGUAGE_LINE ? Language.parse(lines.get(LANGUAGE_LINE)) : Language.DEFAULT;
+        return new GameSettings(fullScreen, windowSize, new Volumes(musicVolume, soundEffectVolume), language);
     }
 
     @Override
@@ -85,9 +90,10 @@ public class FileConfigRepository implements ConfigRepository {
         Objects.requireNonNull(settings, "settings");
         List<String> lines = List.of(
                 settings.fullScreen() ? FULL_SCREEN_ON : FULL_SCREEN_OFF,
-                String.valueOf(settings.musicVolume().level()),
-                String.valueOf(settings.soundEffectVolume().level()),
-                settings.windowSize().code());
+                String.valueOf(settings.volumes().music().level()),
+                String.valueOf(settings.volumes().effects().level()),
+                settings.windowSize().code(),
+                settings.language().code());
         try {
             write(lines);
         } catch (TechnicalException e) {

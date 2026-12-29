@@ -47,13 +47,13 @@ public class SoundScreen implements Screen {
 
         Point frame = new Point(tile * FRAME_COL, tile);
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
-        g2.drawString(GameText.SOUND, UiDraw.centeredX(g2, GameText.SOUND, game.dimensions().screenWidth()),
+        g2.drawString(GameText.SOUND.text(), UiDraw.centeredX(g2, GameText.SOUND.text(), game.dimensions().screenWidth()),
                 frame.y + tile);
 
         int y = frame.y + tile * FIRST_OPTION_ROW;
-        drawVolumeRow(g2, new Point(frame.x, y), SoundInput.MUSIC_ROW, GameText.MUSIC);
-        drawVolumeRow(g2, new Point(frame.x, y + tile), SoundInput.SOUND_EFFECT_ROW, GameText.SOUND_EFFECTS);
-        option(g2, GameText.BACK, new Point(frame.x + tile, frame.y + tile * BACK_ROW), SoundInput.BACK_ROW);
+        drawVolumeRow(g2, new Point(frame.x, y), SoundInput.MUSIC_ROW, GameText.MUSIC.text());
+        drawVolumeRow(g2, new Point(frame.x, y + tile), SoundInput.SOUND_EFFECT_ROW, GameText.SOUND_EFFECTS.text());
+        option(g2, GameText.BACK.text(), new Point(frame.x + tile, frame.y + tile * BACK_ROW), SoundInput.BACK_ROW);
     }
 
     // Name on the left, bar on the right resting on the same baseline; the bar works with the mouse

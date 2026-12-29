@@ -19,7 +19,9 @@ public enum TechnicalErrorMessage {
     SOUND_NOT_FOUND("T011", "Sound not found"),
     SAVE_NOT_READ("T012", "Could not read the saved game"),
     SAVE_DAMAGED("T013", "The saved game is damaged"),
-    SAVE_NOT_WRITTEN("T014", "Could not save the game");
+    SAVE_NOT_WRITTEN("T014", "Could not save the game"),
+    TEXTS_NOT_FOUND("T015", "The words of the language were not found"),
+    TEXTS_NOT_READABLE("T016", "Could not read the words of the language");
 
     private final String code;
     private final String message;

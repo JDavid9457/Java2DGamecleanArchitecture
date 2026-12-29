@@ -24,7 +24,7 @@ public class BulletproofVest extends Item {
         super(events);
         name = GameText.VEST;
         image = PICTURE;
-        description = GameText.itemDescription(name, GameText.VEST_DESCRIPTION.formatted(SHOTS));
+        description = GameText.itemDescription(name, GameText.VEST_DESCRIPTION.with(SHOTS));
         price = PRICE;
     }
 

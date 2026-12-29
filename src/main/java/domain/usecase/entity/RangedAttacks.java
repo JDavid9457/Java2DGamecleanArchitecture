@@ -6,6 +6,7 @@ import java.util.Map;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
+import domain.model.text.Wording;
 import domain.usecase.item.Gun;
 import domain.usecase.projectile.Beam;
 import domain.usecase.projectile.Bottle;
@@ -31,7 +32,7 @@ class RangedAttacks {
             Ammo.SHELL, Bullet::new, Ammo.HOLLOW_POINT, HollowPointBullet::new,
             Ammo.INCENDIARY, IncendiaryBullet::new, Ammo.EXPLOSIVE, ExplosiveBullet::new,
             Ammo.SHOCK, ShockBullet::new);
-    private static final Map<Ammo, List<String>> COMPLAINTS = Map.of(
+    private static final Map<Ammo, Wording> COMPLAINTS = Map.of(
             Ammo.BULLET, GameText.NO_BULLETS_LINES, Ammo.BATTERY, GameText.NO_CHARGE_LINES,
             Ammo.SHELL, GameText.NO_SHELLS_LINES);
     // A pellet opens this much more than the one before it, and flies four tiles
@@ -89,7 +90,7 @@ class RangedAttacks {
         if (player.pouch().count(round) == 0) {
             if (pressedNow) {
                 game.events().playSound(SoundId.DRY_FIRE);
-                player.sayOneOf(COMPLAINTS.get(round));
+                player.sayOneOf(COMPLAINTS.get(round).lines());
             }
             return;
         }

@@ -2,6 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
+import domain.model.text.Phrase;
 import domain.usecase.text.GameText;
 
 /** What the boxes of shells and of special bullets hold: a new kind is one line here. */
@@ -24,10 +25,10 @@ public enum Rounds {
     private final ItemId id;
     private final Ammo ammo;
     private final Lot lot;
-    private final String displayName;
-    private final String description;
+    private final Phrase displayName;
+    private final Phrase description;
 
-    Rounds(ItemId id, Ammo ammo, Lot lot, String displayName, String description) {
+    Rounds(ItemId id, Ammo ammo, Lot lot, Phrase displayName, Phrase description) {
         this.id = id;
         this.ammo = ammo;
         this.lot = lot;
@@ -47,11 +48,11 @@ public enum Rounds {
         return lot;
     }
 
-    String displayName() {
+    Phrase displayName() {
         return displayName;
     }
 
-    String description() {
+    Phrase description() {
         return description;
     }
 }

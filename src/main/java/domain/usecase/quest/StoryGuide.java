@@ -37,7 +37,7 @@ public class StoryGuide {
 
     private String describe(QuestStep step) {
         if (Supplies.areReady(step, game.player())) {
-            return StoryText.BACK_TO_ROGELIO;
+            return StoryText.BACK_TO_ROGELIO.text();
         }
         String progress = Supplies.progress(step, game.player());
         String words = StoryText.objective(step);

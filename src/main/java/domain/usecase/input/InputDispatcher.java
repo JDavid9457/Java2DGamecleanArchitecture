@@ -27,7 +27,7 @@ public class InputDispatcher {
         handlers.put(GameState.PAUSE, new PauseInput(desk));
         handlers.put(GameState.DIALOGUE, new DialogueInput(desk));
         handlers.put(GameState.CHARACTER, new CharacterInput(desk, game.player(), game.events()));
-        handlers.put(GameState.OPTIONS, new OptionsInput(desk));
+        handlers.put(GameState.OPTIONS, new OptionsInput(desk, game.settings()));
         handlers.put(GameState.GRAPHICS, new GraphicsInput(desk, game.settings()));
         handlers.put(GameState.SOUND, new SoundInput(desk, game.settings()));
         handlers.put(GameState.GAME_OVER, new GameOverInput(desk, game));

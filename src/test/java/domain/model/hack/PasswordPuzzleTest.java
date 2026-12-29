@@ -18,7 +18,7 @@ class PasswordPuzzleTest {
 
     private static final int WORDS = 8;
 
-    private final PasswordPuzzle puzzle = new PasswordPuzzle(GameText.PASSWORDS, WORDS, 2, new Random(4));
+    private final PasswordPuzzle puzzle = new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, 2, new Random(4));
 
     private int password() {
         int letters = puzzle.words().get(0).length();

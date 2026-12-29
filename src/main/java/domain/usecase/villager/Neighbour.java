@@ -4,6 +4,8 @@ import java.util.List;
 
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
+import domain.model.text.Phrase;
+import domain.model.text.Wording;
 import domain.usecase.text.GameText;
 import domain.usecase.text.StoryText;
 
@@ -46,19 +48,19 @@ public enum Neighbour {
     ROGELIO(StoryText.ROGELIO, "npc/rogelio", StoryText.ROGELIO_DIALOGUES,
             new TileLocation(GameMap.ROGELIO_REFUGE.ordinal(), 4, 3));
 
-    private final String displayName;
+    private final Wording displayName;
     private final String sprites;
-    private final List<String> dialogues;
+    private final Wording dialogues;
     private final TileLocation home;
 
-    Neighbour(String displayName, String sprites, List<String> dialogues, TileLocation home) {
+    Neighbour(Wording displayName, String sprites, Wording dialogues, TileLocation home) {
         this.displayName = displayName;
         this.sprites = sprites;
         this.dialogues = dialogues;
         this.home = home;
     }
 
-    public String displayName() {
+    public Phrase displayName() {
         return displayName;
     }
 
@@ -67,8 +69,8 @@ public enum Neighbour {
         return sprites;
     }
 
-    /** @return what they say, one thing each time they are spoken to; not empty */
-    public List<String> dialogues() {
+    /** @return what they say, one line each time they are spoken to */
+    public Wording dialogues() {
         return dialogues;
     }
 

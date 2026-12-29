@@ -24,6 +24,8 @@ import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.ports.StoragePorts;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** LOAD GAME on the title screen, used with the keys as a player would. */
 class LoadGameTest {
 
@@ -32,7 +34,7 @@ class LoadGameTest {
     private final GameContext game = GameContext.create(
             new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, new FakePorts.Thumbnails()),
-                    input, new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    input, new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             new UiState(), new FakePorts.Events());
     private final InputDispatcher dispatcher = new InputDispatcher(game);
 

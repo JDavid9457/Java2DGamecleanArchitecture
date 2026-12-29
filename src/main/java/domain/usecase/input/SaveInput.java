@@ -41,7 +41,7 @@ public class SaveInput extends StateInput {
     public static void ask(UiState ui, int slot) {
         boolean taken = ui.slots.get(slot - 1).status() != SlotSummary.Status.FREE;
         ui.slotToSave = slot;
-        ui.setDialogue((taken ? GameText.OVERWRITE_QUESTION : GameText.SAVE_QUESTION).formatted(slot));
+        ui.setDialogue((taken ? GameText.OVERWRITE_QUESTION.text() : GameText.SAVE_QUESTION.text()).formatted(slot));
         ui.selectedOption = taken ? NO : YES;
         ui.changeState(GameState.SAVE);
     }
@@ -82,9 +82,9 @@ public class SaveInput extends StateInput {
         try {
             saves.save(slot);
             audio.playSoundEffect(SoundId.POWER_UP);
-            events.showNotice(GameText.GAME_SAVED);
+            events.showNotice(GameText.GAME_SAVED.text());
         } catch (TechnicalException e) {
-            events.showDialogue(GameText.SAVE_FAILED);
+            events.showDialogue(GameText.SAVE_FAILED.text());
         }
     }
 

@@ -333,7 +333,7 @@ public class Player extends Entity implements ItemUser {
                 && isWaterAt(swimmer.x(), swimmer.bottom()) && isWaterAt(swimmer.right(), swimmer.bottom());
         if (inWater && !swimming) {
             events().playSound(SoundId.SPLASH);
-            events().showMessage(GameText.SWIMMING);
+            events().showMessage(GameText.SWIMMING.text());
             guard.lower();
         }
         swimming = inWater;
@@ -421,11 +421,11 @@ public class Player extends Entity implements ItemUser {
             return;
         }
         if (enterPressed && !attackCanceled && !equipment.weapon().canFight()) {
-            events().showMessage(StoryText.NOTHING_TO_FIGHT_WITH);
+            events().showMessage(StoryText.NOTHING_TO_FIGHT_WITH.text());
         } else if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
             ranged.shoot(gun, true);
         } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
-            events().showMessage(GameText.CHAINSAW_HOT);
+            events().showMessage(GameText.CHAINSAW_HOT.text());
         } else if (enterPressed && !attackCanceled) {
             events().playSound(SoundId.SWING_WEAPON);
             attacking = true;
@@ -586,7 +586,7 @@ public class Player extends Entity implements ItemUser {
     /** Chooses other bullets for the gun in hand, among the special ones carried, and says which. */
     public void changeRounds() {
         if (!(equipment.weapon() instanceof Gun gun) || !gun.takesSpecialRounds()) {
-            events().showMessage(GameText.NO_ROUNDS_FOR_IT);
+            events().showMessage(GameText.NO_ROUNDS_FOR_IT.text());
             return;
         }
         magazine.next(pouch);
@@ -618,7 +618,7 @@ public class Player extends Entity implements ItemUser {
     @Override
     public void wear(Boots boots) {
         equipment.wear(boots);
-        events().showMessage(equipment.boots().isPresent() ? GameText.BOOTS_ON : GameText.BOOTS_OFF);
+        events().showMessage(equipment.boots().isPresent() ? GameText.BOOTS_ON.text() : GameText.BOOTS_OFF.text());
     }
 
     /** @return how easy they are to notice for whoever looks and listens: 1, or less with silent boots */

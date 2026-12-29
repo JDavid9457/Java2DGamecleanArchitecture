@@ -51,32 +51,32 @@ public class TitleScreen implements Screen {
 
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, MENU_FONT_SIZE));
         y += (int) (tile * MENU_GAP);
-        drawCenteredOption(g2, GameText.NEW_GAME, y, TitleInput.NEW_GAME);
+        drawCenteredOption(g2, GameText.NEW_GAME.text(), y, TitleInput.NEW_GAME);
         y += tile;
         drawLoadOption(g2, y);
         y += tile;
-        drawCenteredOption(g2, GameText.TITLE_OPTIONS, y, TitleInput.OPTIONS);
+        drawCenteredOption(g2, GameText.TITLE_OPTIONS.text(), y, TitleInput.OPTIONS);
         y += tile;
-        drawCenteredOption(g2, GameText.TITLE_QUIT, y, TitleInput.QUIT);
+        drawCenteredOption(g2, GameText.TITLE_QUIT.text(), y, TitleInput.QUIT);
     }
 
     // Game name in white over a gray shadow
     private void drawTitle(Graphics2D g2, int y) {
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
-        int x = UiDraw.centeredX(g2, GameText.GAME_TITLE, game.dimensions().screenWidth());
+        int x = UiDraw.centeredX(g2, GameText.GAME_TITLE.text(), game.dimensions().screenWidth());
         g2.setColor(Color.gray);
-        g2.drawString(GameText.GAME_TITLE, x + SHADOW_OFFSET, y + SHADOW_OFFSET);
+        g2.drawString(GameText.GAME_TITLE.text(), x + SHADOW_OFFSET, y + SHADOW_OFFSET);
         g2.setColor(Color.white);
-        g2.drawString(GameText.GAME_TITLE, x, y);
+        g2.drawString(GameText.GAME_TITLE.text(), x, y);
     }
 
     // Without saved games there is nothing to load: shown in gray, the cursor skips it
     private void drawLoadOption(Graphics2D g2, int y) {
         if (game.saves().anySaved()) {
-            drawCenteredOption(g2, GameText.LOAD_GAME, y, TitleInput.LOAD_GAME);
+            drawCenteredOption(g2, GameText.LOAD_GAME.text(), y, TitleInput.LOAD_GAME);
         } else {
             g2.setColor(Color.gray);
-            g2.drawString(GameText.LOAD_GAME, UiDraw.centeredX(g2, GameText.LOAD_GAME, game.dimensions().screenWidth()), y);
+            g2.drawString(GameText.LOAD_GAME.text(), UiDraw.centeredX(g2, GameText.LOAD_GAME.text(), game.dimensions().screenWidth()), y);
             g2.setColor(Color.white);
         }
     }

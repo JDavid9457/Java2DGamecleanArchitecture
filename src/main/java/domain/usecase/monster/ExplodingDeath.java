@@ -42,7 +42,7 @@ public class ExplodingDeath implements DeathStyle {
     @Override
     public boolean advance(Monster dying, int dyingFrame) {
         if (dyingFrame == 1) {
-            dying.speech().say(GameText.ROBOT_SELF_DESTRUCT);
+            dying.speech().say(GameText.ROBOT_SELF_DESTRUCT.text());
         }
         int frame = dyingFrame + alreadyBurnt;
         if (BEEPS.contains(frame)) {

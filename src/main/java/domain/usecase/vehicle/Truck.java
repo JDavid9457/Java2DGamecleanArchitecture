@@ -146,7 +146,7 @@ public class Truck extends Entity implements Vehicle {
         Player player = game.player();
         boolean helped = helperNear();
         CarPart part = ((TruckPart) item).part();
-        events().showMessage(helped ? GameText.REPAIRING_TOGETHER : GameText.REPAIRING);
+        events().showMessage(helped ? GameText.REPAIRING_TOGETHER.text() : GameText.REPAIRING.text());
         player.workOn(helped ? WORK_FRAMES / 2 : WORK_FRAMES, () -> {
             ItemBag.takeOne(player.inventory(), item);
             fit(part);
@@ -173,7 +173,7 @@ public class Truck extends Entity implements Vehicle {
         dress();
         if (game.truck().isFixed()) {
             events().playSound(SoundId.ENGINE_START);
-            events().showDialogue(GameText.TRUCK_FIXED);
+            events().showDialogue(GameText.TRUCK_FIXED.text());
         } else {
             events().playSound(SoundId.POWER_UP);
             events().showMessage(GameText.PART_FITTED.formatted(GameText.partName(part)));

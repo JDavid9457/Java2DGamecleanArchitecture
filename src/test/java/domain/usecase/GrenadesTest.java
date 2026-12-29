@@ -28,6 +28,8 @@ import domain.usecase.ports.SettingsPorts;
 import domain.usecase.projectile.Grenade;
 import domain.usecase.projectile.Molotov;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** Throwing grenades (E) and molotov cocktails (Q). */
 class GrenadesTest {
 
@@ -38,7 +40,7 @@ class GrenadesTest {
     private final UiState ui = new UiState();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             ui, events);
     private final Player player = game.player();
 

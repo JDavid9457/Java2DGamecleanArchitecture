@@ -58,16 +58,16 @@ public class CharacterScreen implements Screen {
         Experience experience = p.progress().experience();
         CoreStats stats = p.progress().stats();
         String[][] rows = {
-                { GameText.LEVEL, String.valueOf(experience.level()) },
-                { GameText.LIFE, GameText.CURRENT_OF_MAX.formatted(p.life().current(), p.life().max()) },
-                { GameText.MANA, GameText.CURRENT_OF_MAX.formatted(p.mana().current(), p.mana().max()) },
-                { GameText.STRENGTH, String.valueOf(stats.strength()) },
-                { GameText.DEXTERITY, String.valueOf(stats.dexterity()) },
-                { GameText.ATTACK, String.valueOf(p.attack()) },
-                { GameText.DEFENSE, String.valueOf(p.defense()) },
-                { GameText.EXP, String.valueOf(experience.exp()) },
-                { GameText.NEXT_LEVEL, String.valueOf(experience.nextLevelExp()) },
-                { GameText.COIN, String.valueOf(p.wallet().coins()) },
+                { GameText.LEVEL.text(), String.valueOf(experience.level()) },
+                { GameText.LIFE.text(), GameText.CURRENT_OF_MAX.formatted(p.life().current(), p.life().max()) },
+                { GameText.MANA.text(), GameText.CURRENT_OF_MAX.formatted(p.mana().current(), p.mana().max()) },
+                { GameText.STRENGTH.text(), String.valueOf(stats.strength()) },
+                { GameText.DEXTERITY.text(), String.valueOf(stats.dexterity()) },
+                { GameText.ATTACK.text(), String.valueOf(p.attack()) },
+                { GameText.DEFENSE.text(), String.valueOf(p.defense()) },
+                { GameText.EXP.text(), String.valueOf(experience.exp()) },
+                { GameText.NEXT_LEVEL.text(), String.valueOf(experience.nextLevelExp()) },
+                { GameText.COIN.text(), String.valueOf(p.wallet().coins()) },
         };
 
         int y = frame.y + game.dimensions().tileSize();
@@ -87,8 +87,8 @@ public class CharacterScreen implements Screen {
         g2.drawImage(sprites.image(p.equipment().shield().image()), imageX, y + game.dimensions().tileSize() - IMAGE_RAISE, null);
 
         int weaponY = y + WEAPON_GAP;
-        g2.drawString(GameText.WEAPON, labelX(frame), weaponY);
-        g2.drawString(GameText.SHIELD, labelX(frame), weaponY + LINE_HEIGHT + SHIELD_GAP);
+        g2.drawString(GameText.WEAPON.text(), labelX(frame), weaponY);
+        g2.drawString(GameText.SHIELD.text(), labelX(frame), weaponY + LINE_HEIGHT + SHIELD_GAP);
     }
 
     private static int labelX(Rectangle frame) {

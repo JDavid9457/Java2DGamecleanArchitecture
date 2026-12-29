@@ -7,16 +7,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import domain.model.game.GameSettings;
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
+import domain.model.game.Volumes;
 import domain.model.game.WindowSize;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
 import domain.model.gateways.DisplayPort;
+import domain.model.text.Language;
 import domain.usecase.ports.SettingsPorts;
 import org.junit.jupiter.api.Test;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 class SettingsUseCaseTest {
 
-    private GameSettings stored = new GameSettings(false, WindowSize.NORMAL, new Volume(2), new Volume(4));
+    private GameSettings stored = new GameSettings(false, WindowSize.NORMAL, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH);
     private Volume music;
     private Volume effects;
     private boolean shownFullScreen;
@@ -25,6 +29,11 @@ class SettingsUseCaseTest {
     private int saves;
 
     private final DisplayPort display = new DisplayPort() {
+        @Override
+        public void rename(String title) {
+            // The title is checked with the menu
+        }
+
         @Override
         public void show(boolean fullScreen, WindowSize windowSize) {
             shownFullScreen = fullScreen;
@@ -78,11 +87,11 @@ class SettingsUseCaseTest {
         }
     };
 
-    private final SettingsUseCase settings = new SettingsUseCase(new SettingsPorts(repository, display), audio);
+    private final SettingsUseCase settings = new SettingsUseCase(new SettingsPorts(repository, display, new ResourceTextRepository()), audio);
 
     @Test
     void loadSetsTheVolumesButDoesNotTouchTheWindowYet() {
-        stored = new GameSettings(true, WindowSize.SMALL, new Volume(2), new Volume(4));
+        stored = new GameSettings(true, WindowSize.SMALL, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH);
 
         settings.load();
 
@@ -95,7 +104,7 @@ class SettingsUseCaseTest {
 
     @Test
     void applyDisplayShowsTheWindowAsSaved() {
-        stored = new GameSettings(true, WindowSize.SMALL, new Volume(2), new Volume(4));
+        stored = new GameSettings(true, WindowSize.SMALL, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH);
         settings.load();
 
         settings.applyDisplay();
@@ -112,7 +121,7 @@ class SettingsUseCaseTest {
 
         assertTrue(settings.fullScreen());
         assertTrue(shownFullScreen);
-        assertEquals(new GameSettings(true, WindowSize.NORMAL, new Volume(2), new Volume(4)), stored);
+        assertEquals(new GameSettings(true, WindowSize.NORMAL, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH), stored);
     }
 
     @Test
@@ -123,12 +132,12 @@ class SettingsUseCaseTest {
 
         assertEquals(WindowSize.SMALL, shownSize);
         assertFalse(shownFullScreen);
-        assertEquals(new GameSettings(false, WindowSize.SMALL, new Volume(2), new Volume(4)), stored);
+        assertEquals(new GameSettings(false, WindowSize.SMALL, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH), stored);
     }
 
     @Test
     void atTheBiggestSizeNothingChanges() {
-        stored = new GameSettings(false, WindowSize.HUGE, new Volume(2), new Volume(4));
+        stored = new GameSettings(false, WindowSize.HUGE, new Volumes(new Volume(2), new Volume(4)), Language.ENGLISH);
         settings.load();
 
         assertFalse(settings.changeWindowSize(1));
@@ -145,7 +154,7 @@ class SettingsUseCaseTest {
 
         assertEquals(new Volume(1), music);
         assertEquals(new Volume(1), settings.musicVolume());
-        assertEquals(new GameSettings(false, WindowSize.NORMAL, new Volume(1), new Volume(4)), stored);
+        assertEquals(new GameSettings(false, WindowSize.NORMAL, new Volumes(new Volume(1), new Volume(4)), Language.ENGLISH), stored);
     }
 
     @Test
@@ -155,12 +164,12 @@ class SettingsUseCaseTest {
         assertTrue(settings.changeSoundEffectVolume(2));
 
         assertEquals(new Volume(6), effects);
-        assertEquals(new GameSettings(false, WindowSize.NORMAL, new Volume(2), new Volume(6)), stored);
+        assertEquals(new GameSettings(false, WindowSize.NORMAL, new Volumes(new Volume(2), new Volume(6)), Language.ENGLISH), stored);
     }
 
     @Test
     void atSilentTheVolumeDoesNotGoLowerNorIsSavedAgain() {
-        stored = new GameSettings(false, WindowSize.NORMAL, new Volume(0), new Volume(Volume.MAX));
+        stored = new GameSettings(false, WindowSize.NORMAL, new Volumes(new Volume(0), new Volume(Volume.MAX)), Language.ENGLISH);
         settings.load();
 
         assertFalse(settings.changeMusicVolume(-1));

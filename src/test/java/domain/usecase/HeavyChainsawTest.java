@@ -81,13 +81,13 @@ class HeavyChainsawTest {
         cutATree();
 
         assertTrue(chainsaw.isHot());
-        assertTrue(events.messages.contains(GameText.CHAINSAW_OVERHEATED));
+        assertTrue(events.messages.contains(GameText.CHAINSAW_OVERHEATED.text()));
 
         treeInFront();
         player.pressEnter();
         player.update();
         assertFalse(player.isAttacking());
-        assertTrue(events.messages.contains(GameText.CHAINSAW_HOT));
+        assertTrue(events.messages.contains(GameText.CHAINSAW_HOT.text()));
     }
 
     @Test

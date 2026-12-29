@@ -35,6 +35,8 @@ import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
 
+import infrastructure.drivenadapters.text.ResourceTextRepository;
+
 /** The phone (key H): the signal to line up, the orders for the robot, and what a mistake costs. */
 class HackingTest {
 
@@ -45,7 +47,7 @@ class HackingTest {
     private final UiState ui = new UiState();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
-                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display())),
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             ui, events);
     private final InputDispatcher dispatcher = new InputDispatcher(game);
     private final Player player = game.player();
@@ -213,7 +215,7 @@ class HackingTest {
         tap(GameAction.HACK);
 
         assertEquals(GameState.PLAY, ui.state());
-        assertTrue(events.messages.contains(GameText.HACK_NO_PHONE));
+        assertTrue(events.messages.contains(GameText.HACK_NO_PHONE.text()));
     }
 
     @Test
@@ -231,14 +233,14 @@ class HackingTest {
         tap(GameAction.HACK);
 
         assertEquals(GameState.PLAY, ui.state());
-        assertTrue(events.messages.contains(GameText.HACK_NOTHING_NEAR));
+        assertTrue(events.messages.contains(GameText.HACK_NOTHING_NEAR.text()));
     }
 
     @Test
     void aRobotAfterThePlayerDoesNotLetThePhoneInUnlessKnockedOut() {
         robot.brain().hurt(robot);
         tap(GameAction.HACK);
-        assertTrue(events.messages.contains(GameText.HACK_ON_GUARD));
+        assertTrue(events.messages.contains(GameText.HACK_ON_GUARD.text()));
 
         robot.stun(300);
         tap(GameAction.HACK);
@@ -393,7 +395,7 @@ class HackingTest {
         tap(GameAction.CONFIRM);
 
         assertEquals(HackPhase.PLACING, game.hacking().phase());
-        assertTrue(events.messages.contains(GameText.HACK_NO_PLACE));
+        assertTrue(events.messages.contains(GameText.HACK_NO_PLACE.text()));
         for (int i = 0; i < 30; i++) {
             tap(GameAction.RIGHT);
         }
@@ -438,7 +440,7 @@ class HackingTest {
 
         choose(HackOrder.REPAIR);
 
-        assertNotRepaired(GameText.REPAIR_TOO_FAR, 10);
+        assertNotRepaired(GameText.REPAIR_TOO_FAR.text(), 10);
     }
 
     @Test
@@ -448,7 +450,7 @@ class HackingTest {
 
         choose(HackOrder.REPAIR);
 
-        assertNotRepaired(GameText.REPAIR_NOT_NEEDED, 10);
+        assertNotRepaired(GameText.REPAIR_NOT_NEEDED.text(), 10);
     }
 
     // It goes on protecting the player, and nothing is paid
@@ -500,7 +502,7 @@ class HackingTest {
         frame();
 
         assertEquals(GameState.PLAY, ui.state());
-        assertTrue(events.messages.contains(GameText.HACK_LOST));
+        assertTrue(events.messages.contains(GameText.HACK_LOST.text()));
     }
 
     @Test
