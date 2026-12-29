@@ -41,6 +41,22 @@ public enum StoryText implements Wording {
     ROBOT_JOINED,
     DATA_CENTER_REMINDER,
     PANELS_PLAN,
+    GUN_REMINDER,
+    GUN_TAKEN,
+    PANEL_REMINDER,
+    PANEL_THANKS,
+
+    // ------------------------------------------------------------------
+    // The camp of the soldiers
+    // ------------------------------------------------------------------
+    RECRUIT,
+    SOLAR_ARRAY,
+    SOLAR_ARRAY_DIALOGUES,
+    PANEL_GUARDED,
+    PANEL_NO_ROOM,
+    PANEL_TAKEN,
+    ARMY_TENT,
+    ARMY_TENT_DIALOGUES,
 
     // ------------------------------------------------------------------
     // The data center
@@ -54,6 +70,8 @@ public enum StoryText implements Wording {
     WRECK_DIALOGUES,
     COPPER_WIRE,
     COPPER_WIRE_DESCRIPTION,
+    SOLAR_PANEL,
+    SOLAR_PANEL_DESCRIPTION,
     WOOD,
     WOOD_DESCRIPTION,
     STONES,
@@ -76,7 +94,9 @@ public enum StoryText implements Wording {
     OBJECTIVE_MINE_CONDUCTORS,
     OBJECTIVE_HACK_ROBOT,
     OBJECTIVE_ASSESS_DATA_CENTER,
-    OBJECTIVE_TELL_ROGELIO;
+    OBJECTIVE_TELL_ROGELIO,
+    OBJECTIVE_TAKE_GUN,
+    OBJECTIVE_TAKE_PANEL;
 
     /**
      * @param step not null
@@ -93,6 +113,8 @@ public enum StoryText implements Wording {
             case HACK_ROBOT -> OBJECTIVE_HACK_ROBOT.text();
             case ASSESS_DATA_CENTER -> OBJECTIVE_ASSESS_DATA_CENTER.text();
             case TELL_ROGELIO -> OBJECTIVE_TELL_ROGELIO.text();
+            case TAKE_GUN -> OBJECTIVE_TAKE_GUN.text();
+            case TAKE_PANEL -> OBJECTIVE_TAKE_PANEL.text();
             case COMPLETE -> "";
         };
     }

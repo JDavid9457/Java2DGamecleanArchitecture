@@ -52,7 +52,8 @@ class TranslationsTest {
             GameText.HEALING_POOL, GameText.FOOD_EATEN, GameText.NOT_HUNGRY, GameText.TRUCK_FIXED,
             GameText.WEAPON_IMPROVED, GameText.WEAPON_AT_ITS_BEST, GameText.BOTTLE_SOLD, GameText.COME_AGAIN,
             GameText.MEDKIT_USED, GameText.LIFE_ALREADY_FULL_MEDKIT, GameText.SAVE_FAILED, GameText.TRUCK_HINT,
-            StoryText.WELCOME, StoryText.CANTEEN_FULL, StoryText.PANELS_PLAN, StoryText.ASSESSMENT);
+            StoryText.WELCOME, StoryText.CANTEEN_FULL, StoryText.PANELS_PLAN, StoryText.PANEL_GUARDED,
+            StoryText.PANEL_NO_ROOM, StoryText.PANEL_TAKEN, StoryText.ASSESSMENT);
     private static final int DIALOGUE_LINES = 4;
     private static final int DIALOGUE_ROOM = 612;
     private static final float DIALOGUE_FONT = 32f;

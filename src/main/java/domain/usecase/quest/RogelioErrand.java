@@ -13,6 +13,7 @@ import domain.usecase.item.Axe;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
+import domain.usecase.item.Medkit;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Phone;
 import domain.usecase.item.Pickaxe;
@@ -46,6 +47,8 @@ public class RogelioErrand implements Errand {
             case HACK_ROBOT -> StoryText.ROBOT_REMINDER.text();
             case ASSESS_DATA_CENTER -> StoryText.DATA_CENTER_REMINDER.text();
             case TELL_ROGELIO, COMPLETE -> goOn(StoryText.PANELS_PLAN.text());
+            case TAKE_GUN -> StoryText.GUN_REMINDER.text();
+            case TAKE_PANEL -> lookAtPanel();
         };
     }
 
@@ -64,6 +67,16 @@ public class RogelioErrand implements Errand {
         game.player().equip(shield);
         new WireTrail(game).scatter();
         return goOn(StoryText.WATER_THANKS.text());
+    }
+
+    // The panel is for the data center: the player keeps it
+    private String lookAtPanel() {
+        if (!Supplies.areReady(QuestStep.TAKE_PANEL, game.player())) {
+            return StoryText.PANEL_REMINDER.text();
+        }
+        give(new Medkit(game.events()));
+        give(new RedPotion(game.events()));
+        return goOn(StoryText.PANEL_THANKS.text());
     }
 
     private String forSupplies(QuestStep step, String reminder, String thanks) {

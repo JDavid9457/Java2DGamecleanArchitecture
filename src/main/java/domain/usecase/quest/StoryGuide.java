@@ -19,6 +19,11 @@ public class StoryGuide {
     /** Where the hunter robot prowls: the meadow northwest of the refuge. */
     static final TileLocation ROBOT_MEADOW = inWorld(40, 20);
 
+    /** The post of the recruit: between the village and the desert. */
+    static final TileLocation DESERT_EDGE = inWorld(71, 44);
+    /** Before the solar panels, in the camp of the soldiers. */
+    static final TileLocation CAMP = inWorld(82, 41);
+
     private final Surroundings game;
 
     /** @param game the place, not null */
@@ -60,6 +65,8 @@ public class StoryGuide {
             case MINE_CONDUCTORS -> Optional.of(MINE_DOOR);
             case HACK_ROBOT -> Optional.of(ROBOT_MEADOW);
             case ASSESS_DATA_CENTER -> Optional.of(LABORATORY_DOOR);
+            case TAKE_GUN -> new GunHunt(game).target();
+            case TAKE_PANEL -> Optional.of(CAMP);
             case CHOP_WOOD, COMPLETE -> Optional.empty();
         };
     }

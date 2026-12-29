@@ -241,9 +241,8 @@ class StoryTest {
         assertEquals(QuestStep.TELL_ROGELIO, step());
 
         rogelioSays();
-        assertEquals(QuestStep.COMPLETE, step());
-        assertEquals(Optional.empty(), game.guide().objective());
-        assertTrue(StoryText.ROGELIO_DIALOGUES.lines().contains(rogelioSays()));
+        assertEquals(QuestStep.TAKE_GUN, step());
+        assertEquals(StoryText.GUN_REMINDER.text(), rogelioSays());
     }
 
     @Test

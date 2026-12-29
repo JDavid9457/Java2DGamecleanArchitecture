@@ -23,6 +23,10 @@ public enum QuestStep {
     ASSESS_DATA_CENTER,
     /** Back to Don Rogelio with the list. */
     TELL_ROGELIO,
+    /** The soldiers took the panels of the plane; first, a gun from one of them. */
+    TAKE_GUN,
+    /** A solar panel from their camp in the desert, and back with it. */
+    TAKE_PANEL,
     /** This part of the story is over. */
     COMPLETE;
 
