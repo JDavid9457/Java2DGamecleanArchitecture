@@ -5,6 +5,7 @@ import java.util.List;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.usecase.text.GameText;
+import domain.usecase.text.StoryText;
 
 /** Who is who in the village and in the fenced town: their name, their pictures, what they say and where they spend the night. */
 public enum Neighbour {
@@ -40,7 +41,10 @@ public enum Neighbour {
             new TileLocation(GameMap.LABORATORY.ordinal(), 4, 6)),
     /** The technician of the servers. */
     TOMAS(GameText.TOMAS, "npc/tomas", GameText.TOMAS_DIALOGUES,
-            new TileLocation(GameMap.LABORATORY.ordinal(), 17, 9));
+            new TileLocation(GameMap.LABORATORY.ordinal(), 17, 9)),
+    /** He took the player in after the crash. He never leaves his refuge. */
+    ROGELIO(StoryText.ROGELIO, "npc/rogelio", StoryText.ROGELIO_DIALOGUES,
+            new TileLocation(GameMap.ROGELIO_REFUGE.ordinal(), 4, 3));
 
     private final String displayName;
     private final String sprites;

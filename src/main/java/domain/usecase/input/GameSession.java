@@ -13,6 +13,9 @@ public interface GameSession {
     /** Everything starts again from zero. */
     void restart();
 
+    /** A new game from zero: the scene that opens the story, and then the player wakes up in the refuge. */
+    void beginStory();
+
     /** After game over: back to the start with full life; monsters and NPCs come back. */
     void retry();
 

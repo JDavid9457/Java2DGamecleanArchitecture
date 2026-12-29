@@ -68,7 +68,7 @@ class TitleMouseTest {
     void clickingNewGameStartsTheGame() {
         mouse(PointerEvent.Type.CLICK, 450, 310);
 
-        assertEquals(GameState.PLAY, game.ui().state());
+        assertEquals(GameState.CUTSCENE, game.ui().state());
     }
 
     @Test

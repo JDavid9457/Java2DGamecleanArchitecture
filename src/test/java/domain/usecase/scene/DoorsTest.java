@@ -3,6 +3,7 @@ package domain.usecase.scene;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -40,7 +41,7 @@ class DoorsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4", "57, 38, 5", "39, 63, 6", "35, 67, 7", "43, 67, 8" })
+    @CsvSource({ "54, 28, 9", "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4", "57, 38, 5", "39, 63, 6", "35, 67, 7", "43, 67, 8" })
     void inAndOut(int col, int row, int house) {
         TileCatalog.definitions().forEach(tile -> game.tileMap().setSolid(tile.number(), tile.solid()));
         assertFalse(game.tileMap().isSolid(0, col, row));
@@ -59,5 +60,19 @@ class DoorsTest {
         assertEquals(0, game.world().currentMap());
         assertEquals(col, game.player().worldX() / TILE);
         assertFalse(game.tileMap().isSolid(0, col, row + 1), "there is room to go out");
+    }
+
+    // In a small room there is only one tile to step back
+    @Test
+    void oneStepAwayIsEnoughForTheDoorToOpenAgain() {
+        stepOn(54, 28);
+        assertEquals(9, game.world().currentMap());
+
+        stepOn(4, 7);
+        assertEquals(9, game.world().currentMap(), "it does not throw out whoever has just come in");
+
+        stepOn(4, 6);
+        stepOn(4, 7);
+        assertEquals(0, game.world().currentMap());
     }
 }

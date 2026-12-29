@@ -44,5 +44,10 @@ public enum SoundId {
     WOOF,
     MEOW,
     MOO,
-    BAA
+    BAA,
+    JET,
+    MISSILE,
+    PLANE_FALL,
+    PLANE_CRASH,
+    BICYCLE_BELL
 }

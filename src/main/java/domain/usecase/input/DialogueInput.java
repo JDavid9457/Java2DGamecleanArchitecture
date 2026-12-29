@@ -2,7 +2,7 @@ package domain.usecase.input;
 
 import domain.model.game.GameAction;
 
-/** A dialogue box is open: Enter closes it (a notice also closes by itself). */
+/** A dialogue box is open: Enter turns the page and, after the last one, closes it (a notice also closes by itself). */
 public class DialogueInput extends StateInput {
 
     public DialogueInput(MenuDesk desk) {
@@ -12,7 +12,7 @@ public class DialogueInput extends StateInput {
     @Override
     public void handle(GameAction action) {
         if (action == GameAction.CONFIRM) {
-            ui.closeDialogue();
+            ui.turnPage();
         }
     }
 }

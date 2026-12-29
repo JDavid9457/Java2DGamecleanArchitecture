@@ -155,6 +155,9 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         if (game.ui().state() == GameState.TRANSITION) {
             game.eventHandler().updateTransition();
         }
+        if (game.ui().state() == GameState.CUTSCENE) {
+            game.cutscene().tick();
+        }
         if (game.ui().state() == GameState.DIALOGUE) {
             game.ui().updateDialogue();
         }

@@ -1,0 +1,5 @@
+# The refuge of Don Rogelio, in the forest where the plane fell.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+ITEM    LAPTOP        1  3
+NPC     ROGELIO       4  3

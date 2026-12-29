@@ -167,7 +167,7 @@ public class Projectile extends Entity {
     private void stopAtRefuge() {
         int tile = game.dimensions().tileSize();
         GridPoint here = Refuge.tileAt(tile, worldX + tile / 2, worldY + tile / 2);
-        if (user.staysOutOfRefuges() && Refuge.TOWN.shelters(game.world().currentMap(), here)) {
+        if (user.staysOutOfRefuges() && Refuge.ANY.shelters(game.world().currentMap(), here)) {
             alive = false;
         }
     }

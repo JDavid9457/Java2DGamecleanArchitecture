@@ -22,6 +22,11 @@ public abstract class Shield extends Item {
         return defenseValue;
     }
 
+    /** @return false if there is nothing to raise */
+    public boolean canBeRaised() {
+        return true;
+    }
+
     @Override
     public void useFromInventory(ItemUser user) {
         user.equip(this);

@@ -1,10 +1,12 @@
 package domain.usecase.machine;
 
+import domain.model.errand.Errand;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 import domain.usecase.entity.Surroundings;
+import domain.usecase.quest.AssessmentErrand;
 import domain.usecase.text.GameText;
 
 /**
@@ -21,8 +23,11 @@ public class AiCore extends Entity {
     // The row its foot stands on: who is above it is behind it
     private static final int FOOT_Y = 92;
 
+    private final Errand assessment;
+
     public AiCore(Surroundings game) {
         super(game);
+        assessment = new AssessmentErrand(game);
         type = EntityType.NPC;
         name = GameText.VEGA;
         solidArea = SOLID_AREA;
@@ -33,6 +38,12 @@ public class AiCore extends Entity {
     @Override
     public void setAction() {
         standStill = true;
+    }
+
+    /** An engineer who comes to start it again reads what it needs; anybody else, what it was. */
+    @Override
+    public void speak() {
+        assessment.talk().ifPresentOrElse(events()::showDialogue, super::speak);
     }
 
     @Override

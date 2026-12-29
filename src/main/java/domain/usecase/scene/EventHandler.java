@@ -39,6 +39,8 @@ public class EventHandler {
     // The trigger is a small 2x2 square in the middle of the tile
     private static final int TRIGGER_OFFSET = 23;
     private static final int TRIGGER_SIZE = 2;
+    // Part of a tile to walk away for an event to be ready again: a single step, even a short one, is enough
+    private static final double STEPPED_OFF = 0.75;
     // How many frames the fade to black lasts before changing map
     private static final int TRANSITION_FRAMES = 50;
     // The black fade gets this much more opaque each frame, up to fully opaque
@@ -57,7 +59,8 @@ public class EventHandler {
             new Door(new TileLocation(WORLD, 57, 38), new TileLocation(GameMap.GOLD_MINE.ordinal(), 13, 21)),
             new Door(new TileLocation(WORLD, 39, 63), new TileLocation(GameMap.LABORATORY.ordinal(), 11, 14)),
             new Door(new TileLocation(WORLD, 35, 67), new TileLocation(GameMap.TOWN_FARM.ordinal(), 4, 7)),
-            new Door(new TileLocation(WORLD, 43, 67), new TileLocation(GameMap.TOWN_COTTAGE.ordinal(), 4, 7)));
+            new Door(new TileLocation(WORLD, 43, 67), new TileLocation(GameMap.TOWN_COTTAGE.ordinal(), 4, 7)),
+            new Door(new TileLocation(WORLD, 54, 28), new TileLocation(GameMap.ROGELIO_REFUGE.ordinal(), 4, 7)));
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);
 
@@ -93,10 +96,10 @@ public class EventHandler {
 
     /** Called every frame while playing: runs the event under the player, if any. */
     public void checkEvent() {
-        // After an event, the player must move one tile away before it can happen again
+        // After an event, the player must step off its tile before it can happen again
         int distance = Math.max(Math.abs(game.player().worldX() - previousEventX),
                 Math.abs(game.player().worldY() - previousEventY));
-        if (distance > game.dimensions().tileSize()) {
+        if (distance >= game.dimensions().tileSize() * STEPPED_OFF) {
             canTouchEvent = true;
         }
         if (!canTouchEvent) {

@@ -627,7 +627,7 @@ public class Entity extends WorldObject {
     public Predicate<GridPoint> tilesItAvoids() {
         int map = game.world().currentMap();
         GridPoint here = tileAfter(0);
-        return tile -> staysOutOfRefuges() && Refuge.TOWN.isFurtherIn(map, here, tile);
+        return tile -> staysOutOfRefuges() && Refuge.ANY.isFurtherIn(map, here, tile);
     }
 
     private boolean isEnteringRefuge() {

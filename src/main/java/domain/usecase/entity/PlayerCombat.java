@@ -6,8 +6,10 @@ import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.item.BulletproofVest;
+import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.Overheat;
+import domain.usecase.item.Wood;
 import domain.usecase.map.BreakableTiles;
 import domain.usecase.map.BreakableTiles.Breakable;
 import domain.usecase.map.TileBreaker;
@@ -270,10 +272,20 @@ public class PlayerCombat {
 
     // A tool that gets hot (the chainsaw) counts the trees it cuts
     private void treeFell() {
+        keepTheWood();
         boolean overheated = player.equipment().weapon().overheat().map(Overheat::treeCut).orElse(false);
         if (overheated) {
             player.events().showMessage(GameText.CHAINSAW_OVERHEATED);
             player.events().playSound(SoundId.BURNING);
+        }
+    }
+
+    // With a full bag, it stays there
+    private void keepTheWood() {
+        Item wood = new Wood(player.events());
+        if (ItemBag.hasRoomFor(player.inventory(), wood)) {
+            ItemBag.store(player.inventory(), wood);
+            player.events().showMessage(GameText.GOT_ITEM.formatted(wood.name()));
         }
     }
 

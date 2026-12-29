@@ -11,6 +11,7 @@ import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameState;
+import domain.model.game.SoundId;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
@@ -18,10 +19,13 @@ import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
 import domain.model.hack.HackPhase;
 import domain.model.pathfinding.GridPoint;
+import domain.model.quest.QuestLog;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
 import domain.model.rules.TradeRules;
 import domain.model.vehicle.TruckState;
+import domain.usecase.cutscene.CutscenePlayer;
+import domain.usecase.cutscene.PlaneCrash;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.PlayerSurroundings;
@@ -38,6 +42,8 @@ import domain.usecase.map.TileMap;
 import domain.usecase.monster.Robot;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.StoragePorts;
+import domain.usecase.quest.Story;
+import domain.usecase.quest.StoryGuide;
 import domain.usecase.rules.StandardCombatRules;
 import domain.usecase.rules.StandardLevelingRules;
 import domain.usecase.rules.StandardTradeRules;
@@ -46,6 +52,7 @@ import domain.usecase.save.ErrandSave;
 import domain.usecase.save.ExplorationSave;
 import domain.usecase.save.PlayTime;
 import domain.usecase.save.PlayerSave;
+import domain.usecase.save.QuestSave;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.TruckSave;
 import domain.usecase.save.WorldSave;
@@ -106,6 +113,10 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private Player player;
     private final ExploredMap explored = new ExploredMap();
     private final ErrandLog errands = new ErrandLog();
+    private final QuestLog quests = new QuestLog();
+    private final Story story = new Story(this);
+    private final StoryGuide guide = new StoryGuide(this);
+    private final CutscenePlayer cutscene;
     private final TruckState truck = new TruckState();
     private final PlayTime playTime = new PlayTime();
     private final GameClock clock = new GameClock();
@@ -121,6 +132,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         this.ui = Objects.requireNonNull(ui, "ui");
         this.events = Objects.requireNonNull(events, "events");
         this.items = new ItemCatalog(events);
+        this.cutscene = new CutscenePlayer(events);
         this.audio = ports.audio();
         this.input = ports.input();
         this.mapLoader = ports.storage().maps();
@@ -158,7 +170,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
                 List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
                         new PlayerSave(this, items), new ExplorationSave(explored), new ErrandSave(errands),
-                        new TruckSave(truck),
+                        new TruckSave(truck), new QuestSave(quests),
                         playTime, clock),
                 Clock.systemDefaultZone());
     }
@@ -234,6 +246,21 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     }
 
     @Override
+    public QuestLog quests() {
+        return quests;
+    }
+
+    @Override
+    public StoryGuide guide() {
+        return guide;
+    }
+
+    @Override
+    public CutscenePlayer cutscene() {
+        return cutscene;
+    }
+
+    @Override
     public TruckState truck() {
         return truck;
     }
@@ -250,7 +277,9 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
 
     @Override
     public void checkMapEvents() {
-        eventHandler.checkEvent();
+        if (!story.fillCanteen()) {
+            eventHandler.checkEvent();
+        }
     }
 
     @Override
@@ -395,13 +424,32 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         display.close();
     }
 
-    /** After game over: back to the start with full life; monsters and NPCs come back. */
+    @Override
+    public void beginStory() {
+        restart();
+        story.begin();
+        audio.stopMusic();
+        ui.changeState(GameState.CUTSCENE);
+        cutscene.play(PlaneCrash.SHOTS, () -> {
+            ui.changeState(GameState.PLAY);
+            audio.playMusic(SoundId.MAIN_THEME);
+        });
+    }
+
+    /** After game over: back to the start, or to the refuge during the story, with full life; monsters and NPCs come back. */
     @Override
     public void retry() {
-        new Companions(this).travel(player::setDefaultPositions);
+        new Companions(this).travel(this::goBackToTheStart);
         player.restoreLifeAndMana();
         assetSetter.placeNpcs();
         assetSetter.bringMonstersBack();
+    }
+
+    private void goBackToTheStart() {
+        player.setDefaultPositions();
+        if (quests.isRunning()) {
+            story.wakeUp();
+        }
     }
 
     /** Back to the title screen: everything starts again from zero. */
@@ -417,6 +465,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         clock.reset();
         explored.clear();
         errands.clear();
+        quests.clear();
         truck.clear();
         weather.reset();
         hacking.reset();
@@ -436,6 +485,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         nightShift.update();
         ui.update();
         world.update();
+        story.update();
         updateHacking();
     }
 
