@@ -147,7 +147,7 @@ public abstract class Monster extends Entity {
     /** Keeps going the way the player's hit pushed it (the way the player faces), for a while. */
     public void runWithThePush() {
         face(game.player().direction());
-        actionLockCounter = 0;
+        keepGoing();
     }
 
     /**
@@ -173,7 +173,7 @@ public abstract class Monster extends Entity {
      */
     public void chase(Entity target) {
         if (tilesTo(target) <= STRAIGHT_AT_TILES) {
-            faceTowards(target);
+            face(openWay(steadyWay(dxTo(target), dyTo(target)), dxTo(target), dyTo(target)));
             return;
         }
         if (framesToNextPath > 0 && !collisionOn) {
@@ -184,6 +184,22 @@ public abstract class Monster extends Entity {
         int tile = game.dimensions().tileSize();
         searchPath(centerX(goal) / tile, centerY(goal) / tile);
         framesToNextPath = framesToTheNextTile();
+    }
+
+    // Going diagonally, the longer side changes at every step: it keeps its way while it is still a good one
+    private Direction steadyWay(int dx, int dy) {
+        int ahead = dx * direction.dx() + dy * direction.dy();
+        boolean stillGood = ahead * 2 > Math.max(Math.abs(dx), Math.abs(dy));
+        return stillGood ? direction : Direction.toward(dx, dy);
+    }
+
+    // With a wall in the way, it goes round it by the other side of the corner
+    private Direction openWay(Direction way, int dx, int dy) {
+        boolean sideways = way.dx() != 0;
+        Direction other = sideways ? Direction.toward(0, dy) : Direction.toward(dx, 0);
+        boolean leadsThere = sideways ? dy != 0 : dx != 0;
+        boolean isShut = game.collisionChecker().isWallAhead(this, way, speed);
+        return isShut && leadsThere && !game.collisionChecker().isWallAhead(this, other, speed) ? other : way;
     }
 
     // It looks at its way again as soon as it fits in the next row or column. After a fixed time, a
@@ -238,7 +254,7 @@ public abstract class Monster extends Entity {
      * is in the way.
      */
     public void fleeFromPlayer() {
-        Direction away = Direction.toward(-playerDx(), -playerDy());
+        Direction away = steadyWay(-playerDx(), -playerDy());
         boolean vertical = away == Direction.UP || away == Direction.DOWN;
         Direction[] tries = vertical
                 ? new Direction[] { away, Direction.LEFT, Direction.RIGHT }

@@ -33,7 +33,6 @@ public class Entity extends WorldObject {
     protected static final Random RANDOM = new Random();
 
     // An NPC or monster picks a new random direction every 2 seconds
-    private static final int WANDER_INTERVAL_FRAMES = 120;
     private static final int WALK_ANIMATION_FRAMES = 26;
     private static final int INVINCIBLE_FRAMES = 40;
     private static final int KNOCK_BACK_FRAMES = 10;
@@ -60,6 +59,7 @@ public class Entity extends WorldObject {
     private boolean tall;
     private final Gait gait = new Gait();
     private final PathWalker pathWalker;
+    private final Wandering wandering;
     protected List<String> dialogues = List.of();
 
     // STATE
@@ -80,7 +80,6 @@ public class Entity extends WorldObject {
 
     // COUNTER
     protected int spriteCounter = 0;
-    protected int actionLockCounter = 0;
     protected int invincibleCounter = 0;
     protected int shotAvailableCounter = 0;
     protected int dyingCounter = 0;
@@ -116,6 +115,7 @@ public class Entity extends WorldObject {
     public Entity(Surroundings game) {
         this.game = game;
         this.pathWalker = new PathWalker(this, game);
+        this.wandering = new Wandering(this, game);
     }
 
     /** @return attack power, weapon included */
@@ -519,13 +519,22 @@ public class Entity extends WorldObject {
     // Behaviors shared by NPCs and monsters
     // ------------------------------------------------------------------
 
-    /** Walks in a random direction, changing it every 2 seconds. */
+    /** Walks about, changing its way every 2 seconds, or as soon as it has bumped into something. */
     protected void wanderRandomly() {
-        actionLockCounter++;
-        if (actionLockCounter == WANDER_INTERVAL_FRAMES) {
-            direction = Direction.random(RANDOM);
-            actionLockCounter = 0;
-        }
+        wandering.step(this::chooseWay);
+    }
+
+    /** It goes on the way it faces now, for a while, before wandering another way. */
+    protected void keepGoing() {
+        wandering.startAgain();
+    }
+
+    /**
+     * @param open the ways it could wander now, at least one
+     * @return the one it takes; by default, any of them
+     */
+    protected Direction chooseWay(List<Direction> open) {
+        return open.get(RANDOM.nextInt(open.size()));
     }
 
     /** Launches this entity's projectile from its position, if there is room for it. */
