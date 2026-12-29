@@ -5,6 +5,7 @@ import java.util.List;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
+import domain.model.quest.QuestStep;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Banknote;
@@ -67,7 +68,7 @@ public class Soldier extends Monster {
             .add(1, events -> new RoundsBox(events, Rounds.SHOCK))
             .jackpot(4, LootTable.money(CashBundle::new, 5, 2, RANDOM));
 
-    private int shotsLeft = BURST;
+    private int shotsLeft = burst();
     private int framesToShot;
 
     public Soldier(Surroundings game) {
@@ -84,6 +85,17 @@ public class Soldier extends Monster {
         useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
         useDeath(new FallingDeath(FALLEN, GUN, RANDOM));
     }
+
+    /** @return how many bullets it fires in a row, &gt;= 1; always the same */
+    protected int burst() {
+        return BURST;
+    }
+
+    /** @return how long it rests after them, in frames; always the same */
+    protected int restFrames() {
+        return REST_FRAMES;
+    }
+
     /** Stands still with the gun raised, facing the player, and fires its bursts. */
     @Override
     public void aimAtPrey() {
@@ -97,9 +109,9 @@ public class Soldier extends Monster {
         fireProjectile(new Bullet(game, BULLET_ATTACK, 0));
         events().playSound(SoundId.GUNSHOT);
         shotsLeft--;
-        framesToShot = shotsLeft > 0 ? SHOT_FRAMES : REST_FRAMES;
+        framesToShot = shotsLeft > 0 ? SHOT_FRAMES : restFrames();
         if (shotsLeft == 0) {
-            shotsLeft = BURST;
+            shotsLeft = burst();
         }
     }
 
@@ -107,13 +119,17 @@ public class Soldier extends Monster {
     @Override
     public void lowerWeapon() {
         attacking = false;
-        shotsLeft = BURST;
+        shotsLeft = burst();
         framesToShot = 0;
     }
 
     @Override
     public void dropLoot() {
         dropFrom(LOOT);
+        if (game.quests().isAt(QuestStep.TAKE_GUN)) {
+            dropItem(new Pistol(events()));
+            dropItem(new AmmoBox(events()));
+        }
     }
 
     @Override

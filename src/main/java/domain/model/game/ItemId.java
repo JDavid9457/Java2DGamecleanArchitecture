@@ -64,5 +64,6 @@ public enum ItemId {
     WOOD,
     COPPER_WIRE,
     BARE_HANDS,
-    NO_SHIELD
+    NO_SHIELD,
+    SOLAR_PANEL
 }

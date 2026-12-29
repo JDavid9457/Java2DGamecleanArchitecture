@@ -22,11 +22,14 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.machine.AiCore;
 import domain.usecase.monster.Bandit;
+import domain.usecase.monster.CampGuard;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.monster.Recruit;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
+import domain.usecase.quest.PanelErrand;
 import domain.usecase.quest.RogelioErrand;
 import domain.usecase.tile.DryTree;
 import domain.usecase.tile.OreVein;
@@ -55,7 +58,9 @@ public class EntityCatalog {
             entry("VERA", Gunsmith::new),
             entry("TRUCK", Truck::new),
             entry("AI_CORE", AiCore::new),
-            entry("PLANE_WRECK", PlaneWreck::new),
+            entry("PLANE_WRECK", game -> new Landmark(game, LandmarkKind.PLANE_WRECK)),
+            entry("SOLAR_ARRAY", game -> new Landmark(game, LandmarkKind.SOLAR_ARRAY, new PanelErrand(game))),
+            entry("ARMY_TENT", game -> new Landmark(game, LandmarkKind.ARMY_TENT)),
             entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO, new RogelioErrand(game))),
             entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
             entry("NICO", game -> new Villager(game, Neighbour.NICO)),
@@ -77,6 +82,8 @@ public class EntityCatalog {
             "ROBOT", Robot::new,
             "BANDIT", Bandit::new,
             "SOLDIER", Soldier::new,
+            "RECRUIT", Recruit::new,
+            "CAMP_GUARD", CampGuard::new,
             "DEER", Deer::new,
             "CHICKEN", Chicken::new,
             "WOLF", Wolf::new);

@@ -68,6 +68,7 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.COPPER_WIRE, CopperWire::new);
         FACTORIES.put(ItemId.BARE_HANDS, BareHands::new);
         FACTORIES.put(ItemId.NO_SHIELD, NoShield::new);
+        FACTORIES.put(ItemId.SOLAR_PANEL, SolarPanel::new);
         for (Meal meal : Meal.values()) {
             FACTORIES.put(meal.item(), events -> new Food(events, meal));
         }

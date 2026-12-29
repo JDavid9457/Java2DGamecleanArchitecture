@@ -103,11 +103,18 @@ MONSTER BANDIT        59  73
 # Soldiers patrol the north road and the edge of the desert: in their sight, they fire
 MONSTER SOLDIER       30  17
 MONSTER SOLDIER       24  19
-MONSTER SOLDIER       70  52
-MONSTER SOLDIER       74  40
-# Two more close to the village, so they are met early
-MONSTER SOLDIER       71  44
+MONSTER SOLDIER       76  56
+MONSTER SOLDIER       84  50
+# Two more close to the village, so they are met early; one is a recruit, easy to beat
+MONSTER RECRUIT       71  44
 MONSTER SOLDIER       53  63
+
+# Their camp, in the north of the desert: the solar panels of the plane, well guarded
+NPC     SOLAR_ARRAY   81  39
+NPC     ARMY_TENT     77  38
+NPC     ARMY_TENT     82  35
+MONSTER CAMP_GUARD    80  41
+MONSTER CAMP_GUARD    85  38
 
 # Odd mushrooms grow in the damp corners; a bottle and some cigarettes that someone forgot
 ITEM    MUSHROOM      56  39

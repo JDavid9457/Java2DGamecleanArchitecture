@@ -15,6 +15,7 @@ final class Supplies {
     static final int WIRES = 3;
     static final int WOOD = 5;
     static final int STONES = 10;
+    static final int PANELS = 1;
 
     private Supplies() {
     }
@@ -26,6 +27,7 @@ final class Supplies {
             case CHOP_WOOD -> List.of(Supply.of(ItemId.WOOD, StoryText.WOOD, WOOD));
             case MINE_CONDUCTORS -> List.of(Supply.of(Ammo.STONE, StoryText.STONES, STONES),
                     Supply.of(ItemId.GOLD_NUGGET, StoryText.GOLD, 1));
+            case TAKE_PANEL -> List.of(Supply.of(ItemId.SOLAR_PANEL, StoryText.SOLAR_PANEL, PANELS));
             default -> List.of();
         };
     }

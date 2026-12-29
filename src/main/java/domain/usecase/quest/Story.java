@@ -49,9 +49,14 @@ public class Story {
 
     /** One frame of play. */
     public void update() {
-        if (!game.quests().isAt(QuestStep.HACK_ROBOT)) {
-            return;
+        if (game.quests().isAt(QuestStep.TAKE_GUN)) {
+            new GunHunt(game).update();
+        } else if (game.quests().isAt(QuestStep.HACK_ROBOT)) {
+            lookForTheRobot();
         }
+    }
+
+    private void lookForTheRobot() {
         if (Stream.of(game.world().monstersHere()).anyMatch(Story::isHacked)) {
             game.quests().advance();
             game.events().playSound(SoundId.FANFARE);
