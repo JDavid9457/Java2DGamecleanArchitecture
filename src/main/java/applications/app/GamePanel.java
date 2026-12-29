@@ -18,10 +18,10 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.gateways.AudioPort;
 import domain.usecase.GameContext;
-import domain.usecase.GamePorts;
-import domain.usecase.GameState;
-import domain.usecase.SettingsPorts;
-import domain.usecase.StoragePorts;
+import domain.usecase.ports.GamePorts;
+import domain.model.game.GameState;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.ports.StoragePorts;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.UiState;
 import infrastructure.drivenadapters.audio.JavaSoundAudio;
@@ -57,7 +57,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     private static final int ORIGINAL_TILE_SIZE = 16;
     private static final int SCALE = 3;
     private static final GameDimensions DIMENSIONS = new GameDimensions(ORIGINAL_TILE_SIZE * SCALE,
-            new GridSize(20, 12), new GridSize(50, 50));
+            new GridSize(20, 12));
 
     private static final int FPS = 60;
     // Saved settings, next to where the game is started from
@@ -90,7 +90,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
                 new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this)));
         game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
-        SpriteRepository sprites = new SpriteRepository(DIMENSIONS.tileSize());
+        var sprites = new SpriteRepository(DIMENSIONS.tileSize());
         TileManager tileManager = new TileManager(game, TileCatalog.definitions());
         inputDispatcher = new InputDispatcher(game);
         worldRenderer = new WorldRenderer(game, tileManager, sprites);
@@ -100,6 +100,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         this.setBackground(Color.black);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyHandler);
+        this.addFocusListener(keyHandler);
         this.addMouseListener(mouseHandler);
         this.addMouseMotionListener(mouseHandler);
         this.setFocusable(true); // Needed to receive keyboard input
@@ -111,15 +112,15 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
 
     /** Applies the saved settings: volumes, and shows the window (full screen or its size). */
     public void loadSettings() {
-        game.settings.load();
-        game.settings.applyDisplay();
+        game.settings().load();
+        game.settings().applyDisplay();
     }
 
     public void setupGame() {
         game.placeAllEntities();
-        game.ui.gameState = GameState.TITLE;
+        game.ui().changeState(GameState.TITLE);
 
-        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_ARGB);
+        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
         g2 = (Graphics2D) frameBuffer.getGraphics();
     }
 
@@ -151,17 +152,23 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         // Apply the keys pressed since the last frame (on this thread, not Swing's)
         inputDispatcher.processPendingInput();
 
-        if (game.ui.gameState == GameState.TRANSITION) {
+        if (game.ui().state() == GameState.TRANSITION) {
             game.eventHandler().updateTransition();
         }
-        if (game.ui.gameState == GameState.PLAY) {
+        if (game.ui().state() == GameState.CUTSCENE) {
+            game.cutscene().tick();
+        }
+        if (game.ui().state() == GameState.DIALOGUE) {
+            game.ui().updateDialogue();
+        }
+        if (game.ui().worldRuns()) {
             game.updateWorld();
         }
     }
 
     @Override
     public void render() {
-        if (game.ui.showsWorld()) {
+        if (game.ui().showsWorld()) {
             worldRenderer.draw(g2);
         }
         uiRenderer.draw(g2);

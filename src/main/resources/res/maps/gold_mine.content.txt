@@ -1,0 +1,27 @@
+# The gold mine, north of the village: dark, with veins to break with the pickaxe and company in the tunnels.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+ITEM    PICKAXE       15  17
+ITEM    BATTERY       14  16
+ITEM    MEDKIT        29  12
+ITEM    GRENADES      8   3
+TILE    GOLD_VEIN     4  1
+TILE    RUBY_VEIN     22  1
+MONSTER ZOMBIE        5  2
+TILE    SILVER_VEIN   10  2
+MONSTER BANDIT        20  3
+TILE    GOLD_VEIN     27  4
+TILE    GOLD_VEIN     5  5
+TILE    GOLD_VEIN     13  6
+MONSTER ZOMBIE        28  6
+TILE    SILVER_VEIN   32  7
+TILE    SILVER_VEIN   3  12
+MONSTER ZOMBIE        30  14
+TILE    GOLD_VEIN     4  15
+TILE    GOLD_VEIN     20  15
+TILE    GOLD_VEIN     32  15
+MONSTER ZOMBIE        5  17
+TILE    SILVER_VEIN   12  17
+MONSTER BANDIT        22  17
+TILE    GOLD_VEIN     24  18
+TILE    RUBY_VEIN     29  18

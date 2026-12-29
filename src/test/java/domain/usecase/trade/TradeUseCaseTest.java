@@ -1,5 +1,8 @@
 package domain.usecase.trade;
 
+import domain.model.gateways.GameEvents;
+import domain.usecase.FakePorts;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -17,9 +20,11 @@ import org.junit.jupiter.api.Test;
 
 class TradeUseCaseTest {
 
+    private static final GameEvents EVENTS = new FakePorts.Events();
+
     private final TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
     private final Inventory<Item> inventory = new Inventory<>(2);
-    private final Item key = new Key(null);
+    private final Item key = new Key(EVENTS);
 
     @Test
     void buyingPaysThePriceAndTakesTheItem() {
@@ -40,8 +45,8 @@ class TradeUseCaseTest {
 
     @Test
     void withAFullInventoryNothingChanges() {
-        inventory.add(new Key(null));
-        inventory.add(new Key(null));
+        inventory.add(new NormalSword(EVENTS));
+        inventory.add(new NormalSword(EVENTS));
         Wallet wallet = new Wallet(key.price());
         BusinessException error = assertThrows(BusinessException.class, () -> trade.buy(wallet, inventory, key));
         assertEquals(BusinessErrorMessage.INVENTORY_FULL, error.error());
@@ -50,7 +55,7 @@ class TradeUseCaseTest {
 
     @Test
     void sellingGivesHalfThePrice() {
-        Item sword = new NormalSword(null);
+        Item sword = new NormalSword(EVENTS);
         inventory.add(sword);
         Wallet wallet = new Wallet(0);
         trade.sell(wallet, inventory, 0, false);
@@ -60,7 +65,7 @@ class TradeUseCaseTest {
 
     @Test
     void anEquippedItemCannotBeSold() {
-        inventory.add(new NormalSword(null));
+        inventory.add(new NormalSword(EVENTS));
         Wallet wallet = new Wallet(0);
         BusinessException error = assertThrows(BusinessException.class, () -> trade.sell(wallet, inventory, 0, true));
         assertEquals(BusinessErrorMessage.ITEM_EQUIPPED, error.error());

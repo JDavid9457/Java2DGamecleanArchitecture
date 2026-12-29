@@ -4,10 +4,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.usecase.settings.SettingsUseCase;
 
 /**
  * Graphics page: full screen on/off and the window size (LEFT/RIGHT).
@@ -22,8 +22,11 @@ public class GraphicsInput extends StateInput {
     public static final int WINDOW_SIZE_ROW = 1;
     public static final int BACK_ROW = 2;
 
-    public GraphicsInput(GameContext game) {
-        super(game);
+    private final SettingsUseCase settings;
+
+    public GraphicsInput(MenuDesk desk, SettingsUseCase settings) {
+        super(desk);
+        this.settings = Objects.requireNonNull(settings, "settings");
     }
 
     /**
@@ -34,7 +37,7 @@ public class GraphicsInput extends StateInput {
      */
     public static void open(UiState ui) {
         Objects.requireNonNull(ui, "ui");
-        ui.gameState = GameState.GRAPHICS;
+        ui.changeState(GameState.GRAPHICS);
         ui.selectedOption = FULL_SCREEN_ROW;
     }
 
@@ -46,7 +49,7 @@ public class GraphicsInput extends StateInput {
         }
         moveMenuCursor(action, BACK_ROW, true);
 
-        if (game.ui.selectedOption == WINDOW_SIZE_ROW && (action == GameAction.LEFT || action == GameAction.RIGHT)) {
+        if (ui.selectedOption == WINDOW_SIZE_ROW && (action == GameAction.LEFT || action == GameAction.RIGHT)) {
             changeWindowSize(action == GameAction.RIGHT ? 1 : -1);
         }
         if (action == GameAction.CONFIRM) {
@@ -58,7 +61,7 @@ public class GraphicsInput extends StateInput {
     public void handlePointer(PointerEvent event) {
         Optional<MenuArea> arrow = clickedArea(event, MenuArea.Kind.STEP);
         if (arrow.isPresent()) {
-            game.ui.selectedOption = arrow.get().option();
+            ui.selectedOption = arrow.get().option();
             changeWindowSize(arrow.get().steps());
         } else if (pointAtOption(event, true)) {
             handle(GameAction.CONFIRM);
@@ -66,23 +69,23 @@ public class GraphicsInput extends StateInput {
     }
 
     private void changeWindowSize(int steps) {
-        if (game.settings.changeWindowSize(steps)) {
-            game.audio.playSoundEffect(SoundId.CURSOR);
+        if (settings.changeWindowSize(steps)) {
+            audio.playSoundEffect(SoundId.CURSOR);
         }
     }
 
     private void confirm() {
-        switch (game.ui.selectedOption) {
+        switch (ui.selectedOption) {
             case FULL_SCREEN_ROW:
-                game.settings.toggleFullScreen();
-                game.audio.playSoundEffect(SoundId.CURSOR);
+                settings.toggleFullScreen();
+                audio.playSoundEffect(SoundId.CURSOR);
                 break;
             case WINDOW_SIZE_ROW:
                 // ENTER also works: one size bigger, or back to the smallest after the biggest
-                if (!game.settings.changeWindowSize(1)) {
-                    game.settings.changeWindowSize(-game.settings.windowSize().ordinal());
+                if (!settings.changeWindowSize(1)) {
+                    settings.changeWindowSize(-settings.windowSize().ordinal());
                 }
-                game.audio.playSoundEffect(SoundId.CURSOR);
+                audio.playSoundEffect(SoundId.CURSOR);
                 break;
             case BACK_ROW:
                 back();
@@ -94,7 +97,7 @@ public class GraphicsInput extends StateInput {
 
     // The cursor goes back to the "Graphics" option of the options window
     private void back() {
-        game.ui.gameState = GameState.OPTIONS;
-        game.ui.selectedOption = OptionsInput.GRAPHICS_ROW;
+        ui.changeState(GameState.OPTIONS);
+        ui.selectedOption = OptionsInput.GRAPHICS_ROW;
     }
 }

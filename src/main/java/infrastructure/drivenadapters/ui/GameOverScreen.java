@@ -5,9 +5,9 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.usecase.GameContext;
 import domain.usecase.input.GameOverInput;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 
 /** Darkens the game and offers Retry / Quit. */
 public class GameOverScreen implements Screen {
@@ -22,35 +22,35 @@ public class GameOverScreen implements Screen {
     private static final int TITLE_ROW = 4;
     private static final int OPTIONS_GAP = 4;
 
-    private final GameContext game;
+    private final ScreenView game;
 
-    public GameOverScreen(GameContext game) {
+    public GameOverScreen(ScreenView game) {
         this.game = game;
     }
 
     @Override
     public void draw(Graphics2D g2) {
         g2.setColor(DIM);
-        g2.fillRect(0, 0, game.dimensions.screenWidth(), game.dimensions.screenHeight());
+        g2.fillRect(0, 0, game.dimensions().screenWidth(), game.dimensions().screenHeight());
 
         // "Game Over" in white over a black shadow
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
-        int x = UiDraw.centeredX(g2, GameText.GAME_OVER, game.dimensions.screenWidth());
-        int y = game.dimensions.tileSize() * TITLE_ROW;
+        int x = UiDraw.centeredX(g2, GameText.GAME_OVER, game.dimensions().screenWidth());
+        int y = game.dimensions().tileSize() * TITLE_ROW;
         g2.setColor(Color.black);
         g2.drawString(GameText.GAME_OVER, x, y);
         g2.setColor(Color.white);
         g2.drawString(GameText.GAME_OVER, x - SHADOW_OFFSET, y - SHADOW_OFFSET);
 
         g2.setFont(g2.getFont().deriveFont(OPTION_FONT_SIZE));
-        y += game.dimensions.tileSize() * OPTIONS_GAP;
+        y += game.dimensions().tileSize() * OPTIONS_GAP;
         drawCenteredOption(g2, GameText.RETRY, y, GameOverInput.RETRY);
         y += OPTION_SPACING;
         drawCenteredOption(g2, GameText.QUIT, y, GameOverInput.QUIT);
     }
 
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {
-        int x = UiDraw.centeredX(g2, text, game.dimensions.screenWidth());
-        CURSOR.option(g2, text, new Point(x, y), game.ui.selectedOption == optionIndex);
+        int x = UiDraw.centeredX(g2, text, game.dimensions().screenWidth());
+        CURSOR.option(g2, text, new Point(x, y), game.ui().selectedOption == optionIndex);
     }
 }

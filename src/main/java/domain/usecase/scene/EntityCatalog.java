@@ -1,0 +1,133 @@
+package domain.usecase.scene;
+
+import static java.util.Map.entry;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+
+import domain.model.exceptions.TechnicalErrorMessage;
+import domain.model.exceptions.TechnicalException;
+import domain.model.game.ItemId;
+import domain.model.game.Ore;
+import domain.model.game.Placement;
+import domain.usecase.animal.Chicken;
+import domain.usecase.animal.Deer;
+import domain.usecase.animal.Pet;
+import domain.usecase.animal.PetKind;
+import domain.usecase.animal.Wolf;
+import domain.usecase.entity.Entity;
+import domain.usecase.entity.Merchant;
+import domain.usecase.entity.Surroundings;
+import domain.usecase.item.ItemCatalog;
+import domain.usecase.machine.AiCore;
+import domain.usecase.monster.Bandit;
+import domain.usecase.monster.GreenSlime;
+import domain.usecase.monster.Robot;
+import domain.usecase.monster.Soldier;
+import domain.usecase.monster.Zombie;
+import domain.usecase.object.WorldObject;
+import domain.usecase.quest.RogelioErrand;
+import domain.usecase.tile.DryTree;
+import domain.usecase.tile.OreVein;
+import domain.usecase.vehicle.Truck;
+import domain.usecase.villager.BottlesErrand;
+import domain.usecase.villager.Gunsmith;
+import domain.usecase.villager.Neighbour;
+import domain.usecase.villager.OldMan;
+import domain.usecase.villager.Villager;
+
+/**
+ * Creates what the maps' content files name (a factory): "NPC OLD_MAN" gives
+ * an old man. A new kind of NPC, monster or breakable tile is one line here
+ * plus its class; items come from the {@link ItemCatalog}.
+ */
+public class EntityCatalog {
+
+    // Breakable tiles need their tile when they are created
+    private interface TileFactory {
+        Entity create(Surroundings game, int col, int row);
+    }
+
+    private static final Map<String, Function<Surroundings, Entity>> NPCS = Map.ofEntries(
+            entry("OLD_MAN", OldMan::new),
+            entry("MERCHANT", Merchant::new),
+            entry("VERA", Gunsmith::new),
+            entry("TRUCK", Truck::new),
+            entry("AI_CORE", AiCore::new),
+            entry("PLANE_WRECK", PlaneWreck::new),
+            entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO, new RogelioErrand(game))),
+            entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
+            entry("NICO", game -> new Villager(game, Neighbour.NICO)),
+            entry("RAMON", game -> new Villager(game, Neighbour.RAMON)),
+            entry("ANA", game -> new Villager(game, Neighbour.ANA)),
+            entry("BRUNO", game -> new Villager(game, Neighbour.BRUNO, new BottlesErrand(game))),
+            entry("SAMUEL", game -> new Villager(game, Neighbour.SAMUEL)),
+            entry("LUCIA", game -> new Villager(game, Neighbour.LUCIA)),
+            entry("SARA", game -> new Villager(game, Neighbour.SARA)),
+            entry("IRENE", game -> new Villager(game, Neighbour.IRENE)),
+            entry("TOMAS", game -> new Villager(game, Neighbour.TOMAS)),
+            entry("DOG", game -> new Pet(game, PetKind.DOG)),
+            entry("CAT", game -> new Pet(game, PetKind.CAT)),
+            entry("COW", game -> new Pet(game, PetKind.COW)),
+            entry("SHEEP", game -> new Pet(game, PetKind.SHEEP)));
+    private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(
+            "GREEN_SLIME", GreenSlime::new,
+            "ZOMBIE", Zombie::new,
+            "ROBOT", Robot::new,
+            "BANDIT", Bandit::new,
+            "SOLDIER", Soldier::new,
+            "DEER", Deer::new,
+            "CHICKEN", Chicken::new,
+            "WOLF", Wolf::new);
+    private static final Map<String, TileFactory> TILES = Map.of(
+            "DRY_TREE", DryTree::new,
+            "GOLD_VEIN", (game, col, row) -> new OreVein(game, Ore.GOLD, col, row),
+            "SILVER_VEIN", (game, col, row) -> new OreVein(game, Ore.SILVER, col, row),
+            "RUBY_VEIN", (game, col, row) -> new OreVein(game, Ore.RUBY, col, row));
+
+    private final Surroundings game;
+    private final ItemCatalog items;
+
+    /** @throws NullPointerException if game is null */
+    public EntityCatalog(Surroundings game) {
+        this.game = Objects.requireNonNull(game, "game");
+        this.items = new ItemCatalog(game.events());
+    }
+
+    /**
+     * @param placement what to create, not null
+     * @return a new entity, already in the placement's tile
+     * @throws TechnicalException MAP_INVALID if no entity of that kind has that name
+     */
+    public WorldObject create(Placement placement) {
+        WorldObject entity = switch (placement.kind()) {
+            case ITEM -> items.create(itemId(placement));
+            case NPC -> known(NPCS.get(placement.name()), placement).apply(game);
+            case MONSTER -> known(MONSTERS.get(placement.name()), placement).apply(game);
+            case TILE -> known(TILES.get(placement.name()), placement).create(game, placement.col(), placement.row());
+        };
+        entity.moveTo(placement.col() * game.dimensions().tileSize(), placement.row() * game.dimensions().tileSize());
+        return entity;
+    }
+
+    private static ItemId itemId(Placement placement) {
+        try {
+            return ItemId.valueOf(placement.name());
+        } catch (IllegalArgumentException e) {
+            throw unknown(placement);
+        }
+    }
+
+    private static <T> T known(T factory, Placement placement) {
+        if (factory == null) {
+            throw unknown(placement);
+        }
+        return factory;
+    }
+
+    private static TechnicalException unknown(Placement placement) {
+        return new TechnicalException(TechnicalErrorMessage.MAP_INVALID,
+                "No " + placement.kind() + " is called " + placement.name());
+    }
+}

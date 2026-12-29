@@ -1,9 +1,9 @@
 package domain.usecase.projectile;
 
-import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
+import domain.usecase.entity.Surroundings;
 import domain.usecase.text.GameText;
 
 /** The player's spell (F key). Costs mana. */
@@ -16,7 +16,7 @@ public class Fireball extends Projectile {
     private static final int MANA_COST = 1;
     private static final int SPARKS = 0xF03200; // red
 
-    public Fireball(GameContext game) {
+    public Fireball(Surroundings game) {
         super(game);
         name = GameText.FIREBALL;
         speed = SPEED;

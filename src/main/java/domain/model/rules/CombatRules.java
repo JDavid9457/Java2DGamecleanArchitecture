@@ -17,6 +17,18 @@ public interface CombatRules {
     int damage(int attack, int defense);
 
     /**
+     * Damage the player takes from one hit. Their defense grows with every
+     * level, so it never stops more than half of the hit: a strong player
+     * lasts longer, but can always be hurt.
+     *
+     * @param attack  attacker's attack power, &gt;= 0
+     * @param defense player's defense power, &gt;= 0
+     * @return the damage; 0 only if the attack is 0
+     * @throws IllegalArgumentException if attack or defense is negative
+     */
+    int damageToPlayer(int attack, int defense);
+
+    /**
      * Attack power of a character with a weapon.
      *
      * @param strength          character strength, &gt;= 0

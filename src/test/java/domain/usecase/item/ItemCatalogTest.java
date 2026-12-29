@@ -1,5 +1,8 @@
 package domain.usecase.item;
 
+import domain.model.gateways.GameEvents;
+import domain.usecase.FakePorts;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,8 +18,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class ItemCatalogTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)));
-    private final ItemCatalog catalog = new ItemCatalog(game);
+    private static final GameEvents EVENTS = new FakePorts.Events();
+
+    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final ItemCatalog catalog = new ItemCatalog(game.events());
 
     // A save file says "RED_POTION": loading it must give back a red potion
     @ParameterizedTest
@@ -34,7 +39,8 @@ class ItemCatalogTest {
     void theNamesSavedInTheFilesDoNotChange() {
         // Renaming a constant would break every saved game
         assertEquals(ItemId.RED_POTION, ItemId.valueOf("RED_POTION"));
-        assertEquals(13, ItemId.values().length);
+        assertEquals(ItemId.PHONE, ItemId.valueOf("PHONE"));
+        assertEquals(57, ItemId.values().length);
     }
 
     @Test

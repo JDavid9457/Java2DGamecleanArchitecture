@@ -8,46 +8,50 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.stream.Stream;
 
-import domain.model.exceptions.BusinessErrorMessage;
-import domain.model.exceptions.BusinessException;
-import domain.model.game.Sprite;
-import domain.usecase.entity.EntityType;
-import infrastructure.drivenadapters.render.SpriteRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import domain.model.exceptions.BusinessErrorMessage;
+import domain.model.exceptions.BusinessException;
+import domain.model.game.Sprite;
+import domain.model.gateways.GameEvents;
+import domain.usecase.FakePorts;
+import infrastructure.drivenadapters.render.SpriteRepository;
+
 class ItemTest {
+
+    private static final GameEvents EVENTS = new FakePorts.Events();
 
     @Test
     void anItemWithNoUseSaysSo() {
-        BusinessException error = assertThrows(BusinessException.class, () -> new Key(null).useFromInventory(null));
+        BusinessException error = assertThrows(BusinessException.class, () -> new Key(EVENTS).useFromInventory(null));
         assertEquals(BusinessErrorMessage.CANNOT_USE, error.error());
     }
 
     @Test
     void fixedItemsStayOnTheMap() {
-        assertFalse(new Door(null).pickUp(null));
-        assertFalse(new Chest(null).pickUp(null));
+        assertFalse(new Door(EVENTS).pickUp(null));
+        assertFalse(new Chest(EVENTS).pickUp(null));
     }
 
     @Test
     void onlyTheAxeCutsTrees() {
-        assertTrue(new Axe(null).cutsTrees());
-        assertFalse(new NormalSword(null).cutsTrees());
+        assertTrue(new Axe(EVENTS).cutsTrees());
+        assertFalse(new NormalSword(EVENTS).cutsTrees());
     }
 
     @Test
     void aWeaponReachesAsFarAsItsStatsSay() {
-        Weapon axe = new Axe(null);
+        Weapon axe = new Axe(EVENTS);
         assertEquals(2, axe.attackValue());
-        assertEquals(30, axe.attackArea.width());
-        assertEquals(30, axe.attackArea.height());
-        assertEquals(5, axe.knockBackPower);
+        assertEquals(30, axe.attackArea().width());
+        assertEquals(30, axe.attackArea().height());
+        assertEquals(5, axe.knockBackPower());
     }
 
     static Stream<Weapon> weapons() {
-        return Stream.of(new Axe(null), new NormalSword(null));
+        return Stream.of(new Axe(EVENTS), new NormalSword(EVENTS));
     }
 
     // The player swings with images name_up_1 ... name_right_2, two tiles long
@@ -64,9 +68,8 @@ class ItemTest {
     }
 
     @Test
-    void everyItemIsOfTypeItem() {
-        Stream.of(new Key(null), new Heart(null), new RedPotion(null), new WoodShield(null), new Axe(null))
-                .forEach(item -> assertEquals(EntityType.ITEM, item.type));
+    void anItemNeedsSomewhereToReportWhatHappens() {
+        assertThrows(NullPointerException.class, () -> new Key(null));
     }
 
     @Test

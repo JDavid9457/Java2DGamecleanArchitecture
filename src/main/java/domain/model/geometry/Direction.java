@@ -46,6 +46,21 @@ public enum Direction {
     }
 
     /**
+     * The direction that best points along a step, using the longer of its two sides
+     * (a tie goes to left or right).
+     *
+     * @param dx how far to the right (negative: to the left)
+     * @param dy how far down (negative: up)
+     * @return the direction closest to that step; RIGHT for no step at all
+     */
+    public static Direction toward(int dx, int dy) {
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            return dx >= 0 ? RIGHT : LEFT;
+        }
+        return dy > 0 ? DOWN : UP;
+    }
+
+    /**
      * @param random source of randomness, not null
      * @return one of the four directions, each with the same probability
      * @throws NullPointerException if random is null

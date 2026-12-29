@@ -11,7 +11,7 @@ import domain.model.game.WindowSize;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
 import domain.model.gateways.DisplayPort;
-import domain.usecase.SettingsPorts;
+import domain.usecase.ports.SettingsPorts;
 import org.junit.jupiter.api.Test;
 
 class SettingsUseCaseTest {
@@ -24,10 +24,18 @@ class SettingsUseCaseTest {
     private int shows;
     private int saves;
 
-    private final DisplayPort display = (fullScreen, windowSize) -> {
-        shownFullScreen = fullScreen;
-        shownSize = windowSize;
-        shows++;
+    private final DisplayPort display = new DisplayPort() {
+        @Override
+        public void show(boolean fullScreen, WindowSize windowSize) {
+            shownFullScreen = fullScreen;
+            shownSize = windowSize;
+            shows++;
+        }
+
+        @Override
+        public void close() {
+            // Not used by these tests
+        }
     };
 
     private final ConfigRepository repository = new ConfigRepository() {

@@ -3,9 +3,8 @@ package domain.usecase.input;
 import java.util.Objects;
 
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
 
 /**
  * Options menu: Graphics, Sound, Control, End Game and Back.
@@ -36,8 +35,8 @@ public class OptionsInput extends StateInput {
     public static final int YES = 0;
     public static final int NO = 1;
 
-    public OptionsInput(GameContext game) {
-        super(game);
+    public OptionsInput(MenuDesk desk) {
+        super(desk);
     }
 
     /**
@@ -54,7 +53,7 @@ public class OptionsInput extends StateInput {
             throw new IllegalArgumentException("Options opens only from TITLE or PLAY, not " + from);
         }
         ui.optionsReturnState = from;
-        ui.gameState = GameState.OPTIONS;
+        ui.changeState(GameState.OPTIONS);
         ui.subState = TOP_MENU;
         ui.selectedOption = GRAPHICS_ROW;
     }
@@ -75,7 +74,7 @@ public class OptionsInput extends StateInput {
     }
 
     private int lastOption() {
-        switch (game.ui.subState) {
+        switch (ui.subState) {
             case TOP_MENU:
                 return BACK_ROW;
             case END_GAME_CONFIRMATION:
@@ -94,28 +93,28 @@ public class OptionsInput extends StateInput {
 
     // On the title screen there is no game to end: jump over that row
     private void skipHiddenRow(GameAction action) {
-        boolean onHiddenRow = game.ui.subState == TOP_MENU && game.ui.selectedOption == END_GAME_ROW;
-        if (onHiddenRow && game.ui.optionsOverTitle()) {
-            game.ui.selectedOption += action == GameAction.UP ? -1 : 1;
+        boolean onHiddenRow = ui.subState == TOP_MENU && ui.selectedOption == END_GAME_ROW;
+        if (onHiddenRow && ui.optionsOverTitle()) {
+            ui.selectedOption += action == GameAction.UP ? -1 : 1;
         }
     }
 
     // Back where the window was opened from; on the title, on its "Options" option
     private void close() {
-        GameState returnState = game.ui.optionsReturnState;
-        game.ui.gameState = returnState;
-        game.ui.subState = TOP_MENU;
-        game.ui.selectedOption = returnState == GameState.TITLE ? TitleInput.OPTIONS : 0;
+        GameState returnState = ui.optionsReturnState;
+        ui.changeState(returnState);
+        ui.subState = TOP_MENU;
+        ui.selectedOption = returnState == GameState.TITLE ? TitleInput.OPTIONS : 0;
     }
 
     private void confirm() {
-        switch (game.ui.subState) {
+        switch (ui.subState) {
             case TOP_MENU:
                 confirmTopMenu();
                 break;
             case CONTROLS:
-                game.ui.subState = TOP_MENU;
-                game.ui.selectedOption = CONTROLS_ROW;
+                ui.subState = TOP_MENU;
+                ui.selectedOption = CONTROLS_ROW;
                 break;
             case END_GAME_CONFIRMATION:
                 confirmEndGame();
@@ -124,20 +123,20 @@ public class OptionsInput extends StateInput {
     }
 
     private void confirmTopMenu() {
-        switch (game.ui.selectedOption) {
+        switch (ui.selectedOption) {
             case GRAPHICS_ROW:
-                GraphicsInput.open(game.ui);
+                GraphicsInput.open(ui);
                 break;
             case SOUND_ROW:
-                SoundInput.open(game.ui);
+                SoundInput.open(ui);
                 break;
             case CONTROLS_ROW:
-                game.ui.subState = CONTROLS;
-                game.ui.selectedOption = 0;
+                ui.subState = CONTROLS;
+                ui.selectedOption = 0;
                 break;
             case END_GAME_ROW:
-                game.ui.subState = END_GAME_CONFIRMATION;
-                game.ui.selectedOption = 0;
+                ui.subState = END_GAME_CONFIRMATION;
+                ui.selectedOption = 0;
                 break;
             case BACK_ROW:
                 close();
@@ -146,12 +145,12 @@ public class OptionsInput extends StateInput {
     }
 
     private void confirmEndGame() {
-        if (game.ui.selectedOption == YES) {
-            game.ui.subState = TOP_MENU;
-            game.ui.gameState = GameState.TITLE;
-        } else if (game.ui.selectedOption == NO) {
-            game.ui.subState = TOP_MENU;
-            game.ui.selectedOption = END_GAME_ROW;
+        if (ui.selectedOption == YES) {
+            ui.subState = TOP_MENU;
+            ui.changeState(GameState.TITLE);
+        } else if (ui.selectedOption == NO) {
+            ui.subState = TOP_MENU;
+            ui.selectedOption = END_GAME_ROW;
         }
     }
 }

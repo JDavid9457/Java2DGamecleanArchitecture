@@ -2,34 +2,34 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /**
  * An old computer fixed to the map, where the player saves the game: facing
- * it and pressing Enter asks whether to save. It is solid and cannot be taken.
+ * it and pressing Enter opens the list of slots to choose where. It is solid
+ * and cannot be taken.
  */
 public class SavePoint extends Item {
 
     private static final String SAVE_POINT_IMAGE = "objects/save_point";
 
-    public SavePoint(GameContext game) {
-        super(game);
+    public SavePoint(GameEvents events) {
+        super(events);
         name = GameText.SAVE_POINT;
-        down1 = Sprite.tile(SAVE_POINT_IMAGE);
-        collision = true;
+        image = Sprite.tile(SAVE_POINT_IMAGE);
+        solid = true;
     }
 
     @Override
-    public boolean pickUp(Player player) {
+    public boolean pickUp(ItemUser user) {
         return false;
     }
 
-    /** Asks the player whether to save the game. */
+    /** Opens the list of slots to choose where to save. */
     @Override
-    public boolean interact(Player player) {
-        events().openSaveMenu();
+    public boolean interact(ItemUser user) {
+        user.chooseSaveSlot();
         return true;
     }
 

@@ -2,8 +2,8 @@ package domain.usecase;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +16,7 @@ import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameSettings;
+import domain.model.game.Placement;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
@@ -30,6 +31,10 @@ import domain.model.gateways.SaveGameRepository;
 import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.usecase.input.UiState;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+import domain.usecase.ports.StoragePorts;
+import infrastructure.drivenadapters.map.ResourceMapLoader;
 
 /**
  * Test doubles of every port: the whole game runs in memory, without a window.
@@ -92,10 +97,20 @@ public final class FakePorts {
     }
 
     /** Every map is all tile 0. */
+    /** All-zero tiles; what is on each map comes from the real content files of the game. */
     public static final class Maps implements MapLoader {
+        private static final ResourceMapLoader REAL = new ResourceMapLoader();
+        // Big enough for everything the content files place
+        private static final int SIZE = 120;
+
         @Override
-        public int[][] load(GameMap map, int columns, int rows) {
-            return new int[columns][rows];
+        public int[][] load(GameMap map) {
+            return new int[SIZE][SIZE];
+        }
+
+        @Override
+        public List<Placement> placements(GameMap map) {
+            return REAL.placements(map);
         }
     }
 
@@ -135,7 +150,7 @@ public final class FakePorts {
 
     /** Keys held and pressed, and mouse events, are set by the test. */
     public static final class Input implements InputPort {
-        final Set<GameAction> held = EnumSet.noneOf(GameAction.class);
+        public final Set<GameAction> held = EnumSet.noneOf(GameAction.class);
         final Queue<GameAction> pressed = new ArrayDeque<>();
         final Queue<PointerEvent> pointer = new ArrayDeque<>();
 
@@ -175,6 +190,7 @@ public final class FakePorts {
         boolean fullScreen;
         WindowSize windowSize;
         int shows;
+        boolean closed;
 
         @Override
         public void show(boolean fullScreen, WindowSize windowSize) {
@@ -182,14 +198,20 @@ public final class FakePorts {
             this.windowSize = windowSize;
             shows++;
         }
+
+        @Override
+        public void close() {
+            closed = true;
+        }
     }
 
     /** Remembers what the world reported. */
     public static final class Events implements GameEvents {
         final List<String> messages = new ArrayList<>();
-        final List<String> dialogues = new ArrayList<>();
+        public final List<String> dialogues = new ArrayList<>();
+        final List<String> notices = new ArrayList<>();
+        public final List<SoundId> sounds = new ArrayList<>();
         boolean gameOver;
-        boolean saveMenuOpened;
 
         @Override
         public void showMessage(String text) {
@@ -202,8 +224,13 @@ public final class FakePorts {
         }
 
         @Override
+        public void showNotice(String text) {
+            notices.add(text);
+        }
+
+        @Override
         public void playSound(SoundId sound) {
-            // Not checked by these tests
+            sounds.add(sound);
         }
 
         @Override
@@ -216,9 +243,5 @@ public final class FakePorts {
             // Not checked by these tests
         }
 
-        @Override
-        public void openSaveMenu() {
-            saveMenuOpened = true;
-        }
     }
 }

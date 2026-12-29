@@ -1,0 +1,65 @@
+package domain.usecase.entity;
+
+import domain.model.errand.ErrandLog;
+import domain.model.exploration.ExploredMap;
+import domain.model.game.GameDimensions;
+import domain.model.gateways.GameEvents;
+import domain.model.quest.QuestLog;
+import domain.model.vehicle.TruckState;
+import domain.usecase.map.TileMap;
+import domain.usecase.world.CollisionChecker;
+import domain.usecase.world.PathFinder;
+import domain.usecase.world.World;
+
+/**
+ * What a character, projectile or tile can see of the game: the place it
+ * lives in, and nothing of menus, settings or saved games.
+ */
+public interface Surroundings {
+
+    /** @return sizes of the tiles and of the screen */
+    GameDimensions dimensions();
+
+    /** @return everything that lives on the maps */
+    World world();
+
+    /** @return the ground: which tiles are solid or water */
+    TileMap tileMap();
+
+    /** @return what blocks the way or is touched */
+    CollisionChecker collisionChecker();
+
+    /** @return the shortest ways through the current map */
+    PathFinder pathFinder();
+
+    /** @return what has been seen of the maps */
+    ExploredMap explored();
+
+    /** @return what the player has been asked to do */
+    ErrandLog errands();
+
+    /** @return how far the story has gone */
+    QuestLog quests();
+
+    /** @return where to report what happens */
+    GameEvents events();
+
+    /** @return the player */
+    Player player();
+
+    /** @return how the old truck is, never null */
+    TruckState truck();
+
+    /** @return true if it is night (or dark enough) where the player is: indoors it never is */
+    boolean isDarkHere();
+
+    /** @return true if the player's flashlight is lit: it is dark and they carry one */
+    boolean isFlashlightOn();
+
+    /**
+     * Opens the trade screen.
+     *
+     * @param merchant who sells, not null
+     */
+    void openTradeWith(Trader merchant);
+}

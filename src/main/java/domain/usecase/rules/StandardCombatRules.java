@@ -14,6 +14,12 @@ public class StandardCombatRules implements CombatRules {
         return Math.max(0, attack - defense);
     }
 
+    // Half of the hit, rounded up, always gets through
+    @Override
+    public int damageToPlayer(int attack, int defense) {
+        return Math.max(damage(attack, defense), Math.ceilDiv(attack, 2));
+    }
+
     @Override
     public int attackPower(int strength, int weaponAttackValue) {
         requireNonNegative(strength, "strength");

@@ -2,21 +2,21 @@ package domain.usecase.input;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import domain.model.exceptions.BusinessException;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.save.SlotSummary;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
 import domain.usecase.save.SaveGameUseCase;
-import domain.usecase.text.GameText;
 
 /**
  * The list of saved games: the slots and Back. From the title screen,
- * choosing a slot loads its game; from a save point, it saves the game there.
+ * choosing a slot loads its game; from a save point, it asks whether to save
+ * there (or to overwrite the game it has).
  * Works with the keys and with the mouse.
  */
 public class SlotsInput extends StateInput {
@@ -24,25 +24,28 @@ public class SlotsInput extends StateInput {
     /** Option of the Back row, under the slots (the slots are options 0..SLOTS-1). */
     public static final int BACK = SaveGameUseCase.SLOTS;
 
-    public SlotsInput(GameContext game) {
-        super(game);
+    private final GameSession game;
+
+    public SlotsInput(MenuDesk desk, GameSession game) {
+        super(desk);
+        this.game = Objects.requireNonNull(game, "game");
     }
 
     /** Opens the list to load a game, from the title screen; the cursor on the last game played. */
-    public static void openToLoad(GameContext game) {
-        open(game, false);
+    public static void openToLoad(UiState ui, SaveGameUseCase saves) {
+        open(ui, saves, false);
     }
 
     /** Opens the list to choose where to save, at a save point; the cursor on the current game's slot. */
-    public static void openToSave(GameContext game) {
-        open(game, true);
+    public static void openToSave(UiState ui, SaveGameUseCase saves) {
+        open(ui, saves, true);
     }
 
-    private static void open(GameContext game, boolean toSave) {
-        game.ui.slots = game.saves().summaries();
-        game.ui.choosingSlotToSave = toSave;
-        game.ui.selectedOption = game.saves().currentSlot() - 1;
-        game.ui.gameState = GameState.SLOTS;
+    private static void open(UiState ui, SaveGameUseCase saves, boolean toSave) {
+        ui.slots = saves.summaries();
+        ui.choosingSlotToSave = toSave;
+        ui.selectedOption = saves.currentSlot() - 1;
+        ui.changeState(GameState.SLOTS);
     }
 
     @Override
@@ -63,24 +66,13 @@ public class SlotsInput extends StateInput {
     }
 
     private void confirm() {
-        int option = game.ui.selectedOption;
+        int option = ui.selectedOption;
         if (option == BACK) {
             back();
-        } else if (game.ui.choosingSlotToSave) {
-            save(option + 1);
-        } else if (game.ui.slots.get(option).canLoad()) {
+        } else if (ui.choosingSlotToSave) {
+            SaveInput.ask(ui, option + 1);
+        } else if (ui.slots.get(option).canLoad()) {
             load(option + 1);
-        }
-    }
-
-    // If saving fails the player is told and keeps playing; the old save stays as it was
-    private void save(int slot) {
-        try {
-            game.saves().save(slot);
-            game.audio.playSoundEffect(SoundId.POWER_UP);
-            game.events.showDialogue(GameText.GAME_SAVED);
-        } catch (TechnicalException e) {
-            game.events.showDialogue(GameText.SAVE_FAILED);
         }
     }
 
@@ -88,28 +80,28 @@ public class SlotsInput extends StateInput {
     private void load(int slot) {
         try {
             game.saves().load(slot);
-            game.ui.gameState = GameState.PLAY;
-            game.audio.playMusic(SoundId.MAIN_THEME);
+            ui.changeState(GameState.PLAY);
+            audio.playMusic(SoundId.MAIN_THEME);
         } catch (BusinessException | TechnicalException e) {
             game.restart();
-            game.ui.slots = game.saves().summaries();
+            ui.slots = game.saves().summaries();
             markDamaged(slot);
         }
     }
 
     private void markDamaged(int slot) {
-        List<SlotSummary> slots = new ArrayList<>(game.ui.slots);
+        List<SlotSummary> slots = new ArrayList<>(ui.slots);
         slots.set(slot - 1, SlotSummary.damaged(slot));
-        game.ui.slots = List.copyOf(slots);
+        ui.slots = List.copyOf(slots);
     }
 
     private void back() {
-        if (game.ui.choosingSlotToSave) {
-            game.ui.selectedOption = 0;
-            game.ui.gameState = GameState.PLAY;
+        if (ui.choosingSlotToSave) {
+            ui.selectedOption = 0;
+            ui.changeState(GameState.PLAY);
         } else {
-            game.ui.selectedOption = TitleInput.LOAD_GAME;
-            game.ui.gameState = GameState.TITLE;
+            ui.selectedOption = TitleInput.LOAD_GAME;
+            ui.changeState(GameState.TITLE);
         }
     }
 }

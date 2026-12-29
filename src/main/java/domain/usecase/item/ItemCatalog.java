@@ -6,7 +6,10 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import domain.model.game.ItemId;
-import domain.usecase.GameContext;
+import domain.model.game.Meal;
+import domain.model.game.Ore;
+import domain.model.gateways.GameEvents;
+import domain.model.vehicle.CarPart;
 
 /**
  * Turns the stable name of an item ({@link ItemId}) back into a new item,
@@ -15,7 +18,7 @@ import domain.usecase.GameContext;
  */
 public final class ItemCatalog {
 
-    private static final Map<ItemId, Function<GameContext, Item>> FACTORIES = new EnumMap<>(ItemId.class);
+    private static final Map<ItemId, Function<GameEvents, Item>> FACTORIES = new EnumMap<>(ItemId.class);
 
     static {
         FACTORIES.put(ItemId.AXE, Axe::new);
@@ -29,18 +32,61 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.MANA_CRYSTAL, ManaCrystal::new);
         FACTORIES.put(ItemId.NORMAL_SWORD, NormalSword::new);
         FACTORIES.put(ItemId.RED_POTION, RedPotion::new);
+        FACTORIES.put(ItemId.BLUE_POTION, BluePotion::new);
         FACTORIES.put(ItemId.SAVE_POINT, SavePoint::new);
         FACTORIES.put(ItemId.WOOD_SHIELD, WoodShield::new);
+        FACTORIES.put(ItemId.PICKAXE, Pickaxe::new);
+        FACTORIES.put(ItemId.CHAINSAW, Chainsaw::new);
+        FACTORIES.put(ItemId.EMPTY_BOTTLE, EmptyBottle::new);
+        FACTORIES.put(ItemId.BOTTLE_PACK, BottlePack::new);
+        FACTORIES.put(ItemId.PISTOL, Pistol::new);
+        FACTORIES.put(ItemId.MACHINE_GUN, MachineGun::new);
+        FACTORIES.put(ItemId.AMMO_BOX, AmmoBox::new);
+        FACTORIES.put(ItemId.BANKNOTE, Banknote::new);
+        FACTORIES.put(ItemId.CASH_BUNDLE, CashBundle::new);
+        FACTORIES.put(ItemId.FLASHLIGHT, Flashlight::new);
+        FACTORIES.put(ItemId.MEDKIT, Medkit::new);
+        FACTORIES.put(ItemId.MONEY_CARD, MoneyCard::new);
+        FACTORIES.put(ItemId.PHONE, Phone::new);
+        FACTORIES.put(ItemId.LASER_GUN, LaserGun::new);
+        FACTORIES.put(ItemId.BATTERY, Battery::new);
+        FACTORIES.put(ItemId.VEST, BulletproofVest::new);
+        FACTORIES.put(ItemId.GRENADES, GrenadePack::new);
+        FACTORIES.put(ItemId.MOLOTOVS, MolotovPack::new);
+        FACTORIES.put(ItemId.LAPTOP, Laptop::new);
+        FACTORIES.put(ItemId.MAGIC_BOOK, MagicBook::new);
+        FACTORIES.put(ItemId.SHOTGUN, Shotgun::new);
+        FACTORIES.put(ItemId.WEAPON_KIT, WeaponKit::new);
+        FACTORIES.put(ItemId.LIQUOR, Liquor::new);
+        FACTORIES.put(ItemId.CIGARETTE, Cigarette::new);
+        FACTORIES.put(ItemId.MUSHROOM, Mushroom::new);
+        FACTORIES.put(ItemId.CAR_WHEEL, events -> new TruckPart(events, CarPart.WHEEL));
+        FACTORIES.put(ItemId.CAR_ENGINE, events -> new TruckPart(events, CarPart.ENGINE));
+        FACTORIES.put(ItemId.FUEL_CAN, events -> new TruckPart(events, CarPart.FUEL));
+        FACTORIES.put(ItemId.PELT, Pelt::new);
+        FACTORIES.put(ItemId.WOOD, Wood::new);
+        FACTORIES.put(ItemId.COPPER_WIRE, CopperWire::new);
+        FACTORIES.put(ItemId.BARE_HANDS, BareHands::new);
+        FACTORIES.put(ItemId.NO_SHIELD, NoShield::new);
+        for (Meal meal : Meal.values()) {
+            FACTORIES.put(meal.item(), events -> new Food(events, meal));
+        }
+        for (Ore ore : Ore.values()) {
+            FACTORIES.put(ore.item(), events -> new Mineral(events, ore));
+        }
+        for (Rounds rounds : Rounds.values()) {
+            FACTORIES.put(rounds.id(), events -> new RoundsBox(events, rounds));
+        }
     }
 
-    private final GameContext game;
+    private final GameEvents events;
 
     /**
-     * @param game the game the new items belong to, not null
+     * @param eventsthe game the new items belong to, not null
      * @throws NullPointerException if game is null
      */
-    public ItemCatalog(GameContext game) {
-        this.game = Objects.requireNonNull(game, "game");
+    public ItemCatalog(GameEvents events) {
+        this.events = Objects.requireNonNull(events, "events");
     }
 
     /**
@@ -50,6 +96,6 @@ public final class ItemCatalog {
      */
     public Item create(ItemId id) {
         Objects.requireNonNull(id, "id");
-        return FACTORIES.get(id).apply(game);
+        return FACTORIES.get(id).apply(events);
     }
 }

@@ -9,12 +9,14 @@ import domain.model.rules.LevelingRules;
 
 /**
  * Each level up: +1 level, the experience needed doubles, +2 max life
- * (one heart), +1 strength and +1 dexterity. Experience is cumulative,
+ * (one heart, up to six hearts), +1 strength and +1 dexterity. Experience is cumulative,
  * it is not reset.
  */
 public class StandardLevelingRules implements LevelingRules {
 
     private static final int LIFE_PER_LEVEL = 2;
+    /** The most life there can be: six hearts. */
+    public static final int MAX_LIFE = 12;
     private static final int STAT_PER_LEVEL = 1;
     private static final int EXP_GROWTH_FACTOR = 2;
 
@@ -38,7 +40,7 @@ public class StandardLevelingRules implements LevelingRules {
 
     private CoreStats strongerStats(CoreStats current) {
         return new CoreStats(
-                current.maxLife() + LIFE_PER_LEVEL,
+                Math.min(MAX_LIFE, current.maxLife() + LIFE_PER_LEVEL),
                 current.strength() + STAT_PER_LEVEL,
                 current.dexterity() + STAT_PER_LEVEL);
     }

@@ -2,8 +2,7 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
+import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
 /** Fixed to the map and solid: it blocks the way. Not placed in any map yet. */
@@ -11,15 +10,15 @@ public class Door extends Item {
 
     private static final String DOOR_IMAGE = "objects/door";
 
-    public Door(GameContext game) {
-        super(game);
+    public Door(GameEvents events) {
+        super(events);
         name = GameText.DOOR;
-        down1 = Sprite.tile(DOOR_IMAGE);
-        collision = true;
+        image = Sprite.tile(DOOR_IMAGE);
+        solid = true;
     }
 
     @Override
-    public boolean pickUp(Player player) {
+    public boolean pickUp(ItemUser user) {
         return false;
     }
 

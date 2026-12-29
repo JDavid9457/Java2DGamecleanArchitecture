@@ -6,23 +6,91 @@ This repository contains a Java 2D game project that I've been working on, inspi
 
 This Java 2D game project is aimed at helping me learn game development using Java. I followed along with the tutorial by Ryisnow to create this game. While the code is not yet finished, I've decided to share it here as a way to track my progress and share what I've learned.
 
+## What the Game Does Today
+
+![Hacking a robot by guessing its password](docs/hacking.png)
+
+**World**
+
+- A big outdoor map with a small village: the merchant's house and three more to go into, with neighbours who give advice, stroll by day and sleep at home at night.
+- Vera, the gunsmith of the workshop: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and kits that improve any weapon up to +3.
+- Liquor (staggering, seeing double and, after too much, throwing up), cigarettes, and mushrooms that make the player see things. Empty bottles are kept to throw, or sold for half their price.
+- An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies.
+- A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
+- Villagers, soldiers, bandits, zombies and robots drawn like the main character: with volume, eight steps and their own clothes.
+- Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
+- Wind that bends the trees: now and then from noon to the evening, never late at night, and always when it rains.
+- Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.
+- A fenced town by the lake, southwest of the village: no zombie, robot nor any other monster goes in or comes near its railings, and an allied robot waits outside. A guard, a farmer and her daughter live there with a dog, a cat, cows, sheep and hens that answer when you speak to them.
+- The first act of the story: an opening scene (your plane is shot down, Esc skips it), and you wake up in Don Rogelio's refuge with three hearts and nothing else. Their favours pay with a sword, an axe, a pickaxe and a phone, and lead to the switched-off data center. The current goal is shown at the top and marked on the minimap.
+- The town's laboratory: two labs, a room full of servers and VEGA, an artificial intelligence that was switched off years ago.
+- A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
+- Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
+- A clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
+- Trees and rocks break with the right tool, and the water can be swum (without weapons).
+- A round map in the corner: it is drawn as you walk, or as a robot explores for you. Red dots are enemies, green ones your robots, white ones people, yellow ones things to pick up and light blue ones computers.
+- Saving in three slots at the old computer, or at the ones inside the houses, each with its picture.
+
+**Fighting**
+
+- Sword, axe, pickaxe, chainsaw (it overheats), pistol, machine gun and laser gun, plus stones and empty bottles to throw.
+- Grenades that roll, beep and blow up, and molotov cocktails that leave the ground burning for five seconds. Both can hurt you, but not your own robots. The merchant sells them, and soldiers and bandits sometimes drop them.
+- A shield that blocks and, raised at the right moment, parries.
+- A bulletproof vest that stops 10 shots or thrown things before it is torn apart. It does not stop bites nor blows.
+- Silent boots: soldiers and robots notice you from half as far.
+
+**Enemies**
+
+- Zombies lose the arms, the legs or the head, and may get back up. They fear the flashlight.
+- Soldiers shoot, bandits steal your money and run away, robots hunt with a laser, and there are slimes too.
+
+**Hacking robots**
+
+- With a phone, come up to a robot from behind and press H. The two ways in take turns:
+  - **Password**: the terminal of the robot fills the screen, with eight words lost among signs. A wrong one tells how many of its letters are in their place, and the signs between `<` and `>` take away a wrong word.
+  - **Signal**: stop three moving pieces in the middle.
+- Two mistakes are forgiven; the third raises the alarm and locks the phone for a while.
+- A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, explores the map on its own, gets repaired, shuts down or blows up on an enemy.
+
+**Inventory and shop**
+
+- Alike items share one slot, with their number. The merchant buys and sells.
+- A red potion fills 3 hearts, a medkit fills them all, and a blue potion makes you run twice as fast.
+
+### Controls
+
+| Key | What it does |
+|---|---|
+| W A S D | Move |
+| Enter | Attack, talk, use, confirm |
+| Space | Raise the shield |
+| F | Fireball (uses mana) |
+| G / B | Throw a stone / an empty bottle |
+| E / Q | Throw a grenade / a molotov cocktail |
+| H | Take out the phone |
+| C | Character and inventory |
+| P | Pause |
+| Esc | Options |
+
+For testing: T moves the clock on, Y starts or stops the rain and R loads the map again.
+
 ## Getting Started
 
 To run this game on your local machine, you will need:
 
-1. **Java Development Kit (JDK)**: Ensure you have Java installed. You can download it from [Oracle](https://www.oracle.com/java/technologies/javase-downloads.html) or use an open-source alternative like OpenJDK.
+1. **Java Development Kit (JDK)**: Version 26 or later. You can download it from [Oracle](https://www.oracle.com/java/technologies/javase-downloads.html) or use an open-source alternative like OpenJDK.
 
 2. **Integrated Development Environment (IDE)**: You can use any Java-compatible IDE, such as Eclipse, IntelliJ IDEA, or Visual Studio Code.
 
 3. **Clone the Repository**: Use the following command to clone this repository to your local machine:
 
    ```bash
-   git clone https://github.com/auriorajaa/Java2DGame.git
+   git clone https://github.com/JDavid9457/Java2DGamecleanArchitecture.git
    ```
 
 4. **Open the Project**: Open the project in your chosen IDE.
 
-5. **Run the Game**: run `mvn package` and then `java -cp target/classes applications.app.Main`, or run `applications.app.Main` from your IDE. `mvn test` runs the tests, including the architecture rules. Please note that since this is a work in progress, there may be incomplete or buggy features.
+5. **Run the Game**: run `applications.app.Main` from your IDE. From a terminal, run `mvn package` and then start that class with `target/classes` and the Gson library in the classpath. `mvn test` runs the tests, including the architecture rules. Please note that since this is a work in progress, there may be incomplete or buggy features.
 
 ## Architecture
 

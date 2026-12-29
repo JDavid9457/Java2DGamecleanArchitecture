@@ -1,76 +1,124 @@
 package domain.usecase.entity;
 
+import java.util.List;
+import java.util.Objects;
+
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
+import domain.model.character.Intoxication;
+import domain.model.character.Magazine;
+import domain.model.character.Pouch;
+import domain.model.character.TimedEffect;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessException;
+import domain.model.game.Ammo;
 import domain.model.game.GameAction;
+import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.GameContext;
+import domain.usecase.item.BareHands;
+import domain.usecase.item.Boots;
+import domain.usecase.item.BulletproofVest;
+import domain.usecase.item.Flashlight;
+import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemUser;
 import domain.usecase.item.Key;
+import domain.usecase.item.NoShield;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Shield;
+import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
 import domain.usecase.text.GameText;
+import domain.usecase.text.StoryText;
 import domain.usecase.world.CollisionChecker;
 
-public class Player extends Entity {
+public class Player extends Entity implements ItemUser {
 
     private static final String WALK_SPRITES = "player/boy";
-    private static final int WALK_ANIMATION_FRAMES = 13;
+    // Pictures of a whole cycle of steps, and frames each one is seen
+    private static final int STEPS = 8;
+    private static final int STEP_FRAMES = 4;
     private static final int INVINCIBLE_FRAMES = 60;
-    private static final int ATTACK_WIND_UP_FRAMES = 5;
-    private static final int ATTACK_END_FRAME = 25;
 
     // Where a new game starts (world map tile)
-    private static final int START_COL = 23;
-    private static final int START_ROW = 21;
+    private static final int START_COL = 49;
+    private static final int START_ROW = 55;
     private static final int SPEED = 4;
+    // Where the swimmer is seen, inside the player's tile. It fits in one: along any row of water the player swims
+    private static final Box SWIMMER_AREA = new Box(6, 16, 36, 30);
+    // Swimming is slow, whatever is carried
+    private static final int SWIM_SPEED = 2;
     private static final int START_MAX_LIFE = 6;
     private static final int START_MAX_MANA = 4;
     private static final int START_NEXT_LEVEL_EXP = 5;
-    private static final int START_COINS = 800;
-    private static final Box SOLID_AREA = new Box(12, 16, 24, 30);
+    private static final int START_COINS = 150;
+    // A speed tonic doubles the walking speed
+    private static final int HASTE_BONUS = 4;
+    static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
 
     // Enter was pressed this frame (set by PlayInput, consumed by the player and the map events)
-    public boolean enterPressed;
+    private boolean enterPressed;
 
     public final int screenX;
     public final int screenY;
-    public boolean attackCanceled = false;
+    private boolean attackCanceled = false;
+    // Reach of the weapon in hand, in front of the player
+    private Box attackArea = Box.EMPTY;
+    private final PlayerSurroundings surroundings;
     private Equipment equipment;
-    // The last item the player could not pick up: it is not offered again until the player steps off it
-    private Item refusedItem;
+    private final ItemPicker hands;
+    private final RangedAttacks ranged;
     private Wallet wallet;
+    private final PlayerCombat combat;
+    private final Vices vices;
+    private final Driving driving;
+    private final Work work = new Work();
+    // They are walking in this frame; and how long they have walked, for the picture of the step
+    private boolean stepping;
+    private int stride;
+    private final ShieldGuard guard = new ShieldGuard();
+    // Each swing of the weapon gets a new number: a tree takes one hit per swing
+    private int swings;
+    // Stones (G), bottles (B) and bullets carried
+    private final Pouch pouch = new Pouch();
+    private final Magazine magazine = new Magazine();
+    // A speed tonic (blue potion) at work
+    private boolean swimming;
+    private final TimedEffect haste = new TimedEffect();
 
-    public Player(GameContext game) {
+    public Player(PlayerSurroundings game) {
         super(game);
+        surroundings = game;
         type = EntityType.PLAYER;
 
-        screenX = (game.dimensions.screenWidth() - game.dimensions.tileSize()) / 2;
-        screenY = (game.dimensions.screenHeight() - game.dimensions.tileSize()) / 2;
+        screenX = (game.dimensions().screenWidth() - game.dimensions().tileSize()) / 2;
+        screenY = (game.dimensions().screenHeight() - game.dimensions().tileSize()) / 2;
 
         solidArea = SOLID_AREA;
+        combat = new PlayerCombat(game, this);
+        ranged = new RangedAttacks(game, this);
+        vices = new Vices(game, this);
+        driving = new Driving(game, this);
+        hands = new ItemPicker(game, this);
 
         setDefaultValues();
-        useWalkSprites(WALK_SPRITES);
+        useFigureSprites(WALK_SPRITES, STEPS);
         useAttackSprites();
         setItems();
     }
 
     public void setDefaultValues() {
-        worldX = game.dimensions.tileSize() * START_COL;
-        worldY = game.dimensions.tileSize() * START_ROW;
-        game.world.currentMap = 0;
+        worldX = game.dimensions().tileSize() * START_COL;
+        worldY = game.dimensions().tileSize() * START_ROW;
+        game.world().goToMap(0);
         defaultSpeed = SPEED;
         speed = defaultSpeed;
         direction = Direction.DOWN;
@@ -84,15 +132,26 @@ public class Player extends Entity {
         exp = 0;
         nextLevelExp = START_NEXT_LEVEL_EXP;
         wallet = new Wallet(START_COINS);
-        equipment = new Equipment(new NormalSword(game), new WoodShield(game));
+        equipment = new Equipment(new NormalSword(events()), new WoodShield(events()));
         projectile = new Fireball(game);
+        pouch.clear();
+        magazine.clear();
+        vices.state().clear();
+        driving.leave();
+        work.giveUp();
+        haste.stop();
+        guard.lower();
         attack = calculateAttack();
         defense = calculateDefense();
     }
 
+    /** Where a new game starts, on the world map, wherever they were. */
     public void setDefaultPositions() {
-        worldX = game.dimensions.tileSize() * START_COL;
-        worldY = game.dimensions.tileSize() * START_ROW;
+        game.world().goToMap(GameMap.WORLD.ordinal());
+        driving.leave();
+        work.giveUp();
+        worldX = game.dimensions().tileSize() * START_COL;
+        worldY = game.dimensions().tileSize() * START_ROW;
         direction = Direction.DOWN;
     }
 
@@ -106,59 +165,197 @@ public class Player extends Entity {
         inventory().clear();
         inventory().add(equipment.weapon());
         inventory().add(equipment.shield());
-        inventory().add(new Key(game));
+        inventory().add(new Key(events()));
+    }
+
+    /** Whoever survives a crash wakes up with nothing: no weapon, no shield, no money, nothing in the bag. */
+    public void loseEverything() {
+        inventory().clear();
+        pouch.clear();
+        setCoins(0);
+        disarm();
+    }
+
+    /** Nothing in the hands: neither a weapon nor a shield. */
+    public void disarm() {
+        equip(new BareHands(events()));
+        equip(new NoShield(events()));
     }
 
     public int calculateAttack() {
-        attackArea = equipment.weapon().attackArea;
+        attackArea = equipment.weapon().attackArea();
 
-        return attack = game.combatRules.attackPower(strength, equipment.weapon().attackValue());
+        return attack = surroundings.combatRules().attackPower(strength, equipment.weapon().attackValue());
     }
 
     public int calculateDefense() {
-        return defense = game.combatRules.defensePower(dexterity, equipment.shield().defenseValue());
+        return defense = surroundings.combatRules().defensePower(dexterity, equipment.shield().defenseValue());
     }
 
     /** Swing frames of the weapon in hand. */
     public void useAttackSprites() {
-        useAttackSprites(equipment.weapon().attackSprites());
-    }
-
-    // Up and down swings are taller than a tile, left and right ones are wider
-    private void useAttackSprites(String name) {
-        attackUp1 = new Sprite(name + UP_1, 1, ATTACK_SPRITE_TILES);
-        attackUp2 = new Sprite(name + UP_2, 1, ATTACK_SPRITE_TILES);
-        attackDown1 = new Sprite(name + DOWN_1, 1, ATTACK_SPRITE_TILES);
-        attackDown2 = new Sprite(name + DOWN_2, 1, ATTACK_SPRITE_TILES);
-        attackLeft1 = new Sprite(name + LEFT_1, ATTACK_SPRITE_TILES, 1);
-        attackLeft2 = new Sprite(name + LEFT_2, ATTACK_SPRITE_TILES, 1);
-        attackRight1 = new Sprite(name + RIGHT_1, ATTACK_SPRITE_TILES, 1);
-        attackRight2 = new Sprite(name + RIGHT_2, ATTACK_SPRITE_TILES, 1);
+        useAttackSprites(equipment.weapon().attackSprites(), ATTACK_SPRITE_TILES);
     }
 
     @Override
     public void update() {
-        if (attacking) {
-            updateAttack();
-        } else if (isMoveOrActionRequested()) {
-            moveOrAct();
+        speech().tick();
+        vices.update();
+        if (isDriving()) {
+            drive();
+        } else {
+            walkAndAct();
         }
-
-        tryShootProjectile();
         updateInvincibility(INVINCIBLE_FRAMES);
         tickShotCooldown();
         checkGameOver();
     }
 
+    // One frame on foot (or swimming)
+    private void walkAndAct() {
+        stepping = false;
+        updateSwimming();
+        work.tick();
+        boolean busy = surroundings.isPlayerBusy() || vices.state().isSick() || work.isActive();
+        if (attacking) {
+            updateAttack();
+        } else if (busy) {
+            standStill();
+        } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming && equipment.shield().canBeRaised()) {
+            holdShield();
+        } else {
+            guard.lower();
+            if (isMoveOrActionRequested()) {
+                moveOrAct();
+            }
+        }
+
+        // In the rain or in the water, hot tools cool down twice as fast
+        equipment.coolDown(inventory().items(), surroundings.isRainingHere() || swimming ? 2 : 1);
+        haste.tick();
+        updateSpeed();
+        if (!swimming && !busy) {
+            ranged.update();
+        }
+    }
+
+    private void drive() {
+        boolean getOut = enterPressed;
+        enterPressed = false;
+        driving.update(getOut, !vices.state().isSick());
+        haste.tick();
+    }
+
+    // The same keys as on foot; the drunk do not drive straight either
+    void steer() {
+        updateDirectionFromKeys();
+        direction = vices.stagger(direction);
+    }
+
+    // What of them collides: their body, or the vehicle they are in
+    void takeUp(Box area) {
+        solidArea = area;
+    }
+
+    void touchThings() {
+        hands.touch(game.collisionChecker().checkObject(this, true));
+    }
+
+    /**
+     * Gets into a vehicle; Enter gets out again.
+     *
+     * @param vehicle not null
+     */
+    public void getInto(Vehicle vehicle) {
+        attackCanceled = true;
+        driving.start(Objects.requireNonNull(vehicle, "vehicle"));
+    }
+
+    /** True while they drive: they are not seen, and no hand reaches them. */
+    public boolean isDriving() {
+        return driving.isActive();
+    }
+
+    /**
+     * Works with their hands for a while.
+     *
+     * @param frames how long, &gt;= 1
+     * @param done   what happens at the end, not null
+     */
+    public void workOn(int frames, Runnable done) {
+        work.start(frames, done);
+    }
+
+    /** @return what they are doing with their hands, never null */
+    public Work work() {
+        return work;
+    }
+
+    /** Enter was pressed: this frame the player talks, uses what is in front or attacks. */
+    public void pressEnter() {
+        enterPressed = true;
+    }
+
+    /** @return true if Enter was pressed this frame */
+    public boolean isEnterPressed() {
+        return enterPressed;
+    }
+
+    /** Enter has already been used for something else this frame: the weapon is not swung. */
+    public void cancelAttack() {
+        attackCanceled = true;
+    }
+
+    @Override
+    public boolean isOnPlayersSide() {
+        return true;
+    }
+
+    @Override
+    public boolean canSwim() {
+        return !isDriving();
+    }
+
+    /** @return true if a flashlight is carried: it lights itself in the dark */
+    public boolean hasFlashlight() {
+        return inventory().items().stream().anyMatch(Flashlight.class::isInstance);
+    }
+
+    /** @return true while in the water: slow, and with no weapon, shield or throw */
+    public boolean isSwimming() {
+        return swimming;
+    }
+
+    // In the water only when all that is seen of the swimmer is clear of the shore; jumping in splashes
+    private void updateSwimming() {
+        Box swimmer = SWIMMER_AREA.movedBy(worldX, worldY);
+        boolean inWater = isWaterAt(swimmer.x(), swimmer.y()) && isWaterAt(swimmer.right(), swimmer.y())
+                && isWaterAt(swimmer.x(), swimmer.bottom()) && isWaterAt(swimmer.right(), swimmer.bottom());
+        if (inWater && !swimming) {
+            events().playSound(SoundId.SPLASH);
+            events().showMessage(GameText.SWIMMING);
+            guard.lower();
+        }
+        swimming = inWater;
+    }
+
+    private boolean isWaterAt(int x, int y) {
+        int tile = game.dimensions().tileSize();
+        return game.tileMap().isWater(game.world().currentMap(), x / tile, y / tile);
+    }
+
     private boolean isMoveOrActionRequested() {
-        return game.input.isHeld(GameAction.UP) || game.input.isHeld(GameAction.DOWN)
-                || game.input.isHeld(GameAction.LEFT) || game.input.isHeld(GameAction.RIGHT)
+        return surroundings.input().isHeld(GameAction.UP) || surroundings.input().isHeld(GameAction.DOWN)
+                || surroundings.input().isHeld(GameAction.LEFT) || surroundings.input().isHeld(GameAction.RIGHT)
                 || enterPressed;
     }
 
     // Walk with W/A/S/D; Enter talks, attacks or interacts instead of walking
     private void moveOrAct() {
         updateDirectionFromKeys();
+        if (!enterPressed) {
+            direction = vices.stagger(direction);
+        }
         checkCollisionsAndInteractions();
 
         if (!collisionOn && !enterPressed) {
@@ -166,48 +363,83 @@ public class Player extends Entity {
         }
 
         startAttackIfRequested();
-        animateWalk(WALK_ANIMATION_FRAMES);
+        stepping = true;
+        stride = (stride + 1) % (STEPS * STEP_FRAMES);
+    }
+
+    /** @return the picture of this step, or standing still if they are not walking */
+    @Override
+    public Sprite walkFrame() {
+        return stepping ? walkSprites().step(direction, stride / STEP_FRAMES) : standingFrame();
+    }
+
+    // Space held: the shield stays up and the player stands still, but can turn to face a monster
+    private void holdShield() {
+        guard.hold();
+        updateDirectionFromKeys();
+        enterPressed = false;
+    }
+
+    // With the phone in both hands
+    private void standStill() {
+        guard.lower();
+        enterPressed = false;
     }
 
     private void updateDirectionFromKeys() {
-        if (game.input.isHeld(GameAction.UP)) {
+        if (surroundings.input().isHeld(GameAction.UP)) {
             direction = Direction.UP;
-        } else if (game.input.isHeld(GameAction.DOWN)) {
+        } else if (surroundings.input().isHeld(GameAction.DOWN)) {
             direction = Direction.DOWN;
-        } else if (game.input.isHeld(GameAction.LEFT)) {
+        } else if (surroundings.input().isHeld(GameAction.LEFT)) {
             direction = Direction.LEFT;
-        } else if (game.input.isHeld(GameAction.RIGHT)) {
+        } else if (surroundings.input().isHeld(GameAction.RIGHT)) {
             direction = Direction.RIGHT;
         }
     }
 
     private void checkCollisionsAndInteractions() {
         collisionOn = false;
-        game.collisionChecker.checkTile(this);
-        pickUpObject(game.collisionChecker.checkObject(this, true));
-        interactWithNpc(game.collisionChecker.checkEntity(this, game.world.npcs));
-        contactMonster(game.collisionChecker.checkEntity(this, game.world.monsters));
-        game.collisionChecker.checkEntity(this, game.world.interactiveTiles);
-        game.eventHandler().checkEvent();
+        game.collisionChecker().checkTile(this);
+        hands.touch(game.collisionChecker().checkObject(this, true));
+        interactWithNpc(game.collisionChecker().checkEntity(this, game.world().npcs));
+        combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay));
+        game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
+        surroundings.checkMapEvents();
+    }
+
+    // Their own robots let them pass, and their weapon does not touch them
+    private static boolean isInTheWay(Entity monster) {
+        return !monster.isOnPlayersSide();
     }
 
     private void startAttackIfRequested() {
-        if (enterPressed && !attackCanceled) {
+        if (swimming) {
+            // No weapon works in the water
+            enterPressed = false;
+            attackCanceled = false;
+            return;
+        }
+        if (enterPressed && !attackCanceled && !equipment.weapon().canFight()) {
+            events().showMessage(StoryText.NOTHING_TO_FIGHT_WITH);
+        } else if (enterPressed && !attackCanceled && equipment.weapon() instanceof Gun gun) {
+            ranged.shoot(gun, true);
+        } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
+            events().showMessage(GameText.CHAINSAW_HOT);
+        } else if (enterPressed && !attackCanceled) {
             events().playSound(SoundId.SWING_WEAPON);
             attacking = true;
+            swings++;
             spriteCounter = 0;
         }
         attackCanceled = false;
         enterPressed = false;
     }
 
-    private void tryShootProjectile() {
-        boolean ready = !projectile.alive && shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-        if (game.input.isHeld(GameAction.SHOOT) && ready && projectile.haveResource(this)) {
-            fireProjectile();
-            projectile.subtractResource(this);
-            events().playSound(SoundId.BURNING);
-        }
+    /** The kick of a gun that has just been fired, shown for a moment. */
+    void recoil() {
+        attacking = true;
+        spriteCounter = 0;
     }
 
     private void checkGameOver() {
@@ -217,17 +449,21 @@ public class Player extends Entity {
     }
 
     /**
-     * One swing of the weapon: frames 1-5 wind up, frames 6-25 hit everything
-     * in front of the player, then the attack ends.
+     * One swing of the weapon: it winds up, then hits everything in front of
+     * the player until the swing ends. Heavy weapons take longer (see
+     * {@link Weapon#swingTiming()}).
      */
     public void updateAttack() {
         spriteCounter++;
+        SwingTiming timing = equipment.weapon().swingTiming();
 
-        if (spriteCounter <= ATTACK_WIND_UP_FRAMES) {
+        if (spriteCounter <= timing.windUpFrames()) {
             spriteFrame = FIRST_FRAME;
-        } else if (spriteCounter <= ATTACK_END_FRAME) {
+        } else if (spriteCounter <= timing.endFrame()) {
             spriteFrame = SECOND_FRAME;
-            hitWithWeapon();
+            if (equipment.weapon().hitsUpClose()) {
+                hitWithWeapon();
+            }
         } else {
             spriteFrame = FIRST_FRAME;
             spriteCounter = 0;
@@ -237,6 +473,8 @@ public class Player extends Entity {
 
     // Temporarily moves the player's solid area to where the weapon is and checks what it touches
     private void hitWithWeapon() {
+        // From where the player stands, not from where the weapon reaches
+        Impact impact = Impact.of(this, equipment.weapon().edge());
         int originalX = worldX;
         int originalY = worldY;
         Box originalArea = solidArea;
@@ -245,129 +483,55 @@ public class Player extends Entity {
         worldY += direction.dy() * attackArea.height();
         solidArea = solidArea.resized(attackArea.width(), attackArea.height());
 
-        damageMonster(game.collisionChecker.checkEntity(this, game.world.monsters), attack, equipment.weapon().knockBackPower);
-        damageInteractiveTile(game.collisionChecker.checkEntity(this, game.world.interactiveTiles));
-        damageProjectile(game.collisionChecker.checkEntity(this, game.world.projectiles));
+        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay),
+                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower(), impact));
+        combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
+        combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
+        hitTileInFront();
 
         worldX = originalX;
         worldY = originalY;
         solidArea = originalArea;
     }
 
-    public void pickUpObject(int index) {
-        if (index == CollisionChecker.NO_HIT) {
-            refusedItem = null;
-            return;
-        }
-        Item[] objects = game.world.objects[game.world.currentMap];
-        Item item = objects[index];
-        if (item == refusedItem) {
-            return; // Already told the player; do not repeat it every frame
-        }
-        try {
-            if (item.pickUp(this)) {
-                objects[index] = null;
-            } else if (enterPressed && item.interact(this)) {
-                attackCanceled = true;
-            }
-        } catch (BusinessException e) {
-            // The item stays on the map: the player can come back for it
-            refusedItem = item;
-            events().showMessage(e.getMessage());
-        }
+    // The tile at the far edge of the weapon's reach: a tree or a rock right in front of the player
+    private void hitTileInFront() {
+        Box reach = solidBoxInWorld();
+        int x = reach.x() + reach.width() / 2 + direction.dx() * (reach.width() / 2);
+        int y = reach.y() + reach.height() / 2 + direction.dy() * (reach.height() / 2);
+        int tile = game.dimensions().tileSize();
+        combat.damageTile(Math.floorDiv(x - Math.max(direction.dx(), 0), tile),
+                Math.floorDiv(y - Math.max(direction.dy(), 0), tile), swings);
     }
 
     public void interactWithNpc(int index) {
-        if (game.player().enterPressed == true) {
-            if (index != CollisionChecker.NO_HIT) {
-                attackCanceled = true;
-                game.world.npcs[game.world.currentMap][index].speak();
-            }
+        if (enterPressed && index != CollisionChecker.NO_HIT) {
+            attackCanceled = true;
+            game.world().npcsHere()[index].speak();
         }
     }
 
-    public void contactMonster(int index) {
-        if (index != CollisionChecker.NO_HIT) {
-            if (invincible == false && game.world.monsters[game.world.currentMap][index].dying == false) {
-                events().playSound(SoundId.RECEIVE_DAMAGE);
-
-                life().drain(game.combatRules.damage(game.world.monsters[game.world.currentMap][index].attack, defense));
-                invincible = true;
-            }
+    /**
+     * Adds experience (for killing a monster) and levels up if it is enough.
+     *
+     * @param amount &gt;= 0
+     * @throws IllegalArgumentException if amount is negative
+     */
+    public void gainExp(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Experience gained must not be negative: " + amount);
         }
-    }
-
-    public void damageMonster(int index, int attack, int knockBackPower) {
-        if (index == CollisionChecker.NO_HIT) {
-            return;
-        }
-
-        Entity monster = game.world.monsters[game.world.currentMap][index];
-        if (monster.invincible) {
-            return;
-        }
-
-        events().playSound(SoundId.HIT_MONSTER);
-        if (knockBackPower > 0) {
-            knockBack(monster, knockBackPower);
-        }
-
-        int damage = game.combatRules.damage(attack, monster.defense);
-        monster.life().drain(damage);
-        events().showMessage(GameText.DAMAGE_DEALT.formatted(damage));
-        monster.invincible = true;
-        monster.damageReaction();
-
-        if (monster.life().isEmpty()) {
-            killMonster(monster);
-        }
-    }
-
-    private void killMonster(Entity monster) {
-        monster.dying = true;
-        events().showMessage(GameText.KILLED.formatted(monster.name));
-        events().showMessage(GameText.EXP_GAINED.formatted(monster.exp));
-        exp += monster.exp;
+        exp += amount;
         checkLevelUp();
     }
 
-    public void knockBack(Entity entity, int knockBackPower) {
-        entity.direction = direction;
-        entity.speed += knockBackPower;
-        entity.knockBack = true;
-    }
-
-    public void damageInteractiveTile(int index) {
-        if (index != CollisionChecker.NO_HIT && game.world.interactiveTiles[game.world.currentMap][index].destructible == true
-                && game.world.interactiveTiles[game.world.currentMap][index].isCorrectItem(this) == true
-                && game.world.interactiveTiles[game.world.currentMap][index].invincible == false) {
-            game.world.interactiveTiles[game.world.currentMap][index].playSe();
-            game.world.interactiveTiles[game.world.currentMap][index].life().drain(1);
-            game.world.interactiveTiles[game.world.currentMap][index].invincible = true;
-
-            generateParticle(game.world.interactiveTiles[game.world.currentMap][index], game.world.interactiveTiles[game.world.currentMap][index]);
-
-            if (game.world.interactiveTiles[game.world.currentMap][index].life().isEmpty()) {
-                game.world.interactiveTiles[game.world.currentMap][index] = game.world.interactiveTiles[game.world.currentMap][index].getDestroyedForm();
-            }
-        }
-    }
-
-    public void damageProjectile(int index) {
-        if (index != CollisionChecker.NO_HIT) {
-            Entity projectile = game.world.projectiles[game.world.currentMap][index];
-            projectile.alive = false;
-            generateParticle(projectile, projectile);
-        }
-    }
-
     public void checkLevelUp() {
-        CharacterProgress progress = currentProgress();
-        if (!game.levelingRules.canLevelUp(progress)) {
+        CharacterProgress progress = progress();
+        if (!surroundings.levelingRules().canLevelUp(progress)) {
             return;
         }
 
-        applyProgress(game.levelingRules.levelUp(progress));
+        applyProgress(surroundings.levelingRules().levelUp(progress));
         attack = calculateAttack();
         defense = calculateDefense();
 
@@ -375,7 +539,8 @@ public class Player extends Entity {
         events().showDialogue(GameText.LEVEL_UP.formatted(level));
     }
 
-    private CharacterProgress currentProgress() {
+    /** @return level, experience, maximum life, strength and dexterity, as they are now */
+    public CharacterProgress progress() {
         return new CharacterProgress(
                 new Experience(level, exp, nextLevelExp),
                 new CoreStats(life().max(), strength, dexterity));
@@ -404,16 +569,71 @@ public class Player extends Entity {
     }
 
     /** Takes this weapon in hand: attack, reach and swing images change. */
+    @Override
     public void equip(Weapon weapon) {
         equipment.equip(weapon);
+        updateSpeed();
         attack = calculateAttack();
         useAttackSprites();
     }
 
     /** Takes this shield in hand: defense changes. */
+    @Override
+    public Weapon weapon() {
+        return equipment.weapon();
+    }
+
+    /** Chooses other bullets for the gun in hand, among the special ones carried, and says which. */
+    public void changeRounds() {
+        if (!(equipment.weapon() instanceof Gun gun) || !gun.takesSpecialRounds()) {
+            events().showMessage(GameText.NO_ROUNDS_FOR_IT);
+            return;
+        }
+        magazine.next(pouch);
+        events().playSound(SoundId.CURSOR);
+        events().showMessage(GameText.roundsLoaded(loadedRound(gun)));
+    }
+
+    /**
+     * @param gun the gun, not null
+     * @return what it would fire now: the special rounds chosen while there are some, or its usual ones
+     */
+    public Ammo loadedRound(Gun gun) {
+        return gun.takesSpecialRounds() ? magazine.special(pouch).orElse(gun.ammo()) : gun.ammo();
+    }
+
+    @Override
     public void equip(Shield shield) {
         equipment.equip(shield);
         defense = calculateDefense();
+    }
+
+    /** Puts this vest on, or takes it off. */
+    @Override
+    public void wear(BulletproofVest vest) {
+        equipment.wear(vest);
+    }
+
+    /** Puts these boots on, or takes them off. */
+    @Override
+    public void wear(Boots boots) {
+        equipment.wear(boots);
+        events().showMessage(equipment.boots().isPresent() ? GameText.BOOTS_ON : GameText.BOOTS_OFF);
+    }
+
+    /** @return how easy they are to notice for whoever looks and listens: 1, or less with silent boots */
+    public double noticeability() {
+        return equipment.boots().isPresent() ? Boots.NOTICEABILITY : 1;
+    }
+
+    /** The shield raised with Space: blocks what comes from the front. */
+    public ShieldGuard guard() {
+        return guard;
+    }
+
+    /** How the player hurts things and gets hurt. */
+    public PlayerCombat combat() {
+        return combat;
     }
 
     /** The weapon and shield in hand. */
@@ -421,7 +641,93 @@ public class Player extends Entity {
         return equipment;
     }
 
+    /**
+     * A speed tonic: the player runs twice as fast for a while.
+     *
+     * @param frames how long, &gt;= 1 (60 a second)
+     * @throws IllegalArgumentException if frames is less than 1
+     */
+    /** @return how drunk they are, what they see and whether they are being sick, never null */
+    public Intoxication intoxication() {
+        return vices.state();
+    }
+
+    @Override
+    public void drinkLiquor() {
+        vices.drink();
+    }
+
+    @Override
+    public void smoke() {
+        vices.smoke();
+    }
+
+    @Override
+    public void hallucinate() {
+        vices.hallucinate();
+    }
+
+    @Override
+    public void hasten(int frames) {
+        haste.start(frames);
+        updateSpeed();
+    }
+
+    /** @return the speed tonic: whether it is at work and how much of it is left */
+    public TimedEffect haste() {
+        return haste;
+    }
+
+    // Heavy weapons slow the player down; a speed tonic makes them faster
+    private void updateSpeed() {
+        int load = inventory().items().stream().mapToInt(Item::load).max().orElse(0);
+        int base = swimming ? SWIM_SPEED : defaultSpeed - Math.max(load, equipment.weapon().slowdown());
+        speed = base + (haste.isActive() ? HASTE_BONUS : 0);
+    }
+
+    /** @return the stones, bottles and bullets carried */
+    @Override
+    public Pouch pouch() {
+        return pouch;
+    }
+
+    /** @return small stones carried, 0..99 */
+    public int stones() {
+        return pouch.count(Ammo.STONE);
+    }
+
+    /**
+     * Picks up stones (from a broken rock); more than 99 are left behind.
+     *
+     * @param amount &gt;= 0
+     * @throws IllegalArgumentException if amount is negative
+     */
+    public void addStones(int amount) {
+        pouch.add(Ammo.STONE, amount);
+    }
+
+    /**
+     * Uses up stones (thrown).
+     *
+     * @param amount 0..stones()
+     * @throws IllegalArgumentException if amount is negative or more than carried
+     */
+    public void useStones(int amount) {
+        pouch.use(Ammo.STONE, amount);
+    }
+
+    @Override
+    public void sayOneOf(List<String> lines) {
+        speech().say(GameText.pick(lines, RANDOM));
+    }
+
+    @Override
+    public void chooseSaveSlot() {
+        surroundings.openSaveSlots();
+    }
+
     /** The coins the player carries. */
+    @Override
     public Wallet wallet() {
         return wallet;
     }

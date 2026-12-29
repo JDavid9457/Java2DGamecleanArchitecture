@@ -1,30 +1,64 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
+import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
-import domain.usecase.GameContext;
-import domain.usecase.GameState;
+import domain.model.game.SoundId;
+import domain.model.gateways.GameEvents;
+import domain.model.save.SlotSummary;
+import domain.usecase.save.SaveGameUseCase;
+import domain.usecase.text.GameText;
 
 /**
- * At a save point: "Save your progress? Yes / No". Yes opens the list of
- * slots to choose where; No or Escape go back to playing.
+ * At a save point, after choosing a slot: "Save your progress in Game 2?"
+ * (or "Overwrite Game 2?" if it has a game) Yes / No. Yes saves and shows a
+ * notice that closes by itself; No or Escape go back to the list.
  */
 public class SaveInput extends StateInput {
 
     public static final int YES = 0;
     public static final int NO = 1;
 
-    public SaveInput(GameContext game) {
-        super(game);
+    private final SaveGameUseCase saves;
+    private final GameEvents events;
+
+    public SaveInput(MenuDesk desk, SaveGameUseCase saves, GameEvents events) {
+        super(desk);
+        this.saves = Objects.requireNonNull(saves, "saves");
+        this.events = Objects.requireNonNull(events, "events");
     }
 
+    /**
+     * Asks whether to save in the slot. Overwriting a game starts on No, so
+     * a quick Enter does not lose it.
+     *
+     * @param ui    the list of slots is open in it (its summaries are used); not null
+     * @param slot  1..number of slots
+     */
+    public static void ask(UiState ui, int slot) {
+        boolean taken = ui.slots.get(slot - 1).status() != SlotSummary.Status.FREE;
+        ui.slotToSave = slot;
+        ui.setDialogue((taken ? GameText.OVERWRITE_QUESTION : GameText.SAVE_QUESTION).formatted(slot));
+        ui.selectedOption = taken ? NO : YES;
+        ui.changeState(GameState.SAVE);
+    }
+
+    // Yes and No are side by side: left and right move too
     @Override
     public void handle(GameAction action) {
-        moveMenuCursor(action, NO, true);
+        GameAction move = switch (action) {
+            case LEFT -> GameAction.UP;
+            case RIGHT -> GameAction.DOWN;
+            default -> action;
+        };
+        moveMenuCursor(move, NO, true);
         if (action == GameAction.CONFIRM) {
             confirm();
         } else if (action == GameAction.MENU) {
-            close();
+            backToList();
         }
     }
 
@@ -36,15 +70,26 @@ public class SaveInput extends StateInput {
     }
 
     private void confirm() {
-        if (game.ui.selectedOption == YES) {
-            SlotsInput.openToSave(game);
+        if (ui.selectedOption == YES) {
+            save(ui.slotToSave);
         } else {
-            close();
+            backToList();
         }
     }
 
-    private void close() {
-        game.ui.selectedOption = 0;
-        game.ui.gameState = GameState.PLAY;
+    // If saving fails the player is told (and must read it: it waits for Enter); the old save stays
+    private void save(int slot) {
+        try {
+            saves.save(slot);
+            audio.playSoundEffect(SoundId.POWER_UP);
+            events.showNotice(GameText.GAME_SAVED);
+        } catch (TechnicalException e) {
+            events.showDialogue(GameText.SAVE_FAILED);
+        }
+    }
+
+    private void backToList() {
+        ui.selectedOption = ui.slotToSave - 1;
+        ui.changeState(GameState.SLOTS);
     }
 }

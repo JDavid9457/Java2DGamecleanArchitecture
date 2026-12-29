@@ -5,12 +5,12 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-import domain.usecase.GameContext;
+import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
 import domain.usecase.input.TradeInput;
 import domain.usecase.input.UiState;
-import domain.usecase.item.BronzeCoin;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Merchant screens: choose Buy/Sell/Leave, then the buy or sell grids. */
@@ -18,10 +18,10 @@ public class TradeScreen implements Screen {
 
     private static final MenuCursor CURSOR = new MenuCursor(24);
     // Buy/Sell/Leave window, in tiles
-    private static final int MENU_COL = 15;
+    private static final int MENU_COL = 14;
     private static final int MENU_ROW = 4;
-    private static final int MENU_WIDTH = 3;
-    private static final double MENU_HEIGHT = 3.5;
+    private static final int MENU_WIDTH = 4;
+    private static final double MENU_HEIGHT = 4.5;
     // Hint and coins windows at the bottom, in tiles
     private static final int BOTTOM_ROW = 9;
     private static final int BOTTOM_WIDTH = 6;
@@ -38,30 +38,31 @@ public class TradeScreen implements Screen {
     private static final int BUY_PRICE_TAIL_COL = 8;
     private static final double SELL_PRICE_COL = 15.5;
     private static final int SELL_PRICE_TAIL_COL = 18;
-    // Coin icon and price text inside the price window, in pixels
+    // Gold dollar coin and price text inside the price window, in pixels
+    private static final Sprite DOLLAR = Sprite.tile("objects/coin_dollar");
     private static final int COIN_LEFT = 10;
     private static final int COIN_TOP = 8;
     private static final int COIN_SIZE = 32;
     private static final int PRICE_RIGHT_MARGIN = 20;
     private static final int PRICE_BASELINE = 34;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final SpriteRepository sprites;
     private final DialogueScreen dialogue;
     private final InventoryPanel inventory;
     private final BufferedImage coin;
 
-    public TradeScreen(GameContext game, DialogueScreen dialogue, InventoryPanel inventory, SpriteRepository sprites) {
+    public TradeScreen(ScreenView game, DialogueScreen dialogue, InventoryPanel inventory, SpriteRepository sprites) {
         this.game = game;
         this.sprites = sprites;
         this.dialogue = dialogue;
         this.inventory = inventory;
-        this.coin = sprites.image(new BronzeCoin(game).down1);
+        this.coin = sprites.image(DOLLAR);
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        switch (game.ui.subState) {
+        switch (game.ui().subState) {
             case TradeInput.SELECT -> drawSelect(g2);
             case TradeInput.BUY -> drawBuy(g2);
             case TradeInput.SELL -> drawSell(g2);
@@ -74,7 +75,7 @@ public class TradeScreen implements Screen {
     private void drawSelect(Graphics2D g2) {
         dialogue.draw(g2);
 
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int x = tile * MENU_COL;
         int y = tile * MENU_ROW;
         UiDraw.subWindow(g2, new Rectangle(x, y, tile * MENU_WIDTH, (int) (tile * MENU_HEIGHT)));
@@ -85,21 +86,23 @@ public class TradeScreen implements Screen {
         y += tile;
         option(g2, GameText.SELL, new Point(x, y), TradeInput.SELL_OPTION);
         y += tile;
+        option(g2, GameText.SELL_BOTTLE, new Point(x, y), TradeInput.BOTTLES_OPTION);
+        y += tile;
         option(g2, GameText.LEAVE, new Point(x, y), TradeInput.LEAVE_OPTION);
     }
 
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
-        CURSOR.option(g2, text, at, game.ui.selectedOption == optionIndex);
+        CURSOR.option(g2, text, at, game.ui().selectedOption == optionIndex);
     }
 
     private void drawBuy(Graphics2D g2) {
         inventory.draw(g2, game.player(), false);
-        Entity merchant = game.ui.merchant;
+        Entity merchant = game.ui().merchant;
         inventory.draw(g2, merchant, true);
         drawHintAndCoins(g2);
 
         // Price of the selected item, next to the merchant's grid
-        int itemIndex = UiState.itemIndexOnSlot(game.ui.merchantSlotCol, game.ui.merchantSlotRow);
+        int itemIndex = UiState.itemIndexOnSlot(game.ui().merchantSlotCol, game.ui().merchantSlotRow);
         if (itemIndex < merchant.inventory().size()) {
             drawPrice(g2, merchant.inventory().get(itemIndex).price(), BUY_PRICE_COL, BUY_PRICE_TAIL_COL);
         }
@@ -110,15 +113,15 @@ public class TradeScreen implements Screen {
         drawHintAndCoins(g2);
 
         // Sell price (half the buy price), next to the player's grid
-        int itemIndex = UiState.itemIndexOnSlot(game.ui.playerSlotCol, game.ui.playerSlotRow);
+        int itemIndex = UiState.itemIndexOnSlot(game.ui().playerSlotCol, game.ui().playerSlotRow);
         if (itemIndex < game.player().inventory().size()) {
-            int price = game.tradeRules.sellPrice(game.player().inventory().get(itemIndex).price());
+            int price = game.tradeRules().sellPrice(game.player().inventory().get(itemIndex).price());
             drawPrice(g2, price, SELL_PRICE_COL, SELL_PRICE_TAIL_COL);
         }
     }
 
     private void drawHintAndCoins(Graphics2D g2) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         Rectangle hint = new Rectangle(tile * HINT_COL, tile * BOTTOM_ROW, tile * BOTTOM_WIDTH, tile * BOTTOM_HEIGHT);
         UiDraw.subWindow(g2, hint);
         g2.drawString(GameText.ESC_BACK, hint.x + TEXT_LEFT, hint.y + TEXT_BASELINE);
@@ -131,7 +134,7 @@ public class TradeScreen implements Screen {
 
     // windowCol and tailCol are in tiles: where the window starts and where the price text ends
     private void drawPrice(Graphics2D g2, int price, double windowCol, int tailCol) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         int x = (int) (tile * windowCol);
         int y = (int) (tile * PRICE_ROW);
         UiDraw.subWindow(g2, new Rectangle(x, y, (int) (tile * PRICE_WIDTH), tile));

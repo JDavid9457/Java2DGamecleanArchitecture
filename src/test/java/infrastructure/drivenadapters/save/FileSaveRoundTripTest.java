@@ -27,9 +27,9 @@ class FileSaveRoundTripTest {
 
     @Test
     void aGameSavedToAFileLoadsBack() {
-        GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12), new GridSize(50, 50)));
+        GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
         game.placeAllEntities();
-        ItemCatalog catalog = new ItemCatalog(game);
+        ItemCatalog catalog = new ItemCatalog(game.events());
         SaveGameUseCase saves = new SaveGameUseCase(new FileSaveGameRepository(folder), slot -> { },
                 List.of(new WorldSave(game, catalog), new PlayerSave(game, catalog)), Clock.systemDefaultZone());
         game.player().setCoins(42);

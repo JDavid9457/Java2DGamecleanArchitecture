@@ -1,0 +1,131 @@
+package domain.usecase.entity;
+
+import java.util.List;
+import java.util.Map;
+
+import domain.model.game.Ammo;
+import domain.model.game.GameAction;
+import domain.model.game.SoundId;
+import domain.usecase.item.Gun;
+import domain.usecase.projectile.Beam;
+import domain.usecase.projectile.Bottle;
+import domain.usecase.projectile.Bullet;
+import domain.usecase.projectile.ExplosiveBullet;
+import domain.usecase.projectile.Grenade;
+import domain.usecase.projectile.HollowPointBullet;
+import domain.usecase.projectile.IncendiaryBullet;
+import domain.usecase.projectile.Molotov;
+import domain.usecase.projectile.ShockBullet;
+import domain.usecase.projectile.Stone;
+import domain.usecase.text.GameText;
+
+/** What the player shoots and throws: bullets, fireballs, stones and bottles. */
+class RangedAttacks {
+
+    /** Makes one shot: where it flies, how much it hurts and how far it pushes. */
+    private interface Shot {
+        Projectile fly(Surroundings game, int attack, int push);
+    }
+
+    private static final Map<Ammo, Shot> SHOTS = Map.of(Ammo.BULLET, Bullet::new, Ammo.BATTERY, Beam::new,
+            Ammo.SHELL, Bullet::new, Ammo.HOLLOW_POINT, HollowPointBullet::new,
+            Ammo.INCENDIARY, IncendiaryBullet::new, Ammo.EXPLOSIVE, ExplosiveBullet::new,
+            Ammo.SHOCK, ShockBullet::new);
+    private static final Map<Ammo, List<String>> COMPLAINTS = Map.of(
+            Ammo.BULLET, GameText.NO_BULLETS_LINES, Ammo.BATTERY, GameText.NO_CHARGE_LINES,
+            Ammo.SHELL, GameText.NO_SHELLS_LINES);
+    // A pellet opens this much more than the one before it, and flies four tiles
+    private static final int PELLET_DRIFT = 2;
+    private static final int PELLET_FRAMES = 13;
+
+    private final PlayerSurroundings game;
+    private final Player player;
+    private final Stone stone;
+    private final Bottle bottle;
+    private final Grenade grenade;
+    private final Molotov molotov;
+
+    /**
+     * @param game   the place where the shots fly, not null
+     * @param player who shoots, not null
+     */
+    RangedAttacks(PlayerSurroundings game, Player player) {
+        this.game = game;
+        this.player = player;
+        this.stone = new Stone(game);
+        this.bottle = new Bottle(game);
+        this.grenade = new Grenade(game);
+        this.molotov = new Molotov(game);
+    }
+
+    /** Shoots or throws what the keys held ask for, if it can. Called once a frame, out of the water. */
+    void update() {
+        keepShootingIfAutomatic();
+        tryLaunch(GameAction.SHOOT, player.projectile(), SoundId.BURNING);
+        tryLaunch(GameAction.THROW, stone, SoundId.SWING_WEAPON);
+        tryLaunch(GameAction.THROW_BOTTLE, bottle, SoundId.SWING_WEAPON);
+        tryLaunch(GameAction.THROW_GRENADE, grenade, SoundId.SWING_WEAPON);
+        tryLaunch(GameAction.THROW_MOLOTOV, molotov, SoundId.SWING_WEAPON);
+    }
+
+    // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends
+    private void keepShootingIfAutomatic() {
+        boolean holding = game.input().isHeld(GameAction.CONFIRM) && !player.isAttacking() && !player.guard().isUp();
+        if (holding && player.equipment().weapon() instanceof Gun gun && gun.isAutomatic()) {
+            shoot(gun, false);
+        }
+    }
+
+    /**
+     * One bullet (or battery charge) out of the pouch, flying the way the player faces; the
+     * player shows the gun's recoil meanwhile. Without bullets nothing comes
+     * out: a key press only makes the click of an empty gun and says so.
+     *
+     * @param gun        the gun in hand, not null
+     * @param pressedNow true if the key has just been pressed, false if it is held
+     */
+    void shoot(Gun gun, boolean pressedNow) {
+        Ammo round = player.loadedRound(gun);
+        if (player.pouch().count(round) == 0) {
+            if (pressedNow) {
+                game.events().playSound(SoundId.DRY_FIRE);
+                player.sayOneOf(COMPLAINTS.get(round));
+            }
+            return;
+        }
+        player.pouch().use(round, 1);
+        fire(gun, round);
+        game.events().playSound(gun.shotSound());
+        player.recoil();
+    }
+
+    // The main one first: with special rounds it is the one that burns, blows up or shocks
+    private void fire(Gun gun, Ammo round) {
+        Projectile main = SHOTS.get(round).fly(game, player.attack(), gun.knockBackPower());
+        if (gun.sidePellets() > 0) {
+            main.scatter(0, PELLET_FRAMES);
+        }
+        player.fireProjectile(main);
+        for (int i = 1; i <= gun.sidePellets(); i++) {
+            firePellet(gun, i * PELLET_DRIFT);
+            firePellet(gun, -i * PELLET_DRIFT);
+        }
+    }
+
+    private void firePellet(Gun gun, int drift) {
+        Projectile pellet = SHOTS.get(gun.ammo()).fly(game, player.attack(), gun.knockBackPower());
+        pellet.scatter(drift, PELLET_FRAMES);
+        player.fireProjectile(pellet);
+    }
+
+    // One of each in the air at a time; all of them share the wait between shots
+    private void tryLaunch(GameAction key, Projectile shot, SoundId sound) {
+        boolean ready = !shot.isAlive() && player.isShotReady();
+        boolean wanted = game.input().isHeld(key) && !player.guard().isUp();
+        if (wanted && ready && shot.haveResource(player)) {
+            player.fireProjectile(shot);
+            shot.subtractResource(player);
+            game.events().playSound(sound);
+        }
+    }
+}

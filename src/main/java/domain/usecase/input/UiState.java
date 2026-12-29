@@ -1,6 +1,8 @@
 package domain.usecase.input;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -8,8 +10,9 @@ import java.util.Optional;
 import domain.model.geometry.Box;
 import domain.model.save.SlotSummary;
 
-import domain.usecase.GameState;
+import domain.model.game.GameState;
 import domain.usecase.entity.Entity;
+import domain.usecase.text.StoryText;
 
 /**
  * What the screen is showing: the current game state, the menus and the
@@ -24,10 +27,9 @@ public class UiState {
     // A pick-up message stays on screen for 3 seconds (180 frames at 60 FPS)
     private static final int MESSAGE_DURATION_FRAMES = 180;
 
-    public GameState gameState = GameState.TITLE;
-    public String currentDialogue = "";
+    private GameState gameState = GameState.TITLE;
+    private String currentDialogue = "";
     public int selectedOption = 0;       // Selected option in the current menu
-    public int titleScreenState = 0;     // TitleInput.MAIN_MENU or TitleInput.CLASS_SELECTION
     public int subState = 0;             // Page inside Options or Trade
     public int playerSlotCol = 0;
     public int playerSlotRow = 0;
@@ -40,10 +42,49 @@ public class UiState {
     // The list of saved games: what each slot has, and whether a slot is being chosen to save in (or to load)
     public List<SlotSummary> slots = List.of();
     public boolean choosingSlotToSave;
+    // The slot chosen to save in, while the player confirms it
+    public int slotToSave;
+
+    // The pages of the dialogue still to be read
+    private final Deque<String> nextPages = new ArrayDeque<>();
+    // Frames until the dialogue box closes by itself; 0: it waits for Enter
+    private int dialogueFramesLeft;
 
     private final List<Message> messages = new ArrayList<>();
+    // More messages at once would not fit on the screen
+    private static final int MAX_MESSAGES = 5;
     // The bar being dragged with the mouse, or null if none
     public MenuArea grabbedSlider;
+
+    /** @return the screen the game is on; never null */
+    public GameState state() {
+        return gameState;
+    }
+
+    /**
+     * Goes to another screen.
+     *
+     * @param state not null
+     * @throws NullPointerException if state is null
+     */
+    public void changeState(GameState state) {
+        gameState = Objects.requireNonNull(state, "state");
+    }
+
+    /** @return the text of the dialogue box (lines separated by \n); never null */
+    public String dialogue() {
+        return currentDialogue;
+    }
+
+    /**
+     * Changes the text of the dialogue box without changing the screen.
+     *
+     * @param text not null
+     * @throws NullPointerException if text is null
+     */
+    public void setDialogue(String text) {
+        currentDialogue = Objects.requireNonNull(text, "text");
+    }
 
     // Where the parts of the menu on screen were drawn, so the mouse can use them
     private final List<MenuArea> menuAreas = new ArrayList<>();
@@ -57,12 +98,17 @@ public class UiState {
         }
     }
 
+    /** @return true if the world goes on: playing, or with the phone out */
+    public boolean worldRuns() {
+        return gameState == GameState.PLAY || gameState == GameState.HACKING;
+    }
+
     /**
-     * @return false on the title screen, also while a menu is open from it
+     * @return false during a scene and on the title screen, also while a menu is open from it
      *         (the options and their pages, the list to load a game): there is no world to draw behind them
      */
     public boolean showsWorld() {
-        return gameState != GameState.TITLE && !menuOverTitle();
+        return gameState != GameState.TITLE && gameState != GameState.CUTSCENE && !menuOverTitle();
     }
 
     /** @return true if a menu opened from the title screen is showing: the options or the list to load a game */
@@ -117,14 +163,68 @@ public class UiState {
         return Optional.empty();
     }
 
+    /**
+     * Opens the dialogue box.
+     *
+     * @param text       what to show, in pages separated by {@link StoryText#PAGE}, not null
+     * @param closeAfter frames until it closes by itself and the game goes on; 0 to wait for Enter
+     * @throws NullPointerException     if text is null
+     * @throws IllegalArgumentException if closeAfter is negative
+     */
+    public void openDialogue(String text, int closeAfter) {
+        if (closeAfter < 0) {
+            throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
+        }
+        nextPages.clear();
+        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(StoryText.PAGE)));
+        currentDialogue = nextPages.poll();
+        dialogueFramesLeft = closeAfter;
+        gameState = GameState.DIALOGUE;
+    }
+
+    /** The page has been read: here comes the next one or, after the last, the box closes. */
+    public void turnPage() {
+        if (nextPages.isEmpty()) {
+            closeDialogue();
+        } else {
+            currentDialogue = nextPages.poll();
+        }
+    }
+
+    /** @return true if the dialogue goes on in another page */
+    public boolean hasNextPage() {
+        return !nextPages.isEmpty();
+    }
+
+    /** Closes the dialogue box and goes back to playing. */
+    public void closeDialogue() {
+        dialogueFramesLeft = 0;
+        gameState = GameState.PLAY;
+    }
+
+    /** Called once per frame while the dialogue box is open: a notice closes when its time is over. */
+    public void updateDialogue() {
+        if (dialogueFramesLeft > 0 && --dialogueFramesLeft == 0) {
+            closeDialogue();
+        }
+    }
+
     /** Index in the inventory list of the item at this grid position. */
     public static int itemIndexOnSlot(int slotCol, int slotRow) {
         return slotCol + (slotRow * INVENTORY_COLUMNS);
     }
 
-    /** A short message that stays on screen for a few seconds. */
+    /**
+     * A short message that stays on screen for a few seconds. If the same
+     * text is already showing, it just stays longer (no copies piling up);
+     * with too many, the oldest goes.
+     */
     public void addMessage(String text) {
+        messages.removeIf(message -> message.text.equals(text));
         messages.add(new Message(text));
+        while (messages.size() > MAX_MESSAGES) {
+            messages.remove(0);
+        }
     }
 
     /** Texts of the messages currently on screen, oldest first. */

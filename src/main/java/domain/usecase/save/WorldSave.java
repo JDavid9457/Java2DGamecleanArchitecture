@@ -5,9 +5,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import domain.model.game.GameMap;
 import domain.model.save.SaveSection;
-import domain.usecase.GameContext;
+import domain.model.save.Saveable;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.world.World;
@@ -17,6 +19,9 @@ import domain.usecase.world.World;
  * still lying on every map (so taken ones and opened doors stay gone) and
  * the trees already cut. NPCs and monsters are not saved: they come back
  * when a game is loaded.
+ * <p>
+ * A save made on an older drawing of the world ({@link #LAYOUT}) keeps
+ * nothing of the world: places from another map would put things in the water.
  */
 public class WorldSave implements Saveable {
 
@@ -24,19 +29,29 @@ public class WorldSave implements Saveable {
     public static final String KEY = "world";
     /** Also read by the list of saved games. */
     public static final String MAP = "map";
+    /** Also written by the player's part: which drawing of the world the save was made on. */
+    public static final String LAYOUT = "layout";
+    /** The world as it is drawn now; 1 was the first 50x50 island. */
+    public static final int CURRENT_LAYOUT = 2;
+    // Saves made before the layout was written
+    private static final int FIRST_LAYOUT = 1;
+    // How many maps the game had when it was saved, and how many before that was written
+    private static final String MAPS = "maps";
+    private static final int FIRST_MAPS = 2;
     private static final String OBJECTS = "objects";
     private static final String BROKEN_TILES = "brokenTiles";
     private static final String ITEM_ID = "id";
+    private static final String AMOUNT = "amount";
     private static final String COL = "col";
     private static final String ROW = "row";
 
-    private final GameContext game;
+    private final WorldToSave game;
     private final ItemCatalog catalog;
 
     /**
      * @throws NullPointerException if an argument is null
      */
-    public WorldSave(GameContext game, ItemCatalog catalog) {
+    public WorldSave(WorldToSave game, ItemCatalog catalog) {
         this.game = Objects.requireNonNull(game, "game");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
     }
@@ -48,7 +63,9 @@ public class WorldSave implements Saveable {
 
     @Override
     public void writeTo(SaveSection out) {
-        out.putInt(MAP, game.world.currentMap);
+        out.putInt(LAYOUT, CURRENT_LAYOUT);
+        out.putInt(MAP, game.world().currentMap());
+        out.putInt(MAPS, GameMap.values().length);
         out.putSections(OBJECTS, savedObjects());
         out.putSections(BROKEN_TILES, brokenTiles());
     }
@@ -60,19 +77,32 @@ public class WorldSave implements Saveable {
     @Override
     public void readFrom(SaveSection in) {
         game.placeAllEntities();
-        game.world.currentMap = Math.clamp(in.getInt(MAP, 0), 0, World.MAX_MAPS - 1);
+        if (!isCurrentLayout(in)) {
+            game.world().goToMap(0);
+            return;
+        }
+        game.world().goToMap(Math.clamp(in.getInt(MAP, 0), 0, World.MAX_MAPS - 1));
         if (in.has(OBJECTS)) {
-            restoreObjects(in.getSections(OBJECTS));
+            restoreObjects(in.getSections(OBJECTS), Math.clamp(in.getInt(MAPS, FIRST_MAPS), 0, World.MAX_MAPS));
         }
         in.getSections(BROKEN_TILES).forEach(this::breakTile);
+    }
+
+    /**
+     * @param in a part of a save, not null
+     * @return true if it was saved on the world as it is drawn now
+     */
+    public static boolean isCurrentLayout(SaveSection in) {
+        return in.getInt(LAYOUT, FIRST_LAYOUT) == CURRENT_LAYOUT;
     }
 
     private List<SaveSection> savedObjects() {
         List<SaveSection> saved = new ArrayList<>();
         for (int map = 0; map < World.MAX_MAPS; map++) {
-            for (Item item : game.world.objects[map]) {
+            for (Item item : game.world().objects[map]) {
                 if (item != null) {
-                    saved.add(place(map, item.worldX, item.worldY).putString(ITEM_ID, item.id().name()));
+                    saved.add(place(map, item.worldX(), item.worldY()).putString(ITEM_ID, item.id().name())
+                            .putInt(AMOUNT, item.amount()));
                 }
             }
         }
@@ -83,9 +113,9 @@ public class WorldSave implements Saveable {
     private List<SaveSection> brokenTiles() {
         List<SaveSection> saved = new ArrayList<>();
         for (int map = 0; map < World.MAX_MAPS; map++) {
-            for (InteractiveTile tile : game.world.interactiveTiles[map]) {
-                if (tile != null && !tile.destructible) {
-                    saved.add(place(map, tile.worldX, tile.worldY));
+            for (InteractiveTile tile : game.world().interactiveTiles[map]) {
+                if (tile != null && !tile.isDestructible()) {
+                    saved.add(place(map, tile.worldX(), tile.worldY()));
                 }
             }
         }
@@ -93,13 +123,14 @@ public class WorldSave implements Saveable {
     }
 
     private SaveSection place(int map, int worldX, int worldY) {
-        int tile = game.dimensions.tileSize();
+        int tile = game.dimensions().tileSize();
         return new SaveSection().putInt(MAP, map).putInt(COL, worldX / tile).putInt(ROW, worldY / tile);
     }
 
-    private void restoreObjects(List<SaveSection> saved) {
-        for (Item[] objects : game.world.objects) {
-            Arrays.fill(objects, null);
+    // The maps that did not exist when it was saved keep what they have at the start
+    private void restoreObjects(List<SaveSection> saved, int maps) {
+        for (int map = 0; map < maps; map++) {
+            Arrays.fill(game.world().objects[map], null);
         }
         for (SaveSection entry : saved) {
             ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> putObject(entry, catalog.create(id)));
@@ -112,7 +143,7 @@ public class WorldSave implements Saveable {
         if (map < 0 || map >= World.MAX_MAPS) {
             return;
         }
-        Item[] objects = game.world.objects[map];
+        Item[] objects = game.world().objects[map];
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] == null) {
                 objects[i] = at(item, entry);
@@ -127,7 +158,7 @@ public class WorldSave implements Saveable {
         if (map < 0 || map >= World.MAX_MAPS) {
             return;
         }
-        InteractiveTile[] tiles = game.world.interactiveTiles[map];
+        InteractiveTile[] tiles = game.world().interactiveTiles[map];
         for (int i = 0; i < tiles.length; i++) {
             if (isAt(tiles[i], entry) && tiles[i].getDestroyedForm() != null) {
                 tiles[i] = tiles[i].getDestroyedForm();
@@ -137,14 +168,14 @@ public class WorldSave implements Saveable {
     }
 
     private boolean isAt(InteractiveTile tile, SaveSection entry) {
-        int size = game.dimensions.tileSize();
-        return tile != null && tile.worldX / size == entry.getInt(COL, -1) && tile.worldY / size == entry.getInt(ROW, -1);
+        int size = game.dimensions().tileSize();
+        return tile != null && tile.worldX() / size == entry.getInt(COL, -1) && tile.worldY() / size == entry.getInt(ROW, -1);
     }
 
     private Item at(Item item, SaveSection entry) {
-        int tile = game.dimensions.tileSize();
-        item.worldX = entry.getInt(COL, 0) * tile;
-        item.worldY = entry.getInt(ROW, 0) * tile;
+        int tile = game.dimensions().tileSize();
+        item.moveTo(entry.getInt(COL, 0) * tile, entry.getInt(ROW, 0) * tile);
+        item.setAmount(Math.clamp(entry.getInt(AMOUNT, 1), 1, ItemBag.MOST_IN_A_SLOT));
         return item;
     }
 }

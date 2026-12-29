@@ -1,10 +1,18 @@
 package domain.usecase.input;
 
+import java.util.Objects;
+
 import domain.model.exceptions.BusinessException;
+import domain.model.game.Ammo;
 import domain.model.game.GameAction;
-import domain.usecase.GameContext;
+import domain.model.game.SoundId;
+import domain.model.gateways.GameEvents;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
+import domain.usecase.item.EmptyBottle;
+import domain.usecase.item.Item;
+import domain.usecase.item.ItemCatalog;
+import domain.usecase.item.Pickup;
 import domain.usecase.text.GameText;
 import domain.usecase.trade.TradeUseCase;
 
@@ -19,18 +27,25 @@ public class TradeInput extends StateInput {
     // Options of the SELECT page (ui.selectedOption)
     public static final int BUY_OPTION = 0;
     public static final int SELL_OPTION = 1;
-    public static final int LEAVE_OPTION = 2;
+    public static final int BOTTLES_OPTION = 2;
+    public static final int LEAVE_OPTION = 3;
 
+    private final Player player;
+    private final GameEvents events;
     private final TradeUseCase trade;
+    private final ItemCatalog catalog;
 
-    public TradeInput(GameContext game) {
-        super(game);
-        this.trade = new TradeUseCase(game.tradeRules);
+    public TradeInput(MenuDesk desk, Player player, TradeUseCase trade, GameEvents events) {
+        super(desk);
+        this.player = Objects.requireNonNull(player, "player");
+        this.trade = Objects.requireNonNull(trade, "trade");
+        this.events = Objects.requireNonNull(events, "events");
+        this.catalog = new ItemCatalog(events);
     }
 
     @Override
     public void handle(GameAction action) {
-        switch (game.ui.subState) {
+        switch (ui.subState) {
             case SELECT:
                 moveMenuCursor(action, LEAVE_OPTION, true);
                 if (action == GameAction.CONFIRM) {
@@ -55,37 +70,55 @@ public class TradeInput extends StateInput {
     }
 
     private void confirmSelect() {
-        switch (game.ui.selectedOption) {
+        switch (ui.selectedOption) {
             case BUY_OPTION:
-                game.ui.subState = BUY;
+                ui.subState = BUY;
                 break;
             case SELL_OPTION:
-                game.ui.subState = SELL;
+                ui.subState = SELL;
+                break;
+            case BOTTLES_OPTION:
+                sellBottle();
                 break;
             case LEAVE_OPTION:
-                game.ui.selectedOption = 0;
+                ui.selectedOption = 0;
                 showDialogue(GameText.COME_AGAIN);
                 break;
         }
     }
 
+    // One each time Enter is pressed, so some can be kept to throw
+    private void sellBottle() {
+        try {
+            int paid = trade.sellSupplies(player.wallet(), player.pouch(), Ammo.BOTTLE, EmptyBottle.PRICE);
+            events.playSound(SoundId.COIN);
+            ui.setDialogue(GameText.BOTTLE_SOLD.formatted(paid, player.pouch().count(Ammo.BOTTLE)));
+        } catch (BusinessException e) {
+            ui.setDialogue(e.getMessage());
+        }
+    }
+
     private void buySelectedItem() {
-        Entity merchant = game.ui.merchant;
-        Player player = game.player();
-        int itemIndex = UiState.itemIndexOnSlot(game.ui.merchantSlotCol, game.ui.merchantSlotRow);
+        Entity merchant = ui.merchant;
+        int itemIndex = UiState.itemIndexOnSlot(ui.merchantSlotCol, ui.merchantSlotRow);
         if (!merchant.inventory().hasItemAt(itemIndex)) {
             return; // Empty slot
         }
         try {
-            trade.buy(player.wallet(), player.inventory(), merchant.inventory().get(itemIndex));
+            Item item = merchant.inventory().get(itemIndex);
+            if (item instanceof Pickup supplies) {
+                trade.buyAndUse(player.wallet(), supplies, player);
+            } else {
+                // A new one of its kind: the merchant keeps showing the one on sale
+                trade.buy(player.wallet(), player.inventory(), catalog.create(item.id()));
+            }
         } catch (BusinessException e) {
             rejectTrade(e.getMessage());
         }
     }
 
     private void sellSelectedItem() {
-        Player player = game.player();
-        int itemIndex = UiState.itemIndexOnSlot(game.ui.playerSlotCol, game.ui.playerSlotRow);
+        int itemIndex = UiState.itemIndexOnSlot(ui.playerSlotCol, ui.playerSlotRow);
         if (!player.inventory().hasItemAt(itemIndex)) {
             return; // Empty slot
         }
@@ -93,24 +126,24 @@ public class TradeInput extends StateInput {
             boolean equipped = player.isEquipped(player.inventory().get(itemIndex));
             trade.sell(player.wallet(), player.inventory(), itemIndex, equipped);
         } catch (BusinessException e) {
-            game.ui.selectedOption = 0;
+            ui.selectedOption = 0;
             rejectTrade(e.getMessage());
         }
     }
 
     // Back to the Buy/Sell/Leave page and explain why with a dialogue
     private void rejectTrade(String reason) {
-        game.ui.subState = SELECT;
+        ui.subState = SELECT;
         showDialogue(reason);
     }
 
     private void showDialogue(String text) {
-        game.events.showDialogue(text);
+        events.showDialogue(text);
     }
 
     private void backOnEscape(GameAction action) {
         if (action == GameAction.MENU) {
-            game.ui.subState = SELECT;
+            ui.subState = SELECT;
         }
     }
 }

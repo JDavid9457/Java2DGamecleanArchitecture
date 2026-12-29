@@ -1,29 +1,35 @@
 package infrastructure.drivenadapters.ui;
 
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
-import domain.usecase.GameContext;
 import domain.usecase.text.GameText;
+import domain.usecase.view.ScreenView;
 
-/** "PAUSED" in the middle of the screen, over the life and mana. */
+/** "PAUSED" in the middle of the screen, over the life, mana, clock, weapon and money. */
 public class PauseScreen implements Screen {
 
     private static final float FONT_SIZE = 80f;
 
-    private final GameContext game;
+    private final ScreenView game;
     private final PlayerStatusHud hud;
+    private final TopRightHud corner;
 
-    public PauseScreen(GameContext game, PlayerStatusHud hud) {
+    public PauseScreen(ScreenView game, PlayerStatusHud hud, TopRightHud corner) {
         this.game = game;
         this.hud = hud;
+        this.corner = corner;
     }
 
     @Override
     public void draw(Graphics2D g2) {
         hud.draw(g2);
+        corner.draw(g2);
+        // The money above leaves its green behind
+        g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, FONT_SIZE));
-        int x = UiDraw.centeredX(g2, GameText.PAUSED, game.dimensions.screenWidth());
-        g2.drawString(GameText.PAUSED, x, game.dimensions.screenHeight() / 2);
+        int x = UiDraw.centeredX(g2, GameText.PAUSED, game.dimensions().screenWidth());
+        g2.drawString(GameText.PAUSED, x, game.dimensions().screenHeight() / 2);
     }
 }
