@@ -36,6 +36,11 @@ public class BeamUseCase extends ProjectileUseCase {
     }
 
     @Override
+    protected boolean isShotWithAGun() {
+        return true;
+    }
+
+    @Override
     protected boolean stopsAtWalls() {
         return true;
     }

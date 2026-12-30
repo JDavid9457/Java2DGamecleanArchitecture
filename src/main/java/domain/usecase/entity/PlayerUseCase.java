@@ -3,9 +3,6 @@ package domain.usecase.entity;
 import java.util.List;
 import java.util.Objects;
 
-import domain.usecase.item.gateway.ItemUser;
-import domain.usecase.entity.gateway.PlayerSurroundings;
-import domain.usecase.vehicle.gateway.Vehicle;
 import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.character.Pouch;
@@ -17,8 +14,10 @@ import domain.model.game.GameMap;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.model.item.Muzzle;
 import domain.model.text.GameText;
 import domain.model.text.StoryText;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.usecase.item.BootsUseCase;
 import domain.usecase.item.BulletproofVestUseCase;
 import domain.usecase.item.FlashlightUseCase;
@@ -28,7 +27,9 @@ import domain.usecase.item.NormalSwordUseCase;
 import domain.usecase.item.ShieldUseCase;
 import domain.usecase.item.WeaponUseCase;
 import domain.usecase.item.WoodShieldUseCase;
+import domain.usecase.item.gateway.ItemUser;
 import domain.usecase.projectile.FireballUseCase;
+import domain.usecase.vehicle.gateway.Vehicle;
 import domain.usecase.world.CollisionCheckerUseCase;
 
 public class PlayerUseCase extends EntityUseCase implements ItemUser {
@@ -423,6 +424,12 @@ public class PlayerUseCase extends EntityUseCase implements ItemUser {
     @Override
     public WeaponUseCase weapon() {
         return equipmentUseCase.weapon();
+    }
+
+    /** @return that of the gun in hand */
+    @Override
+    public Muzzle muzzle() {
+        return weapon() instanceof GunUseCase gunUseCase ? gunUseCase.muzzle() : Muzzle.NONE;
     }
 
     @Override

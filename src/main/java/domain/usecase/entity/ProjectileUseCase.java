@@ -2,10 +2,11 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
-import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
+import domain.model.item.Muzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.model.validation.Preconditions;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.world.CollisionCheckerUseCase;
 import domain.usecase.world.RefugeUseCase;
 
@@ -17,6 +18,7 @@ public class ProjectileUseCase extends EntityUseCase {
     private int framesLeft;
     // Pixels it moves aside each frame (a pellet of a shotgun); 0 flies straight
     private int drift;
+    private Muzzle muzzle = Muzzle.NONE;
 
     private static final int ANIMATION_FRAMES = 12;
 
@@ -27,7 +29,8 @@ public class ProjectileUseCase extends EntityUseCase {
     }
 
     /**
-     * Starts the projectile at the user's position, facing the user's direction.
+     * Starts the projectile at the user's position, facing the user's direction. What is shot
+     * with a gun starts at its muzzle.
      *
      * @param user who throws it, not null
      * @throws NullPointerException if user is null
@@ -37,6 +40,8 @@ public class ProjectileUseCase extends EntityUseCase {
         this.worldX = user.worldX();
         this.worldY = user.worldY();
         this.direction = user.direction();
+        this.muzzle = isShotWithAGun() ? user.muzzle() : Muzzle.NONE;
+        moveBy(direction.dx() * muzzle.ahead(direction), direction.dy() * muzzle.ahead(direction));
         this.alive = true;
         framesLeft = lifetimeFrames;
     }
@@ -178,6 +183,22 @@ public class ProjectileUseCase extends EntityUseCase {
         if (user.staysOutOfRefuges() && RefugeUseCase.ANY.shelters(game.world().currentMap(), here)) {
             alive = false;
         }
+    }
+
+    /** @return true if it comes out of a gun; by default it is thrown */
+    protected boolean isShotWithAGun() {
+        return false;
+    }
+
+    /** It flies along the middle of the tile, so that it hits what is ahead, but is seen at the height of the gun. */
+    @Override
+    public int shiftX() {
+        return muzzle.shiftX(direction);
+    }
+
+    @Override
+    public int shiftY() {
+        return muzzle.shiftY(direction);
     }
 
     /** @return true if it stops at a solid tile; by default it flies over everything */

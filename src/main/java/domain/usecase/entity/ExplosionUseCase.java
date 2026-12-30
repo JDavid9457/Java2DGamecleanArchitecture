@@ -57,6 +57,18 @@ public class ExplosionUseCase extends AreaEffectUseCase {
     }
 
     /**
+     * Something the player threw or shot blows up: everyone near is hurt at once, and the trees fall.
+     *
+     * @param game     the place, not null
+     * @param origin   what blows up; it is not hurt itself. Not null
+     * @param strength how hard it hits the monsters, &gt;= 0
+     */
+    public static void fellingTrees(Surroundings game, EntityUseCase origin, int strength) {
+        game.player().combat().blastTrees(origin);
+        at(game, origin, strength);
+    }
+
+    /**
      * Something of the player's own side blows up: only their enemies are hurt, not the animals.
      *
      * @param game     the place, not null

@@ -18,6 +18,7 @@ import domain.model.game.TileLocation;
 import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
+import domain.model.item.Muzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.ItemUseCase;
@@ -632,6 +633,21 @@ public class EntityUseCase extends WorldObjectUseCase {
     /** @return true if it has pictures of attacking or aiming */
     public boolean hasAttackSprites() {
         return look.attackSprites() != null;
+    }
+
+    /** @return where the shots of what they aim with come out; by default they come from the middle of the tile */
+    public Muzzle muzzle() {
+        return Muzzle.NONE;
+    }
+
+    /** @return how many pixels to the right of its place it is seen; 0 for almost everything */
+    public int shiftX() {
+        return 0;
+    }
+
+    /** @return how many pixels below its place it is seen; 0 for almost everything */
+    public int shiftY() {
+        return 0;
     }
 
     /** @return true if its pictures are those of a grown-up, a third bigger than a tile */

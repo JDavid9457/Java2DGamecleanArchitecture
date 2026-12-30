@@ -83,13 +83,9 @@ public class OptionsScreen implements Screen {
         new StepArrows(value, OptionsInputUseCase.LANGUAGE_ROW).draw(g2, valueAt, game.ui());
     }
 
-    // On the title screen there is no game to end: shown in gray, the cursor skips it
+    // On the title screen there is no game to end: it is not there, and the cursor skips it
     private void drawEndGameOption(Graphics2D g2, Point at) {
-        if (game.ui().optionsOverTitle()) {
-            g2.setColor(Color.gray);
-            g2.drawString(GameText.END_GAME.text(), at.x, at.y);
-            g2.setColor(Color.white);
-        } else {
+        if (!game.ui().optionsOverTitle()) {
             option(g2, GameText.END_GAME.text(), at, OptionsInputUseCase.END_GAME_ROW);
         }
     }

@@ -5,6 +5,7 @@ import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.game.gateway.GameEvents;
+import domain.model.item.Muzzle;
 import domain.model.item.SwingTiming;
 import domain.model.item.WeaponStats;
 import domain.model.text.GameText;
@@ -18,6 +19,7 @@ public class ShotgunUseCase extends GunUseCase {
     private static final SwingTiming RECOIL = new SwingTiming(4, 40);
     private static final int SIDE_PELLETS = 2;
     private static final double PELLET_TILES = 13.0 / 3;
+    private static final Muzzle MUZZLE = new Muzzle(39, 8, 52, 17);
     private static final int PRICE = 650;
 
     public ShotgunUseCase(GameEvents events) {
@@ -51,6 +53,11 @@ public class ShotgunUseCase extends GunUseCase {
     @Override
     public SoundId shotSound() {
         return SoundId.SHOTGUN;
+    }
+
+    @Override
+    public Muzzle muzzle() {
+        return MUZZLE;
     }
 
     @Override

@@ -40,11 +40,13 @@ public class PlayerCombatUseCase {
 
     private final PlayerSurroundings game;
     private final PlayerUseCase playerUseCase;
+    private final TreeBlastUseCase treeBlastUseCase;
 
     /** @throws NullPointerException if game or player is null */
     public PlayerCombatUseCase(PlayerSurroundings game, PlayerUseCase playerUseCase) {
         this.game = Objects.requireNonNull(game, "game");
         this.playerUseCase = Objects.requireNonNull(playerUseCase, "player");
+        this.treeBlastUseCase = new TreeBlastUseCase(game);
     }
 
     /**
@@ -289,6 +291,15 @@ public class PlayerCombatUseCase {
             playerUseCase.belongings().addStones(what.stones());
             playerUseCase.events().showMessage(GameText.STONES_GAINED.formatted(what.stones()));
         }
+    }
+
+    /**
+     * A grenade or an explosive round of the player goes off: the trees around fall.
+     *
+     * @param origin what blows up, not null
+     */
+    public void blastTrees(EntityUseCase origin) {
+        treeBlastUseCase.around(origin);
     }
 
     // A tool that gets hot (the chainsaw) counts the trees it cuts
