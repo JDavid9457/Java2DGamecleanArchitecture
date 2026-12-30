@@ -3,6 +3,8 @@ package domain.usecase.entity;
 import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
+import domain.model.game.SoundId;
+import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
 import domain.model.quest.QuestLog;
 import domain.model.vehicle.TruckState;
@@ -55,6 +57,14 @@ public interface Surroundings {
 
     /** @return true if the player's flashlight is lit: it is dark and they carry one */
     boolean isFlashlightOn();
+
+    /**
+     * The screen goes dark and the player appears in another place.
+     *
+     * @param place where, not null
+     * @param sound how it sounds, not null
+     */
+    void takePlayerTo(TileLocation place, SoundId sound);
 
     /**
      * Opens the trade screen.

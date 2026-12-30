@@ -95,7 +95,20 @@ public final class TileCatalog {
             new TileDefinition(118, "lab_console", SOLID),
             new TileDefinition(119, "lab_shelf", SOLID),
             new TileDefinition(120, "server_rack", SOLID),
-            new TileDefinition(121, "lab_plant", SOLID));
+            new TileDefinition(121, "lab_plant", SOLID),
+            new TileDefinition(137, "leak_floor", WALKABLE),
+            new TileDefinition(138, "leak_blood", WALKABLE),
+            new TileDefinition(139, "leak_crack", WALKABLE),
+            new TileDefinition(140, "leak_wall", SOLID),
+            new TileDefinition(141, "leak_wall_hand", SOLID),
+            new TileDefinition(142, "leak_lamp", SOLID),
+            new TileDefinition(143, "leak_tank_broken", SOLID),
+            new TileDefinition(144, "leak_tank_full", SOLID),
+            new TileDefinition(145, "leak_bench", SOLID),
+            new TileDefinition(146, "leak_shelf", SOLID),
+            new TileDefinition(147, "leak_rubble", SOLID),
+            new TileDefinition(148, "leak_bed", SOLID),
+            new TileDefinition(149, "manhole", WALKABLE));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 

@@ -12,6 +12,7 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GameState;
 import domain.model.game.SoundId;
+import domain.model.game.TileLocation;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
@@ -280,6 +281,11 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         if (!story.fillCanteen()) {
             eventHandler.checkEvent();
         }
+    }
+
+    @Override
+    public void takePlayerTo(TileLocation place, SoundId sound) {
+        eventHandler.takePlayerTo(place, sound);
     }
 
     @Override

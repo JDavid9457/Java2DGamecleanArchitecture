@@ -29,6 +29,7 @@ import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
+import domain.usecase.quest.LabEscape;
 import domain.usecase.quest.PanelErrand;
 import domain.usecase.quest.RogelioErrand;
 import domain.usecase.tile.DryTree;
@@ -61,6 +62,10 @@ public class EntityCatalog {
             entry("PLANE_WRECK", game -> new Landmark(game, LandmarkKind.PLANE_WRECK)),
             entry("SOLAR_ARRAY", game -> new Landmark(game, LandmarkKind.SOLAR_ARRAY, new PanelErrand(game))),
             entry("ARMY_TENT", game -> new Landmark(game, LandmarkKind.ARMY_TENT)),
+            entry("LAB_LOG", game -> new Landmark(game, LandmarkKind.LAB_LOG)),
+            entry("LAB_DIARY", game -> new Landmark(game, LandmarkKind.LAB_DIARY)),
+            entry("LAB_CONSOLE", game -> new Landmark(game, LandmarkKind.LAB_CONSOLE, new LabEscape(game)::useConsole)),
+            entry("LAB_DOOR", game -> new Landmark(game, LandmarkKind.LAB_DOOR, new LabEscape(game)::tryDoor)),
             entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO, new RogelioErrand(game))),
             entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
             entry("NICO", game -> new Villager(game, Neighbour.NICO)),

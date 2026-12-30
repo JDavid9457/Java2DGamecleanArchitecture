@@ -270,6 +270,7 @@ public enum GameText implements Wording {
     PELT_DESCRIPTION,
     MAP_MINE,
     MAP_LABORATORY,
+    MAP_LEAK_LAB,
     ORE_DESCRIPTION,
     ROBOT_MINES,
     ROBOT_MINED,
@@ -499,6 +500,9 @@ public enum GameText implements Wording {
         }
         if (map == GameMap.LABORATORY.ordinal()) {
             return MAP_LABORATORY.text();
+        }
+        if (map == GameMap.LEAK_LAB.ordinal()) {
+            return MAP_LEAK_LAB.text();
         }
         return (map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR).text();
     }

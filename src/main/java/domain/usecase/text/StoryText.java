@@ -69,6 +69,25 @@ public enum StoryText implements Wording {
     PANEL_SAFE,
 
     // ------------------------------------------------------------------
+    // The hidden laboratory
+    // ------------------------------------------------------------------
+    GROUND_GIVES_WAY,
+    LAB_LANDING,
+    LAB_LOG,
+    LAB_LOG_DIALOGUES,
+    LAB_DIARY,
+    LAB_DIARY_DIALOGUES,
+    LAB_CONSOLE,
+    LAB_CONSOLE_DIALOGUES,
+    LAB_UNLOCKED,
+    LAB_DOOR,
+    LAB_DOOR_DIALOGUES,
+    LAB_DOOR_OPEN,
+    LAB_ESCAPED,
+    SINKHOLE,
+    SINKHOLE_DIALOGUES,
+
+    // ------------------------------------------------------------------
     // The data center
     // ------------------------------------------------------------------
     ASSESSMENT,
@@ -108,7 +127,10 @@ public enum StoryText implements Wording {
     OBJECTIVE_TAKE_GUN,
     OBJECTIVE_TAKE_PANEL,
     OBJECTIVE_CARRY_PANEL,
-    OBJECTIVE_CATCH_THIEF;
+    OBJECTIVE_CATCH_THIEF,
+    OBJECTIVE_REACH_VEGA,
+    OBJECTIVE_UNLOCK_LAB,
+    OBJECTIVE_LEAVE_LAB;
 
     /**
      * @param step not null
@@ -129,6 +151,9 @@ public enum StoryText implements Wording {
             case TAKE_PANEL -> OBJECTIVE_TAKE_PANEL.text();
             case CARRY_PANEL -> OBJECTIVE_CARRY_PANEL.text();
             case CATCH_THIEF -> OBJECTIVE_CATCH_THIEF.text();
+            case REACH_VEGA -> OBJECTIVE_REACH_VEGA.text();
+            case UNLOCK_LAB -> OBJECTIVE_UNLOCK_LAB.text();
+            case LEAVE_LAB -> OBJECTIVE_LEAVE_LAB.text();
             case COMPLETE -> "";
         };
     }

@@ -17,7 +17,22 @@ public enum LandmarkKind {
             StoryText.SOLAR_ARRAY_DIALOGUES),
     /** A tent of the soldiers. */
     ARMY_TENT(new Look(new Sprite("objects/army_tent", 3, 3), new Box(12, 72, 120, 54), 100), StoryText.ARMY_TENT,
-            StoryText.ARMY_TENT_DIALOGUES);
+            StoryText.ARMY_TENT_DIALOGUES),
+    /** The hole left in the ground of the town, before the data center. */
+    SINKHOLE(new Look(new Sprite("objects/sinkhole", 2, 2), new Box(12, 20, 72, 60), 0), StoryText.SINKHOLE,
+            StoryText.SINKHOLE_DIALOGUES),
+    /** What the hidden laboratory was for. */
+    LAB_LOG(new Look(new Sprite("lab/leak_terminal", 1, 1), Look.WHOLE_TILE, 40), StoryText.LAB_LOG,
+            StoryText.LAB_LOG_DIALOGUES),
+    /** How the leak began. */
+    LAB_DIARY(new Look(new Sprite("lab/leak_terminal", 1, 1), Look.WHOLE_TILE, 40), StoryText.LAB_DIARY,
+            StoryText.LAB_DIARY_DIALOGUES),
+    /** What locks and unlocks its way out. */
+    LAB_CONSOLE(new Look(new Sprite("lab/leak_console", 1, 1), Look.WHOLE_TILE, 40), StoryText.LAB_CONSOLE,
+            StoryText.LAB_CONSOLE_DIALOGUES),
+    /** Its way out. */
+    LAB_DOOR(new Look(new Sprite("lab/leak_door", 1, 1), Look.WHOLE_TILE, 40), StoryText.LAB_DOOR,
+            StoryText.LAB_DOOR_DIALOGUES);
 
     /**
      * @param picture   its picture, not null
@@ -25,6 +40,7 @@ public enum LandmarkKind {
      * @param footY     whoever is above this row of pixels is behind it
      */
     record Look(Sprite picture, Box solidArea, int footY) {
+        private static final Box WHOLE_TILE = new Box(1, 1, 46, 46);
     }
 
     private final Look look;

@@ -105,6 +105,18 @@ class SaveRoundTripTest {
     }
 
     @Test
+    void whoeverSavedIndoorsComesBackIndoors() {
+        game.world().goToMap(GameMap.ROGELIO_REFUGE.ordinal());
+        player.moveTo(3 * TILE, 2 * TILE);
+
+        saveAndStartAgain();
+
+        assertEquals(GameMap.ROGELIO_REFUGE.ordinal(), game.world().currentMap());
+        assertEquals(3 * TILE, player.worldX());
+        assertEquals(2 * TILE, player.worldY());
+    }
+
+    @Test
     void moneyOnTheFloorKeepsItsValue() {
         CashBundle pay = new CashBundle(game.events());
         pay.setAmount(6);

@@ -22,7 +22,9 @@ public enum GameMap {
     /** The house with the blue roof of the fenced town: the guard of the gate. */
     TOWN_COTTAGE("town_cottage"),
     /** In the forest where the plane fell: whoever took the player in. */
-    ROGELIO_REFUGE("rogelio_refuge");
+    ROGELIO_REFUGE("rogelio_refuge"),
+    /** Under the fenced town, and nobody there knows: where the leak that made the zombies began. */
+    LEAK_LAB("leak_lab");
 
     private final String fileName;
 

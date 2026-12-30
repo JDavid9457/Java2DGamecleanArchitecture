@@ -1,0 +1,19 @@
+# The hidden laboratory where the leak began. The player falls in on the left; the way out is on the right.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+NPC     LAB_LOG       4  8
+NPC     LAB_DIARY    17 13
+NPC     LAB_CONSOLE  23  1
+NPC     LAB_DOOR     30  7
+ITEM    SAVE_POINT    6  8
+ITEM    AMMO_BOX      3 13
+ITEM    AMMO_BOX     15  1
+ITEM    MEDKIT        9 17
+ITEM    MEDKIT       24  6
+ITEM    RED_POTION   18 17
+ITEM    RED_POTION   28 17
+MONSTER ZOMBIE       15  5
+MONSTER ZOMBIE       10 15
+MONSTER ZOMBIE       20 11
+MONSTER ZOMBIE       25  4
+MONSTER ZOMBIE       29 14

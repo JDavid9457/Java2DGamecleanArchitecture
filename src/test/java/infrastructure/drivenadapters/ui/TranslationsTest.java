@@ -53,7 +53,8 @@ class TranslationsTest {
             GameText.WEAPON_IMPROVED, GameText.WEAPON_AT_ITS_BEST, GameText.BOTTLE_SOLD, GameText.COME_AGAIN,
             GameText.MEDKIT_USED, GameText.LIFE_ALREADY_FULL_MEDKIT, GameText.SAVE_FAILED, GameText.TRUCK_HINT,
             StoryText.WELCOME, StoryText.CANTEEN_FULL, StoryText.PANELS_PLAN, StoryText.PANEL_GUARDED,
-            StoryText.PANEL_NO_ROOM, StoryText.PANEL_TAKEN, StoryText.ASSESSMENT);
+            StoryText.PANEL_NO_ROOM, StoryText.PANEL_TAKEN, StoryText.ASSESSMENT,
+            StoryText.LAB_LANDING, StoryText.LAB_UNLOCKED, StoryText.LAB_DOOR_OPEN);
     private static final int DIALOGUE_LINES = 4;
     private static final int DIALOGUE_ROOM = 612;
     private static final float DIALOGUE_FONT = 32f;
