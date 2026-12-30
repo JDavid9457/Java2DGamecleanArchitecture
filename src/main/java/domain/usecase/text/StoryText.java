@@ -88,6 +88,27 @@ public enum StoryText implements Wording {
     SINKHOLE_DIALOGUES,
 
     // ------------------------------------------------------------------
+    // The intelligence starts again
+    // ------------------------------------------------------------------
+    PANEL_RACK,
+    PANEL_RACK_DIALOGUES,
+    PANEL_RACK_ONE,
+    PANEL_CONNECTED,
+    COFFEE_MACHINE,
+    COFFEE_MACHINE_DIALOGUES,
+    COFFEE_UNPLUGGED,
+    COFFEE_MACHINE_OFF,
+    VEGA_NO_POWER,
+    VEGA_STILL_NO_POWER,
+    VEGA_WAKES,
+    VEGA_CHAT,
+    VEGA_REMINDER,
+    ROGELIO_VEGA_AWAKE,
+    IRENE_VEGA_AWAKE,
+    TOMAS_VEGA_AWAKE,
+    SARA_VEGA_AWAKE,
+
+    // ------------------------------------------------------------------
     // The data center
     // ------------------------------------------------------------------
     ASSESSMENT,
@@ -130,7 +151,11 @@ public enum StoryText implements Wording {
     OBJECTIVE_CATCH_THIEF,
     OBJECTIVE_REACH_VEGA,
     OBJECTIVE_UNLOCK_LAB,
-    OBJECTIVE_LEAVE_LAB;
+    OBJECTIVE_LEAVE_LAB,
+    OBJECTIVE_CONNECT_PANEL,
+    OBJECTIVE_CHECK_VEGA,
+    OBJECTIVE_UNPLUG_COFFEE,
+    OBJECTIVE_WAKE_VEGA;
 
     /**
      * @param step not null
@@ -154,6 +179,10 @@ public enum StoryText implements Wording {
             case REACH_VEGA -> OBJECTIVE_REACH_VEGA.text();
             case UNLOCK_LAB -> OBJECTIVE_UNLOCK_LAB.text();
             case LEAVE_LAB -> OBJECTIVE_LEAVE_LAB.text();
+            case CONNECT_PANEL -> OBJECTIVE_CONNECT_PANEL.text();
+            case CHECK_VEGA -> OBJECTIVE_CHECK_VEGA.text();
+            case UNPLUG_COFFEE -> OBJECTIVE_UNPLUG_COFFEE.text();
+            case WAKE_VEGA -> OBJECTIVE_WAKE_VEGA.text();
             case COMPLETE -> "";
         };
     }

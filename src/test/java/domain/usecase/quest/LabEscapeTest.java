@@ -15,11 +15,13 @@ import domain.model.game.GameMap;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.TileLocation;
+import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.model.quest.QuestStep;
 import domain.model.save.SaveSection;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
+import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.item.SolarPanel;
@@ -31,6 +33,8 @@ import domain.usecase.save.QuestSave;
 import domain.usecase.scene.Landmark;
 import domain.usecase.scene.LandmarkKind;
 import domain.usecase.text.StoryText;
+import domain.usecase.villager.Neighbour;
+import domain.usecase.villager.Villager;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
@@ -184,9 +188,46 @@ class LabEscapeTest {
         play();
 
         assertEquals(LabEscape.MANHOLE, place());
-        assertEquals(QuestStep.COMPLETE, step());
+        assertEquals(QuestStep.CONNECT_PANEL, step());
         assertTrue(new PanelRobbery(game).hasPanel());
         assertFalse(game.tileMap().isSolid(WORLD, LabEscape.MANHOLE.col(), LabEscape.MANHOLE.row()));
+    }
+
+    @Test
+    void whatTheDoorSaysIsReadBeforeGoingOut() {
+        at(QuestStep.LEAVE_LAB, LabEscape.DOOR);
+        use(LandmarkKind.LAB_DOOR);
+        ui.changeState(GameState.DIALOGUE);
+        game.updateWorld();
+        assertEquals(GameState.DIALOGUE, ui.state());
+
+        ui.changeState(GameState.PLAY);
+        game.updateWorld();
+        assertEquals(GameState.TRANSITION, ui.state());
+    }
+
+    @Test
+    void whoeverComesUpUnderSomebodyCanWalkAway() {
+        at(QuestStep.CONNECT_PANEL, LabEscape.MANHOLE);
+        Entity lucia = new Villager(game, Neighbour.LUCIA);
+        lucia.moveTo(player.worldX(), player.worldY());
+
+        for (Direction way : Direction.values()) {
+            assertFalse(isInTheWay(lucia, way), "stuck going " + way);
+        }
+
+        lucia.moveTo(player.worldX() + TILE / 2, player.worldY());
+        assertTrue(isInTheWay(lucia, Direction.RIGHT));
+        assertFalse(isInTheWay(lucia, Direction.LEFT));
+    }
+
+    // For somebody who stands where the player is
+    private boolean isInTheWay(Entity who, Direction way) {
+        Entity walker = new Villager(game, Neighbour.SARA);
+        walker.moveTo(player.worldX(), player.worldY());
+        walker.face(way);
+        game.collisionChecker().checkEntity(walker, new Entity[][] { { who } });
+        return walker.isBlocked();
     }
 
     @Test

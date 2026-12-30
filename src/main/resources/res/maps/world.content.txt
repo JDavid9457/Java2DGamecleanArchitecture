@@ -143,10 +143,11 @@ MONSTER WOLF          24  76
 MONSTER WOLF          28  75
 # The fenced town by the lake: only people and domestic animals (see Refuge)
 NPC     SAMUEL        44 70
-NPC     LUCIA         37 71
+NPC     LUCIA         34 71
 NPC     SARA          38 69
 NPC     DOG           41 69
 NPC     CAT           42 64
+NPC     PANEL_RACK    42 62
 NPC     COW           36 74
 NPC     COW           43 75
 NPC     SHEEP         38 75

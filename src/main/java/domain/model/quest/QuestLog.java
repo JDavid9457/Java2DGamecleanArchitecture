@@ -21,6 +21,15 @@ public class QuestLog {
         return this.step == Objects.requireNonNull(step, "step");
     }
 
+    /**
+     * @param step not null
+     * @return true if the story has gone past it; false in a game without a story
+     */
+    public boolean isDone(QuestStep step) {
+        Objects.requireNonNull(step, "step");
+        return this.step != null && this.step.compareTo(step) > 0;
+    }
+
     /** @return true while there is something left to do in the story */
     public boolean isRunning() {
         return step != null && step != QuestStep.COMPLETE;

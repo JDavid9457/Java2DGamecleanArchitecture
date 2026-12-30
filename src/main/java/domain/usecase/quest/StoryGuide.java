@@ -53,7 +53,7 @@ public class StoryGuide {
     }
 
     private static boolean isForThePanel(QuestStep step) {
-        return step == QuestStep.CARRY_PANEL || step == QuestStep.REACH_VEGA;
+        return step == QuestStep.CARRY_PANEL || step == QuestStep.REACH_VEGA || step == QuestStep.CONNECT_PANEL;
     }
 
     /** @return where to go; empty if it is anywhere, has to be found, or there is nothing to do */
@@ -75,6 +75,8 @@ public class StoryGuide {
             case TAKE_GUN -> new GunHunt(game).target();
             case TAKE_PANEL -> Optional.of(CAMP);
             case CARRY_PANEL, REACH_VEGA -> Optional.of(new PanelRobbery(game).hasPanel() ? LABORATORY_DOOR : CAMP);
+            case CONNECT_PANEL -> Optional.of(new PanelRobbery(game).hasPanel() ? VegaStart.RACK : CAMP);
+            case CHECK_VEGA, UNPLUG_COFFEE, WAKE_VEGA -> Optional.of(new VegaStart(game).target());
             case CATCH_THIEF -> new PanelRobbery(game).target();
             case LEAVE_LAB -> Optional.of(LabEscape.DOOR);
             case CHOP_WOOD, UNLOCK_LAB, COMPLETE -> Optional.empty();

@@ -6,3 +6,4 @@ ITEM    MEDKIT         1 12
 NPC     IRENE          4  6
 NPC     TOMAS         17  9
 NPC     AI_CORE       18  3
+NPC     COFFEE_MACHINE 13 1

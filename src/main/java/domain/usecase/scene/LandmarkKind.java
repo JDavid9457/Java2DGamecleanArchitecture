@@ -32,7 +32,13 @@ public enum LandmarkKind {
             StoryText.LAB_CONSOLE_DIALOGUES),
     /** Its way out. */
     LAB_DOOR(new Look(new Sprite("lab/leak_door", 1, 1), Look.WHOLE_TILE, 40), StoryText.LAB_DOOR,
-            StoryText.LAB_DOOR_DIALOGUES);
+            StoryText.LAB_DOOR_DIALOGUES),
+    /** Beside the data center: room for its four solar panels. */
+    PANEL_RACK(new Look(new Sprite("objects/panel_rack", 4, 2), new Box(8, 48, 176, 40), 60), StoryText.PANEL_RACK,
+            StoryText.PANEL_RACK_DIALOGUES),
+    /** The one of the laboratory, always on. */
+    COFFEE_MACHINE(new Look(new Sprite("lab/coffee_machine", 1, 1), Look.WHOLE_TILE, 40), StoryText.COFFEE_MACHINE,
+            StoryText.COFFEE_MACHINE_DIALOGUES);
 
     /**
      * @param picture   its picture, not null
@@ -42,6 +48,8 @@ public enum LandmarkKind {
     record Look(Sprite picture, Box solidArea, int footY) {
         private static final Box WHOLE_TILE = new Box(1, 1, 46, 46);
     }
+
+    private static final String AFTER = "_after";
 
     private final Look look;
     private final StoryText title;
@@ -55,6 +63,11 @@ public enum LandmarkKind {
 
     Look look() {
         return look;
+    }
+
+    // Its picture once it has changed
+    Sprite after() {
+        return new Sprite(look.picture().name() + AFTER, look.picture().width(), look.picture().height());
     }
 
     Phrase title() {

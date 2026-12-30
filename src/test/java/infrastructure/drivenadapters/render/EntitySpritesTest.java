@@ -47,9 +47,11 @@ import domain.usecase.projectile.Fireball;
 import domain.usecase.projectile.Laser;
 import domain.usecase.projectile.Rock;
 import domain.usecase.projectile.Stone;
+import domain.usecase.scene.ChangingLandmark;
 import domain.usecase.villager.Gunsmith;
 import domain.usecase.scene.Landmark;
 import domain.usecase.scene.LandmarkKind;
+import domain.model.errand.Errand;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
 import domain.usecase.villager.Villager;
@@ -74,11 +76,20 @@ class EntitySpritesTest {
                 game -> new Landmark(game, LandmarkKind.SINKHOLE), game -> new Landmark(game, LandmarkKind.LAB_LOG),
                 game -> new Landmark(game, LandmarkKind.LAB_DIARY), game -> new Landmark(game, LandmarkKind.LAB_CONSOLE),
                 game -> new Landmark(game, LandmarkKind.LAB_DOOR),
+                game -> changed(game, LandmarkKind.PANEL_RACK, false), game -> changed(game, LandmarkKind.PANEL_RACK, true),
+                game -> changed(game, LandmarkKind.COFFEE_MACHINE, false),
+                game -> changed(game, LandmarkKind.COFFEE_MACHINE, true),
                 game -> new Villager(game, Neighbour.ROGELIO),
                 game -> new Pet(game, PetKind.DOG), game -> new Pet(game, PetKind.CAT),
                 game -> new Pet(game, PetKind.COW), game -> new Pet(game, PetKind.SHEEP),
                 GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new, Recruit::new,
                 game -> new PanelThief(game, List.of(new GridPoint(1, 1), new GridPoint(9, 9))));
+    }
+
+    private static Entity changed(Surroundings game, LandmarkKind kind, boolean isChanged) {
+        Entity thing = new ChangingLandmark(game, kind, Errand.NONE, () -> isChanged);
+        thing.setAction();
+        return thing;
     }
 
     @ParameterizedTest
@@ -95,6 +106,11 @@ class EntitySpritesTest {
 
         assertEquals(8, aiming.all().size());
         aiming.all().forEach(this::assertExists);
+    }
+
+    @Test
+    void theIntelligenceHasPicturesAwake() {
+        Stream.of(1, 2).forEach(number -> assertExists(new Sprite("lab/ai_core_awake_" + number, 3, 3)));
     }
 
     @Test

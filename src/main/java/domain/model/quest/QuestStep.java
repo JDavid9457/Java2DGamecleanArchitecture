@@ -37,6 +37,14 @@ public enum QuestStep {
     UNLOCK_LAB,
     /** The way out is open: they have to get to it. */
     LEAVE_LAB,
+    /** The panel, in the rack beside the data center. */
+    CONNECT_PANEL,
+    /** There is power: how is the intelligence? */
+    CHECK_VEGA,
+    /** The coffee machine eats nearly all of it. */
+    UNPLUG_COFFEE,
+    /** Now there is enough for the intelligence. */
+    WAKE_VEGA,
     /** This part of the story is over. */
     COMPLETE;
 

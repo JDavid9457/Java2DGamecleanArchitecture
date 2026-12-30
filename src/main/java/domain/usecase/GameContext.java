@@ -491,7 +491,10 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         nightShift.update();
         ui.update();
         world.update();
-        story.update();
+        // Whatever has just opened a window is read first
+        if (ui.state() == GameState.PLAY) {
+            story.update();
+        }
         updateHacking();
     }
 

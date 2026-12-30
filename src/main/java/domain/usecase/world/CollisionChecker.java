@@ -130,7 +130,9 @@ public class CollisionChecker {
         for (int i = 0; i < others.length; i++) {
             if (others[i] != null && others[i] != entity && counts.test(others[i])
                     && touchesAfterStep(entity, others[i])) {
-                entity.block();
+                if (!isLeaving(entity, others[i])) {
+                    entity.block();
+                }
                 index = i;
             }
         }
@@ -148,6 +150,19 @@ public class CollisionChecker {
 
     private static boolean touchesAfterStep(Entity entity, WorldObject other) {
         return boxAfterStep(entity).intersects(other.solidBoxInWorld());
+    }
+
+    // Coming out of a door they may end up on top of somebody: they can always step away
+    private static boolean isLeaving(Entity entity, WorldObject other) {
+        Box now = entity.solidBoxInWorld();
+        Box there = other.solidBoxInWorld();
+        return now.intersects(there) && distance(boxAfterStep(entity), there) > distance(now, there);
+    }
+
+    // From centre to centre, twice as long: no halves
+    private static int distance(Box one, Box other) {
+        return Math.abs(2 * one.x() + one.width() - 2 * other.x() - other.width())
+                + Math.abs(2 * one.y() + one.height() - 2 * other.y() - other.height());
     }
 
     // The entity's solid area in world coordinates, moved one step forward
