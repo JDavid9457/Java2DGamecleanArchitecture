@@ -232,11 +232,11 @@ class SolarPanelTest {
 
         assertEquals(StoryText.PANEL_THANKS.text(), rogelioSays());
 
-        assertEquals(QuestStep.COMPLETE, step());
+        assertEquals(QuestStep.CARRY_PANEL, step());
         assertEquals(1, panels());
         assertTrue(player.inventory().items().stream().anyMatch(item -> item.id() == ItemId.MEDKIT));
-        assertEquals(Optional.empty(), game.guide().objective());
-        assertTrue(StoryText.ROGELIO_DIALOGUES.lines().contains(rogelioSays()));
+        assertEquals(Optional.of(StoryGuide.LABORATORY_DOOR), game.guide().target());
+        assertEquals(StoryText.CARRY_REMINDER.text(), rogelioSays());
     }
 
     @Test

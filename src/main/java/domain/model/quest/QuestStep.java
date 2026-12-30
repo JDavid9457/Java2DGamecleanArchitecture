@@ -27,6 +27,10 @@ public enum QuestStep {
     TAKE_GUN,
     /** A solar panel from their camp in the desert, and back with it. */
     TAKE_PANEL,
+    /** The panel, to the data center: a thief comes out on the way. */
+    CARRY_PANEL,
+    /** He has it: he has to be caught. */
+    CATCH_THIEF,
     /** This part of the story is over. */
     COMPLETE;
 

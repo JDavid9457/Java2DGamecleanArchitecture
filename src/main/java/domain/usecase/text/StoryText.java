@@ -45,6 +45,8 @@ public enum StoryText implements Wording {
     GUN_TAKEN,
     PANEL_REMINDER,
     PANEL_THANKS,
+    CARRY_REMINDER,
+    THIEF_REMINDER,
 
     // ------------------------------------------------------------------
     // The camp of the soldiers
@@ -57,6 +59,14 @@ public enum StoryText implements Wording {
     PANEL_TAKEN,
     ARMY_TENT,
     ARMY_TENT_DIALOGUES,
+
+    // ------------------------------------------------------------------
+    // The thief of the panel
+    // ------------------------------------------------------------------
+    THIEF,
+    THIEF_TAUNT,
+    PANEL_STOLEN,
+    PANEL_SAFE,
 
     // ------------------------------------------------------------------
     // The data center
@@ -96,7 +106,9 @@ public enum StoryText implements Wording {
     OBJECTIVE_ASSESS_DATA_CENTER,
     OBJECTIVE_TELL_ROGELIO,
     OBJECTIVE_TAKE_GUN,
-    OBJECTIVE_TAKE_PANEL;
+    OBJECTIVE_TAKE_PANEL,
+    OBJECTIVE_CARRY_PANEL,
+    OBJECTIVE_CATCH_THIEF;
 
     /**
      * @param step not null
@@ -115,6 +127,8 @@ public enum StoryText implements Wording {
             case TELL_ROGELIO -> OBJECTIVE_TELL_ROGELIO.text();
             case TAKE_GUN -> OBJECTIVE_TAKE_GUN.text();
             case TAKE_PANEL -> OBJECTIVE_TAKE_PANEL.text();
+            case CARRY_PANEL -> OBJECTIVE_CARRY_PANEL.text();
+            case CATCH_THIEF -> OBJECTIVE_CATCH_THIEF.text();
             case COMPLETE -> "";
         };
     }

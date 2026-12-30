@@ -49,6 +49,8 @@ public class RogelioErrand implements Errand {
             case TELL_ROGELIO, COMPLETE -> goOn(StoryText.PANELS_PLAN.text());
             case TAKE_GUN -> StoryText.GUN_REMINDER.text();
             case TAKE_PANEL -> lookAtPanel();
+            case CARRY_PANEL -> StoryText.CARRY_REMINDER.text();
+            case CATCH_THIEF -> StoryText.THIEF_REMINDER.text();
         };
     }
 

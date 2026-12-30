@@ -53,6 +53,8 @@ public class Story {
             new GunHunt(game).update();
         } else if (game.quests().isAt(QuestStep.HACK_ROBOT)) {
             lookForTheRobot();
+        } else if (game.quests().isAt(QuestStep.CARRY_PANEL) || game.quests().isAt(QuestStep.CATCH_THIEF)) {
+            new PanelRobbery(game).update();
         }
     }
 

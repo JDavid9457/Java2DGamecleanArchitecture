@@ -44,6 +44,9 @@ public class StoryGuide {
         if (Supplies.areReady(step, game.player())) {
             return StoryText.BACK_TO_ROGELIO.text();
         }
+        if (step == QuestStep.CARRY_PANEL && !new PanelRobbery(game).hasPanel()) {
+            return StoryText.objective(QuestStep.TAKE_PANEL);
+        }
         String progress = Supplies.progress(step, game.player());
         String words = StoryText.objective(step);
         return progress.isEmpty() ? words : words + "\n" + progress;
@@ -67,6 +70,8 @@ public class StoryGuide {
             case ASSESS_DATA_CENTER -> Optional.of(LABORATORY_DOOR);
             case TAKE_GUN -> new GunHunt(game).target();
             case TAKE_PANEL -> Optional.of(CAMP);
+            case CARRY_PANEL -> Optional.of(new PanelRobbery(game).hasPanel() ? LABORATORY_DOOR : CAMP);
+            case CATCH_THIEF -> new PanelRobbery(game).target();
             case CHOP_WOOD, COMPLETE -> Optional.empty();
         };
     }

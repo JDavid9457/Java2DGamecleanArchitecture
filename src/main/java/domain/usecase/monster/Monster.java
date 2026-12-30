@@ -269,6 +269,15 @@ public abstract class Monster extends Entity {
         face(away);
     }
 
+    /** The player is in its way: it goes to one side of them, the one it already took if it is still open. */
+    public void sidestepPlayer() {
+        boolean vertical = Math.abs(playerDy()) > Math.abs(playerDx());
+        Direction one = vertical ? Direction.RIGHT : Direction.DOWN;
+        Direction kept = direction == one.opposite() ? direction : one;
+        boolean isShut = game.collisionChecker().isWallAhead(this, kept, speed);
+        face(isShut ? kept.opposite() : kept);
+    }
+
     /** Stays where it is this frame (it may still turn). */
     public void holdStill() {
         standStill = true;
