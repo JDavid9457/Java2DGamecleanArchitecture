@@ -46,7 +46,7 @@ import infrastructure.drivenadapters.text.ResourceTextRepository;
 class TranslationsTest {
 
     // What is read in the dialogue box, by the end of its name or one by one
-    private static final Pattern DIALOGUE = Pattern.compile(".*(_DIALOGUES|_REMINDER|_ASKED|_THANKS|_GREETING)");
+    private static final Pattern DIALOGUE = Pattern.compile(".*(_DIALOGUES|_AWAKE|_REMINDER|_ASKED|_THANKS|_GREETING)");
     private static final Set<Wording> MORE_DIALOGUES = Set.of(GameText.VEGA_SCREEN, GameText.LEVEL_UP,
             GameText.HASTE_DRUNK, GameText.POTION_DRUNK, GameText.LIFE_ALREADY_FULL, GameText.FELL_INTO_PIT,
             GameText.HEALING_POOL, GameText.FOOD_EATEN, GameText.NOT_HUNGRY, GameText.TRUCK_FIXED,
@@ -54,7 +54,9 @@ class TranslationsTest {
             GameText.MEDKIT_USED, GameText.LIFE_ALREADY_FULL_MEDKIT, GameText.SAVE_FAILED, GameText.TRUCK_HINT,
             StoryText.WELCOME, StoryText.CANTEEN_FULL, StoryText.PANELS_PLAN, StoryText.PANEL_GUARDED,
             StoryText.PANEL_NO_ROOM, StoryText.PANEL_TAKEN, StoryText.ASSESSMENT,
-            StoryText.LAB_LANDING, StoryText.LAB_UNLOCKED, StoryText.LAB_DOOR_OPEN);
+            StoryText.LAB_LANDING, StoryText.LAB_UNLOCKED, StoryText.LAB_DOOR_OPEN, StoryText.PANEL_RACK_ONE,
+            StoryText.PANEL_CONNECTED, StoryText.COFFEE_UNPLUGGED, StoryText.COFFEE_MACHINE_OFF, StoryText.VEGA_NO_POWER,
+            StoryText.VEGA_STILL_NO_POWER, StoryText.VEGA_WAKES, StoryText.VEGA_CHAT);
     private static final int DIALOGUE_LINES = 4;
     private static final int DIALOGUE_ROOM = 612;
     private static final float DIALOGUE_FONT = 32f;

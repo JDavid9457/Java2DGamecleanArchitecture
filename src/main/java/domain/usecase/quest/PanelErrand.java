@@ -26,7 +26,7 @@ public class PanelErrand implements Errand {
     @Override
     public Optional<String> talk() {
         boolean isWanted = game.quests().isAt(QuestStep.TAKE_PANEL) || game.quests().isAt(QuestStep.CARRY_PANEL)
-                || game.quests().isAt(QuestStep.REACH_VEGA);
+                || game.quests().isAt(QuestStep.REACH_VEGA) || game.quests().isAt(QuestStep.CONNECT_PANEL);
         if (!isWanted || Supplies.areReady(QuestStep.TAKE_PANEL, game.player())) {
             return Optional.empty();
         }

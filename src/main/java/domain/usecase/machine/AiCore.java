@@ -7,11 +7,12 @@ import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.quest.AssessmentErrand;
+import domain.usecase.quest.VegaStart;
 import domain.usecase.text.GameText;
 
 /**
- * The artificial intelligence of the laboratory, switched off: a big machine
- * that does nothing but blink. Its screen still tells what it was.
+ * The artificial intelligence of the laboratory: a big machine that does nothing but blink while it is
+ * switched off, and has a face once it is awake. Its screen still tells what it was.
  */
 public class AiCore extends Entity {
 
@@ -19,31 +20,41 @@ public class AiCore extends Entity {
     public static final int TILES = 3;
 
     private static final String SPRITES = "lab/ai_core_";
+    private static final String AWAKE_SPRITES = "lab/ai_core_awake_";
     private static final Box SOLID_AREA = new Box(6, 52, 132, 88);
     // The row its foot stands on: who is above it is behind it
     private static final int FOOT_Y = 92;
 
     private final Errand assessment;
+    private final VegaStart start;
 
     public AiCore(Surroundings game) {
         super(game);
         assessment = new AssessmentErrand(game);
+        start = new VegaStart(game);
         type = EntityType.NPC;
         name = GameText.VEGA;
         solidArea = SOLID_AREA;
         dialogues = GameText.VEGA_SCREEN::lines;
-        useFramesForAllDirections(new Sprite(SPRITES + 1, TILES, TILES), new Sprite(SPRITES + 2, TILES, TILES));
+        usePictures(SPRITES);
+    }
+
+    private void usePictures(String name) {
+        useFramesForAllDirections(new Sprite(name + 1, TILES, TILES), new Sprite(name + 2, TILES, TILES));
     }
 
     @Override
     public void setAction() {
         standStill = true;
+        if (start.isAwake()) {
+            usePictures(AWAKE_SPRITES);
+        }
     }
 
-    /** An engineer who comes to start it again reads what it needs; anybody else, what it was. */
+    /** An engineer who comes to start it again reads what it needs, or talks to it; anybody else reads what it was. */
     @Override
     public void speak() {
-        assessment.talk().ifPresentOrElse(events()::showDialogue, super::speak);
+        assessment.talk().or(start::talkToVega).ifPresentOrElse(events()::showDialogue, super::speak);
     }
 
     @Override

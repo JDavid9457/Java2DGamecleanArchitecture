@@ -33,7 +33,8 @@ public class RogelioErrand implements Errand {
 
     @Override
     public Optional<String> talk() {
-        return game.quests().step().filter(step -> step != QuestStep.COMPLETE).map(this::answer);
+        return new VegaStart(game).isAwake() ? Optional.of(StoryText.ROGELIO_VEGA_AWAKE.text())
+                : game.quests().step().map(this::answer);
     }
 
     private String answer(QuestStep step) {
@@ -49,7 +50,8 @@ public class RogelioErrand implements Errand {
             case TELL_ROGELIO, COMPLETE -> goOn(StoryText.PANELS_PLAN.text());
             case TAKE_GUN -> StoryText.GUN_REMINDER.text();
             case TAKE_PANEL -> lookAtPanel();
-            case CARRY_PANEL, REACH_VEGA, UNLOCK_LAB, LEAVE_LAB -> StoryText.CARRY_REMINDER.text();
+            case CARRY_PANEL, REACH_VEGA, UNLOCK_LAB, LEAVE_LAB, CONNECT_PANEL -> StoryText.CARRY_REMINDER.text();
+            case CHECK_VEGA, UNPLUG_COFFEE, WAKE_VEGA -> StoryText.VEGA_REMINDER.text();
             case CATCH_THIEF -> StoryText.THIEF_REMINDER.text();
         };
     }

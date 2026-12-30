@@ -32,6 +32,8 @@ import domain.usecase.object.WorldObject;
 import domain.usecase.quest.LabEscape;
 import domain.usecase.quest.PanelErrand;
 import domain.usecase.quest.RogelioErrand;
+import domain.usecase.quest.VegaStart;
+import domain.usecase.text.StoryText;
 import domain.usecase.tile.DryTree;
 import domain.usecase.tile.OreVein;
 import domain.usecase.vehicle.Truck;
@@ -66,6 +68,10 @@ public class EntityCatalog {
             entry("LAB_DIARY", game -> new Landmark(game, LandmarkKind.LAB_DIARY)),
             entry("LAB_CONSOLE", game -> new Landmark(game, LandmarkKind.LAB_CONSOLE, new LabEscape(game)::useConsole)),
             entry("LAB_DOOR", game -> new Landmark(game, LandmarkKind.LAB_DOOR, new LabEscape(game)::tryDoor)),
+            entry("PANEL_RACK", game -> new ChangingLandmark(game, LandmarkKind.PANEL_RACK,
+                    new VegaStart(game)::useRack, new VegaStart(game)::isPanelConnected)),
+            entry("COFFEE_MACHINE", game -> new ChangingLandmark(game, LandmarkKind.COFFEE_MACHINE,
+                    new VegaStart(game)::useCoffeeMachine, new VegaStart(game)::isCoffeeMachineOff)),
             entry("ROGELIO", game -> new Villager(game, Neighbour.ROGELIO, new RogelioErrand(game))),
             entry("ELENA", game -> new Villager(game, Neighbour.ELENA)),
             entry("NICO", game -> new Villager(game, Neighbour.NICO)),
@@ -74,9 +80,12 @@ public class EntityCatalog {
             entry("BRUNO", game -> new Villager(game, Neighbour.BRUNO, new BottlesErrand(game))),
             entry("SAMUEL", game -> new Villager(game, Neighbour.SAMUEL)),
             entry("LUCIA", game -> new Villager(game, Neighbour.LUCIA)),
-            entry("SARA", game -> new Villager(game, Neighbour.SARA)),
-            entry("IRENE", game -> new Villager(game, Neighbour.IRENE)),
-            entry("TOMAS", game -> new Villager(game, Neighbour.TOMAS)),
+            entry("SARA", game -> new Villager(game, Neighbour.SARA,
+                    new VegaStart(game).remark(StoryText.SARA_VEGA_AWAKE))),
+            entry("IRENE", game -> new Villager(game, Neighbour.IRENE,
+                    new VegaStart(game).remark(StoryText.IRENE_VEGA_AWAKE))),
+            entry("TOMAS", game -> new Villager(game, Neighbour.TOMAS,
+                    new VegaStart(game).remark(StoryText.TOMAS_VEGA_AWAKE))),
             entry("DOG", game -> new Pet(game, PetKind.DOG)),
             entry("CAT", game -> new Pet(game, PetKind.CAT)),
             entry("COW", game -> new Pet(game, PetKind.COW)),
