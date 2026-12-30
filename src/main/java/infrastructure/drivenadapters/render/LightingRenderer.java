@@ -1,10 +1,8 @@
 package infrastructure.drivenadapters.render;
 
-import java.awt.AlphaComposite;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.image.BufferedImage;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 
 import domain.model.game.GameMap;
@@ -17,9 +15,7 @@ import domain.usecase.view.WorldView;
  * clear by day, orange in the evening and dark blue at night, with a circle
  * of light around the player only if they carry a flashlight: then a big
  * circle reaches ahead, the way they face. Without one the night is dark. Inside houses there is no
- * veil. The veil is drawn again only when the light changes (once a game
- * minute at most, or when the player turns with the flashlight) and reused
- * every frame.
+ * veil.
  */
 public class LightingRenderer {
 
@@ -35,32 +31,34 @@ public class LightingRenderer {
     // At the middle of the circle a little of the night is still seen
     private static final float FLASHLIGHT_KEEPS_DARK = 0.05f;
 
-    // What the veil depends on
-    private record Look(Daylight daylight, boolean flashlight, Direction facing) {
-    }
+    private static final int SHADES = 256;
+    private static final double HALF_PIXEL = 0.5;
 
     private final WorldView game;
-    private Look drawnFor;
-    private BufferedImage veil;
+    // How far from the light each pixel is, from 0 (full light) to 255 (none); it only depends on where the player looks
+    private final Map<Direction, byte[]> fades = new EnumMap<>(Direction.class);
 
     /** @throws NullPointerException if game is null */
     public LightingRenderer(WorldView game) {
         this.game = Objects.requireNonNull(game, "game");
     }
 
-    /** Draws the veil of the current time over whatever was drawn before. */
-    public void draw(Graphics2D g2) {
+    /**
+     * Darkens what was drawn before with the veil of the current time.
+     *
+     * @param picture the world, as big as the screen and of TYPE_INT_RGB, not null
+     */
+    public void draw(BufferedImage picture) {
         Daylight daylight = daylightHere();
         if (daylight.darkness() == 0f) {
             return;
         }
-        boolean flashlight = game.isFlashlightOn();
-        Look look = new Look(daylight, flashlight, flashlight ? game.player().direction() : Direction.DOWN);
-        if (!look.equals(drawnFor)) {
-            veil = paintVeil(look);
-            drawnFor = look;
+        if (daylight.playerLightShows() && game.isFlashlightOn()) {
+            byte[] fade = fades.computeIfAbsent(game.player().direction(), this::fadeAhead);
+            Veil.cover(picture, daylight.rgb(), fade, alphasOf(daylight));
+        } else {
+            Veil.cover(picture, daylight.rgb(), Math.round(daylight.darkness() * OPAQUE));
         }
-        g2.drawImage(veil, 0, 0, null);
     }
 
     private Daylight daylightHere() {
@@ -71,37 +69,29 @@ public class LightingRenderer {
         return map == GameMap.WORLD.ordinal() ? game.clock().daylight() : INDOORS;
     }
 
-    private BufferedImage paintVeil(Look look) {
-        Daylight daylight = look.daylight();
-        int width = game.dimensions().screenWidth();
-        int height = game.dimensions().screenHeight();
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2 = image.createGraphics();
-        Color dark = withAlpha(daylight.rgb(), daylight.darkness());
-        if (daylight.playerLightShows() && look.flashlight()) {
-            g2.setPaint(playerLight(look, dark));
-        } else {
-            g2.setColor(dark);
+    // From the middle of the light to the whole darkness
+    private static int[] alphasOf(Daylight daylight) {
+        int[] alphas = new int[SHADES];
+        for (int shade = 0; shade < SHADES; shade++) {
+            float dark = FLASHLIGHT_KEEPS_DARK + (1f - FLASHLIGHT_KEEPS_DARK) * shade / OPAQUE;
+            alphas[shade] = Math.round(daylight.darkness() * dark * OPAQUE);
         }
-        g2.setComposite(AlphaComposite.Src);
-        g2.fillRect(0, 0, width, height);
-        g2.dispose();
-        return image;
+        return alphas;
     }
 
     // The camera keeps the player in the middle of the screen; the light goes ahead of them
-    private RadialGradientPaint playerLight(Look look, Color dark) {
-        Daylight daylight = look.daylight();
+    private byte[] fadeAhead(Direction facing) {
+        int width = game.dimensions().screenWidth();
         int tile = game.dimensions().tileSize();
         float ahead = FLASHLIGHT_AHEAD_TILES * tile;
-        float centerX = game.player().screenX + tile / 2f + look.facing().dx() * ahead;
-        float centerY = game.player().screenY + tile / 2f + look.facing().dy() * ahead;
-        Color light = withAlpha(daylight.rgb(), daylight.darkness() * FLASHLIGHT_KEEPS_DARK);
-        return new RadialGradientPaint(centerX, centerY, FLASHLIGHT_RADIUS_TILES * tile,
-                new float[] { 0f, FULL_LIGHT, 1f }, new Color[] { light, light, dark });
-    }
-
-    private static Color withAlpha(int rgb, float alpha) {
-        return new Color(rgb >> 16 & OPAQUE, rgb >> 8 & OPAQUE, rgb & OPAQUE, Math.round(alpha * OPAQUE));
+        float centerX = game.player().screenX + tile / 2f + facing.dx() * ahead;
+        float centerY = game.player().screenY + tile / 2f + facing.dy() * ahead;
+        byte[] fade = new byte[width * game.dimensions().screenHeight()];
+        for (int i = 0; i < fade.length; i++) {
+            double away = Math.hypot(i % width + HALF_PIXEL - centerX, i / width + HALF_PIXEL - centerY)
+                    / (FLASHLIGHT_RADIUS_TILES * tile);
+            fade[i] = (byte) Math.round(OPAQUE * Math.clamp((away - FULL_LIGHT) / (1 - FULL_LIGHT), 0.0, 1.0));
+        }
+        return fade;
     }
 }

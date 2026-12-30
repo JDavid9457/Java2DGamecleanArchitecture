@@ -1,7 +1,10 @@
 package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.InteractiveTile;
@@ -11,6 +14,7 @@ import domain.usecase.view.WorldView;
 public class WorldRenderer {
 
     private final WorldView game;
+    private final SpriteRepository sprites;
     private final RenderSystem renderSystem;
     private final ShadowPainter shadows;
     private final TreeRenderer trees;
@@ -20,9 +24,12 @@ public class WorldRenderer {
     private final SpeechBubbleRenderer bubbles;
     private final PhoneMarksRenderer phone;
     private final AlteredSight sight;
+    private final BufferedImage picture;
+    private final Graphics2D canvas;
 
     public WorldRenderer(WorldView game, TileManager tileManager, SpriteRepository sprites) {
         this.game = game;
+        this.sprites = sprites;
         this.tileManager = tileManager;
         this.renderSystem = new RenderSystem(game, sprites);
         this.shadows = new ShadowPainter(game);
@@ -32,6 +39,16 @@ public class WorldRenderer {
         this.bubbles = new SpeechBubbleRenderer(game);
         this.phone = new PhoneMarksRenderer(game);
         this.sight = new AlteredSight(game, sprites);
+        this.picture = new BufferedImage(game.dimensions().screenWidth(), game.dimensions().screenHeight(),
+                BufferedImage.TYPE_INT_RGB);
+        this.canvas = picture.createGraphics();
+    }
+
+    /** Reads in the background the pictures of everyone in the world, so that meeting them does not stop the game. */
+    public void preload() {
+        sprites.preload(Stream.of(game.world().npcs, game.world().monsters)
+                .flatMap(Stream::of).flatMap(Stream::of).filter(Objects::nonNull)
+                .flatMap(someone -> someone.walkSprites().all().stream()).distinct().toList());
     }
 
     public void draw(Graphics2D g2) {
@@ -39,6 +56,13 @@ public class WorldRenderer {
     }
 
     private void drawWorld(Graphics2D g2) {
+        canvas.setFont(g2.getFont());
+        drawScene(canvas);
+        g2.drawImage(picture, 0, 0, null);
+    }
+
+    // On a picture of its own, whose pixels the rain and the night can darken
+    private void drawScene(Graphics2D g2) {
         tileManager.draw(g2);
         trees.draw(g2);
         List<WorldObject> entities = game.world().entitiesToDraw(game.player());
@@ -54,8 +78,8 @@ public class WorldRenderer {
             renderSystem.draw(g2, entity);
         }
 
-        rain.draw(g2);
-        lighting.draw(g2);
+        rain.draw(g2, picture);
+        lighting.draw(picture);
         phone.draw(g2);
         bubbles.draw(g2);
     }

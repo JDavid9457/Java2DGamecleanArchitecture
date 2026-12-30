@@ -18,6 +18,12 @@ public class ImageLoader {
     private static final ClasspathResource.Errors ERRORS = new ClasspathResource.Errors(
             TechnicalErrorMessage.IMAGE_NOT_FOUND, TechnicalErrorMessage.IMAGE_NOT_READABLE);
 
+    static {
+        // Without this Java copies each picture to a temporary file before reading it: five times slower, and a jolt
+        // whenever something is seen for the first time
+        ImageIO.setUseCache(false);
+    }
+
     private final ImageScaler scaler = new ImageScaler();
 
     /**

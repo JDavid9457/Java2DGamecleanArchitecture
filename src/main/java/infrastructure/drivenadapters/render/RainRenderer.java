@@ -1,6 +1,5 @@
 package infrastructure.drivenadapters.render;
 
-import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -24,12 +23,12 @@ public class RainRenderer {
     private static final int FALL_SPEED = 14;
     private static final int DRIFT = 3;
     private static final int DROP_LENGTH = 15;
+    private static final int DROP_PARTS = 3;
     private static final int SPLASH_FRAMES = 8;
     private static final int SPLASH_WIDTH = 8;
     private static final int SPLASH_HEIGHT = 3;
     private static final int MOST_VEIL_ALPHA = 70;
-    private static final int VEIL_STEPS = 14;
-    private static final Color VEIL = new Color(40, 50, 70);
+    private static final int VEIL = 0x283246;
     private static final Color DROP = new Color(200, 220, 245, 215);
     private static final Color SPLASH = new Color(210, 225, 245, 150);
     // The same drops every time: each one only moves with the frame count
@@ -41,8 +40,7 @@ public class RainRenderer {
     private final int[] splashX = new int[MOST_SPLASHES];
     private final int[] splashY = new int[MOST_SPLASHES];
     private final int[] splashDelay = new int[MOST_SPLASHES];
-    private BufferedImage veil;
-    private int veilStep = -1;
+    private final BufferedImage drop = paintDrop();
     private int frame;
 
     /** @throws NullPointerException if game is null */
@@ -62,51 +60,45 @@ public class RainRenderer {
         }
     }
 
-    /** Draws this frame's rain over whatever was drawn before. */
-    public void draw(Graphics2D g2) {
+    /**
+     * Draws this frame's rain over whatever was drawn before.
+     *
+     * @param g2      where to draw: that picture, not null
+     * @param picture the world, as big as the screen and of TYPE_INT_RGB, not null
+     */
+    public void draw(Graphics2D g2, BufferedImage picture) {
         frame++;
         float intensity = game.weather().intensity();
         if (intensity == 0f || game.world().currentMap() != GameMap.WORLD.ordinal()) {
             return;
         }
-        drawVeil(g2, intensity);
+        Veil.cover(picture, VEIL, Math.round(MOST_VEIL_ALPHA * intensity));
         drawDrops(g2, Math.round(MOST_DROPS * intensity));
         drawSplashes(g2, Math.round(MOST_SPLASHES * intensity));
     }
 
-    private void drawVeil(Graphics2D g2, float intensity) {
-        int step = Math.round(intensity * VEIL_STEPS);
-        if (step == 0) {
-            return;
-        }
-        int width = game.dimensions().screenWidth();
-        int height = game.dimensions().screenHeight();
-        if (veil == null || veilStep != step) {
-            veil = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-            int alpha = Math.round(MOST_VEIL_ALPHA * (step / (float) VEIL_STEPS));
-            Graphics2D canvas = veil.createGraphics();
-            canvas.setComposite(AlphaComposite.Src);
-            canvas.setColor(new Color(VEIL.getRed(), VEIL.getGreen(), VEIL.getBlue(), alpha));
-            canvas.fillRect(0, 0, width, height);
-            canvas.dispose();
-            veilStep = step;
-        }
-        g2.drawImage(veil, 0, 0, null);
-    }
-
-    // Crisp pixel-art slanted drops using fillRect (much faster than BasicStroke(2f) diagonal lines)
+    // Each drop falls from where it started, wrapping round the screen
     private void drawDrops(Graphics2D g2, int count) {
         int width = game.dimensions().screenWidth();
         int height = game.dimensions().screenHeight();
-        int partHeight = DROP_LENGTH / 3;
-        g2.setColor(DROP);
         for (int i = 0; i < count; i++) {
             int x = Math.floorMod(dropX[i] - frame * DRIFT, width);
             int y = Math.floorMod(dropY[i] + frame * FALL_SPEED, height);
-            g2.fillRect(x, y, 2, partHeight);
-            g2.fillRect(x - 1, y + partHeight, 2, partHeight);
-            g2.fillRect(x - 2, y + partHeight * 2, 2, partHeight);
+            g2.drawImage(drop, x - DROP_PARTS + 1, y, null);
         }
+    }
+
+    // Slanted, in three steps. A small picture is painted much faster than its three see-through rectangles
+    private static BufferedImage paintDrop() {
+        BufferedImage image = new BufferedImage(DROP_PARTS + 1, DROP_LENGTH, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        g2.setColor(DROP);
+        int partHeight = DROP_LENGTH / DROP_PARTS;
+        for (int part = 0; part < DROP_PARTS; part++) {
+            g2.fillRect(DROP_PARTS - 1 - part, part * partHeight, 2, partHeight);
+        }
+        g2.dispose();
+        return image;
     }
 
     // A splash opens on the ground for a few frames, then waits its turn again

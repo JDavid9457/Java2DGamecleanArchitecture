@@ -124,6 +124,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
 
     public void setupGame() {
         game.placeAllEntities();
+        worldRenderer.preload();
         game.ui().changeState(GameState.TITLE);
 
         frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
