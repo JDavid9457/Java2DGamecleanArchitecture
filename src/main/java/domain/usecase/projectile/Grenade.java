@@ -35,7 +35,7 @@ public class Grenade extends PouchProjectile {
         name = GameText.GRENADE;
         speed = SPEED;
         attack = 0;
-        useFramesForAllDirections(off, off);
+        look().useFramesForAllDirections(off, off);
     }
 
     @Override
@@ -89,6 +89,6 @@ public class Grenade extends PouchProjectile {
             events().playSound(SoundId.BEEP);
         }
         Sprite now = moment < BLINK_FRAMES / 2 ? lit : off;
-        useFramesForAllDirections(now, now);
+        look().useFramesForAllDirections(now, now);
     }
 }

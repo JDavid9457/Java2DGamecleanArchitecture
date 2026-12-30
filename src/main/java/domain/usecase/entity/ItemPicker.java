@@ -1,12 +1,12 @@
 package domain.usecase.entity;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import domain.model.exceptions.BusinessException;
 import domain.usecase.item.Item;
 import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
-
-import java.util.HashSet;
-import java.util.Set;
 
 /** The player's hands: picks up or uses the items of the map that they touch. */
 class ItemPicker {

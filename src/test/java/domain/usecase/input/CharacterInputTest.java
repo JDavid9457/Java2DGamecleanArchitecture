@@ -145,7 +145,7 @@ class CharacterInputTest {
     @Test
     void withNoWeaponTheWorkshopStaysShut() {
         player.inventory().clear();
-        player.disarm();
+        player.belongings().disarm();
 
         input.handle(GameAction.CHANGE_ROUNDS);
 

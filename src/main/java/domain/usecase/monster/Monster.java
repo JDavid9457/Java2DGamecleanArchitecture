@@ -94,7 +94,7 @@ public abstract class Monster extends Entity {
 
     /** Changes how it looks. */
     void lookLike(SpriteSet pictures) {
-        useWalkSprites(pictures);
+        look().useWalkSprites(pictures);
     }
 
     /** @return the place where it is */

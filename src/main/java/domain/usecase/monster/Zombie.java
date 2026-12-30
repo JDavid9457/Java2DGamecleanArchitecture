@@ -85,7 +85,7 @@ public class Zombie extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useFigureSprites(SPRITES, STEPS);
+        look().useFigureSprites(SPRITES, STEPS);
     }
 
     /** @return true while it hunts in the dark: the player has no light, it is fast and sees far */
@@ -158,7 +158,7 @@ public class Zombie extends Monster {
         bleed(this, BIG_BLOOD);
         bleed(this, SMALL_BLOOD);
         events().showMessage(GameText.zombieLost(part).text());
-        useFigureSprites(limbs.look(SPRITES, MAIMED_SPRITES), STEPS);
+        look().useFigureSprites(limbs.look(SPRITES, MAIMED_SPRITES), STEPS);
         limbs.drop(this, part, way);
         if (part == BodyPart.HEAD) {
             life().drain(life().current());

@@ -28,9 +28,9 @@ public class Pet extends Stroller {
         name = kind.displayName();
         solidArea = kind.isBig() ? BIG_BODY : SMALL_BODY;
         if (kind.isBig()) {
-            useFigureSprites(kind.sprites(), BIG_STEPS);
+            look().useFigureSprites(kind.sprites(), BIG_STEPS);
         } else {
-            useWalkSprites(kind.sprites());
+            look().useWalkSprites(kind.sprites());
         }
     }
 

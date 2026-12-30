@@ -92,8 +92,8 @@ public class Soldier extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useFigureSprites(SPRITES, STEPS);
-        useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
+        look().useFigureSprites(SPRITES, STEPS);
+        look().useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
         useDeath(new FallingDeath(FALLEN, gun, RANDOM));
     }
 

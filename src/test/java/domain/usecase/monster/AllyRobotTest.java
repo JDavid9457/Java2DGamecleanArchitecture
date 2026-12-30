@@ -65,14 +65,14 @@ class AllyRobotTest {
         GreenSlime slime = new GreenSlime(game);
         slime.moveTo(player.worldX() + 5 * TILE, player.worldY());
         game.world().monstersHere()[1] = slime;
-        int before = player.progress().experience().exp();
+        int before = player.growth().progress().experience().exp();
 
         for (int i = 0; i < 600 && slime.isAlive(); i++) {
             game.world().update();
         }
 
         assertFalse(slime.isAlive());
-        assertEquals(before + slime.exp(), player.progress().experience().exp());
+        assertEquals(before + slime.exp(), player.growth().progress().experience().exp());
     }
 
     @Test

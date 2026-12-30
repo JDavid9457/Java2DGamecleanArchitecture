@@ -35,9 +35,9 @@ class HighLevelDamageTest {
 
     @BeforeEach
     void aPlayerWithSixHearts() {
-        player.gainExp(200);
+        player.growth().gainExp(200);
         for (int i = 0; i < 5; i++) {
-            player.checkLevelUp();
+            player.growth().checkLevelUp();
         }
         player.restoreLifeAndMana();
         assertEquals(SIX_HEARTS, player.life().current());

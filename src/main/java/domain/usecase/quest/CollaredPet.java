@@ -20,7 +20,7 @@ public class CollaredPet extends Pet {
         super(game, Objects.requireNonNull(who, "who").kind());
         errand = new CollarErrand(game, who);
         name = who.title();
-        useWalkSprites(who.sprites());
+        look().useWalkSprites(who.sprites());
     }
 
     @Override

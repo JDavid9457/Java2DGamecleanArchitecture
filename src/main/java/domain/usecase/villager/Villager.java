@@ -36,7 +36,7 @@ public class Villager extends Stroller {
         this.errand = Objects.requireNonNull(errand, "errand");
         name = who.displayName();
         solidArea = SOLID_AREA;
-        useFigureSprites(who.sprites(), STEPS);
+        look().useFigureSprites(who.sprites(), STEPS);
         dialogues = who.dialogues()::lines;
     }
 

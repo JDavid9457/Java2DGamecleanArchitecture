@@ -28,7 +28,7 @@ public class Bottle extends PouchProjectile {
         lifetimeFrames = LIFETIME_FRAMES;
         attack = 0;
         // It spins as it flies: upright, then on its side
-        useFramesForAllDirections(Sprite.tile(BOTTLE_IMAGE + "_1"), Sprite.tile(BOTTLE_IMAGE + "_2"));
+        look().useFramesForAllDirections(Sprite.tile(BOTTLE_IMAGE + "_1"), Sprite.tile(BOTTLE_IMAGE + "_2"));
     }
 
     @Override

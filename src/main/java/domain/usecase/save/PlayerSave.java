@@ -87,8 +87,8 @@ public class PlayerSave implements Saveable {
         Player player = game.player();
         out.putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT);
         out.putInt(X, player.worldX()).putInt(Y, player.worldY()).putString(DIRECTION, player.direction().name());
-        Experience experience = player.progress().experience();
-        CoreStats stats = player.progress().stats();
+        Experience experience = player.growth().progress().experience();
+        CoreStats stats = player.growth().progress().stats();
         out.putInt(LEVEL, experience.level()).putInt(EXP, experience.exp())
                 .putInt(NEXT_LEVEL_EXP, experience.nextLevelExp())
                 .putInt(STRENGTH, stats.strength()).putInt(DEXTERITY, stats.dexterity());
@@ -111,7 +111,7 @@ public class PlayerSave implements Saveable {
         if (WorldSave.isCurrentLayout(in)) {
             readPosition(in, player);
         }
-        player.setProgress(progressOf(in, player));
+        player.growth().setProgress(progressOf(in, player));
         readLife(in, player.life());
         readGauge(in, player.mana(), MANA, MAX_MANA);
         player.setCoins(in.getInt(COINS, player.wallet().coins()));
@@ -195,8 +195,8 @@ public class PlayerSave implements Saveable {
 
     // What the save does not have stays as it is now
     private static CharacterProgress progressOf(SaveSection in, Player player) {
-        Experience now = player.progress().experience();
-        CoreStats stats = player.progress().stats();
+        Experience now = player.growth().progress().experience();
+        CoreStats stats = player.growth().progress().stats();
         Experience experience = new Experience(in.getInt(LEVEL, now.level()), in.getInt(EXP, now.exp()),
                 in.getInt(NEXT_LEVEL_EXP, now.nextLevelExp()));
         CoreStats readStats = new CoreStats(
@@ -229,13 +229,13 @@ public class PlayerSave implements Saveable {
     private void readInventory(SaveSection in, Player player) {
         List<SaveSection> saved = in.getSections(INVENTORY);
         if (saved.isEmpty() && !in.has(INVENTORY)) {
-            player.setItems();
+            player.belongings().setItems();
             return;
         }
         player.inventory().clear();
         // What is held is always in the bag: held nowhere, the hands were empty
         if (in.getInt(WEAPON_SLOT, 0) == NONE) {
-            player.disarm();
+            player.belongings().disarm();
         }
         for (SaveSection entry : saved) {
             ItemIds.parse(entry.getString(ITEM_ID, "")).ifPresent(id -> addIfRoom(player, itemOf(entry, id),

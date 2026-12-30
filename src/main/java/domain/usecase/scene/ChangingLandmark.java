@@ -29,7 +29,7 @@ public class ChangingLandmark extends Landmark {
     public void setAction() {
         super.setAction();
         if (isChanged.getAsBoolean()) {
-            useFramesForAllDirections(after, after);
+            look().useFramesForAllDirections(after, after);
         }
     }
 }

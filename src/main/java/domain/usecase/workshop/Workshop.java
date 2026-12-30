@@ -114,7 +114,7 @@ public final class Workshop {
     public double measure(WeaponStat stat, int level) {
         double value = weapon == null ? 0 : weapon.measure(stat, level);
         return stat == WeaponStat.DAMAGE
-                ? game.combatRules().attackPower(player().progress().stats().strength(), (int) value) : value;
+                ? game.combatRules().attackPower(player().growth().progress().stats().strength(), (int) value) : value;
     }
 
     /**
@@ -140,8 +140,8 @@ public final class Workshop {
 
     private void changeRounds() {
         Gun gun = (Gun) weapon;
-        player().loadOthers();
-        notice = player().loadedRound(gun).isSpecialRound() ? GameText.roundsLoaded(player().loadedRound(gun))
+        player().belongings().loadOthers();
+        notice = player().belongings().loadedRound(gun).isSpecialRound() ? GameText.roundsLoaded(player().belongings().loadedRound(gun))
                 : GameText.COMMON_ROUNDS_LOADED.text();
     }
 

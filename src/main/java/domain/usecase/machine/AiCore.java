@@ -40,7 +40,7 @@ public class AiCore extends Entity {
     }
 
     private void usePictures(String name) {
-        useFramesForAllDirections(new Sprite(name + 1, TILES, TILES), new Sprite(name + 2, TILES, TILES));
+        look().useFramesForAllDirections(new Sprite(name + 1, TILES, TILES), new Sprite(name + 2, TILES, TILES));
     }
 
     @Override

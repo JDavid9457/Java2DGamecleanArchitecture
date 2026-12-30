@@ -36,7 +36,7 @@ public class Missile extends Projectile {
         lifetimeFrames = LIFETIME_FRAMES;
         attack = ATTACK;
         alive = false;
-        useWalkSprites(IMAGES);
+        look().useWalkSprites(IMAGES);
     }
 
     @Override

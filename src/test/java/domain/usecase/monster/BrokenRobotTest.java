@@ -119,10 +119,10 @@ class BrokenRobotTest {
     @Test
     void aRobotThatIsShuttingDownCannotBeDefeatedAgain() {
         player.combat().defeat(robot);
-        int exp = player.progress().experience().exp();
+        int exp = player.growth().progress().experience().exp();
 
         player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 0, Impact.of(player, Edge.CUTTING)));
 
-        assertEquals(exp, player.progress().experience().exp());
+        assertEquals(exp, player.growth().progress().experience().exp());
     }
 }

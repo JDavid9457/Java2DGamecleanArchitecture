@@ -33,7 +33,7 @@ public class Bullet extends Projectile {
         lifetimeFrames = LIFETIME_FRAMES;
         this.attack = attack;
         knockBackPower = knockBack;
-        useWalkSprites(images);
+        look().useWalkSprites(images);
     }
 
     @Override

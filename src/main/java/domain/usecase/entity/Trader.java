@@ -1,7 +1,5 @@
 package domain.usecase.entity;
 
-import java.util.List;
-
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.text.Wording;
@@ -23,7 +21,7 @@ public abstract class Trader extends Entity {
         direction = Direction.DOWN;
         speed = 1;
         solidArea = SOLID_AREA;
-        useFigureSprites(sprites, STEPS);
+        look().useFigureSprites(sprites, STEPS);
         dialogues = greeting::lines;
     }
 

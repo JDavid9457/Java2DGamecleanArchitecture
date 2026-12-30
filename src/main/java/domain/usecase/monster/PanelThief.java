@@ -62,7 +62,7 @@ public class PanelThief extends Monster {
         defense = 0;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useFigureSprites(SPRITES, STEPS);
+        look().useFigureSprites(SPRITES, STEPS);
         useDeath(new LyingDeath(FALLEN));
     }
 
@@ -110,7 +110,7 @@ public class PanelThief extends Monster {
     /** He has a panel on his back from now on. */
     public void carryPanel() {
         loaded = true;
-        useFigureSprites(LOADED_SPRITES, STEPS);
+        look().useFigureSprites(LOADED_SPRITES, STEPS);
     }
 
     /** @return true if he has the panel */

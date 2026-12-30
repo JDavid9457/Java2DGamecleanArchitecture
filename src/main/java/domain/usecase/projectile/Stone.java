@@ -33,18 +33,18 @@ public class Stone extends Projectile {
         alive = false;
         // A stone looks the same whatever the direction
         Sprite image = Sprite.tile(STONE_IMAGE);
-        useFramesForAllDirections(image, image);
+        look().useFramesForAllDirections(image, image);
     }
 
     @Override
     public boolean haveResource(Entity user) {
-        return user instanceof Player player && player.stones() >= useCost;
+        return user instanceof Player player && player.belongings().stones() >= useCost;
     }
 
     @Override
     public void subtractResource(Entity user) {
         if (user instanceof Player player) {
-            player.useStones(useCost);
+            player.belongings().useStones(useCost);
         }
     }
 

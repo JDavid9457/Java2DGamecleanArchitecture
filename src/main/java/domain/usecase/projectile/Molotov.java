@@ -25,7 +25,7 @@ public class Molotov extends PouchProjectile {
         speed = SPEED;
         lifetimeFrames = LIFETIME_FRAMES;
         attack = 0;
-        useFramesForAllDirections(Sprite.tile(IMAGE + 1), Sprite.tile(IMAGE + 2));
+        look().useFramesForAllDirections(Sprite.tile(IMAGE + 1), Sprite.tile(IMAGE + 2));
     }
 
     @Override

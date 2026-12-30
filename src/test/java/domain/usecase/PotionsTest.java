@@ -24,7 +24,7 @@ class PotionsTest {
 
     private void drink(domain.usecase.item.Item potion) {
         player.inventory().add(potion);
-        player.selectItem(player.inventory().items().indexOf(potion));
+        player.belongings().selectItem(player.inventory().items().indexOf(potion));
     }
 
     @Test

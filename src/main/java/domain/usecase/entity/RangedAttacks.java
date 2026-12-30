@@ -1,6 +1,5 @@
 package domain.usecase.entity;
 
-import java.util.List;
 import java.util.Map;
 
 import domain.model.game.Ammo;
@@ -94,7 +93,7 @@ class RangedAttacks {
      * @param pressedNow true if the key has just been pressed, false if it is held
      */
     void shoot(Gun gun, boolean pressedNow) {
-        Ammo round = player.loadedRound(gun);
+        Ammo round = player.belongings().loadedRound(gun);
         if (player.pouch().count(round) == 0) {
             if (pressedNow) {
                 game.events().playSound(SoundId.DRY_FIRE);

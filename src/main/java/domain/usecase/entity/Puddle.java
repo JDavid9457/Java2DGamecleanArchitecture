@@ -13,7 +13,7 @@ class Puddle extends Entity {
     Puddle(Surroundings game, Entity from) {
         super(game);
         Sprite picture = Sprite.tile(IMAGE);
-        useFramesForAllDirections(picture, picture);
+        look().useFramesForAllDirections(picture, picture);
         int step = game.dimensions().tileSize() / 2;
         moveTo(from.worldX() + from.direction().dx() * step, from.worldY() + step / 2 + from.direction().dy() * step);
     }

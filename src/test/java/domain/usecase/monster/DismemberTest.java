@@ -138,12 +138,12 @@ class DismemberTest {
     @Test
     void aHeadshotInCombatKillsItOnceAndGivesItsExperience() {
         game.world().monstersHere()[0] = zombie;
-        int before = player.progress().experience().exp();
+        int before = player.growth().progress().experience().exp();
 
         player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 2, fromTheLeft(HIGH, Edge.CUTTING)));
 
         assertTrue(zombie.isDying());
-        assertEquals(before + zombie.exp(), player.progress().experience().exp());
+        assertEquals(before + zombie.exp(), player.growth().progress().experience().exp());
     }
 
     @Test

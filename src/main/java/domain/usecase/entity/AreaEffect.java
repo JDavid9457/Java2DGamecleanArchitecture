@@ -74,6 +74,6 @@ abstract class AreaEffect extends Entity {
     /** @param number of the picture that is seen now, &gt;= 1 */
     protected void showPicture(int number) {
         Sprite picture = new Sprite(images + number, TILES, TILES);
-        useFramesForAllDirections(picture, picture);
+        look().useFramesForAllDirections(picture, picture);
     }
 }

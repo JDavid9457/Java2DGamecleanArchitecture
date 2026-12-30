@@ -25,7 +25,7 @@ public class Beam extends Projectile {
         lifetimeFrames = LIFETIME_FRAMES;
         this.attack = attack;
         knockBackPower = knockBack;
-        useWalkSprites(BEAM_IMAGES);
+        look().useWalkSprites(BEAM_IMAGES);
     }
 
     @Override

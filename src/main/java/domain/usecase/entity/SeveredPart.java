@@ -26,7 +26,7 @@ public class SeveredPart extends Entity {
         super(game);
         Objects.requireNonNull(from, "from");
         moveTo(from.worldX(), from.worldY());
-        useFramesForAllDirections(picture, picture);
+        look().useFramesForAllDirections(picture, picture);
         face(way);
         speed = SPEED;
         map = game.world().currentMap();

@@ -67,7 +67,7 @@ class SpecialRoundsTest {
     private Zombie hitWith(Ammo round) {
         player.pouch().add(round, 1);
         player.equip(new Pistol(game.events()));
-        player.changeRounds();
+        player.belongings().changeRounds();
         Zombie zombie = zombieAt(3, 0);
         shootWith(player.weapon());
         letThemFly();
@@ -125,13 +125,13 @@ class SpecialRoundsTest {
         player.pouch().add(Ammo.INCENDIARY, 1);
         player.pouch().add(Ammo.SHOCK, 1);
 
-        assertEquals(Ammo.BULLET, player.loadedRound(pistol));
-        player.changeRounds();
-        assertEquals(Ammo.INCENDIARY, player.loadedRound(pistol));
-        player.changeRounds();
-        assertEquals(Ammo.SHOCK, player.loadedRound(pistol));
-        player.changeRounds();
-        assertEquals(Ammo.BULLET, player.loadedRound(pistol));
+        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
+        player.belongings().changeRounds();
+        assertEquals(Ammo.INCENDIARY, player.belongings().loadedRound(pistol));
+        player.belongings().changeRounds();
+        assertEquals(Ammo.SHOCK, player.belongings().loadedRound(pistol));
+        player.belongings().changeRounds();
+        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
     }
 
     @Test
@@ -140,12 +140,12 @@ class SpecialRoundsTest {
         player.pouch().add(Ammo.BULLET, 5);
         Pistol pistol = new Pistol(game.events());
         player.equip(pistol);
-        player.changeRounds();
+        player.belongings().changeRounds();
 
         shootWith(pistol);
 
         assertEquals(0, player.pouch().count(Ammo.HOLLOW_POINT));
-        assertEquals(Ammo.BULLET, player.loadedRound(pistol));
+        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
     }
 
     @Test
@@ -154,9 +154,9 @@ class SpecialRoundsTest {
         player.pouch().add(Ammo.EXPLOSIVE, 5);
         player.equip(laser);
 
-        player.changeRounds();
+        player.belongings().changeRounds();
 
-        assertEquals(Ammo.BATTERY, player.loadedRound(laser));
+        assertEquals(Ammo.BATTERY, player.belongings().loadedRound(laser));
     }
 
     @Test

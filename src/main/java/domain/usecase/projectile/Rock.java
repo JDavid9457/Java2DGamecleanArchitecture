@@ -26,7 +26,7 @@ public class Rock extends Projectile {
         alive = false;
         // A rock looks the same whatever the direction
         Sprite image = Sprite.tile(ROCK_IMAGE);
-        useFramesForAllDirections(image, image);
+        look().useFramesForAllDirections(image, image);
     }
 
     @Override

@@ -17,7 +17,7 @@ class PotionTest {
 
     private void drink(Item potion) {
         player.inventory().add(potion);
-        player.selectItem(player.inventory().size() - 1);
+        player.belongings().selectItem(player.inventory().size() - 1);
     }
 
     @Test

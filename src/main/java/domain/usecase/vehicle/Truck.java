@@ -75,9 +75,9 @@ public class Truck extends Entity implements Vehicle {
     private void dress() {
         dressedAsFixed = game.truck().isFixed();
         if (dressedAsFixed) {
-            useBigSprites(SPRITES, TILES);
+            look().useBigSprites(SPRITES, TILES);
         } else {
-            useFramesForAllDirections(BROKEN, BROKEN);
+            look().useFramesForAllDirections(BROKEN, BROKEN);
         }
         boolean sideways = direction.dx() != 0 || !dressedAsFixed;
         solidArea = sideways ? FROM_THE_SIDE : FROM_THE_FRONT;

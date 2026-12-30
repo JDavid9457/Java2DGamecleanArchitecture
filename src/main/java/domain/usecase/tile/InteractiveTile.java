@@ -23,7 +23,7 @@ public class InteractiveTile extends Entity {
 
     /** Its only picture, whatever happens. */
     protected void useImage(Sprite image) {
-        useFramesForAllDirections(image, image);
+        look().useFramesForAllDirections(image, image);
     }
 
     /** @return true if it can still be broken; false for what is left of it */
@@ -58,12 +58,6 @@ public class InteractiveTile extends Entity {
 
     @Override
     public void update() {
-        if (invincible) {
-            invincibleCounter++;
-            if (invincibleCounter > INVINCIBLE_FRAMES) {
-                invincible = false;
-                invincibleCounter = 0;
-            }
-        }
+        recovery().tick(INVINCIBLE_FRAMES);
     }
 }

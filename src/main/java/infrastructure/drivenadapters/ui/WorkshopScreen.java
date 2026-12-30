@@ -211,7 +211,7 @@ public class WorkshopScreen implements Screen {
     }
 
     private void drawRounds(Graphics2D g2, Gun gun, Rectangle at) {
-        Ammo round = game.player().loadedRound(gun);
+        Ammo round = game.player().belongings().loadedRound(gun);
         g2.drawImage(sprites.image(AmmoPictures.of(round)), at.x + LEVELS_LEFT, at.y + (at.height - ICON) / 2, ICON, ICON, null);
         g2.setColor(Color.white);
         g2.drawString(GameText.roundsName(round).text(), at.x + LEVELS_LEFT + ICON + TEXT_LEFT, at.y + ROW_BASELINE);

@@ -66,10 +66,10 @@ class CollarErrand implements Errand {
     // Going up a level opens a window of its own, which this one would cover: it is one more page
     private String learn() {
         Player player = game.player();
-        int before = player.progress().experience().level();
+        int before = player.growth().progress().experience().level();
         game.events().showMessage(GameText.EXP_GAINED.formatted(EXP));
-        player.gainExp(EXP);
-        int now = player.progress().experience().level();
+        player.growth().gainExp(EXP);
+        int now = player.growth().progress().experience().level();
         return now > before ? Wording.PAGE + GameText.LEVEL_UP.formatted(now) : "";
     }
 }

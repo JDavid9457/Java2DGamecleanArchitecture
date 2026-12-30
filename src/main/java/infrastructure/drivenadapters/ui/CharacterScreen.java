@@ -56,8 +56,8 @@ public class CharacterScreen implements Screen {
     // Name on the left, value aligned to the right. Returns the y after the last row.
     private int drawStats(Graphics2D g2, Rectangle frame) {
         Player p = game.player();
-        Experience experience = p.progress().experience();
-        CoreStats stats = p.progress().stats();
+        Experience experience = p.growth().progress().experience();
+        CoreStats stats = p.growth().progress().stats();
         String[][] rows = {
                 { GameText.LEVEL.text(), String.valueOf(experience.level()) },
                 { GameText.LIFE.text(), GameText.CURRENT_OF_MAX.formatted(p.life().current(), p.life().max()) },

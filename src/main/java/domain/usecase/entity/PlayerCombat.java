@@ -266,7 +266,7 @@ public class PlayerCombat {
             treeFell();
         }
         if (result == TileBreaker.Result.BROKEN && what.stones() > 0) {
-            player.addStones(what.stones());
+            player.belongings().addStones(what.stones());
             player.events().showMessage(GameText.STONES_GAINED.formatted(what.stones()));
         }
     }
@@ -329,7 +329,7 @@ public class PlayerCombat {
         monster.startDying();
         player.events().showMessage(GameText.KILLED.formatted(monster.name()));
         player.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp()));
-        player.gainExp(monster.exp());
+        player.growth().gainExp(monster.exp());
     }
 
     /**

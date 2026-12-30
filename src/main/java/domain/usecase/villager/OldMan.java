@@ -10,13 +10,16 @@ import domain.usecase.entity.Surroundings;
  */
 public class OldMan extends Villager {
 
+    // He has his book back: he goes after the player
+    private boolean following;
+
     public OldMan(Surroundings game) {
         super(game, Neighbour.OLD_MAN, new LostBookErrand(game));
     }
 
     @Override
     public void setAction() {
-        if (onPath) {
+        if (following) {
             followPlayer();
         } else {
             super.setAction();
@@ -32,7 +35,7 @@ public class OldMan extends Villager {
 
     @Override
     public void speak() {
-        onPath = game.errands().state(ErrandId.LOST_BOOK) == ErrandState.DONE;
+        following = game.errands().state(ErrandId.LOST_BOOK) == ErrandState.DONE;
         super.speak();
     }
 }

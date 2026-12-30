@@ -486,7 +486,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         player.setDefaultValues();
         player.setDefaultPositions();
         player.restoreLifeAndMana();
-        player.setItems();
+        player.belongings().setItems();
         placeAllEntities();
         playTime.reset();
         clock.reset();

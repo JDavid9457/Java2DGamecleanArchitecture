@@ -3,37 +3,24 @@ package domain.usecase.entity;
 import java.util.List;
 import java.util.Objects;
 
-import domain.model.character.CharacterProgress;
-import domain.model.character.CoreStats;
-import domain.model.character.Experience;
 import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
-import domain.model.character.Magazine;
 import domain.model.character.Pouch;
 import domain.model.character.TimedEffect;
 import domain.model.character.Wallet;
-import domain.model.exceptions.BusinessException;
-import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.GameMap;
-import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.item.BareHands;
 import domain.usecase.item.Boots;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
-import domain.usecase.item.ItemBag;
-import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.ItemUser;
-import domain.usecase.item.Key;
-import domain.usecase.item.NoShield;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Shield;
-import domain.usecase.item.SwingTiming;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
@@ -53,8 +40,6 @@ public class Player extends Entity implements ItemUser {
     private static final int START_COL = 49;
     private static final int START_ROW = 55;
     private static final int SPEED = 4;
-    // Where the swimmer is seen, inside the player's tile. It fits in one: along any row of water the player swims
-    private static final Box SWIMMER_AREA = new Box(6, 16, 36, 30);
     // Swimming is slow, whatever is carried
     private static final int SWIM_SPEED = 2;
     private static final int START_MAX_LIFE = 6;
@@ -75,8 +60,6 @@ public class Player extends Entity implements ItemUser {
     public final int screenX;
     public final int screenY;
     private boolean attackCanceled = false;
-    // Reach of the weapon in hand, in front of the player
-    private Box attackArea = Box.EMPTY;
     private final PlayerSurroundings surroundings;
     private Equipment equipment;
     private final ItemPicker hands;
@@ -92,13 +75,11 @@ public class Player extends Entity implements ItemUser {
     private boolean stepping;
     private int stride;
     private final ShieldGuard guard = new ShieldGuard();
-    // Each swing of the weapon gets a new number: a tree takes one hit per swing
-    private int swings;
-    // Stones (G), bottles (B) and bullets carried
-    private final Pouch pouch = new Pouch();
-    private final Magazine magazine = new Magazine();
+    private final PlayerGrowth growth;
+    private final PlayerBelongings belongings;
+    private final MeleeAttacks melee;
+    private final Swimming swimming;
     // A speed tonic (blue potion) at work
-    private boolean swimming;
     private final TimedEffect haste = new TimedEffect();
 
     public Player(PlayerSurroundings game) {
@@ -116,11 +97,15 @@ public class Player extends Entity implements ItemUser {
         vices = new Vices(game, this);
         driving = new Driving(game, this);
         hands = new ItemPicker(game, this);
+        growth = new PlayerGrowth(game, this);
+        belongings = new PlayerBelongings(this, hands);
+        melee = new MeleeAttacks(game, this);
+        swimming = new Swimming(game, this);
 
         setDefaultValues();
-        useFigureSprites(WALK_SPRITES, STEPS);
+        look().useFigureSprites(WALK_SPRITES, STEPS);
         useAttackSprites();
-        setItems();
+        belongings.setItems();
     }
 
     public void setDefaultValues() {
@@ -142,16 +127,15 @@ public class Player extends Entity implements ItemUser {
         wallet = new Wallet(START_COINS);
         equipment = new Equipment(new NormalSword(events()), new WoodShield(events()));
         projectile = new Fireball(game);
-        pouch.clear();
-        magazine.clear();
+        belongings.emptyPouch();
         vices.state().clear();
         hunger.eat();
         driving.leave();
         work.giveUp();
         haste.stop();
         guard.lower();
-        attack = calculateAttack();
-        defense = calculateDefense();
+        attack = growth.calculateAttack();
+        defense = growth.calculateDefense();
     }
 
     /** Where a new game starts, on the world map, wherever they were. */
@@ -168,43 +152,12 @@ public class Player extends Entity implements ItemUser {
         life().refill();
         mana().refill();
         hunger.eat();
-        invincible = false;
-    }
-
-    public void setItems() {
-        inventory().clear();
-        inventory().add(equipment.weapon());
-        inventory().add(equipment.shield());
-        inventory().add(new Key(events()));
-    }
-
-    /** Whoever survives a crash wakes up with nothing: no weapon, no shield, no money, nothing in the bag. */
-    public void loseEverything() {
-        inventory().clear();
-        pouch.clear();
-        setCoins(0);
-        disarm();
-    }
-
-    /** Nothing in the hands: neither a weapon nor a shield. */
-    public void disarm() {
-        equip(new BareHands(events()));
-        equip(new NoShield(events()));
-    }
-
-    public int calculateAttack() {
-        attackArea = equipment.weapon().attackArea();
-
-        return attack = surroundings.combatRules().attackPower(strength, equipment.weapon().attackValue());
-    }
-
-    public int calculateDefense() {
-        return defense = surroundings.combatRules().defensePower(dexterity, equipment.shield().defenseValue());
+        endInvincibility();
     }
 
     /** Swing frames of the weapon in hand. */
     public void useAttackSprites() {
-        useAttackSprites(equipment.weapon().attackSprites(), ATTACK_SPRITE_TILES);
+        look().useAttackSprites(equipment.weapon().attackSprites(), ATTACK_SPRITE_TILES);
     }
 
     @Override
@@ -216,7 +169,7 @@ public class Player extends Entity implements ItemUser {
         } else {
             walkAndAct();
         }
-        updateInvincibility(INVINCIBLE_FRAMES);
+        recovery().tick(INVINCIBLE_FRAMES);
         tickShotCooldown();
         checkGameOver();
     }
@@ -224,14 +177,14 @@ public class Player extends Entity implements ItemUser {
     // One frame on foot (or swimming)
     private void walkAndAct() {
         stepping = false;
-        updateSwimming();
+        swimming.update();
         work.tick();
         boolean busy = surroundings.isPlayerBusy() || vices.state().isSick() || work.isActive();
         if (attacking) {
-            updateAttack();
+            melee.update();
         } else if (busy) {
             standStill();
-        } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming && equipment.shield().canBeRaised()) {
+        } else if (surroundings.input().isHeld(GameAction.GUARD) && !swimming.isActive() && equipment.shield().canBeRaised()) {
             holdShield();
         } else {
             guard.lower();
@@ -241,10 +194,10 @@ public class Player extends Entity implements ItemUser {
         }
 
         // In the rain or in the water, hot tools cool down twice as fast
-        equipment.coolDown(inventory().items(), surroundings.isRainingHere() || swimming ? 2 : 1);
+        equipment.coolDown(inventory().items(), surroundings.isRainingHere() || swimming.isActive() ? 2 : 1);
         haste.tick();
         updateSpeed();
-        if (!swimming && !busy) {
+        if (!swimming.isActive() && !busy) {
             ranged.update();
         }
     }
@@ -333,25 +286,7 @@ public class Player extends Entity implements ItemUser {
 
     /** @return true while in the water: slow, and with no weapon, shield or throw */
     public boolean isSwimming() {
-        return swimming;
-    }
-
-    // In the water only when all that is seen of the swimmer is clear of the shore; jumping in splashes
-    private void updateSwimming() {
-        Box swimmer = SWIMMER_AREA.movedBy(worldX, worldY);
-        boolean inWater = isWaterAt(swimmer.x(), swimmer.y()) && isWaterAt(swimmer.right(), swimmer.y())
-                && isWaterAt(swimmer.x(), swimmer.bottom()) && isWaterAt(swimmer.right(), swimmer.bottom());
-        if (inWater && !swimming) {
-            events().playSound(SoundId.SPLASH);
-            events().showMessage(GameText.SWIMMING.text());
-            guard.lower();
-        }
-        swimming = inWater;
-    }
-
-    private boolean isWaterAt(int x, int y) {
-        int tile = game.dimensions().tileSize();
-        return game.tileMap().isWater(game.world().currentMap(), x / tile, y / tile);
+        return swimming.isActive();
     }
 
     private boolean isMoveOrActionRequested() {
@@ -423,7 +358,7 @@ public class Player extends Entity implements ItemUser {
     }
 
     // Their own robots let them pass, and their weapon does not touch them
-    private static boolean isInTheWay(Entity monster) {
+    static boolean isInTheWay(Entity monster) {
         return !monster.isOnPlayersSide();
     }
 
@@ -431,7 +366,7 @@ public class Player extends Entity implements ItemUser {
         if (enterPressed && attackCanceled) {
             ranged.holdFire();
         }
-        if (swimming) {
+        if (swimming.isActive()) {
             // No weapon works in the water
             enterPressed = false;
             attackCanceled = false;
@@ -444,10 +379,7 @@ public class Player extends Entity implements ItemUser {
         } else if (enterPressed && !attackCanceled && equipment.weapon().isHot()) {
             events().showMessage(GameText.CHAINSAW_HOT.text());
         } else if (enterPressed && !attackCanceled) {
-            events().playSound(SoundId.SWING_WEAPON);
-            attacking = true;
-            swings++;
-            spriteCounter = 0;
+            melee.start();
         }
         attackCanceled = false;
         enterPressed = false;
@@ -465,159 +397,10 @@ public class Player extends Entity implements ItemUser {
         }
     }
 
-    /**
-     * One swing of the weapon: it winds up, then hits everything in front of
-     * the player until the swing ends. Heavy weapons take longer (see
-     * {@link Weapon#currentTiming()}).
-     */
-    public void updateAttack() {
-        spriteCounter++;
-        SwingTiming timing = equipment.weapon().currentTiming();
-
-        if (spriteCounter <= timing.windUpFrames()) {
-            spriteFrame = FIRST_FRAME;
-        } else if (spriteCounter <= timing.endFrame()) {
-            spriteFrame = SECOND_FRAME;
-            if (equipment.weapon().hitsUpClose()) {
-                hitWithWeapon();
-            }
-        } else {
-            spriteFrame = FIRST_FRAME;
-            spriteCounter = 0;
-            attacking = false;
-        }
-    }
-
-    // Temporarily moves the player's solid area to where the weapon is and checks what it touches
-    private void hitWithWeapon() {
-        // From where the player stands, not from where the weapon reaches
-        Impact impact = Impact.of(this, equipment.weapon().edge());
-        int originalX = worldX;
-        int originalY = worldY;
-        Box originalArea = solidArea;
-
-        worldX += direction.dx() * attackArea.width();
-        worldY += direction.dy() * attackArea.height();
-        solidArea = solidArea.resized(attackArea.width(), attackArea.height());
-
-        combat.damageMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay),
-                new PlayerCombat.Hit(attack, equipment.weapon().knockBackPower(), impact));
-        combat.damageInteractiveTile(game.collisionChecker().checkEntity(this, game.world().interactiveTiles));
-        combat.damageProjectile(game.collisionChecker().checkEntity(this, game.world().projectiles));
-        hitTileInFront();
-
-        worldX = originalX;
-        worldY = originalY;
-        solidArea = originalArea;
-    }
-
-    // The tile at the far edge of the weapon's reach: a tree or a rock right in front of the player
-    private void hitTileInFront() {
-        Box reach = solidBoxInWorld();
-        int x = reach.x() + reach.width() / 2 + direction.dx() * (reach.width() / 2);
-        int y = reach.y() + reach.height() / 2 + direction.dy() * (reach.height() / 2);
-        int tile = game.dimensions().tileSize();
-        combat.damageTile(Math.floorDiv(x - Math.max(direction.dx(), 0), tile),
-                Math.floorDiv(y - Math.max(direction.dy(), 0), tile), swings);
-    }
-
     public void interactWithNpc(int index) {
         if (enterPressed && index != CollisionChecker.NO_HIT) {
             attackCanceled = true;
             game.world().npcsHere()[index].speak();
-        }
-    }
-
-    /**
-     * Adds experience (for killing a monster) and levels up if it is enough.
-     *
-     * @param amount &gt;= 0
-     * @throws IllegalArgumentException if amount is negative
-     */
-    public void gainExp(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Experience gained must not be negative: " + amount);
-        }
-        exp += amount;
-        checkLevelUp();
-    }
-
-    public void checkLevelUp() {
-        CharacterProgress progress = progress();
-        if (!surroundings.levelingRules().canLevelUp(progress)) {
-            return;
-        }
-
-        applyProgress(surroundings.levelingRules().levelUp(progress));
-        attack = calculateAttack();
-        defense = calculateDefense();
-
-        events().playSound(SoundId.LEVEL_UP);
-        events().showDialogue(GameText.LEVEL_UP.formatted(level));
-    }
-
-    /** @return level, experience, maximum life, strength and dexterity, as they are now */
-    public CharacterProgress progress() {
-        return new CharacterProgress(
-                new Experience(level, exp, nextLevelExp),
-                new CoreStats(life().max(), strength, dexterity));
-    }
-
-    private void applyProgress(CharacterProgress progress) {
-        level = progress.experience().level();
-        exp = progress.experience().exp();
-        nextLevelExp = progress.experience().nextLevelExp();
-        life().changeMax(progress.stats().maxLife());
-        strength = progress.stats().strength();
-        dexterity = progress.stats().dexterity();
-    }
-
-    /**
-     * Uses the item in that inventory slot: each kind of item decides what
-     * that means (see {@link Item#useFromInventory}). Does nothing if the slot is empty.
-     *
-     * @param itemIndex position in the inventory, &gt;= 0
-     * @throws BusinessException CANNOT_USE if the item has no use
-     */
-    public void selectItem(int itemIndex) {
-        if (inventory().hasItemAt(itemIndex)) {
-            inventory().get(itemIndex).useFromInventory(this);
-        }
-    }
-
-    /**
-     * Leaves one of the things of that slot on the floor; if it is the one in
-     * use, it is put away first. Does nothing if the slot is empty.
-     *
-     * @param itemIndex position in the inventory, &gt;= 0
-     */
-    public void dropFromBag(int itemIndex) {
-        if (!inventory().hasItemAt(itemIndex)) {
-            return;
-        }
-        Item chosen = inventory().get(itemIndex);
-        if (chosen.amount() == 1) {
-            putAway(chosen);
-        }
-        Item left = ItemBag.takeOut(inventory(), chosen, new ItemCatalog(events()));
-        if (hands.putDown(left)) {
-            events().playSound(SoundId.BLOCK);
-            events().showMessage(GameText.ITEM_LEFT.formatted(left.name()));
-        } else {
-            ItemBag.store(inventory(), left);
-            events().showMessage(GameText.NO_ROOM_ON_THE_FLOOR.text());
-        }
-    }
-
-    private void putAway(Item item) {
-        if (item == equipment.weapon()) {
-            equip(new BareHands(events()));
-        } else if (item == equipment.shield()) {
-            equip(new NoShield(events()));
-        } else if (item instanceof BulletproofVest vest && isEquipped(vest)) {
-            equipment.wear(vest);
-        } else if (item instanceof Boots boots && isEquipped(boots)) {
-            equipment.wear(boots);
         }
     }
 
@@ -626,7 +409,7 @@ public class Player extends Entity implements ItemUser {
     public void equip(Weapon weapon) {
         equipment.equip(weapon);
         updateSpeed();
-        attack = calculateAttack();
+        attack = growth.calculateAttack();
         useAttackSprites();
     }
 
@@ -636,34 +419,10 @@ public class Player extends Entity implements ItemUser {
         return equipment.weapon();
     }
 
-    /** Chooses other bullets for the gun in hand, among the special ones carried, and says which. */
-    public void changeRounds() {
-        if (!(equipment.weapon() instanceof Gun gun) || !gun.takesSpecialRounds()) {
-            events().showMessage(GameText.NO_ROUNDS_FOR_IT.text());
-            return;
-        }
-        loadOthers();
-        events().showMessage(GameText.roundsLoaded(loadedRound(gun)));
-    }
-
-    /** The guns fire the next kind of special rounds carried from now on; after the last, the usual ones. */
-    public void loadOthers() {
-        magazine.next(pouch);
-        events().playSound(SoundId.CURSOR);
-    }
-
-    /**
-     * @param gun the gun, not null
-     * @return what it would fire now: the special rounds chosen while there are some, or its usual ones
-     */
-    public Ammo loadedRound(Gun gun) {
-        return gun.takesSpecialRounds() ? magazine.special(pouch).orElse(gun.ammo()) : gun.ammo();
-    }
-
     @Override
     public void equip(Shield shield) {
         equipment.equip(shield);
-        defense = calculateDefense();
+        defense = growth.calculateDefense();
     }
 
     /** Puts this vest on, or takes it off. */
@@ -689,6 +448,16 @@ public class Player extends Entity implements ItemUser {
         return guard;
     }
 
+    /** @return their experience and strength, never null */
+    public PlayerGrowth growth() {
+        return growth;
+    }
+
+    /** @return what they carry, never null */
+    public PlayerBelongings belongings() {
+        return belongings;
+    }
+
     /** How the player hurts things and gets hurt. */
     public PlayerCombat combat() {
         return combat;
@@ -699,12 +468,6 @@ public class Player extends Entity implements ItemUser {
         return equipment;
     }
 
-    /**
-     * A speed tonic: the player runs twice as fast for a while.
-     *
-     * @param frames how long, &gt;= 1 (60 a second)
-     * @throws IllegalArgumentException if frames is less than 1
-     */
     /** @return how drunk they are, what they see and whether they are being sick, never null */
     public Intoxication intoxication() {
         return vices.state();
@@ -754,39 +517,14 @@ public class Player extends Entity implements ItemUser {
     // Heavy weapons slow the player down; a speed tonic makes them faster
     private void updateSpeed() {
         int load = inventory().items().stream().mapToInt(Item::load).max().orElse(0);
-        int base = swimming ? SWIM_SPEED : defaultSpeed - Math.max(load, equipment.weapon().slowdown());
+        int base = swimming.isActive() ? SWIM_SPEED : defaultSpeed - Math.max(load, equipment.weapon().slowdown());
         speed = base + (haste.isActive() ? HASTE_BONUS : 0) - (hunger.isStarving() ? STARVING_SLOWDOWN : 0);
     }
 
     /** @return the stones, bottles and bullets carried */
     @Override
     public Pouch pouch() {
-        return pouch;
-    }
-
-    /** @return small stones carried, 0..99 */
-    public int stones() {
-        return pouch.count(Ammo.STONE);
-    }
-
-    /**
-     * Picks up stones (from a broken rock); more than 99 are left behind.
-     *
-     * @param amount &gt;= 0
-     * @throws IllegalArgumentException if amount is negative
-     */
-    public void addStones(int amount) {
-        pouch.add(Ammo.STONE, amount);
-    }
-
-    /**
-     * Uses up stones (thrown).
-     *
-     * @param amount 0..stones()
-     * @throws IllegalArgumentException if amount is negative or more than carried
-     */
-    public void useStones(int amount) {
-        pouch.use(Ammo.STONE, amount);
+        return belongings.pouch();
     }
 
     @Override
@@ -827,16 +565,6 @@ public class Player extends Entity implements ItemUser {
      */
     public void setCoins(int coins) {
         wallet = new Wallet(coins);
-    }
-
-    /**
-     * Sets level, experience, strength and dexterity (used when loading a
-     * saved game); attack and defense are worked out again.
-     */
-    public void setProgress(CharacterProgress progress) {
-        applyProgress(progress);
-        attack = calculateAttack();
-        defense = calculateDefense();
     }
 
     @Override

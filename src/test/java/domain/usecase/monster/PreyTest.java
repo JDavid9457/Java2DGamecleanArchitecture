@@ -83,7 +83,7 @@ class PreyTest {
     @Test
     void ifTheyBreakItItShutsDownAndNobodyGainsExperience() {
         ally.life().drain(ally.life().max() - 1);
-        int exp = player.progress().experience().exp();
+        int exp = player.growth().progress().experience().exp();
         enemyTilesRight(new Soldier(game), 10);
 
         frames(30);
@@ -92,7 +92,7 @@ class PreyTest {
         frames(150);
 
         assertFalse(ally.isAlive());
-        assertEquals(exp, player.progress().experience().exp());
+        assertEquals(exp, player.growth().progress().experience().exp());
         assertFalse(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
     }
 

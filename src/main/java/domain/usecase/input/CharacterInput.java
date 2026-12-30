@@ -34,7 +34,7 @@ public class CharacterInput extends StateInput {
             case CHARACTER, MENU -> ui.changeState(GameState.PLAY);
             case CONFIRM -> useSelectedItem();
             case CHANGE_ROUNDS -> openWorkshop();
-            case THROW -> player.dropFromBag(selectedItem());
+            case THROW -> player.belongings().dropFromBag(selectedItem());
             default -> movePlayerSlot(action);
         }
     }
@@ -66,7 +66,7 @@ public class CharacterInput extends StateInput {
 
     private void useSelectedItem() {
         try {
-            player.selectItem(selectedItem());
+            player.belongings().selectItem(selectedItem());
         } catch (BusinessException e) {
             // Items with no use (a key...): tell the player, nothing else happens
             events.showMessage(GameText.problem(e.error()).text());

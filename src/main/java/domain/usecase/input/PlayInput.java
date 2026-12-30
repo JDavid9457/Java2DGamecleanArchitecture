@@ -35,7 +35,7 @@ public class PlayInput extends StateInput {
             // Talk, attack or interact; consumed by Player/EventHandler
             case CONFIRM -> game.player().pressEnter();
             case HACK -> takeOutPhone();
-            case CHANGE_ROUNDS -> game.player().changeRounds();
+            case CHANGE_ROUNDS -> game.player().belongings().changeRounds();
             case RELOAD_MAP -> game.reloadMap();
             // Debug helper: see the whole day without waiting 24 minutes
             case ADVANCE_TIME -> game.clock().advance(MINUTES_PER_DEBUG_JUMP);

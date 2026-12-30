@@ -137,14 +137,14 @@ class CollarTest {
     @EnumSource(Collar.class)
     void everyFavourIsDoneOnceAndThenTheyRepeatWhatTheyKnow(Collar who) {
         game.quests().goTo(QuestStep.MEET_ANIMALS);
-        int exp = player.progress().experience().exp();
+        int exp = player.growth().progress().experience().exp();
         help(who);
 
         assertEquals(ErrandState.DONE, stateOf(who));
-        assertEquals(exp + CollarErrand.EXP, player.progress().experience().exp());
+        assertEquals(exp + CollarErrand.EXP, player.growth().progress().experience().exp());
         assertTrue(events.dialogues.getLast().contains(who.hint()));
         assertEquals(who.hint(), said(animal(who)));
-        assertEquals(exp + CollarErrand.EXP, player.progress().experience().exp());
+        assertEquals(exp + CollarErrand.EXP, player.growth().progress().experience().exp());
     }
 
     @Test
@@ -163,12 +163,12 @@ class CollarTest {
     @Test
     void goingUpALevelIsReadToo() {
         game.quests().goTo(QuestStep.MEET_ANIMALS);
-        player.gainExp(player.progress().experience().nextLevelExp() - player.progress().experience().exp() - 1);
-        int level = player.progress().experience().level();
+        player.growth().gainExp(player.growth().progress().experience().nextLevelExp() - player.growth().progress().experience().exp() - 1);
+        int level = player.growth().progress().experience().level();
 
         String words = said(animal(Collar.DUNA));
 
-        assertEquals(level + 1, player.progress().experience().level());
+        assertEquals(level + 1, player.growth().progress().experience().level());
         assertTrue(words.endsWith(GameText.LEVEL_UP.formatted(level + 1)));
     }
 

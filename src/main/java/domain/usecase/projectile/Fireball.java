@@ -24,7 +24,7 @@ public class Fireball extends Projectile {
         attack = ATTACK;
         useCost = MANA_COST;
         alive = false;
-        useWalkSprites(FIREBALL_SPRITES);
+        look().useWalkSprites(FIREBALL_SPRITES);
     }
 
     @Override

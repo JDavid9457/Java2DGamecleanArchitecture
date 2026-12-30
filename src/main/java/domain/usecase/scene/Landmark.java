@@ -33,7 +33,7 @@ public class Landmark extends Entity {
         solidArea = kind.look().solidArea();
         footY = kind.look().footY();
         dialogues = kind::words;
-        useFramesForAllDirections(kind.look().picture(), kind.look().picture());
+        look().useFramesForAllDirections(kind.look().picture(), kind.look().picture());
     }
 
     /** @return what it is */

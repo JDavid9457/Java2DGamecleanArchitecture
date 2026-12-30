@@ -83,7 +83,7 @@ public class Bandit extends Monster {
         defense = DEFENSE;
         exp = EXP_REWARD;
         solidArea = SOLID_AREA;
-        useFigureSprites(SPRITES, STEPS);
+        look().useFigureSprites(SPRITES, STEPS);
         useDeath(new CoinShowerDeath(FALLEN));
     }
 

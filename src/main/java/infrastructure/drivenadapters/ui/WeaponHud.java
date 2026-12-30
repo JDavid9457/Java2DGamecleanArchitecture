@@ -71,7 +71,7 @@ public class WeaponHud {
             // Higher, to leave room for the rounds
             g2.drawImage(sprites.image(weapon.image()), left, box.y, tile, tile, null);
             drawMark(g2, box, weapon.mark(), box.y + MARK_FONT_HEIGHT);
-            drawRounds(g2, box, game.player().loadedRound(gun));
+            drawRounds(g2, box, game.player().belongings().loadedRound(gun));
         } else {
             g2.drawImage(sprites.image(weapon.image()), left, box.y + (box.height - tile) / 2, tile, tile, null);
             drawMark(g2, box, weapon.mark(), box.y + box.height - MARK_MARGIN);

@@ -59,18 +59,18 @@ class StonesTest {
             }
         }
 
-        assertEquals(3, player.stones());
+        assertEquals(3, player.belongings().stones());
     }
 
     @Test
     void gThrowsOneStone() {
-        player.addStones(2);
+        player.belongings().addStones(2);
         readyToThrow();
 
         input.held.add(GameAction.THROW);
         player.update();
 
-        assertEquals(1, player.stones());
+        assertEquals(1, player.belongings().stones());
         assertTrue(game.world().projectilesHere()[0] != null && game.world().projectilesHere()[0].isAlive());
     }
 
@@ -81,7 +81,7 @@ class StonesTest {
         input.held.add(GameAction.THROW);
         player.update();
 
-        assertEquals(0, player.stones());
+        assertEquals(0, player.belongings().stones());
         assertEquals(null, game.world().projectilesHere()[0]);
     }
 
@@ -91,7 +91,7 @@ class StonesTest {
         slime.moveTo(player.worldX() + 2 * TILE, player.worldY());
         game.world().monstersHere()[0] = slime;
         player.face(Direction.RIGHT);
-        player.addStones(1);
+        player.belongings().addStones(1);
         readyToThrow();
         int life = slime.life().current();
         input.held.add(GameAction.THROW);
@@ -109,25 +109,25 @@ class StonesTest {
 
     @Test
     void ninetyNineAtMost() {
-        player.addStones(80);
-        player.addStones(80);
+        player.belongings().addStones(80);
+        player.belongings().addStones(80);
 
-        assertEquals(99, player.stones());
-        assertThrows(IllegalArgumentException.class, () -> player.useStones(100));
-        assertThrows(IllegalArgumentException.class, () -> player.addStones(-1));
+        assertEquals(99, player.belongings().stones());
+        assertThrows(IllegalArgumentException.class, () -> player.belongings().useStones(100));
+        assertThrows(IllegalArgumentException.class, () -> player.belongings().addStones(-1));
     }
 
     @Test
     void stonesAreSavedAndANewGameHasNone() {
-        player.addStones(7);
+        player.belongings().addStones(7);
         PlayerSave save = new PlayerSave(game, new ItemCatalog(game.events()));
         SaveSection saved = new SaveSection();
         save.writeTo(saved);
 
         game.restart();
-        assertEquals(0, player.stones());
+        assertEquals(0, player.belongings().stones());
 
         save.readFrom(saved);
-        assertEquals(7, player.stones());
+        assertEquals(7, player.belongings().stones());
     }
 }

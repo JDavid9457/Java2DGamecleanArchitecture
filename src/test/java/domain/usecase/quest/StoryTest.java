@@ -188,7 +188,7 @@ class StoryTest {
         assertTrue(player.hasFlashlight(), "the mine is dark");
         assertTrue(has(ItemId.WOOD), "the one left over is kept");
 
-        player.addStones(12);
+        player.belongings().addStones(12);
         assertEquals(StoryText.MINE_REMINDER.text(), rogelioSays());
         carry(ItemId.GOLD_NUGGET, 1);
         rogelioSays();

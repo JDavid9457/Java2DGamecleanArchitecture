@@ -35,7 +35,7 @@ public class Story {
     /** The player wakes up in the refuge days after the crash, with nothing. */
     public void begin() {
         game.quests().goTo(QuestStep.WAKE_UP);
-        game.player().loseEverything();
+        game.player().belongings().loseEverything();
         wakeUp();
     }
 

@@ -37,7 +37,7 @@ public class Laser extends Projectile {
         lifetimeFrames = LIFETIME_FRAMES;
         this.attack = attack;
         alive = false;
-        useWalkSprites(LASER_IMAGES);
+        look().useWalkSprites(LASER_IMAGES);
     }
 
     @Override

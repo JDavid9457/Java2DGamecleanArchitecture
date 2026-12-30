@@ -24,7 +24,7 @@ public abstract class Animal extends Monster {
     protected Animal(Surroundings game, MonsterBrain brain, String sprites, Phrase noise) {
         super(game, brain);
         this.noise = Objects.requireNonNull(noise, "noise");
-        useWalkSprites(sprites);
+        look().useWalkSprites(sprites);
         useDeath(new LyingDeath(Sprite.tile(sprites + "_fallen")));
     }
 

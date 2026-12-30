@@ -173,10 +173,10 @@ class WorkshopTest {
         player.pouch().add(Ammo.EXPLOSIVE, 2);
 
         workshop.choose(WorkshopRow.ROUNDS);
-        assertEquals(Ammo.EXPLOSIVE, player.loadedRound(pistol));
+        assertEquals(Ammo.EXPLOSIVE, player.belongings().loadedRound(pistol));
 
         workshop.choose(WorkshopRow.ROUNDS);
-        assertEquals(Ammo.BULLET, player.loadedRound(pistol));
+        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
     }
 
     // A zombie seven tiles behind the player, too far to have noticed them

@@ -108,7 +108,7 @@ public class Robot extends Monster implements Hackable {
         projectile = new Laser(game);
         solidArea = SOLID_AREA;
         fitWith(kind.foe());
-        useFigureSprites(kind.sprites(), STEPS);
+        look().useFigureSprites(kind.sprites(), STEPS);
     }
 
     private void fitWith(RobotBuild build) {
@@ -146,7 +146,7 @@ public class Robot extends Monster implements Hackable {
 
     // How it looks now: on the player's side only its lights change, from red to green
     private void dress() {
-        useFigureSprites(sprites(), STEPS);
+        look().useFigureSprites(sprites(), STEPS);
     }
 
     private String sprites() {

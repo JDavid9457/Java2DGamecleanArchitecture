@@ -54,7 +54,7 @@ public class GreenSlime extends Monster {
         exp = EXP_REWARD;
         projectile = new Rock(game);
         solidArea = SOLID_AREA;
-        useFrontSprites(GREEN_SLIME_SPRITES);
+        look().useFrontSprites(GREEN_SLIME_SPRITES);
         useDeath(new SplashDeath(DROPS));
     }
 

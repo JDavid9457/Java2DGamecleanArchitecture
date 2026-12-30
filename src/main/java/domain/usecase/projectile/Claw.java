@@ -30,7 +30,7 @@ public class Claw extends Projectile {
         this.attack = attack;
         knockBackPower = PUSH;
         alive = false;
-        useWalkSprites(IMAGES);
+        look().useWalkSprites(IMAGES);
     }
 
     @Override

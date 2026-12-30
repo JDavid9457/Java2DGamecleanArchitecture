@@ -8,20 +8,16 @@ import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-import domain.model.character.Edge;
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.game.Sprite;
 import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
-import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
-import domain.usecase.world.CollisionChecker;
-import domain.usecase.world.Refuge;
 
 /**
  * Base class of everything that lives or moves in the world: player, NPCs,
@@ -37,13 +33,10 @@ public class Entity extends WorldObject {
     // An NPC or monster picks a new random direction every 2 seconds
     private static final int WALK_ANIMATION_FRAMES = 26;
     private static final int INVINCIBLE_FRAMES = 40;
-    private static final int KNOCK_BACK_FRAMES = 10;
     // Each blink of the dying animation lasts 5 frames; 8 blinks in total
     public static final int DYING_BLINK_FRAMES = 5;
     /** Frames it blinks before it disappears. */
     public static final int DYING_TOTAL_FRAMES = DYING_BLINK_FRAMES * 8;
-    // A monster's health bar stays visible for 10 seconds after being hit
-    private static final int HP_BAR_VISIBLE_FRAMES = 600;
     public static final int SHOT_COOLDOWN_FRAMES = 30;
 
     // The four particles thrown when something breaks or is hit
@@ -56,10 +49,11 @@ public class Entity extends WorldObject {
 
     protected Surroundings game;
 
-    private SpriteSet walkSprites;
-    private SpriteSet attackSprites;
-    private boolean tall;
-    private final Gait gait = new Gait();
+    private final EntityLook look = new EntityLook();
+    private final Recovery recovery = new Recovery();
+    private final PushBack pushBack = new PushBack(this);
+    private final Contact contact;
+    private final ShotLauncher launcher;
     private final PathWalker pathWalker;
     private final Wandering wandering;
     protected Supplier<List<String>> dialogues = List::of;
@@ -69,24 +63,15 @@ public class Entity extends WorldObject {
     protected int spriteFrame = FIRST_FRAME;
     int dialogueIndex = 0;
     protected boolean collisionOn = false;
-    protected boolean invincible = false;
     protected boolean attacking = false;
     // Set by setAction() to stay where it is this frame (for example, to aim)
     protected boolean standStill;
     protected boolean alive = true;
     protected boolean dying = false;
-    protected boolean healthBarVisible = false;
-    protected boolean onPath = false;
-    protected boolean knockBack = false;
-    private Direction pushedTowards = Direction.DOWN;
 
     // COUNTER
     protected int spriteCounter = 0;
-    protected int invincibleCounter = 0;
-    protected int shotAvailableCounter = 0;
     protected int dyingCounter = 0;
-    int healthBarCounter = 0;
-    int knockBackCounter = 0;
     // Knocked out (parry, stone) or dizzy (bottle) for a while
     private final Daze daze = new Daze();
     private final Speech speech = new Speech();
@@ -118,6 +103,18 @@ public class Entity extends WorldObject {
         this.game = game;
         this.pathWalker = new PathWalker(this, game);
         this.wandering = new Wandering(this, game);
+        this.contact = new Contact(this, game);
+        this.launcher = new ShotLauncher(this, game);
+    }
+
+    /** @return its pictures, for whoever dresses it, never null */
+    protected EntityLook look() {
+        return look;
+    }
+
+    /** @return what follows a hit, never null */
+    protected Recovery recovery() {
+        return recovery;
     }
 
     /** @return attack power, weapon included */
@@ -210,17 +207,17 @@ public class Entity extends WorldObject {
 
     /** @return true while it has just been hit and cannot be hurt again */
     public boolean isInvincible() {
-        return invincible;
+        return recovery.isActive();
     }
 
     /** It has just been hit: for a moment it cannot be hurt again. */
     public void becomeInvincible() {
-        invincible = true;
+        recovery.start();
     }
 
     /** It can be hurt again right now. */
     public void endInvincibility() {
-        invincible = false;
+        recovery.end();
     }
 
     /** @return true while it swings, shoots or aims */
@@ -263,12 +260,12 @@ public class Entity extends WorldObject {
 
     /** @return true if its health bar is shown now */
     public boolean isHealthBarVisible() {
-        return healthBarVisible;
+        return recovery.isHealthBarVisible();
     }
 
     /** @return true while it is being pushed back */
     public boolean isPushedBack() {
-        return knockBack;
+        return pushBack.isActive();
     }
 
     /**
@@ -278,10 +275,7 @@ public class Entity extends WorldObject {
      * @param power   how much faster than its own speed, in pixels a frame
      */
     public void pushBack(Direction towards, int power) {
-        face(towards);
-        pushedTowards = towards;
-        speed += power;
-        knockBack = true;
+        pushBack.start(towards, power);
     }
 
     // ------------------------------------------------------------------
@@ -389,8 +383,8 @@ public class Entity extends WorldObject {
 
     public void update() {
         speech.tick();
-        if (knockBack) {
-            updateKnockBack();
+        if (pushBack.isActive()) {
+            pushBack.update();
         } else if (daze.isDazed()) {
             // Knocked out or dizzy, it stays where it is, without even moving its legs
             daze.tick();
@@ -401,38 +395,16 @@ public class Entity extends WorldObject {
             if (moves) {
                 moveForward(direction);
             }
-            gait.advance(moves ? speed : 0);
+            look.advance(moves ? speed : 0);
             standStill = false;
         }
 
         if (!daze.isDazed()) {
             animateWalk(WALK_ANIMATION_FRAMES);
         }
-        updateInvincibility(INVINCIBLE_FRAMES);
-        updateHealthBar();
-        tickShotCooldown();
-    }
-
-    // Pushed the way of the hit until it runs into something, wherever it or the player look meanwhile
-    private void updateKnockBack() {
-        face(pushedTowards);
-        checkCollision();
-        if (collisionOn) {
-            stopKnockBack();
-            return;
-        }
-
-        moveForward(pushedTowards);
-        knockBackCounter++;
-        if (knockBackCounter == KNOCK_BACK_FRAMES) {
-            stopKnockBack();
-        }
-    }
-
-    private void stopKnockBack() {
-        knockBackCounter = 0;
-        knockBack = false;
-        speed = defaultSpeed;
+        recovery.tick(INVINCIBLE_FRAMES);
+        recovery.tickHealthBar();
+        launcher.tick();
     }
 
     /**
@@ -495,42 +467,6 @@ public class Entity extends WorldObject {
         }
     }
 
-    /** After being hit, the entity cannot be hurt again for {@code frames} frames. */
-    protected void updateInvincibility(int frames) {
-        if (!invincible) {
-            return;
-        }
-        invincibleCounter++;
-        if (invincibleCounter > frames) {
-            invincible = false;
-            invincibleCounter = 0;
-        }
-    }
-
-    private void updateHealthBar() {
-        if (invincible) {
-            healthBarVisible = true;
-            healthBarCounter = 0;
-        } else if (healthBarVisible) {
-            healthBarCounter++;
-            if (healthBarCounter > HP_BAR_VISIBLE_FRAMES) {
-                healthBarCounter = 0;
-                healthBarVisible = false;
-            }
-        }
-    }
-
-    /** @return true if enough time has passed since its last shot */
-    protected boolean isShotReady() {
-        return shotAvailableCounter == SHOT_COOLDOWN_FRAMES;
-    }
-
-    protected void tickShotCooldown() {
-        if (shotAvailableCounter < SHOT_COOLDOWN_FRAMES) {
-            shotAvailableCounter++;
-        }
-    }
-
     // ------------------------------------------------------------------
     // Behaviors shared by NPCs and monsters
     // ------------------------------------------------------------------
@@ -560,16 +496,17 @@ public class Entity extends WorldObject {
 
     /** Launches that projectile from this entity's position, if there is room for it. */
     protected void fireProjectile(Projectile thrown) {
-        thrown.launchFrom(this);
+        launcher.launch(thrown);
+    }
 
-        Entity[] projectiles = game.world().projectilesHere();
-        for (int i = 0; i < projectiles.length; i++) {
-            if (projectiles[i] == null) {
-                projectiles[i] = thrown;
-                break;
-            }
-        }
-        shotAvailableCounter = 0;
+    /** @return true if enough time has passed since its last shot */
+    protected boolean isShotReady() {
+        return launcher.isReady();
+    }
+
+    /** One frame less to wait for the next shot. */
+    protected void tickShotCooldown() {
+        launcher.tick();
     }
 
     /** @return where they spend the night, or empty if they just go away */
@@ -628,55 +565,19 @@ public class Entity extends WorldObject {
     // Collisions and combat
     // ------------------------------------------------------------------
 
+    /** Looks at its next step: whatever is in the way blocks it, and touching somebody may hurt. */
     public void checkCollision() {
-        collisionOn = false;
-        game.collisionChecker().checkTile(this);
-        game.collisionChecker().checkObject(this, false);
-        game.collisionChecker().checkEntity(this, game.world().npcs);
-        int touched = game.collisionChecker().checkEntity(this, game.world().monsters);
-        game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
-        // The player's own robots and the player let each other pass
-        boolean contactPlayer = !isOnPlayersSide() && game.collisionChecker().checkPlayer(this);
+        contact.check();
+    }
 
-        if (this.type == EntityType.MONSTER && contactPlayer) {
-            game.player().combat().takeHit(this);
-        }
-        if (isEnteringRefuge()) {
-            collisionOn = true;
-        }
-        if (type == EntityType.MONSTER && touched != CollisionChecker.NO_HIT) {
-            touch(game.world().monstersHere()[touched]);
-        }
+    /** @return the tiles it does not walk through, even if there is nothing there; never null */
+    public Predicate<GridPoint> tilesItAvoids() {
+        return contact.tilesItAvoids();
     }
 
     /** @return true if it neither goes into a refuge nor comes near it: monsters and machines */
     public boolean staysOutOfRefuges() {
         return false;
-    }
-
-    /** @return the tiles it does not walk through, even if there is nothing there; never null */
-    public Predicate<GridPoint> tilesItAvoids() {
-        int map = game.world().currentMap();
-        GridPoint here = tileAfter(0);
-        return tile -> staysOutOfRefuges() && Refuge.ANY.isFurtherIn(map, here, tile);
-    }
-
-    private boolean isEnteringRefuge() {
-        return staysOutOfRefuges() && tilesItAvoids().test(tileAfter(speed));
-    }
-
-    // The tile its middle would be on after so many pixels ahead
-    private GridPoint tileAfter(int pixels) {
-        Box box = solidBoxInWorld();
-        return Refuge.tileAt(game.dimensions().tileSize(), box.x() + box.width() / 2 + direction.dx() * pixels,
-                box.y() + box.height() / 2 + direction.dy() * pixels);
-    }
-
-    // An enemy that bumps into a robot on the player's side hurts it
-    private void touch(Entity other) {
-        if (isHostile() && attacksMachines() && other.isOnPlayersSide()) {
-            game.player().combat().hurtAlly(other, new PlayerCombat.Hit(attack, 0, Impact.of(this, Edge.BLUNT)));
-        }
     }
 
     /**
@@ -692,78 +593,33 @@ public class Entity extends WorldObject {
     // Sprites (only names; infrastructure.drivenadapters.render turns them into images)
     // ------------------------------------------------------------------
 
-    /** The eight walking frames name_up_1, name_up_2 ... name_right_2, one tile each. */
-    protected void useWalkSprites(String name) {
-        walkSprites = SpriteSet.walking(name);
-    }
-
-    /**
-     * Someone taller than a tile, with a picture standing still, name_down_1,
-     * and a whole cycle of steps after it.
-     *
-     * @param name  base name of the pictures, not null
-     * @param steps how many pictures the cycle has, &gt;= 2
-     */
-    protected void useFigureSprites(String name, int steps) {
-        walkSprites = SpriteSet.striding(name, steps);
-        tall = true;
-    }
-
-    /** Looks like these pictures from now on. */
-    protected void useWalkSprites(SpriteSet pictures) {
-        walkSprites = Objects.requireNonNull(pictures, "pictures");
-    }
-
-    /** For characters that only have front images: name_down_1 / name_down_2 in every direction. */
-    protected void useFrontSprites(String name) {
-        useFramesForAllDirections(Sprite.tile(name + "_down_1"), Sprite.tile(name + "_down_2"));
-    }
-
-    /** Uses the pictures of something several tiles wide and high, one pair for each direction. */
-    protected void useBigSprites(String name, int tiles) {
-        walkSprites = SpriteSet.big(name, tiles);
-    }
-
-    /** Uses the same two walking frames whatever the direction. */
-    protected void useFramesForAllDirections(Sprite first, Sprite second) {
-        walkSprites = SpriteSet.same(first, second);
-    }
-
-    /** The frames of attacking or aiming, longer than a tile. */
-    protected void useAttackSprites(String name, int tiles) {
-        attackSprites = SpriteSet.swinging(name, tiles);
-    }
-
     /** @return its pictures walking or standing */
     public SpriteSet walkSprites() {
-        return walkSprites;
+        return look.walkSprites();
     }
 
     /** @return true if it has pictures of attacking or aiming */
     public boolean hasAttackSprites() {
-        return attackSprites != null;
+        return look.attackSprites() != null;
     }
 
     /** @return true if its pictures are those of a grown-up, a third bigger than a tile */
     public boolean isTall() {
-        return tall;
+        return look.isTall();
     }
 
     /** @return the picture of this moment: walking or standing */
     public Sprite walkFrame() {
-        if (walkSprites.isStride()) {
-            return gait.picture(walkSprites, direction);
-        }
-        return walkSprites.frame(direction, spriteFrame == FIRST_FRAME);
+        return look.walkFrame(direction, spriteFrame == FIRST_FRAME);
     }
 
     /** @return how it looks standing still */
     public Sprite standingFrame() {
-        return walkSprites.frame(direction, true);
+        return look.walkSprites().frame(direction, true);
     }
 
     /** @return the picture of this moment while it attacks; only if {@link #hasAttackSprites()} */
     public Sprite attackFrame() {
-        return attackSprites.frame(direction, spriteFrame == FIRST_FRAME);
+        return look.attackSprites().frame(direction, spriteFrame == FIRST_FRAME);
     }
 }
