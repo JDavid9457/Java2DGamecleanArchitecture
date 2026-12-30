@@ -29,12 +29,11 @@ public class GraphicsScreen implements Screen {
     private static final int FRAME_HEIGHT = 10;
     // Rows inside the window, in tiles from its top
     private static final int FIRST_OPTION_ROW = 3;
-    private static final int SIZE_VALUE_ROW = 5;
-    private static final int NOTE_ROW = 6;
+    private static final int NOTE_ROW = 5;
     private static final int BACK_ROW = 9;
     // Columns inside the window, in tiles from its left
-    private static final double CHECK_BOX_COL = 5.75;
-    private static final int SIZE_VALUE_COL = 2;
+    private static final double VALUE_COL = 5.75;
+    private static final int NOTE_COL = 2;
 
     private final ScreenView game;
 
@@ -56,11 +55,12 @@ public class GraphicsScreen implements Screen {
         int x = frame.x + tile;
         int y = frame.y + tile * FIRST_OPTION_ROW;
         option(g2, GameText.FULL_SCREEN.text(), new Point(x, y), GraphicsInput.FULL_SCREEN_ROW);
-        Point checkBox = new Point(frame.x + (int) (tile * CHECK_BOX_COL), y - BOX_SIZE);
+        Point checkBox = new Point(frame.x + (int) (tile * VALUE_COL), y - BOX_SIZE);
         drawCheckBox(g2, checkBox);
         game.ui().addOptionArea(GraphicsInput.FULL_SCREEN_ROW, new Box(checkBox.x, checkBox.y, BOX_SIZE, BOX_SIZE));
         option(g2, GameText.WINDOW_SIZE.text(), new Point(x, y + tile), GraphicsInput.WINDOW_SIZE_ROW);
-        drawWindowSize(g2, frame);
+        drawWindowSize(g2, new Point(checkBox.x, y + tile));
+        drawNote(g2, frame);
         option(g2, GameText.BACK.text(), new Point(x, frame.y + tile * BACK_ROW), GraphicsInput.BACK_ROW);
     }
 
@@ -72,19 +72,22 @@ public class GraphicsScreen implements Screen {
         }
     }
 
-    // In full screen the size is only kept for later: it is shown in gray with a note
-    private void drawWindowSize(Graphics2D g2, Point frame) {
-        int tile = game.dimensions().tileSize();
+    // On the row of its name. In full screen the size is only kept for later: it is shown in gray with a note
+    private void drawWindowSize(Graphics2D g2, Point at) {
         String value = GameText.WINDOW_SIZE_VALUE.formatted(game.settings().windowSize().label());
-        boolean fullScreen = game.settings().fullScreen();
-
-        g2.setColor(fullScreen ? Color.gray : Color.white);
-        Point at = new Point(frame.x + tile * SIZE_VALUE_COL, frame.y + tile * SIZE_VALUE_ROW);
+        g2.setColor(game.settings().fullScreen() ? Color.gray : Color.white);
         new StepArrows(value, GraphicsInput.WINDOW_SIZE_ROW).draw(g2, at, game.ui());
-        if (fullScreen) {
-            UiDraw.lines(g2, GameText.WINDOW_SIZE_IN_FULL_SCREEN.text(),
-                    new Point(frame.x + tile * SIZE_VALUE_COL, frame.y + tile * NOTE_ROW), LINE_HEIGHT);
+        g2.setColor(Color.white);
+    }
+
+    private void drawNote(Graphics2D g2, Point frame) {
+        if (!game.settings().fullScreen()) {
+            return;
         }
+        int tile = game.dimensions().tileSize();
+        g2.setColor(Color.gray);
+        UiDraw.lines(g2, GameText.WINDOW_SIZE_IN_FULL_SCREEN.text(),
+                new Point(frame.x + tile * NOTE_COL, frame.y + tile * NOTE_ROW), LINE_HEIGHT);
         g2.setColor(Color.white);
     }
 

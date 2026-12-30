@@ -77,7 +77,6 @@ class TileManagerTest {
     @Test
     void drawsTheImageOfEachTileWhereTheMapSaysIt() {
         TileManager tiles = new TileManager(game, TILES);
-        tiles.drawPath = false;
         game.tileMap().setLayout(MAP, grassWithWallAt(playerCol, playerRow));
         int wall = pixelOf("wall");
         int grass = pixelOf("grass00");
@@ -90,17 +89,18 @@ class TileManagerTest {
     }
 
     @Test
-    void paintsTheLastPathFoundOverTheTiles() {
+    void paintsTheLastPathFoundOnlyWhenAskedTo() {
         TileManager tiles = new TileManager(game, TILES);
         game.tileMap().setLayout(MAP, new int[COLUMNS][ROWS]);
         List<GridPoint> path = game.pathFinder().findPath(
                 new GridPoint(playerCol, playerRow), new GridPoint(playerCol + 2, playerRow));
         assertFalse(path.isEmpty());
-
-        BufferedImage screen = draw(tiles);
-
         GridPoint step = path.get(0);
-        assertNotEquals(pixelOf("grass00"), pixelAtTile(screen, step.col(), step.row()));
+
+        assertEquals(pixelOf("grass00"), pixelAtTile(draw(tiles), step.col(), step.row()));
+
+        tiles.drawPath = true;
+        assertNotEquals(pixelOf("grass00"), pixelAtTile(draw(tiles), step.col(), step.row()));
     }
 
     // Nothing of the last frame (a menu just closed) may stay past the edge of the map
