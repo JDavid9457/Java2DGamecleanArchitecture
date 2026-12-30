@@ -50,6 +50,8 @@ public class TradeInput extends StateInput {
                 moveMenuCursor(action, LEAVE_OPTION, true);
                 if (action == GameAction.CONFIRM) {
                     confirmSelect();
+                } else if (action == GameAction.MENU) {
+                    leave();
                 }
                 break;
             case BUY:
@@ -81,10 +83,14 @@ public class TradeInput extends StateInput {
                 sellBottle();
                 break;
             case LEAVE_OPTION:
-                ui.selectedOption = 0;
-                showDialogue(GameText.COME_AGAIN.text());
+                leave();
                 break;
         }
+    }
+
+    private void leave() {
+        ui.selectedOption = 0;
+        showDialogue(GameText.COME_AGAIN.text());
     }
 
     // One each time Enter is pressed, so some can be kept to throw
@@ -94,7 +100,7 @@ public class TradeInput extends StateInput {
             events.playSound(SoundId.COIN);
             ui.setDialogue(GameText.BOTTLE_SOLD.formatted(paid, player.pouch().count(Ammo.BOTTLE)));
         } catch (BusinessException e) {
-            ui.setDialogue(e.getMessage());
+            ui.setDialogue(GameText.problem(e.error()).text());
         }
     }
 
@@ -113,7 +119,7 @@ public class TradeInput extends StateInput {
                 trade.buy(player.wallet(), player.inventory(), catalog.create(item.id()));
             }
         } catch (BusinessException e) {
-            rejectTrade(e.getMessage());
+            rejectTrade(GameText.problem(e.error()).text());
         }
     }
 
@@ -127,7 +133,7 @@ public class TradeInput extends StateInput {
             trade.sell(player.wallet(), player.inventory(), itemIndex, equipped);
         } catch (BusinessException e) {
             ui.selectedOption = 0;
-            rejectTrade(e.getMessage());
+            rejectTrade(GameText.problem(e.error()).text());
         }
     }
 

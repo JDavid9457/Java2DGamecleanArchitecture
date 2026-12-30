@@ -18,6 +18,15 @@ public enum LandmarkKind {
     /** A tent of the soldiers. */
     ARMY_TENT(new Look(new Sprite("objects/army_tent", 3, 3), new Box(12, 72, 120, 54), 100), StoryText.ARMY_TENT,
             StoryText.ARMY_TENT_DIALOGUES),
+    /** The hangar of the army base, with half its roof gone. */
+    BASE_HANGAR(new Look(new Sprite("objects/base_hangar", 5, 3), new Box(6, 78, 228, 60), 118), StoryText.BASE_HANGAR,
+            StoryText.BASE_HANGAR_DIALOGUES),
+    /** Its watchtower, about to fall. */
+    BASE_TOWER(new Look(new Sprite("objects/base_tower", 2, 4), new Box(10, 142, 80, 44), 168), StoryText.BASE_TOWER,
+            StoryText.BASE_TOWER_DIALOGUES),
+    /** The helicopter that did not take off in time. */
+    BASE_HELICOPTER(new Look(new Sprite("objects/base_helicopter", 4, 3), new Box(12, 82, 168, 50), 118),
+            StoryText.BASE_HELICOPTER, StoryText.BASE_HELICOPTER_DIALOGUES),
     /** The hole left in the ground of the town, before the data center. */
     SINKHOLE(new Look(new Sprite("objects/sinkhole", 2, 2), new Box(12, 20, 72, 60), 0), StoryText.SINKHOLE,
             StoryText.SINKHOLE_DIALOGUES),

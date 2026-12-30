@@ -57,6 +57,7 @@ public final class ItemCatalog {
         FACTORIES.put(ItemId.MAGIC_BOOK, MagicBook::new);
         FACTORIES.put(ItemId.SHOTGUN, Shotgun::new);
         FACTORIES.put(ItemId.WEAPON_KIT, WeaponKit::new);
+        FACTORIES.put(ItemId.SILENCER, Silencer::new);
         FACTORIES.put(ItemId.LIQUOR, Liquor::new);
         FACTORIES.put(ItemId.CIGARETTE, Cigarette::new);
         FACTORIES.put(ItemId.MUSHROOM, Mushroom::new);
@@ -83,7 +84,7 @@ public final class ItemCatalog {
     private final GameEvents events;
 
     /**
-     * @param eventsthe game the new items belong to, not null
+     * @param events the game the new items belong to, not null
      * @throws NullPointerException if game is null
      */
     public ItemCatalog(GameEvents events) {
@@ -98,5 +99,17 @@ public final class ItemCatalog {
     public Item create(ItemId id) {
         Objects.requireNonNull(id, "id");
         return FACTORIES.get(id).apply(events);
+    }
+
+    /**
+     * @param item not null
+     * @return a new one just like it, improved as many times
+     */
+    public Item anotherLike(Item item) {
+        Item another = create(item.id());
+        if (another instanceof Weapon copy && item instanceof Weapon weapon) {
+            copy.tuning().copyFrom(weapon.tuning());
+        }
+        return another;
     }
 }

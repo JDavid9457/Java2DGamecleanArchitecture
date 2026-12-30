@@ -24,7 +24,11 @@ public enum GameMap {
     /** In the forest where the plane fell: whoever took the player in. */
     ROGELIO_REFUGE("rogelio_refuge"),
     /** Under the fenced town, and nobody there knows: where the leak that made the zombies began. */
-    LEAK_LAB("leak_lab");
+    LEAK_LAB("leak_lab"),
+    /** In the fenced town: something hot to eat. */
+    RESTAURANT("restaurant"),
+    /** In the meadow west of the north road: only the robots that took care of people are left. */
+    HOSPITAL("hospital");
 
     private final String fileName;
 

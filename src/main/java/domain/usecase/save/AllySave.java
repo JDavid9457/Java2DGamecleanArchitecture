@@ -3,12 +3,13 @@ package domain.usecase.save;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 import domain.model.save.SaveSection;
 import domain.model.save.Saveable;
 import domain.usecase.entity.Entity;
 import domain.usecase.monster.Robot;
+import domain.usecase.monster.RobotKind;
 import domain.usecase.world.World;
 
 /**
@@ -23,15 +24,17 @@ public class AllySave implements Saveable {
     private static final String X = "x";
     private static final String Y = "y";
     private static final String LIFE = "life";
+    // Not there in the saves from when there was only one
+    private static final String MODEL = "model";
 
     private final WorldToSave game;
-    private final Supplier<Robot> factory;
+    private final Function<RobotKind, Robot> factory;
 
     /**
      * @param game    where the robots are, not null
-     * @param factory makes a new robot, not null
+     * @param factory makes a new robot of a model, not null
      */
-    public AllySave(WorldToSave game, Supplier<Robot> factory) {
+    public AllySave(WorldToSave game, Function<RobotKind, Robot> factory) {
         this.game = Objects.requireNonNull(game, "game");
         this.factory = Objects.requireNonNull(factory, "factory");
     }
@@ -48,7 +51,8 @@ public class AllySave implements Saveable {
             for (Entity monster : game.world().monsters[map]) {
                 if (monster instanceof Robot robot && robot.isUnderControl()) {
                     saved.add(new SaveSection().putInt(WorldSave.MAP, map).putInt(X, robot.worldX())
-                            .putInt(Y, robot.worldY()).putInt(LIFE, robot.life().current()));
+                            .putInt(Y, robot.worldY()).putInt(LIFE, robot.life().current())
+                            .putString(MODEL, robot.kind().name()));
                 }
             }
         }
@@ -68,7 +72,7 @@ public class AllySave implements Saveable {
         if (map < 0 || map >= World.MAX_MAPS) {
             return;
         }
-        Robot robot = factory.get();
+        Robot robot = factory.apply(RobotKind.named(saved.getString(MODEL, "")));
         robot.takeOver();
         robot.moveTo(saved.getInt(X, 0), saved.getInt(Y, 0));
         int whole = robot.life().max();

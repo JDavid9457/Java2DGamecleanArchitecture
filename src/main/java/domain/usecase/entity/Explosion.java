@@ -47,14 +47,29 @@ public class Explosion extends AreaEffect {
      */
     public static void at(Surroundings game, Entity origin, int strength) {
         Explosion blast = new Explosion(game, origin);
-        game.events().playSound(SoundId.EXPLOSION);
-        blast.forEachMonsterWithin(REACH, i -> game.player().combat().damageMonster(i, new PlayerCombat.Hit(strength,
-                0, blast.impactOn(game.world().monstersHere()[i], Edge.BLAST))));
+        blast.hurtMonsters(strength);
         if (blast.reaches(game.player(), REACH)) {
             game.player().combat().takeHit(blast);
         }
-        blast.spreadOut();
-        game.world().particles.add(blast);
+    }
+
+    /**
+     * Something of the player's own side blows up: only their enemies are hurt.
+     *
+     * @param game     the place, not null
+     * @param origin   what blows up, not null
+     * @param strength how hard it hits the monsters, &gt;= 0
+     */
+    public static void sparingThePlayer(Surroundings game, Entity origin, int strength) {
+        new Explosion(game, origin).hurtMonsters(strength);
+    }
+
+    private void hurtMonsters(int strength) {
+        game.events().playSound(SoundId.EXPLOSION);
+        forEachMonsterWithin(REACH, i -> game.player().combat().damageMonster(i, new PlayerCombat.Hit(strength,
+                0, impactOn(game.world().monstersHere()[i], Edge.BLAST))));
+        spreadOut();
+        game.world().particles.add(this);
     }
 
     @Override

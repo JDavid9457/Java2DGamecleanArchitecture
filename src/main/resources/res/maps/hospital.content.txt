@@ -1,0 +1,9 @@
+# The hospital: people left, the robots go on looking after nobody.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+MONSTER MEDIC_ROBOT    3  3
+MONSTER MEDIC_ROBOT   11  4
+MONSTER MEDIC_ROBOT    7  6
+ITEM    MEDKIT         3  1
+ITEM    RED_POTION    12  1
+ITEM    BLUE_POTION    1  8

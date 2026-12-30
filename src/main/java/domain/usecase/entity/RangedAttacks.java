@@ -35,9 +35,8 @@ class RangedAttacks {
     private static final Map<Ammo, Wording> COMPLAINTS = Map.of(
             Ammo.BULLET, GameText.NO_BULLETS_LINES, Ammo.BATTERY, GameText.NO_CHARGE_LINES,
             Ammo.SHELL, GameText.NO_SHELLS_LINES);
-    // A pellet opens this much more than the one before it, and flies four tiles
+    // A pellet opens this much more than the one before it
     private static final int PELLET_DRIFT = 2;
-    private static final int PELLET_FRAMES = 13;
 
     private final PlayerSurroundings game;
     private final Player player;
@@ -96,16 +95,15 @@ class RangedAttacks {
         }
         player.pouch().use(round, 1);
         fire(gun, round);
-        game.events().playSound(gun.shotSound());
+        game.events().playSound(gun.currentSound());
+        letItBeHeard(gun.noiseTiles());
         player.recoil();
     }
 
     // The main one first: with special rounds it is the one that burns, blows up or shocks
     private void fire(Gun gun, Ammo round) {
         Projectile main = SHOTS.get(round).fly(game, player.attack(), gun.knockBackPower());
-        if (gun.sidePellets() > 0) {
-            main.scatter(0, PELLET_FRAMES);
-        }
+        main.scatter(0, flightFrames(main, gun));
         player.fireProjectile(main);
         for (int i = 1; i <= gun.sidePellets(); i++) {
             firePellet(gun, i * PELLET_DRIFT);
@@ -113,9 +111,22 @@ class RangedAttacks {
         }
     }
 
+    private int flightFrames(Projectile shot, Gun gun) {
+        return Math.max(1, (int) Math.round(gun.rangeTiles() * game.dimensions().tileSize() / shot.speed()));
+    }
+
+    // Whoever hunts the player and is that near comes to see
+    private void letItBeHeard(int tiles) {
+        for (Entity monster : game.world().monstersHere()) {
+            if (monster != null) {
+                monster.hearShot(tiles);
+            }
+        }
+    }
+
     private void firePellet(Gun gun, int drift) {
         Projectile pellet = SHOTS.get(gun.ammo()).fly(game, player.attack(), gun.knockBackPower());
-        pellet.scatter(drift, PELLET_FRAMES);
+        pellet.scatter(drift, flightFrames(pellet, gun));
         player.fireProjectile(pellet);
     }
 

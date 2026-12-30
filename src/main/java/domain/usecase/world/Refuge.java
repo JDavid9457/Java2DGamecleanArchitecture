@@ -13,7 +13,8 @@ import domain.usecase.entity.Surroundings;
 
 /**
  * One or several places where no monster nor machine goes in, nor even comes near:
- * they keep a few tiles away from their limits. Whoever is inside is safe.
+ * they keep a few tiles away from their limits. Only the robots that obey the player
+ * may go in with them. Whoever is inside is safe.
  * The buildings inside are part of them.
  */
 public final class Refuge {
@@ -23,7 +24,8 @@ public final class Refuge {
 
     /** The town in the meadow southwest of the village, by the lake. */
     public static final Refuge TOWN = new Refuge(List.of(new Fence(33, 60, 46, 77)),
-            Set.of(GameMap.LABORATORY.ordinal(), GameMap.TOWN_FARM.ordinal(), GameMap.TOWN_COTTAGE.ordinal()));
+            Set.of(GameMap.LABORATORY.ordinal(), GameMap.TOWN_FARM.ordinal(), GameMap.TOWN_COTTAGE.ordinal(),
+                    GameMap.RESTAURANT.ordinal()));
 
     /** The clearing where the plane fell, with Don Rogelio's house: whoever wakes up there has nothing to fight with. */
     public static final Refuge CLEARING = new Refuge(List.of(new Fence(53, 26, 63, 32)),

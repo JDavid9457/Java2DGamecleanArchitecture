@@ -7,13 +7,17 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 import domain.model.hack.CircuitPuzzle;
 import domain.model.hack.CommandPuzzle;
 import domain.model.hack.ExploitPuzzle;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
+import domain.model.hack.HackTechnique;
 import domain.model.hack.SignalPuzzle;
+import domain.usecase.entity.Entity;
 import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
 
@@ -41,6 +45,7 @@ public class HackScreen implements Screen {
     private static final int OPTION_HEIGHT = 30;
     private static final int OPTIONS_BOTTOM = 26;
     private static final int CURSOR_OFFSET = 26;
+    private static final int WEAK_SPOT_HEIGHT = 28;
 
     private static final int SIGNAL_HEIGHT = 196;
     private static final int COMMANDS_HEIGHT = 186;
@@ -99,7 +104,16 @@ public class HackScreen implements Screen {
         String technique = GameText.HACK_MENU_TECHNIQUE
                 .formatted(GameText.techniqueName(game.hacking().selectedTechnique()).text());
         List<String> options = List.of(base.get(0) + "  " + technique, base.get(1));
-        drawMenu(g2, GameText.HACK_MENU_TITLE.text(), options);
+        Optional<HackTechnique> weakSpot = game.hacking().weakSpot();
+        if (weakSpot.isEmpty()) {
+            drawMenu(g2, GameText.HACK_MENU_TITLE.text(), options);
+            return;
+        }
+        // Each model says its name and which way in is the easiest
+        String name = game.hacking().robot().map(Entity::name).orElse("").toUpperCase(Locale.ROOT);
+        Point corner = drawMenu(g2, name, options, WEAK_SPOT_HEIGHT);
+        drawHelpLine(g2, corner.y + OPTIONS_BASELINE + options.size() * OPTION_HEIGHT,
+                GameText.HACK_WEAK_SPOT.formatted(GameText.techniqueName(weakSpot.get()).text()));
     }
 
     // The case and the glass, with the title; returns its top left corner
@@ -118,8 +132,13 @@ public class HackScreen implements Screen {
     }
 
     private void drawMenu(Graphics2D g2, String title, List<String> options) {
+        drawMenu(g2, title, options, 0);
+    }
+
+    // With some room under the options; returns the top left corner of the phone
+    private Point drawMenu(Graphics2D g2, String title, List<String> options, int room) {
         Point corner = drawPhone(g2, title, OPTIONS_BASELINE + options.size() * OPTION_HEIGHT - OPTION_HEIGHT
-                + OPTIONS_BOTTOM);
+                + OPTIONS_BOTTOM + room);
         for (int i = 0; i < options.size(); i++) {
             Point at = new Point(corner.x + OPTIONS_LEFT, corner.y + OPTIONS_BASELINE + i * OPTION_HEIGHT);
             boolean selected = game.ui().selectedOption == i;
@@ -127,6 +146,7 @@ public class HackScreen implements Screen {
             cursor.option(g2, options.get(i), at, selected);
             game.ui().addOptionArea(i, UiDraw.textArea(g2, options.get(i), at, CURSOR_OFFSET));
         }
+        return corner;
     }
 
     private void drawSignal(Graphics2D g2, SignalPuzzle signal) {

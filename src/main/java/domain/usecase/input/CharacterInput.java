@@ -5,10 +5,18 @@ import java.util.Objects;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
+import domain.model.game.PointerEvent;
+import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
 import domain.usecase.entity.Player;
+import domain.usecase.item.Weapon;
+import domain.usecase.text.GameText;
 
-/** Character screen: stats plus inventory. Enter equips or uses the selected item. */
+/**
+ * Character screen: stats plus inventory. Enter, or a click on the selected
+ * item, equips or uses it; X opens the workshop; G leaves it on the floor; C
+ * or Esc closes it.
+ */
 public class CharacterInput extends StateInput {
 
     private final Player player;
@@ -22,23 +30,46 @@ public class CharacterInput extends StateInput {
 
     @Override
     public void handle(GameAction action) {
-        if (action == GameAction.CHARACTER) {
-            ui.changeState(GameState.PLAY);
+        switch (action) {
+            case CHARACTER, MENU -> ui.changeState(GameState.PLAY);
+            case CONFIRM -> useSelectedItem();
+            case CHANGE_ROUNDS -> openWorkshop();
+            case THROW -> player.dropFromBag(selectedItem());
+            default -> movePlayerSlot(action);
         }
+    }
 
-        if (action == GameAction.CONFIRM) {
-            useSelectedItem();
-        }
+    // The first click selects a slot; another one on it uses what it holds
+    @Override
+    public void handlePointer(PointerEvent event) {
+        clickedArea(event, MenuArea.Kind.OPTION).ifPresent(slot -> {
+            if (slot.option() == selectedItem()) {
+                useSelectedItem();
+            } else {
+                ui.playerSlotCol = slot.option() % UiState.INVENTORY_COLUMNS;
+                ui.playerSlotRow = slot.option() / UiState.INVENTORY_COLUMNS;
+                audio.playSoundEffect(SoundId.CURSOR);
+            }
+        });
+    }
 
-        movePlayerSlot(action);
+    // On the weapon under the cursor, or else on the one in hand
+    private void openWorkshop() {
+        boolean onWeapon = player.inventory().hasItemAt(selectedItem())
+                && player.inventory().get(selectedItem()) instanceof Weapon;
+        player.openWorkshop(onWeapon ? player.inventory().get(selectedItem()) : player.weapon());
+    }
+
+    private int selectedItem() {
+        return UiState.itemIndexOnSlot(ui.playerSlotCol, ui.playerSlotRow);
     }
 
     private void useSelectedItem() {
         try {
-            player.selectItem(UiState.itemIndexOnSlot(ui.playerSlotCol, ui.playerSlotRow));
+            player.selectItem(selectedItem());
         } catch (BusinessException e) {
             // Items with no use (a key...): tell the player, nothing else happens
-            events.showMessage(e.getMessage());
+            events.showMessage(GameText.problem(e.error()).text());
         }
     }
 }

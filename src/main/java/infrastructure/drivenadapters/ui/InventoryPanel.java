@@ -7,9 +7,11 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
+import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Item;
+import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
@@ -39,6 +41,9 @@ public class InventoryPanel {
     private static final float AMOUNT_FONT_SIZE = 22f;
     private static final int AMOUNT_MARGIN = 2;
     private static final int AMOUNT_EDGE = 2;
+    // The line with the keys, under the description
+    private static final float HELP_FONT_SIZE = 20f;
+    private static final int HELP_BASELINE = 30;
     private static final Color MARK = new Color(255, 214, 92);
 
     private final ScreenView game;
@@ -131,6 +136,26 @@ public class InventoryPanel {
         UiDraw.subWindow(g2, new Rectangle(frame.x, y, frame.width, game.dimensions().tileSize() * DESCRIPTION_HEIGHT));
         UiDraw.lines(g2, owner.inventory().get(itemIndex).description(),
                 new Point(frame.x + PADDING, y + game.dimensions().tileSize()), DESCRIPTION_LINE_HEIGHT);
+    }
+
+    /** The slots can be clicked, and a line under them says which keys work. Only for the player's own. */
+    void drawControls(Graphics2D g2) {
+        int tile = game.dimensions().tileSize();
+        Rectangle frame = new Rectangle(tile * PLAYER_FRAME_COL, tile, tile * FRAME_WIDTH, tile * FRAME_HEIGHT);
+        for (int i = 0; i < game.player().inventory().size(); i++) {
+            Point at = slotPosition(frame, new Point(i % UiState.INVENTORY_COLUMNS, i / UiState.INVENTORY_COLUMNS));
+            game.ui().addOptionArea(i, new Box(at.x, at.y, tile, tile));
+        }
+        Rectangle strip = new Rectangle(frame.x, frame.y + frame.height + tile * DESCRIPTION_HEIGHT, frame.width, tile);
+        UiDraw.subWindow(g2, strip);
+        String help = GameText.INVENTORY_HELP.text();
+        g2.setFont(g2.getFont().deriveFont(HELP_FONT_SIZE));
+        int room = strip.width - 2 * PADDING;
+        int width = g2.getFontMetrics().stringWidth(help);
+        if (width > room) {
+            g2.setFont(g2.getFont().deriveFont(HELP_FONT_SIZE * room / width));
+        }
+        g2.drawString(help, strip.x + (strip.width - g2.getFontMetrics().stringWidth(help)) / 2, strip.y + HELP_BASELINE);
     }
 
     /**

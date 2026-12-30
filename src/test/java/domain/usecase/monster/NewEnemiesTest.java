@@ -184,6 +184,8 @@ class NewEnemiesTest {
     void aSoldierCarriesThingsAtRandomAndSometimesItsBigPay() {
         java.util.Set<Integer> money = new java.util.HashSet<>();
 
+        // With no bullets at all it also leaves some for its gun
+        player.pouch().add(domain.model.game.Ammo.BULLET, 1);
         java.util.Set<ItemId> seen = lootOf(() -> new Soldier(game), money);
 
         assertTrue(seen.containsAll(java.util.Set.of(ItemId.AMMO_BOX, ItemId.MEDKIT, ItemId.RED_POTION,

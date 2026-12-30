@@ -37,6 +37,12 @@ public abstract class Animal extends Monster {
         speech().say(noise.text());
     }
 
+    /** No animal goes near where there are shots. */
+    @Override
+    public void hearShot(int tiles) {
+        // It keeps away
+    }
+
     @Override
     protected void complain(List<String> lines) {
         makeNoise();

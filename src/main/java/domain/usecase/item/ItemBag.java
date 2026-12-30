@@ -57,10 +57,24 @@ public final class ItemBag {
         }
     }
 
+    /**
+     * Takes one out to do something else with it: the last one, or another just like those of its stack.
+     *
+     * @param inventory where it is, not null
+     * @param item      one that is in the inventory, not null
+     * @param catalog   makes the one that leaves a stack, not null
+     * @return the one that is no longer in the inventory, never null
+     */
+    public static Item takeOut(Inventory<Item> inventory, Item item, ItemCatalog catalog) {
+        Item taken = item.amount() > 1 ? catalog.anotherLike(item) : item;
+        takeOne(inventory, item);
+        return taken;
+    }
+
     // A stack of the same kind with room for the newcomer
     private static Optional<Item> stackFor(Inventory<Item> inventory, Item item) {
         return inventory.items().stream()
-                .filter(held -> held != item && held.id() == item.id())
+                .filter(held -> held != item && held.isLike(item))
                 .filter(held -> held.amount() + item.amount() <= MOST_IN_A_SLOT)
                 .findFirst();
     }

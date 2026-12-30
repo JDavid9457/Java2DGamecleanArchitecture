@@ -49,6 +49,8 @@ public class Hacking {
     public static final List<Integer> SIGNAL = List.of(170, 135, 105);
     /** The electronic pulse: five signals, the fifth mistake is the last one, and a minute for all of them. */
     public static final PulsePuzzle.Rules PULSE = new PulsePuzzle.Rules(5, 5, 60 * 60);
+    private static final PulsePuzzle.Rules EASY_PULSE = new PulsePuzzle.Rules(PULSE.signals(),
+            PULSE.mistakes() + 1, PULSE.frames());
     /** Commands required for the command sequence hack. */
     public static final int COMMAND_LENGTH = 6;
     /** Maximum rotations allowed in the 3x3 circuit hack. */
@@ -62,6 +64,10 @@ public class Hacking {
     public static final int REPAIR_CHARGES = 5;
     /** Mistakes that do not raise the alarm. */
     public static final int FORGIVEN = 2;
+    /** Mistakes forgiven besides those when it gets in by the weak spot of the robot... */
+    public static final int WEAK_SPOT_MISTAKES = 1;
+    /** ...and turns of the circuits. */
+    public static final int WEAK_SPOT_MOVES = 6;
     /** Frames the phone cannot hack after the alarm. */
     public static final int LOCK_FRAMES = 10 * 60;
     private static final int FRAMES_PER_SECOND = 60;
@@ -112,6 +118,7 @@ public class Hacking {
         }
         phase = free.isPresent() ? HackPhase.MENU : HackPhase.CHOOSING;
         if (free.isPresent()) {
+            target().weakSpot().ifPresent(way -> selectedTechnique = way);
             target().connect();
         }
         rememberHeldKeys();
@@ -267,14 +274,16 @@ public class Hacking {
         if (phase != HackPhase.MENU) {
             return;
         }
+        boolean easier = target().weakSpot().filter(technique::equals).isPresent();
+        int forgiven = FORGIVEN + (easier ? WEAK_SPOT_MISTAKES : 0);
         switch (technique) {
             case PASSWORD -> terminal = new PasswordTerminal(
-                    new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, FORGIVEN, random), random);
-            case SIGNAL -> signal = new SignalPuzzle(SIGNAL, FORGIVEN, random);
-            case PULSE -> pulse = new PulsePuzzle(PULSE, random);
-            case COMMANDS -> commands = new CommandPuzzle(COMMAND_LENGTH, FORGIVEN, random);
-            case CIRCUITS -> circuits = new CircuitPuzzle(CIRCUIT_MOVES, random);
-            case EXPLOIT -> exploit = new ExploitPuzzle(EXPLOIT_WEAK, EXPLOIT_TRAPS, FORGIVEN, random);
+                    new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, forgiven, random), random);
+            case SIGNAL -> signal = new SignalPuzzle(SIGNAL, forgiven, random);
+            case PULSE -> pulse = new PulsePuzzle(easier ? EASY_PULSE : PULSE, random);
+            case COMMANDS -> commands = new CommandPuzzle(COMMAND_LENGTH, forgiven, random);
+            case CIRCUITS -> circuits = new CircuitPuzzle(CIRCUIT_MOVES + (easier ? WEAK_SPOT_MOVES : 0), random);
+            case EXPLOIT -> exploit = new ExploitPuzzle(EXPLOIT_WEAK, EXPLOIT_TRAPS, forgiven, random);
         }
         phase = HackPhase.of(technique);
         rememberHeldKeys();
@@ -446,6 +455,16 @@ public class Hacking {
     // ------------------------------------------------------------------
     // What the screen shows
     // ------------------------------------------------------------------
+
+    /** @return the robot the phone is in, or getting into; empty while it is put away */
+    public Optional<Entity> robot() {
+        return Optional.ofNullable(robot);
+    }
+
+    /** @return the way in that forgives more with that robot; empty if there is none, or no robot */
+    public Optional<HackTechnique> weakSpot() {
+        return robot().flatMap(found -> ((Hackable) found).weakSpot());
+    }
 
     /** @return what the phone is showing */
     public HackPhase phase() {

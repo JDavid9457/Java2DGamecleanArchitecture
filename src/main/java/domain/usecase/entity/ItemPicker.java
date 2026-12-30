@@ -2,15 +2,19 @@ package domain.usecase.entity;
 
 import domain.model.exceptions.BusinessException;
 import domain.usecase.item.Item;
+import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /** The player's hands: picks up or uses the items of the map that they touch. */
 class ItemPicker {
 
     private final Surroundings game;
     private final Player player;
-    // The last item the player could not pick up: it is not offered again until the player steps off it
-    private Item refusedItem;
+    // What the player could not pick up, or has just left there: not offered again until they step off it
+    private final Set<Item> notNow = new HashSet<>();
 
     /**
      * @param game   the place where the items lie, not null
@@ -29,12 +33,12 @@ class ItemPicker {
      */
     void touch(int index) {
         if (index == CollisionChecker.NO_HIT) {
-            refusedItem = null;
+            notNow.clear();
             return;
         }
         Item[] objects = game.world().objectsHere();
         Item item = objects[index];
-        if (item == refusedItem) {
+        if (notNow.contains(item)) {
             return; // Already told the player; do not repeat it every frame
         }
         try {
@@ -45,8 +49,20 @@ class ItemPicker {
             }
         } catch (BusinessException e) {
             // The item stays on the map: the player can come back for it
-            refusedItem = item;
-            game.events().showMessage(e.getMessage());
+            notNow.add(item);
+            game.events().showMessage(GameText.problem(e.error()).text());
         }
+    }
+
+    /**
+     * Leaves something under the player's feet; they do not pick it up again until they step off it.
+     *
+     * @param item not null, no longer in the inventory
+     * @return false if there is no room left on this map: it is not there
+     */
+    boolean putDown(Item item) {
+        item.moveTo(player.worldX(), player.worldY());
+        notNow.add(item);
+        return game.world().addObject(game.world().currentMap(), item);
     }
 }

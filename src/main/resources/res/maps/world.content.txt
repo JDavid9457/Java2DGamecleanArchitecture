@@ -93,6 +93,8 @@ MONSTER ZOMBIE        21  18
 MONSTER ROBOT         45  85
 MONSTER ROBOT         55  86
 MONSTER ROBOT         50  91
+# With them, one that used to carry boxes
+MONSTER FACTORY_ROBOT 53  90
 # Bandits wait by the roads to steal the player's money
 MONSTER BANDIT        36  54
 MONSTER BANDIT        31  56
@@ -115,6 +117,8 @@ NPC     ARMY_TENT     77  38
 NPC     ARMY_TENT     82  35
 MONSTER CAMP_GUARD    80  41
 MONSTER CAMP_GUARD    85  38
+# Another one that lost its factory, by the road of the desert
+MONSTER FACTORY_ROBOT 80  62
 
 # Odd mushrooms grow in the damp corners; a bottle and some cigarettes that someone forgot
 ITEM    MUSHROOM      56  39
@@ -133,9 +137,9 @@ NPC     TRUCK         58  59
 MONSTER CHICKEN       56  47
 MONSTER CHICKEN       60  46
 MONSTER CHICKEN       65  47
-MONSTER DEER          38  45
+MONSTER DEER          27  43
 MONSTER DEER          35  47
-MONSTER DEER          40  42
+MONSTER DEER          28  46
 MONSTER DEER          60  64
 MONSTER DEER          63  71
 MONSTER WOLF          25  74
@@ -148,11 +152,11 @@ NPC     SARA          38 69
 NPC     DOG           41 69
 NPC     PANEL_RACK    42 62
 NPC     COW           36 74
-NPC     COW           43 75
+NPC     COW           37 76
 NPC     SHEEP         38 75
-NPC     SHEEP         42 74
+NPC     SHEEP         36 73
 MONSTER CHICKEN       35 75
-MONSTER CHICKEN       44 76
+MONSTER CHICKEN       38 73
 
 # The clearing of the crash, in the forest east of the north road
 NPC     PLANE_WRECK   57  30
@@ -168,3 +172,28 @@ NPC     DUNA          74 48
 NPC     PEPITA        60 40
 NPC     TUERCA        63 61
 NPC     COLMILLO      18 78
+
+# The hospital, in the meadow west of the north road: nobody is left there but the robots that took care of people
+MONSTER MEDIC_ROBOT   31  42
+MONSTER MEDIC_ROBOT   40  43
+MONSTER MEDIC_ROBOT   36  45
+
+# The army base in the southeast forest, half destroyed; its robots still guard it. The way in is from the desert
+NPC     BASE_HANGAR     72  78
+NPC     BASE_TOWER      86  78
+NPC     BASE_HELICOPTER 79  84
+MONSTER WAR_ROBOT     78  82
+MONSTER WAR_ROBOT     85  87
+MONSTER MISSILE_ROBOT 82  82
+MONSTER ROCKET_ROBOT  74  86
+MONSTER SAPPER_ROBOT  87  83
+MONSTER SAPPER_ROBOT  78  88
+MONSTER DRONE         83  81
+MONSTER DRONE         75  81
+ITEM    AMMO_BOX      74  82
+ITEM    GRENADES      72  83
+ITEM    WEAPON_KIT    88  88
+ITEM    MEDKIT        72  88
+ITEM    BLAST_ROUNDS  79  88
+ITEM    BATTERY       84  81
+ITEM    CASH_BUNDLE   88  87

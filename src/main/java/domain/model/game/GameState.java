@@ -20,5 +20,6 @@ public enum GameState {
     SAVE,
     SLOTS,
     HACKING,
+    WORKSHOP,
     CUTSCENE
 }

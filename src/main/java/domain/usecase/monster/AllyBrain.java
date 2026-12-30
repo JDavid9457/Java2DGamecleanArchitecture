@@ -11,8 +11,6 @@ public abstract class AllyBrain implements MonsterBrain {
     private static final double NEAR_TILES = 2.5;
     // From farther than this it needs a longer look for the way back
     private static final double FAR_TILES = 10;
-    // Its laser does not fly much farther
-    private static final double RANGE_TILES = 8;
     // So close they are almost touching: it cannot miss, even if they stand diagonally and block each other
     private static final double POINT_BLANK_TILES = 0.9;
 
@@ -43,7 +41,7 @@ public abstract class AllyBrain implements MonsterBrain {
      */
     protected static boolean shootIfInLine(Monster ally, Entity enemy) {
         double tiles = ally.tilesTo(enemy);
-        if (tiles > POINT_BLANK_TILES && (tiles > RANGE_TILES || !ally.inClearLine(enemy))) {
+        if (tiles > POINT_BLANK_TILES && (tiles > ally.reachTiles() || !ally.inClearLine(enemy))) {
             return false;
         }
         ally.faceTowards(enemy);
@@ -52,12 +50,8 @@ public abstract class AllyBrain implements MonsterBrain {
         return true;
     }
 
-    /** Stays close to the player, or comes back to them from wherever it is; it waits for them outside a refuge. */
+    /** Stays close to the player, or comes back to them from wherever it is. */
     protected void follow(Monster ally) {
-        if (ally.isPlayerSheltered()) {
-            ally.holdStill();
-            return;
-        }
         GridPoint player = ally.tileOf(ally.surroundings().player());
         if (ally.tilesToPlayer() <= FAR_TILES) {
             // The next time it is far, the player will be somewhere else: that way is forgotten

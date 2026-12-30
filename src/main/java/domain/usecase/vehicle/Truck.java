@@ -1,5 +1,6 @@
 package domain.usecase.vehicle;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -13,6 +14,7 @@ import domain.usecase.entity.Entity;
 import domain.usecase.entity.EntityType;
 import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
+import domain.usecase.entity.Smoke;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.entity.Vehicle;
 import domain.usecase.item.Item;
@@ -43,9 +45,13 @@ public class Truck extends Entity implements Vehicle {
     private static final int SEAT_Y = 40;
     private static final int HELPER_TILES = 5;
     private static final int CLANK_EVERY = 30;
-    private static final int WHEEL_FRAMES = 6;
+    private static final int WHEEL_PICTURES = 4;
+    private static final int SMOKE_EVERY = 12;
+    // The exhaust pipe, from its middle, behind it
+    private static final int TAIL = 40;
     private static final ParticleStyle SPARKS = new ParticleStyle(0xFFD24A, 5, 2, 18);
 
+    private final Wheels wheels = new Wheels(SPRITES + "_driven", TILES, WHEEL_PICTURES);
     private boolean dressedAsFixed;
     private boolean partsScattered;
     private int frames;
@@ -121,6 +127,24 @@ public class Truck extends Entity implements Vehicle {
         generateParticle(spot, spot);
     }
 
+    private void letSmokeOut() {
+        Entity pipe = new Entity(game);
+        int tile = game.dimensions().tileSize();
+        pipe.moveTo(worldX + tile / 2 - direction.dx() * TAIL, worldY + tile / 2 - direction.dy() * TAIL + tile / 3);
+        game.world().particles.add(new Smoke(game, pipe));
+    }
+
+    /** @return how it looks: with somebody at the wheel, its wheels go round and it takes the bends */
+    @Override
+    public Sprite walkFrame() {
+        return dressedAsFixed && game.player().isDriving() ? wheels.picture() : super.walkFrame();
+    }
+
+    /** @return the pictures of it being driven, for checking that they exist; never null */
+    public List<Sprite> drivenPictures() {
+        return wheels.all();
+    }
+
     @Override
     public void speak() {
         TruckState state = game.truck();
@@ -184,15 +208,17 @@ public class Truck extends Entity implements Vehicle {
     public void seat(Entity driver) {
         driver.moveTo(worldX + SEAT_X, worldY + SEAT_Y);
         driver.face(direction);
+        wheels.point(direction);
     }
 
     @Override
-    public void carry(Entity driver, boolean moving) {
+    public void carry(Entity driver, int pace) {
         moveTo(driver.worldX() - SEAT_X, driver.worldY() - SEAT_Y);
         face(driver.direction());
         game.truck().park(new TruckState.Parking(worldX, worldY, direction));
-        if (moving) {
-            animateWalk(WHEEL_FRAMES);
+        wheels.roll(direction, pace);
+        if (pace > 0 && frames % SMOKE_EVERY == 0) {
+            letSmokeOut();
         }
     }
 

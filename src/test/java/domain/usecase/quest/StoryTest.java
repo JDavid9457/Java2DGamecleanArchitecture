@@ -44,6 +44,7 @@ import domain.usecase.ports.SettingsPorts;
 import domain.usecase.ports.StoragePorts;
 import domain.usecase.save.PlayerSave;
 import domain.usecase.item.ItemCatalog;
+import domain.usecase.item.WeaponStat;
 import domain.usecase.save.QuestSave;
 import domain.usecase.text.StoryText;
 import domain.usecase.world.Refuge;
@@ -126,7 +127,7 @@ class StoryTest {
         player.update();
 
         assertFalse(player.isAttacking());
-        assertFalse(player.equipment().weapon().canImprove());
+        assertFalse(player.equipment().weapon().hasStat(WeaponStat.DAMAGE));
     }
 
     @Test

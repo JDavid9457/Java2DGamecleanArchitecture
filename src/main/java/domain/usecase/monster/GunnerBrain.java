@@ -56,6 +56,12 @@ public class GunnerBrain implements MonsterBrain {
         searchLeft = searchFrames;
     }
 
+    // It goes to see who is shooting
+    @Override
+    public void hear(Monster monster) {
+        hurt(monster);
+    }
+
     /** @return true while it looks for a player it lost sight of */
     public boolean isSearching() {
         return searchLeft > 0;

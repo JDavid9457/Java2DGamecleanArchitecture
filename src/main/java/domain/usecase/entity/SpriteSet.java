@@ -52,6 +52,18 @@ public final class SpriteSet {
     }
 
     /**
+     * Like {@link #striding(String, int)}, for something several tiles wide and high that rolls.
+     *
+     * @param name  base name of the images, not null
+     * @param tiles how wide and how high they are, in tiles, &gt;= 1
+     * @param steps how many pictures its wheels take to go round, &gt;= 1
+     * @return the pictures, for {@link #step(Direction, int)}
+     */
+    public static SpriteSet rolling(String name, int tiles, int steps) {
+        return new SpriteSet(way -> numbered(way, steps + 1, new Sprite(name, tiles, tiles)));
+    }
+
+    /**
      * Longer than a tile in the direction it faces: up and down are taller,
      * left and right wider.
      *

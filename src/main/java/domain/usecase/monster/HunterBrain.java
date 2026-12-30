@@ -82,6 +82,12 @@ public class HunterBrain implements MonsterBrain {
         chasing = true;
     }
 
+    // It goes to see who is shooting
+    @Override
+    public void hear(Monster monster) {
+        hurt(monster);
+    }
+
     /** @return true while it is after the player */
     public boolean isChasing() {
         return chasing;

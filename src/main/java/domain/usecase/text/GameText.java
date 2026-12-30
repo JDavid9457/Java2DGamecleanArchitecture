@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import domain.model.character.BodyPart;
+import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.game.Ammo;
 import domain.model.game.GameMap;
 import domain.model.game.Meal;
@@ -15,8 +16,11 @@ import domain.model.hack.HackOrder;
 import domain.model.hack.HackTechnique;
 import domain.model.text.Phrase;
 import domain.model.text.Wording;
+import domain.model.time.MealTime;
+import domain.model.time.TimeOfDay;
 import domain.model.vehicle.CarPart;
 import domain.model.vehicle.TruckState;
+import domain.usecase.item.WeaponStat;
 
 /**
  * Every text the player can read, except those of the story. Here are only
@@ -108,6 +112,18 @@ public enum GameText implements Wording {
     // ------------------------------------------------------------------
     /** %s item name. */
     GOT_ITEM,
+    NOT_ENOUGH_COINS,
+    INVENTORY_FULL,
+    ITEM_EQUIPPED,
+    CANNOT_USE,
+    SAVE_FROM_NEWER_VERSION,
+    NOTHING_TO_SELL,
+    /** %s what the player has left on the floor. */
+    ITEM_LEFT,
+    NO_ROOM_ON_THE_FLOOR,
+    INVENTORY_HELP,
+    /** %s the gun, %d its bullets. */
+    SPARE_AMMO,
     /** %d damage. */
     DAMAGE_DEALT,
     /** %s monster name. */
@@ -175,6 +191,14 @@ public enum GameText implements Wording {
     GREEN_SLIME,
     ZOMBIE,
     ROBOT,
+    ROBOT_WAR,
+    ROBOT_FACTORY,
+    ROBOT_SAPPER,
+    ROBOT_MISSILE,
+    ROBOT_ROCKET,
+    MISSILE,
+    ROBOT_DRONE,
+    ROBOT_MEDIC,
     BANDIT,
     SOLDIER,
     SWIMMING,
@@ -267,11 +291,20 @@ public enum GameText implements Wording {
     /** %s what it is, %d the life it gave back. */
     FOOD_EATEN,
     NOT_HUNGRY,
+    /** %d the life it gives back, %d the magic. */
+    DRINK_DESCRIPTION,
+    TIME_FOR_BREAKFAST,
+    TIME_FOR_LUNCH,
+    TIME_FOR_DINNER,
+    STARVING,
+    HUNGRY_LINES,
     PELT,
     PELT_DESCRIPTION,
     MAP_MINE,
     MAP_LABORATORY,
     MAP_LEAK_LAB,
+    MAP_RESTAURANT,
+    MAP_HOSPITAL,
     ORE_DESCRIPTION,
     ROBOT_MINES,
     ROBOT_MINED,
@@ -316,11 +349,37 @@ public enum GameText implements Wording {
     ROUNDS_LOADED,
     NO_ROUNDS_FOR_IT,
     WEAPON_KIT,
+    SILENCER,
+    SILENCER_DESCRIPTION,
+    /** The screen where weapons are improved. */
+    WORKSHOP_TITLE,
+    STAT_DAMAGE,
+    STAT_POWER,
+    STAT_RATE,
+    STAT_RANGE,
+    /** %s how many hits or shots a second. */
+    A_SECOND,
+    /** %s how far, one tile a metre. */
+    IN_TILES,
+    ROUNDS_ROW,
+    SILENCER_WORN,
+    SILENCER_NOT_WORN,
+    AT_ITS_BEST,
+    /** %s the number, %d its level. */
+    STAT_IMPROVED,
+    STAT_AT_ITS_BEST,
+    KIT_NEEDED,
+    SILENCER_NEEDED,
+    SILENCER_ON,
+    SILENCER_OFF,
+    COMMON_ROUNDS_LOADED,
+    NO_WEAPON_TO_IMPROVE,
+    WORKSHOP_HELP,
     WEAPON_KIT_DESCRIPTION,
-    WEAPON_IMPROVED,
-    WEAPON_AT_ITS_BEST,
     VERA,
     VERA_GREETING,
+    COOK,
+    COOK_GREETING,
     AMMO_BOX,
     AMMO_BOX_DESCRIPTION,
     BULLETS_GAINED,
@@ -407,6 +466,17 @@ public enum GameText implements Wording {
     SOLDIER_LINES,
     ZOMBIE_LINES,
     ROBOT_LINES,
+    WAR_ROBOT_LINES,
+    WAR_ROBOT_AIMS,
+    FACTORY_ROBOT_LINES,
+    FACTORY_ROBOT_CHARGES,
+    SAPPER_LINES,
+    MISSILE_ROBOT_LINES,
+    MISSILE_ROBOT_AIMS,
+    DRONE_LINES,
+    DRONE_CALLS,
+    MEDIC_LINES,
+    MEDIC_HEALS,
     BANDIT_LINES,
     STUNNED_LINES,
     DIZZY_LINES,
@@ -447,6 +517,10 @@ public enum GameText implements Wording {
     // Food, minerals and parts of the truck
     MEAL_MEAT,
     MEAL_EGG,
+    MEAL_AREPA,
+    MEAL_EMPANADA,
+    MEAL_STEW,
+    MEAL_JUICE,
     ORE_GOLD,
     ORE_SILVER,
     ORE_RUBY,
@@ -491,6 +565,8 @@ public enum GameText implements Wording {
     HACK_TECH_EXPLOIT,
     /** %s selected technique name shown between arrows. */
     HACK_MENU_TECHNIQUE,
+    /** %s the easiest way into that robot. */
+    HACK_WEAK_SPOT,
     /** %d locked, %d in all. */
     HACK_PULSE_LOCKED,
     /** %d how alike they are, in percent. */
@@ -533,6 +609,18 @@ public enum GameText implements Wording {
         return () -> "[" + name.text() + "]\n" + text.text();
     }
 
+    /**
+     * @param time the hour at which a meal begins, not null
+     * @return what says that it is time to eat
+     */
+    public static GameText mealTime(TimeOfDay time) {
+        return switch (MealTime.beginningAt(time).orElse(MealTime.LUNCH)) {
+            case BREAKFAST -> TIME_FOR_BREAKFAST;
+            case LUNCH -> TIME_FOR_LUNCH;
+            case DINNER -> TIME_FOR_DINNER;
+        };
+    }
+
     /** @return the name of the map with that index, as the list of saved games shows it */
     public static String mapName(int map) {
         if (map == GameMap.GOLD_MINE.ordinal()) {
@@ -544,6 +632,12 @@ public enum GameText implements Wording {
         if (map == GameMap.LEAK_LAB.ordinal()) {
             return MAP_LEAK_LAB.text();
         }
+        if (map == GameMap.RESTAURANT.ordinal()) {
+            return MAP_RESTAURANT.text();
+        }
+        if (map == GameMap.HOSPITAL.ordinal()) {
+            return MAP_HOSPITAL.text();
+        }
         return (map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR).text();
     }
 
@@ -552,19 +646,62 @@ public enum GameText implements Wording {
      * @return the message that says so
      */
     public static String roundsLoaded(Ammo round) {
-        return ROUNDS_LOADED.formatted(switch (round) {
+        return ROUNDS_LOADED.formatted(roundsName(round));
+    }
+
+    /**
+     * @param stat a number of a weapon, not null
+     * @return what it is called
+     */
+    public static GameText statName(WeaponStat stat) {
+        return switch (stat) {
+            case DAMAGE -> STAT_DAMAGE;
+            case POWER -> STAT_POWER;
+            case RATE -> STAT_RATE;
+            case RANGE -> STAT_RANGE;
+        };
+    }
+
+    /**
+     * @param round what a gun fires, not null
+     * @return its name, without a sentence around it
+     */
+    public static GameText roundsName(Ammo round) {
+        return switch (round) {
             case SHELL -> SHELLS;
             case HOLLOW_POINT -> HOLLOW_ROUNDS;
             case INCENDIARY -> FIRE_ROUNDS;
             case EXPLOSIVE -> BLAST_ROUNDS;
             case SHOCK -> SHOCK_ROUNDS;
             default -> COMMON_ROUNDS;
-        });
+        };
+    }
+
+    /**
+     * @param error the rule the player ran into, not null
+     * @return how it is told to them
+     */
+    public static GameText problem(BusinessErrorMessage error) {
+        return switch (error) {
+            case NOT_ENOUGH_COINS -> NOT_ENOUGH_COINS;
+            case INVENTORY_FULL -> INVENTORY_FULL;
+            case ITEM_EQUIPPED -> ITEM_EQUIPPED;
+            case CANNOT_USE -> CANNOT_USE;
+            case SAVE_FROM_NEWER_VERSION -> SAVE_FROM_NEWER_VERSION;
+            case NOTHING_TO_SELL -> NOTHING_TO_SELL;
+        };
     }
 
     /** @return what something to eat is called, never null */
     public static GameText mealName(Meal meal) {
-        return meal == Meal.MEAT ? MEAL_MEAT : MEAL_EGG;
+        return switch (meal) {
+            case MEAT -> MEAL_MEAT;
+            case EGG -> MEAL_EGG;
+            case AREPA -> MEAL_AREPA;
+            case EMPANADA -> MEAL_EMPANADA;
+            case STEW -> MEAL_STEW;
+            case JUICE -> MEAL_JUICE;
+        };
     }
 
     /** @return what a mineral is called, never null */

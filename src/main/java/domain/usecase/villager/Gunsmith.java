@@ -10,6 +10,7 @@ import domain.usecase.item.Pistol;
 import domain.usecase.item.Rounds;
 import domain.usecase.item.RoundsBox;
 import domain.usecase.item.Shotgun;
+import domain.usecase.item.Silencer;
 import domain.usecase.item.WeaponKit;
 import domain.usecase.text.GameText;
 
@@ -26,6 +27,7 @@ public class Gunsmith extends Trader {
         inventory().add(new MachineGun(events()));
         inventory().add(new LaserGun(events()));
         inventory().add(new WeaponKit(events()));
+        inventory().add(new Silencer(events()));
         inventory().add(new AmmoBox(events()));
         for (Rounds rounds : Rounds.values()) {
             inventory().add(new RoundsBox(events(), rounds));

@@ -25,18 +25,30 @@ public final class TileCatalog {
     private static final int FIRST_ROAD = 26;
     private static final int ROAD_IMAGES = 13;
     private static final String ROAD = "road";
-    // The houses of the village are 3x3 tiles, numbered by rows from 48: red, blue and green roof
-    private static final int FIRST_HOUSE = 48;
-    private static final int HOUSE_TILES = 9;
-    private static final List<String> HOUSES = List.of("house_red_", "house_blue_", "house_green_");
-    // Nobody walks through a house but by its door, in the middle of the last row
-    private static final int DOOR = 7;
 
-    // The laboratory of the fenced town is 5x3 tiles, numbered by rows from 122, with its door in the last row too
-    private static final int FIRST_LABORATORY = 122;
-    private static final int LABORATORY_TILES = 15;
-    private static final String LABORATORY = "lab_";
-    private static final int LABORATORY_DOOR = 12;
+    /**
+     * A building, numbered by rows. Nobody walks through it but by its door, in the middle of the last row.
+     *
+     * @param first  the number of its first tile
+     * @param images how its images are named, with their number
+     * @param count  how many tiles it has
+     * @param door   which of them is the door
+     */
+    private record Building(int first, String images, int count, int door) {
+
+        private static Building small(int first, String name) {
+            return new Building(first, name + "%d", 9, 7);
+        }
+
+        private static Building big(int first, String name) {
+            return new Building(first, name + "%02d", 15, 12);
+        }
+    }
+
+    // 3x3 tiles the small ones, 5x3 the big ones
+    private static final List<Building> BUILDINGS = List.of(Building.small(48, "house_red_"),
+            Building.small(57, "house_blue_"), Building.small(66, "house_green_"), Building.big(122, "lab_"),
+            Building.small(150, "house_diner_"), Building.big(159, "hospital_"));
 
     private static final List<TileDefinition> SINGLE_TILES = List.of(
             new TileDefinition(11, "grass01", WALKABLE),
@@ -108,7 +120,32 @@ public final class TileCatalog {
             new TileDefinition(146, "leak_shelf", SOLID),
             new TileDefinition(147, "leak_rubble", SOLID),
             new TileDefinition(148, "leak_bed", SOLID),
-            new TileDefinition(149, "manhole", WALKABLE));
+            new TileDefinition(149, "manhole", WALKABLE),
+            new TileDefinition(174, "diner_floor", WALKABLE),
+            new TileDefinition(175, "diner_wall", SOLID),
+            new TileDefinition(176, "diner_counter", SOLID),
+            new TileDefinition(177, "diner_table", SOLID),
+            new TileDefinition(178, "diner_stove", SOLID),
+            new TileDefinition(179, "terrace_table", SOLID),
+            new TileDefinition(180, "hospital_floor", WALKABLE),
+            new TileDefinition(181, "hospital_wall", SOLID),
+            new TileDefinition(182, "hospital_bed_top", SOLID),
+            new TileDefinition(183, "hospital_bed_bottom", SOLID),
+            new TileDefinition(184, "hospital_curtain", SOLID),
+            new TileDefinition(185, "hospital_cabinet", SOLID),
+            new TileDefinition(186, "hospital_mat", WALKABLE),
+            new TileDefinition(187, "hospital_monitor", SOLID),
+            new TileDefinition(188, "base_floor", WALKABLE),
+            new TileDefinition(189, "base_floor_cracked", WALKABLE),
+            new TileDefinition(190, "base_crater", WALKABLE),
+            new TileDefinition(191, "base_wall", SOLID),
+            new TileDefinition(192, "base_wall_broken", SOLID),
+            new TileDefinition(193, "base_sandbags", SOLID),
+            new TileDefinition(194, "base_wire", SOLID),
+            new TileDefinition(195, "base_rubble", SOLID),
+            new TileDefinition(196, "base_crates", SOLID),
+            new TileDefinition(197, "hospital_floor_dirty", WALKABLE),
+            new TileDefinition(198, "base_grate", WALKABLE));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 
@@ -127,19 +164,16 @@ public final class TileCatalog {
         }
         addSeries(tiles, new Series(FIRST_WATER, WATER, WATER_IMAGES, Ground.WATER));
         addSeries(tiles, new Series(FIRST_ROAD, ROAD, ROAD_IMAGES, Ground.WALKABLE));
-        addHouses(tiles);
-        addLaboratory(tiles);
+        BUILDINGS.forEach(building -> addBuilding(tiles, building));
         tiles.addAll(SINGLE_TILES);
         tiles.sort(Comparator.comparingInt(TileDefinition::number));
         return List.copyOf(tiles);
     }
 
-    private static void addHouses(List<TileDefinition> tiles) {
-        for (int house = 0; house < HOUSES.size(); house++) {
-            for (int part = 0; part < HOUSE_TILES; part++) {
-                tiles.add(new TileDefinition(FIRST_HOUSE + house * HOUSE_TILES + part, HOUSES.get(house) + part,
-                        part != DOOR));
-            }
+    private static void addBuilding(List<TileDefinition> tiles, Building building) {
+        for (int part = 0; part < building.count(); part++) {
+            tiles.add(new TileDefinition(building.first() + part, building.images().formatted(part),
+                    part != building.door()));
         }
     }
 
@@ -157,13 +191,6 @@ public final class TileCatalog {
         Ground(boolean solid, boolean water) {
             this.solid = solid;
             this.water = water;
-        }
-    }
-
-    private static void addLaboratory(List<TileDefinition> tiles) {
-        for (int part = 0; part < LABORATORY_TILES; part++) {
-            tiles.add(new TileDefinition(FIRST_LABORATORY + part, NUMBERED_IMAGE.formatted(LABORATORY, part),
-                    part != LABORATORY_DOOR));
         }
     }
 

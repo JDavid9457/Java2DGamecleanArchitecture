@@ -1,11 +1,13 @@
 package domain.usecase.monster;
 
 import java.util.List;
+import java.util.function.Function;
 
+import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
+import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
-import domain.model.quest.QuestStep;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Banknote;
@@ -13,6 +15,8 @@ import domain.usecase.item.CashBundle;
 import domain.usecase.item.Cigarette;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.GrenadePack;
+import domain.usecase.item.Gun;
+import domain.usecase.item.MachineGun;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.Phone;
 import domain.usecase.item.Pistol;
@@ -25,7 +29,7 @@ import domain.usecase.text.GameText;
 /**
  * Patrols with a machine gun on its back. When it sees the player it stops,
  * raises the gun and fires bursts of bullets at them for as long as they stay
- * in its sight.
+ * in its sight. When it falls, anyone can take its gun.
  */
 public class Soldier extends Monster {
 
@@ -40,7 +44,6 @@ public class Soldier extends Monster {
     private static final String SPRITES = "monster/soldier";
     private static final String AIM_SPRITES = "monster/soldier_aim";
     private static final Sprite FALLEN = Sprite.tile("monster/soldier_fallen");
-    private static final Sprite GUN = Sprite.tile("objects/machine_gun");
     private static final int AIM_SPRITE_TILES = 2;
     private static final int SPEED = 2;
     private static final int MAX_LIFE = 8;
@@ -72,6 +75,14 @@ public class Soldier extends Monster {
     private int framesToShot;
 
     public Soldier(Surroundings game) {
+        this(game, MachineGun::new);
+    }
+
+    /**
+     * @param game the place, not null
+     * @param gun  makes the gun it carries, which it loses when it falls; not null
+     */
+    protected Soldier(Surroundings game, Function<GameEvents, Gun> gun) {
         super(game, new GunnerBrain(SIGHT_TILES, HEARING_TILES, SEARCH_FRAMES));
         name = GameText.SOLDIER;
         defaultSpeed = SPEED;
@@ -83,7 +94,7 @@ public class Soldier extends Monster {
         solidArea = SOLID_AREA;
         useFigureSprites(SPRITES, STEPS);
         useAttackSprites(AIM_SPRITES, AIM_SPRITE_TILES);
-        useDeath(new FallingDeath(FALLEN, GUN, RANDOM));
+        useDeath(new FallingDeath(FALLEN, gun, RANDOM));
     }
 
     /** @return how many bullets it fires in a row, &gt;= 1; always the same */
@@ -126,8 +137,8 @@ public class Soldier extends Monster {
     @Override
     public void dropLoot() {
         dropFrom(LOOT);
-        if (game.quests().isAt(QuestStep.TAKE_GUN)) {
-            dropItem(new Pistol(events()));
+        // Its gun is no use without bullets
+        if (game.player().pouch().count(Ammo.BULLET) == 0) {
             dropItem(new AmmoBox(events()));
         }
     }

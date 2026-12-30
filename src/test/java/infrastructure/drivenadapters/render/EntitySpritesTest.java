@@ -53,8 +53,14 @@ import domain.usecase.villager.Gunsmith;
 import domain.usecase.scene.Landmark;
 import domain.usecase.scene.LandmarkKind;
 import domain.model.errand.Errand;
+import domain.usecase.monster.RobotKind;
+import domain.usecase.projectile.Claw;
+import domain.usecase.projectile.Missile;
 import domain.usecase.quest.Collar;
 import domain.usecase.quest.CollaredPet;
+import domain.usecase.text.GameText;
+import domain.usecase.vehicle.Truck;
+import domain.usecase.villager.Cook;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
 import domain.usecase.villager.Villager;
@@ -85,7 +91,7 @@ class EntitySpritesTest {
                 game -> new Villager(game, Neighbour.ROGELIO),
                 game -> new Pet(game, PetKind.DOG), game -> new Pet(game, PetKind.CAT),
                 game -> new Pet(game, PetKind.COW), game -> new Pet(game, PetKind.SHEEP),
-                GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new, Recruit::new,
+                game -> new Claw(game, GameText.ROBOT_SAPPER, 1), Missile::new, Cook::new, GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new, Recruit::new,
                 game -> new PanelThief(game, List.of(new GridPoint(1, 1), new GridPoint(9, 9))));
     }
 
@@ -118,6 +124,31 @@ class EntitySpritesTest {
 
         assertEquals(8, aiming.all().size());
         aiming.all().forEach(this::assertExists);
+    }
+
+    @ParameterizedTest
+    @EnumSource(RobotKind.class)
+    void everyRobotHasItsPicturesInEachOfItsLives(RobotKind kind) {
+        Robot robot = kind.build(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))));
+        String name = robot.walkSprites().all().iterator().next().name().replaceAll("_(up|down|left|right)_.*", "");
+
+        Stream.of("", "_ally", "_lit").forEach(life -> SpriteSet.striding(name + life, 8).all().forEach(this::assertExists));
+        Stream.of("_fallen", "_ally_fallen").forEach(life -> assertExists(Sprite.tile(name + life)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(LandmarkKind.class)
+    void everyLandmarkHasItsPicture(LandmarkKind kind) {
+        new Landmark(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))), kind).walkSprites().all()
+                .forEach(this::assertExists);
+    }
+
+    @Test
+    void theTruckHasPicturesOfBeingDrivenAlsoOnTheBends() {
+        Truck truck = new Truck(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))));
+
+        assertEquals(24, truck.drivenPictures().size());
+        truck.drivenPictures().forEach(this::assertExists);
     }
 
     @Test

@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
+import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.game.Ammo;
 import domain.model.game.Sprite;
@@ -20,7 +21,8 @@ import infrastructure.drivenadapters.render.SpriteRepository;
 /**
  * Hearts (life) and crystals (mana) in the top-left corner and, under them,
  * the stones, bottles and bullets carried (only those there are some of)
- * and, while a speed tonic works, a lightning with the time it has left.
+ * and, while a speed tonic works, a lightning with the time it has left;
+ * when it is time to eat, a plate with how hungry the player is.
  */
 public class PlayerStatusHud {
 
@@ -41,6 +43,9 @@ public class PlayerStatusHud {
     private static final Color DRUNK_COLOR = new Color(224, 150, 50);
     private static final Sprite VISIONS = Sprite.tile("objects/mushroom");
     private static final Color VISIONS_COLOR = new Color(200, 90, 230);
+    private static final Sprite HUNGER = Sprite.tile("objects/hunger");
+    private static final Color HUNGER_COLOR = new Color(240, 170, 60);
+    private static final Color STARVING_COLOR = new Color(230, 50, 40);
     private static final int HASTE_BAR_WIDTH = 90;
     private static final int HASTE_BAR_HEIGHT = 10;
     private final ScreenView game;
@@ -79,6 +84,8 @@ public class PlayerStatusHud {
         }
         Intoxication state = game.player().intoxication();
         y = drawEffect(g2, new EffectBar(HASTE, HASTE_COLOR, game.player().haste().left()), y);
+        Hunger hunger = game.player().hunger();
+        y = drawEffect(g2, new EffectBar(HUNGER, hunger.isStarving() ? STARVING_COLOR : HUNGER_COLOR, hunger.level()), y);
         y = drawEffect(g2, new EffectBar(DRUNK, DRUNK_COLOR, state.drunkenness()), y);
         return drawEffect(g2, new EffectBar(VISIONS, VISIONS_COLOR, state.visionsLeft()), y);
     }

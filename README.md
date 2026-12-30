@@ -13,17 +13,21 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 **World**
 
 - A big outdoor map with a small village: the merchant's house and three more to go into, with neighbours who give advice, stroll by day and sleep at home at night.
-- Vera, the gunsmith of the workshop: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and kits that improve any weapon up to +3.
+- Vera, the gunsmith of the workshop: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and weapon kits.
 - Liquor (staggering, seeing double and, after too much, throwing up), cigarettes, and mushrooms that make the player see things. Empty bottles are kept to throw, or sold for half their price.
-- An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies.
+- An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies: it picks up speed, slows down on the bends and rolls on when the keys are let go.
 - A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
 - Villagers, soldiers, bandits, zombies and robots drawn like the main character: with volume, eight steps and their own clothes.
 - Shadows that go round with the sun: long in the morning and in the evening, short at noon, faint when it rains.
 - Wind that bends the trees: now and then from noon to the evening, never late at night, and always when it rains.
 - Animals: hens that lay eggs in the village, deer that run as soon as they see you, and a pack of wolves that howl to call each other. They leave meat, eggs and pelts, to eat or to sell.
-- A fenced town by the lake, southwest of the village: no zombie, robot nor any other monster goes in or comes near its railings, and an allied robot waits outside. A guard, a farmer and her daughter live there with a dog, a cat, cows, sheep and hens that answer when you speak to them.
+- A fenced town by the lake, southwest of the village: no zombie, robot nor any other monster goes in or comes near its railings, except the robots you have hacked, which go in with you. A guard, a farmer and her daughter live there with a dog, a cat, cows, sheep and hens that answer when you speak to them.
 - The first act of the story: an opening scene (your plane is shot down, Esc skips it), and you wake up in Don Rogelio's refuge with three hearts and nothing else. Their favours pay with a sword, an axe, a pickaxe and a phone, and lead to the switched-off data center. The current goal is shown at the top and marked on the minimap.
 - The town's laboratory: two labs, a room full of servers and VEGA, an artificial intelligence that was switched off years ago.
+- Hunger: breakfast is at 7, lunch at 12 and dinner at 19. Eating anything takes it away; after three hours without food you walk slower and lose half a heart every hour, but you do not die of it.
+- The town's restaurant, where Doña Berta sells arepas, empanadas, stew and juice.
+- An abandoned hospital west of the north road: only the medical robots are left, around it and inside.
+- An army base half destroyed in the southeast forest, guarded by the military robots.
 - A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
 - Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
 - A clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
@@ -43,6 +47,9 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 
 - Zombies lose the arms, the legs or the head, and may get back up. They fear the flashlight.
 - Soldiers shoot, bandits steal your money and run away, robots hunt with a laser, and there are slimes too.
+- Robots of several models, each with its own attack, always announced: the war robot fires a volley, the two missile tanks fire one or two missiles that blow up, the sapper strikes with its claws, the forklift charges and is knocked out if it crashes, the drone calls the others and the medical one mends its side.
+- Enemies hear shots, but not those of a silenced weapon.
+- A fallen soldier drops the gun they carried, and you can take it.
 
 **Hacking robots**
 
@@ -54,10 +61,13 @@ This Java 2D game project is aimed at helping me learn game development using Ja
   - **Circuits**: turn the pieces so the power gets to the core, in 18 turns.
   - **Vulnerabilities**: find the three weak nodes and avoid the firewalls. A number tells how many weak ones there are around.
 - In the others, two mistakes are forgiven. Failing raises the alarm and locks the phone for a while.
-- A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, explores the map on its own, gets repaired, shuts down or blows up on an enemy.
+- Each model has a weak spot: one of the six ways forgives one more mistake.
+- A hacked robot (its eyes and chest light go from red to green) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, explores the map on its own, gets repaired, shuts down or blows up on an enemy.
 
 **Inventory and shop**
 
+- The workshop (X in the inventory) improves a weapon with kits: damage, power (how far it pushes), rate and, for guns, reach; it also changes the kind of bullets and fits a silencer.
+- Things can be dropped with G and picked up again.
 - Alike items share one slot, with their number. The merchant buys and sells.
 - A red potion fills 3 hearts, a medkit fills them all, and a blue potion makes you run twice as fast.
 
@@ -73,8 +83,9 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 | E / Q | Throw a grenade / a molotov cocktail |
 | H | Take out the phone |
 | C | Character and inventory |
+| X | Change the kind of bullets; in the inventory, the weapon workshop |
 | P | Pause |
-| Esc | Options |
+| Esc | Options; in the inventory, close it |
 
 For testing: T moves the clock on, Y starts or stops the rain and R loads the map again.
 

@@ -8,6 +8,8 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
@@ -36,6 +38,7 @@ import domain.usecase.monster.AttackBrain;
 import domain.usecase.monster.GuardBrain;
 import domain.usecase.monster.RepairBrain;
 import domain.usecase.monster.Robot;
+import domain.usecase.monster.RobotKind;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
@@ -521,6 +524,38 @@ class HackingTest {
         player.combat().takeHit(robot);
 
         assertEquals(life, player.life().current());
+    }
+
+    private void putInstead(Robot model) {
+        model.moveTo(robot.worldX(), robot.worldY());
+        model.face(Direction.RIGHT);
+        game.world().monstersHere()[0] = model;
+    }
+
+    @ParameterizedTest
+    @EnumSource(RobotKind.class)
+    void thePhoneBeginsByTheWeakSpotOfEachModel(RobotKind kind) {
+        putInstead(kind.build(game));
+
+        assertTrue(game.hacking().start());
+
+        assertEquals(kind.weakSpot(), game.hacking().weakSpot());
+        kind.weakSpot().ifPresent(way -> assertEquals(way, game.hacking().selectedTechnique()));
+    }
+
+    @Test
+    void byItsWeakSpotADroneForgivesOneMoreMistake() {
+        putInstead(RobotKind.DRONE.build(game));
+        tap(GameAction.HACK);
+        tap(GameAction.CONFIRM);
+
+        for (int mistake = 1; mistake <= 3; mistake++) {
+            stopPiece(false);
+            assertTrue(game.hacking().isActive(), "mistake " + mistake);
+        }
+        stopPiece(false);
+
+        assertFalse(game.hacking().isActive());
     }
 
     @Test

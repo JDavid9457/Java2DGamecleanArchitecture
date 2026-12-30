@@ -6,6 +6,7 @@ import domain.model.gateways.InputPort;
 import domain.model.rules.TradeRules;
 import domain.usecase.cutscene.CutscenePlayer;
 import domain.usecase.settings.SettingsUseCase;
+import domain.usecase.workshop.Workshop;
 
 /**
  * Everything the keys and the mouse can reach. Only the {@link InputDispatcher}
@@ -27,6 +28,9 @@ public interface GameControls extends GameSession, PlayControls {
 
     /** @return volumes, full screen and window size */
     SettingsUseCase settings();
+
+    /** @return where weapons are improved */
+    Workshop workshop();
 
     /** @return the scene being played, if there is one */
     CutscenePlayer cutscene();

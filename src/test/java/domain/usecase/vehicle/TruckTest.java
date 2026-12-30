@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
@@ -21,10 +22,15 @@ import domain.model.vehicle.TruckState;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
+import domain.usecase.input.UiState;
 import domain.usecase.item.TruckPart;
 import domain.usecase.monster.GuardBrain;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Zombie;
+import domain.usecase.ports.GamePorts;
+import domain.usecase.ports.SettingsPorts;
+
+import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /** The old truck: looking for its parts, repairing it alone or with a robot, and driving it. */
 class TruckTest {
@@ -33,7 +39,11 @@ class TruckTest {
     private static final int COL = 58;
     private static final int ROW = 59;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final FakePorts.Input input = new FakePorts.Input();
+    private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
+                    new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
+            new UiState(), new FakePorts.Events());
     private final Player player = game.player();
     private final Truck truck = new Truck(game);
 
@@ -204,6 +214,44 @@ class TruckTest {
         assertFalse(player.isDriving());
         assertFalse(player.solidBoxInWorld().intersects(truck.solidBoxInWorld()));
         assertTrue(game.truck().parking().isPresent());
+    }
+
+    // Pixels it moves in that many frames with the key held
+    private int driven(int count, GameAction key) {
+        input.held.clear();
+        if (key != null) {
+            input.held.add(key);
+        }
+        int x = truck.worldX();
+        int y = truck.worldY();
+        frames(count);
+        return Math.abs(truck.worldX() - x) + Math.abs(truck.worldY() - y);
+    }
+
+    @Test
+    void itPicksUpSpeedAndRollsOnWhenTheKeysAreLetGo() {
+        fix();
+        truck.speak();
+        int first = driven(1, GameAction.RIGHT);
+        driven(40, GameAction.RIGHT);
+
+        assertTrue(first > 0 && first < 8, "it starts at " + first);
+        assertEquals(8, driven(1, GameAction.RIGHT));
+        assertTrue(driven(5, null) > 0, "it rolls on");
+        driven(40, null);
+        assertEquals(0, driven(5, null));
+    }
+
+    @Test
+    void onABendItIsSeenTurning() {
+        fix();
+        truck.speak();
+        driven(20, GameAction.RIGHT);
+
+        driven(1, GameAction.DOWN);
+        assertTrue(truck.walkFrame().name().endsWith("down_right"), truck.walkFrame().name());
+        driven(10, GameAction.DOWN);
+        assertTrue(truck.walkFrame().name().contains("driven_down_"), truck.walkFrame().name());
     }
 
     @Test

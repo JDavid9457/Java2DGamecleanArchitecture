@@ -25,6 +25,7 @@ public enum SoundId {
     GLASS,
     GUNSHOT,
     DRY_FIRE,
+    SILENCED_SHOT,
     RAIN,
     SPLASH,
     BITE,
@@ -49,5 +50,6 @@ public enum SoundId {
     MISSILE,
     PLANE_FALL,
     PLANE_CRASH,
-    BICYCLE_BELL
+    BICYCLE_BELL,
+    GROWL
 }

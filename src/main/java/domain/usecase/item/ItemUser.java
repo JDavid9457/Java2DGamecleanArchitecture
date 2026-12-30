@@ -50,6 +50,12 @@ public interface ItemUser {
      */
     void equip(Weapon weapon);
 
+    /** @return true if it is past the hour of a meal and they have not eaten */
+    boolean isHungry();
+
+    /** Eats something: the hunger goes away until the next meal. */
+    void eat();
+
     /** Drinks strong liquor: it cheers up, and too much of it makes them sick. */
     void drinkLiquor();
 
@@ -82,6 +88,9 @@ public interface ItemUser {
      * @param boots not null
      */
     void wear(Boots boots);
+
+    /** Opens the workshop on the weapon in hand, to improve it. */
+    void openWorkshop();
 
     /** Opens the list of slots to save the game (at a save point). */
     void chooseSaveSlot();

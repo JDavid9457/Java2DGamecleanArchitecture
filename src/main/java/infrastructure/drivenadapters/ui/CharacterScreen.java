@@ -50,6 +50,7 @@ public class CharacterScreen implements Screen {
         drawEquipment(g2, frame, y);
 
         inventory.draw(g2, game.player(), true);
+        inventory.drawControls(g2);
     }
 
     // Name on the left, value aligned to the right. Returns the y after the last row.
