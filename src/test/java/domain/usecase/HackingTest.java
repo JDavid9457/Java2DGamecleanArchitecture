@@ -49,9 +49,10 @@ class HackingTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Events events = new FakePorts.Events();
+    private final FakePorts.Audio audio = new FakePorts.Audio();
     private final UiState ui = new UiState();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
+            new GamePorts(audio, FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             ui, events);
     private final InputDispatcher dispatcher = new InputDispatcher(game);
@@ -572,6 +573,17 @@ class HackingTest {
         assertEquals(HackPhase.CHOOSING, game.hacking().phase());
         assertEquals(0, ui.selectedOption);
         assertTrue(robot.isUnderControl());
+    }
+
+    @Test
+    void theMomentTheSignalsAreAlikeIsHeardOnce() {
+        beginPulse();
+        audio.played.clear();
+
+        copyTheTarget();
+
+        assertTrue(pulse().isAlike());
+        assertEquals(1, audio.played.stream().filter(sound -> sound == SoundId.BEEP).count());
     }
 
     @Test

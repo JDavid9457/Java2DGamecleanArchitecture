@@ -7,7 +7,6 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.geom.Path2D;
 
 import domain.model.geometry.Box;
 import domain.model.hack.PulsePuzzle;
@@ -23,6 +22,7 @@ class PulsePanel {
 
     private static final Color BRIGHT = new Color(34, 197, 94);
     private static final Color DIM = new Color(26, 118, 62);
+    private static final Color CAUGHT = new Color(74, 255, 140);
     private static final Color GRID = new Color(10, 46, 26);
     private static final Color YOURS = new Color(96, 150, 84);
     private static final Color GLOW = new Color(34, 197, 94, 40);
@@ -48,6 +48,9 @@ class PulsePanel {
     private static final int HELP_BASELINE = 542;
     private static final float COUNT_SIZE = 24f;
     private static final float LABEL_SIZE = 20f;
+    private static final float NEWS_SIZE = 28f;
+    // The signal of the player trembles this much when it is nothing like the target
+    private static final double NOISE = 9;
 
     private static final int DIALS_TOP = 416;
     private static final int DIAL_ROW = 28;
@@ -57,13 +60,9 @@ class PulsePanel {
     private static final int KNOB = 18;
     private static final Rectangle BUTTON = new Rectangle(390, 472, 180, 34);
 
-    // How the numbers of the dials look: the waves across the graph, and the empty rim over the tallest one
-    private static final double FEWEST_WAVES = 1;
-    private static final double WAVES_PER_STEP = 0.08;
-    private static final int RIM = 6;
-    private static final int WAVE_STEP = 2;
-
     private final ScreenView game;
+    private final PulseTrace target = new PulseTrace(new Rectangle(LEFT, TARGET_TOP, GRAPH_WIDTH, GRAPH_HEIGHT));
+    private final PulseTrace yours = new PulseTrace(new Rectangle(LEFT, YOURS_TOP, GRAPH_WIDTH, GRAPH_HEIGHT));
 
     /** @param game what to draw, not null */
     PulsePanel(ScreenView game) {
@@ -80,10 +79,9 @@ class PulsePanel {
         g2.setStroke(new BasicStroke(2f));
         g2.setColor(BRIGHT);
         g2.draw(FRAME);
-        drawGraph(g2, GameText.HACK_PULSE_TARGET, TARGET_TOP);
-        drawWave(g2, pulse.target(), TARGET_TOP, BRIGHT);
-        drawGraph(g2, GameText.HACK_PULSE_YOURS, YOURS_TOP);
-        drawWave(g2, pulse.yours(), YOURS_TOP, pulse.isAlike() ? BRIGHT : YOURS);
+        drawGraph(g2, TARGET_TOP);
+        drawGraph(g2, YOURS_TOP);
+        drawSignals(g2, pulse);
         drawDial(g2, pulse, Dial.FREQUENCY, GameText.HACK_PULSE_FREQUENCY);
         drawDial(g2, pulse, Dial.AMPLITUDE, GameText.HACK_PULSE_AMPLITUDE);
         drawButton(g2);
@@ -125,8 +123,29 @@ class PulsePanel {
         g2.drawString(match, UiDraw.centeredX(g2, match, game.dimensions().screenWidth()), COUNTS_BASELINE);
     }
 
-    private void drawGraph(Graphics2D g2, GameText label, int top) {
-        drawCentered(g2, label, top - LABEL_GAP, DIM);
+    // Once they are alike, both shine and it is said
+    private void drawSignals(Graphics2D g2, PulsePuzzle pulse) {
+        boolean caught = pulse.isAlike();
+        double noise = NOISE * (PulseWave.MAX - pulse.match()) / PulseWave.MAX;
+        PulseTrace.Look clean = new PulseTrace.Look(caught ? CAUGHT : BRIGHT, 0, caught);
+        target.draw(g2, pulse.target(), clean, pulse.framesUsed());
+        yours.draw(g2, pulse.yours(), caught ? clean : new PulseTrace.Look(YOURS, noise, false), pulse.framesUsed());
+        drawCentered(g2, GameText.HACK_PULSE_TARGET, TARGET_TOP - LABEL_GAP, DIM);
+        if (caught) {
+            drawNews(g2);
+        } else {
+            drawCentered(g2, GameText.HACK_PULSE_YOURS, YOURS_TOP - LABEL_GAP, DIM);
+        }
+    }
+
+    private void drawNews(Graphics2D g2) {
+        String news = GameText.HACK_PULSE_CAUGHT.text();
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, NEWS_SIZE));
+        g2.setColor(CAUGHT);
+        g2.drawString(news, UiDraw.centeredX(g2, news, game.dimensions().screenWidth()), YOURS_TOP - LABEL_GAP + 1);
+    }
+
+    private static void drawGraph(Graphics2D g2, int top) {
         g2.setStroke(new BasicStroke(1f));
         g2.setColor(GRID);
         for (int column = 1; column < GRID_COLUMNS; column++) {
@@ -139,20 +158,6 @@ class PulsePanel {
         }
         g2.setColor(DIM);
         g2.drawRect(LEFT, top, GRAPH_WIDTH, GRAPH_HEIGHT);
-    }
-
-    private static void drawWave(Graphics2D g2, PulseWave wave, int top, Color color) {
-        double middle = top + GRAPH_HEIGHT / 2.0;
-        double height = (GRAPH_HEIGHT / 2.0 - RIM) * wave.amplitude() / PulseWave.MAX;
-        double turns = 2 * Math.PI * (FEWEST_WAVES + wave.frequency() * WAVES_PER_STEP);
-        Path2D line = new Path2D.Double();
-        line.moveTo(LEFT, middle);
-        for (int x = WAVE_STEP; x <= GRAPH_WIDTH; x += WAVE_STEP) {
-            line.lineTo((double) LEFT + x, middle + height * Math.sin(turns * x / GRAPH_WIDTH));
-        }
-        g2.setStroke(new BasicStroke(2.5f));
-        g2.setColor(color);
-        g2.draw(line);
     }
 
     private void drawDial(Graphics2D g2, PulsePuzzle pulse, Dial dial, GameText label) {

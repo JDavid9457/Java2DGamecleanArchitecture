@@ -499,6 +499,8 @@ public enum GameText implements Wording {
     HACK_PULSE_MISTAKES,
     HACK_PULSE_TARGET,
     HACK_PULSE_YOURS,
+    /** Both signals are alike: it can be locked. */
+    HACK_PULSE_CAUGHT,
     HACK_PULSE_FREQUENCY,
     HACK_PULSE_AMPLITUDE,
     HACK_PULSE_LOCK,

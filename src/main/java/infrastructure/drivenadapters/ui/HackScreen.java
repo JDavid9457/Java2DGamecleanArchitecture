@@ -12,6 +12,7 @@ import domain.model.hack.CircuitPuzzle;
 import domain.model.hack.CommandPuzzle;
 import domain.model.hack.ExploitPuzzle;
 import domain.model.hack.HackOrder;
+import domain.model.hack.HackPhase;
 import domain.model.hack.SignalPuzzle;
 import domain.usecase.text.GameText;
 import domain.usecase.view.ScreenView;
@@ -72,7 +73,10 @@ public class HackScreen implements Screen {
 
     @Override
     public void draw(Graphics2D g2) {
-        playing.draw(g2);
+        // The pulse is over all of it: what is behind cannot be seen
+        if (game.hacking().phase() != HackPhase.PULSING) {
+            playing.draw(g2);
+        }
         switch (game.hacking().phase()) {
             case MENU -> drawHackMenu(g2);
             case ALIGNING -> game.hacking().signal().ifPresent(signal -> drawSignal(g2, signal));

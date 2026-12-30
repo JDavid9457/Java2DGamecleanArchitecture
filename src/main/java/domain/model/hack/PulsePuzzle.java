@@ -146,6 +146,11 @@ public class PulsePuzzle {
         return rules;
     }
 
+    /** @return how long it has been going on, in frames */
+    public int framesUsed() {
+        return rules.frames() - framesLeft;
+    }
+
     /** @return the time left, from 1 (all of it) to 0 */
     public double timeLeft() {
         return (double) framesLeft / rules.frames();

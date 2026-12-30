@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import domain.model.game.GameAction;
 import domain.model.game.PointerEvent;
+import domain.model.game.SoundId;
 import domain.model.hack.HackPhase;
 import domain.model.hack.PulsePuzzle;
 import domain.model.hack.PulseWave;
@@ -49,7 +50,16 @@ public class PulseInput extends StateInput {
     private void turn(int steps) {
         if (ui.selectedOption < LOCK_ROW) {
             Dial dial = Dial.values()[ui.selectedOption];
-            hacking.pulse().ifPresent(pulse -> pulse.tune(dial, pulse.yours().at(dial) + steps));
+            hacking.pulse().ifPresent(pulse -> tune(pulse, dial, pulse.yours().at(dial) + steps));
+        }
+    }
+
+    // The moment both signals are alike is heard too
+    private void tune(PulsePuzzle pulse, Dial dial, int value) {
+        boolean before = pulse.isAlike();
+        pulse.tune(dial, value);
+        if (pulse.isAlike() && !before) {
+            audio.playSoundEffect(SoundId.BEEP);
         }
     }
 
@@ -85,8 +95,8 @@ public class PulseInput extends StateInput {
         if (ui.grabbedSlider != null) {
             ui.selectedOption = ui.grabbedSlider.option();
             Dial dial = Dial.values()[ui.selectedOption];
-            hacking.pulse().ifPresent((PulsePuzzle pulse) ->
-                    pulse.tune(dial, ui.grabbedSlider.levelAt(x, PulseWave.MAX)));
+            hacking.pulse().ifPresent(pulse ->
+                    tune(pulse, dial, ui.grabbedSlider.levelAt(x, PulseWave.MAX)));
         }
     }
 }
