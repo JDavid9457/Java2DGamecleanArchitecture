@@ -1,10 +1,12 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
-
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.item.WeaponStat;
+import domain.model.item.WeaponStats;
+import domain.model.text.GameText;
 
 /**
  * A firearm: with it in hand Enter shoots instead of swinging (one bullet, or

@@ -23,8 +23,8 @@ import domain.usecase.item.MolotovPack;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 import domain.usecase.projectile.Grenade;
 import domain.usecase.projectile.Molotov;
 

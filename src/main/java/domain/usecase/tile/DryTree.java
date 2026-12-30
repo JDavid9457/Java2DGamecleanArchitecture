@@ -2,9 +2,9 @@ package domain.usecase.tile;
 
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** A dry tree that blocks the way until it is cut down with the axe. */
 public class DryTree extends InteractiveTile {

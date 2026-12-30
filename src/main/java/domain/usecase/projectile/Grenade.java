@@ -5,8 +5,8 @@ import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Explosion;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
 /**

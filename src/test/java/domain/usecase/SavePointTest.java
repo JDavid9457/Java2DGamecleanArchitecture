@@ -23,11 +23,11 @@ import domain.usecase.input.SaveInput;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Item;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.ports.StoragePorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.ports.StoragePorts;
 import domain.usecase.save.SaveGameUseCase;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

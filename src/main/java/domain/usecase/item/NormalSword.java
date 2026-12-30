@@ -4,7 +4,8 @@ import domain.model.character.Edge;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.item.WeaponStats;
+import domain.model.text.GameText;
 
 /** The weapon the player starts with. */
 public class NormalSword extends Weapon {

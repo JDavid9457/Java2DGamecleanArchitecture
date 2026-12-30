@@ -7,6 +7,7 @@ import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
+import domain.model.menu.MenuArea;
 import domain.usecase.settings.SettingsUseCase;
 
 /**

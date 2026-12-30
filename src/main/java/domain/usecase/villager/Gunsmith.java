@@ -1,18 +1,18 @@
 package domain.usecase.villager;
 
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.entity.Trader;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Battery;
 import domain.usecase.item.LaserGun;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.Pistol;
-import domain.usecase.item.Rounds;
+import domain.model.item.Rounds;
 import domain.usecase.item.RoundsBox;
 import domain.usecase.item.Shotgun;
 import domain.usecase.item.Silencer;
 import domain.usecase.item.WeaponKit;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Vera, who shares the workshop with Bruno: guns, every kind of bullets, and the parts to improve weapons. */
 public class Gunsmith extends Trader {

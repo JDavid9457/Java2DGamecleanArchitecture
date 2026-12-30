@@ -9,7 +9,7 @@ import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.object.WorldObject;
 
 /** What a monster notices: how far things are, what is in its way and who it hunts. It only looks: nothing moves. */

@@ -2,6 +2,8 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
+import domain.contracts.MonsterBrain;
+
 /**
  * A thief: it hunts the player like its hunter brain until it has stolen
  * something; then it does as its runaway brain says, keeping what it took. By

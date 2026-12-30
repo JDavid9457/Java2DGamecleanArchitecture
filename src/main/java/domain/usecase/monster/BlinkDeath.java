@@ -1,5 +1,6 @@
 package domain.usecase.monster;
 
+import domain.contracts.DeathStyle;
 import domain.usecase.entity.Entity;
 
 /** The plain way: it blinks for a moment and disappears. */

@@ -11,14 +11,14 @@ import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
-import domain.usecase.input.MenuArea;
+import domain.model.menu.MenuArea;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Tuning;
 import domain.usecase.item.Weapon;
-import domain.usecase.item.WeaponStat;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
-import domain.usecase.workshop.WorkshopRow;
+import domain.model.item.WeaponStat;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
+import domain.model.workshop.WorkshopRow;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**

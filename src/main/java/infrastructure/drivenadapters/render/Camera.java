@@ -1,7 +1,7 @@
 package infrastructure.drivenadapters.render;
 
 import domain.usecase.object.WorldObject;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * The camera follows the player, who is always drawn in the middle of the

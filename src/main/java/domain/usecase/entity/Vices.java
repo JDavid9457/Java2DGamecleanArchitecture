@@ -1,10 +1,12 @@
 package domain.usecase.entity;
 
+import domain.contracts.Surroundings;
 import domain.model.character.Intoxication;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * What the player does with a bottle, a cigarette or a mushroom, and what

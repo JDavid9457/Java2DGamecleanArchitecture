@@ -1,8 +1,9 @@
 package domain.usecase.entity;
 
+import domain.contracts.PlayerSurroundings;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
-import domain.usecase.item.SwingTiming;
+import domain.model.item.SwingTiming;
 import domain.usecase.item.Weapon;
 
 /** The swing of the weapon in hand, and what it hits on its way. */

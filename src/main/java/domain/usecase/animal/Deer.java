@@ -2,9 +2,9 @@ package domain.usecase.animal;
 
 import domain.model.game.Meal;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Food;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A deer: it runs faster than the player walks, so it takes a shot, or silent boots, to hunt it. */
 public class Deer extends ShyAnimal {

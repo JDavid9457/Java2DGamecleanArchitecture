@@ -2,15 +2,16 @@ package domain.usecase.monster;
 
 import java.util.List;
 
+import domain.contracts.Surroundings;
+import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Box;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.monster.HunterSenses;
+import domain.model.text.GameText;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.BronzeCoin;
 import domain.usecase.item.ManaCrystal;
 import domain.usecase.item.Medkit;
 import domain.usecase.projectile.Rock;
-import domain.usecase.text.GameText;
 
 /**
  * Slow monster that wanders around and sometimes throws rocks; when the

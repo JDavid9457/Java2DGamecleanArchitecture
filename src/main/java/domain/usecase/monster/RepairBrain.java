@@ -2,8 +2,9 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
+import domain.contracts.MonsterBrain;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
-import domain.usecase.entity.ParticleStyle;
 
 /** Stands still while it is being repaired: its life comes back little by little, and then it tells whoever is waiting. */
 public class RepairBrain implements MonsterBrain {

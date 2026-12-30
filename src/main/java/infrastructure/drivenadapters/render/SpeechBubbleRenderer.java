@@ -9,7 +9,7 @@ import java.awt.Polygon;
 import java.awt.Rectangle;
 
 import domain.usecase.entity.Entity;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * Draws what the characters say in a comic bubble over their heads, with a

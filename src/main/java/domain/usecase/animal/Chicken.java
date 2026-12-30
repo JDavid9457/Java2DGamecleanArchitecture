@@ -6,9 +6,9 @@ import domain.model.game.ItemId;
 import domain.model.game.Meal;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Food;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A hen of the village: now and then it lays an egg, and at night it goes to roost. */
 public class Chicken extends ShyAnimal {

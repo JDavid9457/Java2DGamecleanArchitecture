@@ -8,8 +8,8 @@ import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
 import domain.model.quest.QuestStep;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.StoryText;
+import domain.contracts.Surroundings;
+import domain.model.text.StoryText;
 
 /**
  * The data center starts again with a single panel, a quarter of the power it needs. The player puts the panel

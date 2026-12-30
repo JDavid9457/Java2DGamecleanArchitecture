@@ -1,7 +1,7 @@
 package domain.usecase.projectile;
 
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
 
 /** It opens inside whatever it hits: twice the damage. */
 public class HollowPointBullet extends Bullet {

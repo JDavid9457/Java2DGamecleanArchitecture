@@ -6,8 +6,8 @@ import java.util.Optional;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.model.quest.QuestStep;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.StoryText;
+import domain.contracts.Surroundings;
+import domain.model.text.StoryText;
 
 /** Tells the player what to do now, and where. */
 public class StoryGuide {

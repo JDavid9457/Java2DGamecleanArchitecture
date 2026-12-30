@@ -10,7 +10,7 @@ import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.monster.Zombie;
 import domain.usecase.time.GameClock;
 import domain.usecase.world.Refuge;

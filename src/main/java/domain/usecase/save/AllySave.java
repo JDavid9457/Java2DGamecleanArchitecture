@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
+import domain.contracts.WorldToSave;
 import domain.model.save.SaveSection;
 import domain.model.save.Saveable;
 import domain.usecase.entity.Entity;

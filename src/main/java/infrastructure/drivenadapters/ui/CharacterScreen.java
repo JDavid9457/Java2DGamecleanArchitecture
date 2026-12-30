@@ -7,8 +7,8 @@ import java.awt.Rectangle;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.usecase.entity.Player;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Player stats on the left, inventory (with cursor) on the right. */

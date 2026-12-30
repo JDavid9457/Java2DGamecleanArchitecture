@@ -3,6 +3,8 @@ package domain.usecase.item;
 import java.util.EnumMap;
 import java.util.Map;
 
+import domain.model.item.WeaponStat;
+
 /** What has been done to a weapon in the workshop: the level of each number, and the silencer. */
 public final class Tuning {
 

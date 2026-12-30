@@ -1,8 +1,8 @@
 package domain.usecase.monster;
 
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Pistol;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /**
  * A soldier in his first week, alone at his post: he falls soon and fires one

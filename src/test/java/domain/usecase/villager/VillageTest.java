@@ -19,12 +19,13 @@ import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.geometry.Direction;
+import domain.model.text.GameText;
+import domain.model.villager.Neighbour;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
 import domain.usecase.item.MagicBook;
-import domain.usecase.text.GameText;
 
 /** The neighbours: what they want, where they stroll and where they sleep. */
 class VillageTest {

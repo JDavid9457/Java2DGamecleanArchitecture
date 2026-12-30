@@ -3,7 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A shield sold by the merchant: it defends twice as much as the wooden one. */
 public class BlueShield extends Shield {

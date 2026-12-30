@@ -3,6 +3,7 @@ package domain.usecase.input;
 import java.util.EnumMap;
 import java.util.Map;
 
+import domain.contracts.GameControls;
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;

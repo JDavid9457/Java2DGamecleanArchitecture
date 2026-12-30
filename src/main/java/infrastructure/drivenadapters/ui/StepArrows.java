@@ -4,7 +4,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 
 import domain.model.geometry.Box;
-import domain.usecase.input.MenuArea;
+import domain.model.menu.MenuArea;
 import domain.usecase.input.UiState;
 
 /**

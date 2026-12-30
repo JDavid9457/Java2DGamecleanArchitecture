@@ -3,11 +3,11 @@ package domain.usecase.projectile;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /**
  * A small stone the player throws (G key). Costs one of the stones they

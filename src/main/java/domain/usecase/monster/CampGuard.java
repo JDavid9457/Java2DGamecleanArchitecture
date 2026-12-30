@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** One of those who guard the camp of the soldiers. */
 public class CampGuard extends Sentry {

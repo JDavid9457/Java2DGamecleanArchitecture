@@ -2,8 +2,9 @@ package domain.usecase.monster;
 
 import java.util.List;
 
+import domain.contracts.DeathStyle;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
-import domain.usecase.entity.ParticleStyle;
 
 /** It bursts into drops at once. */
 public class SplashDeath implements DeathStyle {

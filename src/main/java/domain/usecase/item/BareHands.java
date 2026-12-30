@@ -3,8 +3,9 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
-import domain.usecase.text.StoryText;
+import domain.model.item.WeaponStats;
+import domain.model.text.GameText;
+import domain.model.text.StoryText;
 
 /** No weapon at all: whoever wakes up with nothing. It is never in the inventory. */
 public class BareHands extends Weapon {

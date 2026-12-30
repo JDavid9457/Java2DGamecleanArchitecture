@@ -4,11 +4,11 @@ import domain.model.errand.Errand;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.EntityType;
+import domain.contracts.Surroundings;
 import domain.usecase.quest.AssessmentErrand;
 import domain.usecase.quest.VegaStart;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * The artificial intelligence of the laboratory: a big machine that does nothing but blink while it is

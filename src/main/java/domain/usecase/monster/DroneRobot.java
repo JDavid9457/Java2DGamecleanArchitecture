@@ -5,13 +5,13 @@ import java.util.stream.Stream;
 
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Battery;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.MoneyCard;
 import domain.usecase.item.Phone;
 import domain.usecase.projectile.Laser;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * An eye that flies. Its laser is weak and one good hit brings it down, but it

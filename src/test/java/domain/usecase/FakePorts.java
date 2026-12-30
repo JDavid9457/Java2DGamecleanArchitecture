@@ -31,9 +31,9 @@ import domain.model.gateways.SaveGameRepository;
 import domain.model.gateways.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.ports.StoragePorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.ports.StoragePorts;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

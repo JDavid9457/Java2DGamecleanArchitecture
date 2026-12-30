@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import domain.model.gateways.GameEvents;
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Gun;
 
 import java.util.function.Function;

@@ -7,8 +7,8 @@ import java.awt.Point;
 import java.awt.Rectangle;
 
 import domain.usecase.input.SaveInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /**
  * After choosing a slot at a save point: the list stays behind, and a

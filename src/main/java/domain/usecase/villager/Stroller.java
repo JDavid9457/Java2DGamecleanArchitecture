@@ -2,8 +2,8 @@ package domain.usecase.villager;
 
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.EntityType;
+import domain.contracts.Surroundings;
 
 import java.util.List;
 

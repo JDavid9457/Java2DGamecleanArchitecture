@@ -1,8 +1,9 @@
 package domain.usecase.entity;
 
+import domain.contracts.Surroundings;
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * A blast that hurts the player (their shield can stop it) and every monster

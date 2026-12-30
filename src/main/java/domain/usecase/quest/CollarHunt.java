@@ -10,8 +10,8 @@ import domain.model.errand.ErrandState;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.StoryText;
+import domain.contracts.Surroundings;
+import domain.model.text.StoryText;
 
 /** Looking for the nine animals with a collar: how many are left, and where the nearest one is. */
 final class CollarHunt {

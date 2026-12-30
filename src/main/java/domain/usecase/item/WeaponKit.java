@@ -1,9 +1,10 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Parts and tools: in the workshop, each one improves one number of a weapon for good. */
 public class WeaponKit extends Item {

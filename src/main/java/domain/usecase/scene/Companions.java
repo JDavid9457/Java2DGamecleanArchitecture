@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.object.WorldObject;
 
 /** Those who go with the player wherever they go: when the player appears in another place, so do they, beside them. */

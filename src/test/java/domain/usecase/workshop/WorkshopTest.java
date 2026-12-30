@@ -19,6 +19,8 @@ import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
+import domain.model.item.WeaponStat;
+import domain.model.workshop.WorkshopRow;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
@@ -33,7 +35,6 @@ import domain.usecase.item.Silencer;
 import domain.usecase.item.Tuning;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WeaponKit;
-import domain.usecase.item.WeaponStat;
 import domain.usecase.monster.HunterBrain;
 import domain.usecase.monster.Zombie;
 

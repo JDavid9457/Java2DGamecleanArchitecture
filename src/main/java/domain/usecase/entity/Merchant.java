@@ -1,5 +1,7 @@
 package domain.usecase.entity;
 
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Battery;
@@ -20,7 +22,6 @@ import domain.usecase.item.NormalSword;
 import domain.usecase.item.Phone;
 import domain.usecase.item.Pickaxe;
 import domain.usecase.item.RedPotion;
-import domain.usecase.text.GameText;
 
 /** Sells and buys items. Talking to him opens the trade screen. */
 public class Merchant extends Trader {

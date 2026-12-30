@@ -23,7 +23,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.SeveredPart;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Cash;
 import domain.usecase.item.MachineGun;
 

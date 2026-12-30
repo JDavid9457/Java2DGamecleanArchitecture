@@ -17,7 +17,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.monster.Monster;
 import domain.usecase.monster.Zombie;
-import domain.usecase.villager.Neighbour;
+import domain.model.villager.Neighbour;
 import domain.usecase.villager.Villager;
 
 /** Nobody walks on the spot against a tree, nor spins round. */

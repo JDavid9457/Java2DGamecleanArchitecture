@@ -8,8 +8,8 @@ import java.awt.Rectangle;
 
 import domain.model.geometry.Box;
 import domain.usecase.input.GraphicsInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /**
  * Graphics page: full screen check box and the window size. Drawn over the

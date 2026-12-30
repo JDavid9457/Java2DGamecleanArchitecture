@@ -7,8 +7,8 @@ import java.awt.Point;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
-import domain.usecase.view.WorldView;
+import domain.model.entity.EntityType;
+import domain.contracts.WorldView;
 
 /**
  * Default renderer: NPCs, monsters, items and projectiles. Draws the walking

@@ -3,17 +3,19 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.Objects;
 
+import domain.contracts.DeathStyle;
+import domain.contracts.MonsterBrain;
+import domain.contracts.Surroundings;
+import domain.model.entity.EntityType;
+import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
+import domain.model.text.GameText;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
 import domain.usecase.entity.Particle;
-import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.SpriteSet;
-import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Cash;
 import domain.usecase.item.Item;
-import domain.usecase.text.GameText;
 import domain.usecase.world.Refuge;
 
 /**

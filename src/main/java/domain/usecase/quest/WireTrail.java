@@ -9,7 +9,7 @@ import domain.model.game.GameMap;
 import domain.model.game.ItemId;
 import domain.model.game.TileLocation;
 import domain.model.quest.QuestStep;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.CopperWire;
 import domain.usecase.item.Item;
 

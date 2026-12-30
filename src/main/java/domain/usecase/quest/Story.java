@@ -12,9 +12,9 @@ import domain.model.hack.Hackable;
 import domain.model.quest.QuestStep;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.monster.Robot;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /** The first act as it is played: it begins in the refuge, and notices what the player does. */
 public class Story {

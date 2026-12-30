@@ -30,9 +30,9 @@ import domain.model.hack.PuzzleStatus;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.PlayerSurroundings;
+import domain.contracts.PlayerSurroundings;
 import domain.usecase.item.Phone;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * The phone: it gets into a robot the player has come up to without being

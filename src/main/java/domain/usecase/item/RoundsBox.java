@@ -2,11 +2,13 @@ package domain.usecase.item;
 
 import java.util.Objects;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.item.Rounds;
+import domain.model.text.GameText;
 
 /** A box of shells or of special bullets: they go straight to the pouch. */
 public class RoundsBox extends Pickup {

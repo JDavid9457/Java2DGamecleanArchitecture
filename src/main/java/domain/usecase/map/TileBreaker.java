@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import domain.model.map.TileSpot;
 import domain.model.save.SaveSection;
 import domain.model.save.Saveable;
 import domain.usecase.map.BreakableTiles.Breakable;

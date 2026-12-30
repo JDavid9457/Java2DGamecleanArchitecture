@@ -3,29 +3,32 @@ package domain.usecase.entity;
 import java.util.List;
 import java.util.Objects;
 
+import domain.contracts.ItemUser;
+import domain.contracts.PlayerSurroundings;
+import domain.contracts.Vehicle;
 import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.character.Pouch;
 import domain.model.character.TimedEffect;
 import domain.model.character.Wallet;
+import domain.model.entity.EntityType;
 import domain.model.game.GameAction;
 import domain.model.game.GameMap;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.model.text.GameText;
+import domain.model.text.StoryText;
 import domain.usecase.item.Boots;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
-import domain.usecase.item.ItemUser;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
 import domain.usecase.item.WoodShield;
 import domain.usecase.projectile.Fireball;
-import domain.usecase.text.GameText;
-import domain.usecase.text.StoryText;
 import domain.usecase.world.CollisionChecker;
 
 public class Player extends Entity implements ItemUser {

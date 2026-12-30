@@ -1,10 +1,11 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
+import domain.model.text.GameText;
 import domain.model.validation.Preconditions;
-import domain.usecase.text.GameText;
 
 /**
  * Money lying around or dropped by an enemy: picked up on touch, it goes to

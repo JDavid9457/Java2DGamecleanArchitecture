@@ -6,8 +6,8 @@ import domain.model.character.Hunger;
 import domain.model.game.SoundId;
 import domain.model.time.TimeOfDay;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /**
  * Makes the player hungry at the hours of the meals, as the clock of the game

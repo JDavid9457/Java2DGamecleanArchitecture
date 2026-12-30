@@ -3,12 +3,13 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.Objects;
 
+import domain.contracts.DeathStyle;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
+import domain.model.text.GameText;
 import domain.model.validation.Preconditions;
 import domain.usecase.entity.Explosion;
-import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.SpriteSet;
-import domain.usecase.text.GameText;
 
 /**
  * It beeps faster and faster, giving off sparks, and blows up hurting whoever

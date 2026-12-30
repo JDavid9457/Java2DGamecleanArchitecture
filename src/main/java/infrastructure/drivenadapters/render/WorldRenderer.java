@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.InteractiveTile;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /** Draws the current map: tiles first, then interactive tiles, then the entities, the rain, the light of the hour and what the characters say. */
 public class WorldRenderer {

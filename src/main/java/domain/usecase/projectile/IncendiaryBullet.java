@@ -1,8 +1,8 @@
 package domain.usecase.projectile;
 
 import domain.usecase.entity.Flames;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
 
 /** It sets on fire the place where it ends, like a small molotov. */
 public class IncendiaryBullet extends Bullet {

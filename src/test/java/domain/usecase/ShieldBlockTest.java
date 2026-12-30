@@ -15,8 +15,8 @@ import domain.usecase.entity.Player;
 import domain.usecase.entity.ShieldGuard;
 import domain.usecase.input.UiState;
 import domain.usecase.monster.GreenSlime;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

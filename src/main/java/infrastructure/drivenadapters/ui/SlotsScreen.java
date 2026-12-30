@@ -14,8 +14,8 @@ import domain.model.geometry.Box;
 import domain.model.save.SlotSummary;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.save.PlayTime;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.save.ThumbnailFiles;
 
 /**

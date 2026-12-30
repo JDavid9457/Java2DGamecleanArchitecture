@@ -5,7 +5,8 @@ import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.item.WeaponStats;
+import domain.model.text.GameText;
 
 /** Weapon that can also cut trees, green or dry. */
 public class Axe extends Weapon {

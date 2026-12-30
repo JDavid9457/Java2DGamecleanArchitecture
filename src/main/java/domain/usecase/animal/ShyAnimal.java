@@ -1,7 +1,7 @@
 package domain.usecase.animal;
 
 import domain.model.text.Phrase;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** An animal that harms nobody: it grazes about its place and runs from whoever gets close or hurts it. */
 public abstract class ShyAnimal extends Animal {

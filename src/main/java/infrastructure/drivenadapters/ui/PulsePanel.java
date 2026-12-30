@@ -12,10 +12,10 @@ import domain.model.geometry.Box;
 import domain.model.hack.PulsePuzzle;
 import domain.model.hack.PulseWave;
 import domain.model.hack.PulseWave.Dial;
-import domain.usecase.input.MenuArea;
+import domain.model.menu.MenuArea;
 import domain.usecase.input.PulseInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /** The electronic pulse, over the whole game: the signal to copy, the one of the player with its dials, and the time. */
 class PulsePanel {

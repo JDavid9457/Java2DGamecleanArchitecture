@@ -2,9 +2,9 @@ package domain.usecase.monster;
 
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /**
  * A robot whose attack is seen coming: it plants itself, beeps and gives off

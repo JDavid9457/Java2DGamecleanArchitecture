@@ -3,9 +3,11 @@ package domain.usecase.monster;
 import java.util.Arrays;
 import java.util.Optional;
 
+import domain.contracts.Surroundings;
 import domain.model.hack.HackTechnique;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.model.monster.HunterSenses;
+import domain.model.monster.RobotBuild;
+import domain.model.text.GameText;
 
 /**
  * The models of robots: what each one is called, how it is built and by which

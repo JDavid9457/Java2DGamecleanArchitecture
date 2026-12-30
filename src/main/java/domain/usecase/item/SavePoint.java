@@ -1,9 +1,10 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * An old computer fixed to the map, where the player saves the game: facing

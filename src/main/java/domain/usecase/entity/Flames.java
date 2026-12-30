@@ -1,8 +1,9 @@
 package domain.usecase.entity;
 
+import domain.contracts.Surroundings;
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * Fire on the ground: for a few seconds it burns whoever stands in it, monster

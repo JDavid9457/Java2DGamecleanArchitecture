@@ -4,11 +4,12 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
+import domain.contracts.DeathStyle;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.item.Gun;
 import domain.usecase.object.WorldObject;

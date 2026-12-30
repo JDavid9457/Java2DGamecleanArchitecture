@@ -1,10 +1,10 @@
 package domain.usecase.projectile;
 
 import domain.model.character.Edge;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /**
  * A bullet from the pistol or the machine gun: very fast, it hurts the first

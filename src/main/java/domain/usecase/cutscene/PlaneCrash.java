@@ -7,7 +7,7 @@ import domain.model.cutscene.Shot;
 import domain.model.cutscene.ShotId;
 import domain.model.game.SoundId;
 import domain.model.text.Phrase;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /** How it all begins: the engineer's plane is shot down over the country at war, and Don Rogelio sees it fall. */
 public final class PlaneCrash {

@@ -2,11 +2,15 @@ package domain.usecase.item;
 
 import java.util.Optional;
 
+import domain.contracts.ItemUser;
 import domain.model.character.Edge;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
+import domain.model.item.SwingTiming;
+import domain.model.item.WeaponStat;
+import domain.model.item.WeaponStats;
 
 /** Held in the weapon hand. Selecting it in the inventory equips it. */
 public abstract class Weapon extends Item {

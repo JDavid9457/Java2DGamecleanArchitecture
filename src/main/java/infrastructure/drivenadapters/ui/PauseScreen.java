@@ -4,8 +4,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /** "PAUSED" in the middle of the screen, over the life, mana, clock, weapon and money. */
 public class PauseScreen implements Screen {

@@ -30,7 +30,7 @@ import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.MenuArea;
+import domain.model.menu.MenuArea;
 import domain.usecase.input.PulseInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Phone;
@@ -39,9 +39,9 @@ import domain.usecase.monster.GuardBrain;
 import domain.usecase.monster.RepairBrain;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.RobotKind;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.text.GameText;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.text.GameText;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

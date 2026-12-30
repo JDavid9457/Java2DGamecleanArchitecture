@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.gateways.GameEvents;
 import domain.model.validation.Preconditions;
 

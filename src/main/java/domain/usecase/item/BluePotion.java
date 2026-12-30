@@ -1,10 +1,11 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A speed tonic: for fifteen seconds the player runs twice as fast. */
 public class BluePotion extends Potion {

@@ -1,5 +1,7 @@
 package domain.usecase.monster;
 
+import domain.contracts.MonsterBrain;
+
 /**
  * A guard with a gun: it patrols until it sees the player (in front of it,
  * lined up and with no wall between) or hears them very close; then it stops

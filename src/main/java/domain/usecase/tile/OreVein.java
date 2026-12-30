@@ -6,9 +6,9 @@ import domain.model.game.Material;
 import domain.model.game.Ore;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Item;
 import domain.usecase.item.Mineral;
 

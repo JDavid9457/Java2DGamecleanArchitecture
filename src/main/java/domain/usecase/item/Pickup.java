@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.gateways.GameEvents;
 
 /** Works as soon as it is touched and never goes to the inventory (coins, hearts...). */

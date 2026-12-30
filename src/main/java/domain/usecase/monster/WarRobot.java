@@ -4,14 +4,14 @@ import java.util.List;
 
 import domain.model.game.SoundId;
 import domain.model.character.Edge;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.GrenadePack;
 import domain.usecase.item.MoneyCard;
-import domain.usecase.item.Rounds;
+import domain.model.item.Rounds;
 import domain.usecase.item.RoundsBox;
 import domain.usecase.projectile.Laser;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Made for war: after the warning its two cannons let go a volley where it was aiming. Then they have to cool down. */
 public class WarRobot extends AnnouncedRobot {

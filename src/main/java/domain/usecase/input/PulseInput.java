@@ -10,6 +10,7 @@ import domain.model.hack.HackPhase;
 import domain.model.hack.PulsePuzzle;
 import domain.model.hack.PulseWave;
 import domain.model.hack.PulseWave.Dial;
+import domain.model.menu.MenuArea;
 import domain.usecase.hack.Hacking;
 
 /**

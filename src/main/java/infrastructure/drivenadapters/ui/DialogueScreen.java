@@ -5,7 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
 
 /** The dialogue box at the top of the screen, showing ui.dialogue(). */
 public class DialogueScreen implements Screen {

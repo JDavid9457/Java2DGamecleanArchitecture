@@ -9,8 +9,8 @@ import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
 import domain.usecase.input.TradeInput;
 import domain.usecase.input.UiState;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Merchant screens: choose Buy/Sell/Leave, then the buy or sell grids. */

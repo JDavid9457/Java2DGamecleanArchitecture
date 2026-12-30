@@ -7,11 +7,11 @@ import java.util.stream.Stream;
 import domain.model.errand.Errand;
 import domain.model.game.SoundId;
 import domain.model.quest.QuestStep;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.SolarPanel;
 import domain.usecase.monster.CampGuard;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /** The solar panels of the camp: one can be unscrewed, once nobody guards them. */
 public class PanelErrand implements Errand {

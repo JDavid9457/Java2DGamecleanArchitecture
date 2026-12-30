@@ -9,7 +9,7 @@ import java.util.Objects;
 import domain.model.time.SunShadow;
 import domain.usecase.map.BreakableTiles;
 import domain.usecase.map.TileMap;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * The trees of the map, over the ground: the wind bends them and they cast a

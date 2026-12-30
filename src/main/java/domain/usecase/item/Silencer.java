@@ -1,9 +1,10 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Screwed on a pistol or a machine gun in the workshop, nobody hears its shots. It can be taken off again. */
 public class Silencer extends Item {

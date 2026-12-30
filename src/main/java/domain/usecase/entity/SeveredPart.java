@@ -2,6 +2,7 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
+import domain.contracts.Surroundings;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 

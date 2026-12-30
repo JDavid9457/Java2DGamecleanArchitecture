@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 import domain.model.game.GameMap;
 import domain.model.geometry.Box;
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /**
  * One or several places where no monster nor machine goes in, nor even comes near:

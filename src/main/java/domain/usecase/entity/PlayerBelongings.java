@@ -13,7 +13,7 @@ import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Key;
 import domain.usecase.item.NoShield;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** What the player carries: the bag, the pouch of stones, bottles and bullets, and the rounds chosen for the guns. */
 public class PlayerBelongings {

@@ -8,7 +8,7 @@ import domain.model.errand.Errand;
 import domain.model.game.SoundId;
 import domain.model.quest.QuestStep;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Item;
@@ -18,7 +18,7 @@ import domain.usecase.item.Phone;
 import domain.usecase.item.Pickaxe;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.WoodShield;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /** Don Rogelio: he explains what happened, asks for favours and pays them with tools. */
 public class RogelioErrand implements Errand {

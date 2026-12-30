@@ -31,7 +31,7 @@ import domain.usecase.item.Pistol;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.Silencer;
 import domain.usecase.item.WeaponKit;
-import domain.usecase.item.WeaponStat;
+import domain.model.item.WeaponStat;
 
 /** The inventory: how it is closed, what is left on the floor, and the way to the workshop. */
 class CharacterInputTest {

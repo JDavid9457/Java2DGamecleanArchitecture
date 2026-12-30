@@ -9,7 +9,7 @@ import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameMap;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.map.TileMap;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * Loads the tile images, tells the tile map which tiles are solid and draws

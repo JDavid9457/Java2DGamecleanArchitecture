@@ -11,7 +11,7 @@ import domain.model.game.GameMap;
 import domain.model.game.Placement;
 import domain.model.gateways.MapLoader;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Item;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.world.World;

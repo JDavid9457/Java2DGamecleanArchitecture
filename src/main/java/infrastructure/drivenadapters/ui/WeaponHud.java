@@ -10,7 +10,7 @@ import java.util.Objects;
 import domain.model.game.Ammo;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Weapon;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.Flame;
 import infrastructure.drivenadapters.render.SpriteRepository;
 

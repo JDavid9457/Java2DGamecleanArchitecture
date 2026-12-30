@@ -7,8 +7,8 @@ import java.awt.Graphics2D;
 
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
-import domain.usecase.text.GameText;
-import domain.usecase.view.WorldView;
+import domain.model.text.GameText;
+import domain.contracts.WorldView;
 
 /** What the phone adds to the world: the key to press, over the robot that can be hacked, and the place to send it to. */
 public class PhoneMarksRenderer {

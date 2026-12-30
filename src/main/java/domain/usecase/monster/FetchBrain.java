@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.TruckPart;
 import domain.usecase.vehicle.SpareParts;
 import domain.usecase.vehicle.Truck;

@@ -27,8 +27,8 @@ import domain.usecase.item.TruckPart;
 import domain.usecase.monster.GuardBrain;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Zombie;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

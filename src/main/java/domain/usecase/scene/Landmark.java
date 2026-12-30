@@ -2,10 +2,11 @@ package domain.usecase.scene;
 
 import java.util.Objects;
 
+import domain.contracts.Surroundings;
+import domain.model.entity.EntityType;
 import domain.model.errand.Errand;
+import domain.model.scene.LandmarkKind;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
-import domain.usecase.entity.Surroundings;
 
 /** Something big that never moves; looking at it (Enter) says something, or does what its errand says. */
 public class Landmark extends Entity {

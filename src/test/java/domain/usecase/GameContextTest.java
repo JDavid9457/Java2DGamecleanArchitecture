@@ -17,8 +17,8 @@ import domain.usecase.villager.OldMan;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
 import domain.usecase.item.SavePoint;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

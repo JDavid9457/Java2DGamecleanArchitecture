@@ -5,7 +5,9 @@ import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.item.SwingTiming;
+import domain.model.item.WeaponStats;
+import domain.model.text.GameText;
 
 /**
  * Shoots energy instead of bullets: one battery charge a shot, not very fast.

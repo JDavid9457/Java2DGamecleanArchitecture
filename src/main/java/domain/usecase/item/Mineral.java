@@ -7,7 +7,7 @@ import domain.model.game.ItemId;
 import domain.model.game.Ore;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Gold, silver or a ruby, out of the mine: it is good for selling. */
 public class Mineral extends Item {

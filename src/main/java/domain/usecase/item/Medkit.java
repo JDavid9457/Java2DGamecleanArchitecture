@@ -1,11 +1,12 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * Some enemies leave it behind. It fills all the life. If the player is hurt it is used at once;

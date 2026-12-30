@@ -3,8 +3,8 @@ package domain.usecase.villager;
 import domain.model.errand.ErrandId;
 import domain.model.game.Ammo;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /** Empty bottles for Bruno, who turns some of them into molotov cocktails for the player. */
 public class BottlesErrand extends FetchErrand {

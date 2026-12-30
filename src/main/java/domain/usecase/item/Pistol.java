@@ -3,7 +3,9 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.item.SwingTiming;
+import domain.model.item.WeaponStats;
+import domain.model.text.GameText;
 
 /** One shot each time Enter is pressed, about three a second. Sold by the merchant. */
 public class Pistol extends Gun {

@@ -10,8 +10,8 @@ import domain.model.geometry.Box;
 import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.PasswordTerminal;
 import domain.model.hack.PasswordTerminal.Entry;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /** The screen of a robot, over the whole game: its signs with the words among them, and what each try answered. */
 class TerminalPanel {

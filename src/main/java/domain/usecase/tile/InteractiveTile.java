@@ -4,7 +4,7 @@ import domain.model.game.Material;
 import domain.model.game.Sprite;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** A tile the player can interact with (for example, a tree that can be cut). */
 public class InteractiveTile extends Entity {

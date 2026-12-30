@@ -24,10 +24,10 @@ import domain.usecase.input.TradeInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.Pistol;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 import domain.usecase.rules.StandardTradeRules;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import domain.usecase.trade.TradeUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;

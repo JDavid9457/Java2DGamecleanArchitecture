@@ -1,10 +1,11 @@
 package domain.usecase.entity;
 
+import domain.contracts.PlayerSurroundings;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.game.SoundId;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** How strong the player is: experience, levels, and the attack and defense that come from them and from what is in hand. */
 public class PlayerGrowth {

@@ -107,7 +107,7 @@ class CutTreeTest {
     @Test
     void aNewGameBringsTheTreesBack() {
         treeAt(col + 1, row);
-        game.tileBreaker().hit(new domain.usecase.map.TileSpot(game.world().currentMap(), col + 1, row),
+        game.tileBreaker().hit(new domain.model.map.TileSpot(game.world().currentMap(), col + 1, row),
                 BreakableTiles.of(BreakableTiles.TREE).orElseThrow(), 10, 1);
 
         game.restart();

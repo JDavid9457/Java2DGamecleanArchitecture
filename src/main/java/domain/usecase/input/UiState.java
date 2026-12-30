@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.model.geometry.Box;
-import domain.model.save.SlotSummary;
-
 import domain.model.game.GameState;
+import domain.model.geometry.Box;
+import domain.model.menu.MenuArea;
+import domain.model.save.SlotSummary;
+import domain.model.text.StoryText;
 import domain.model.text.Wording;
 import domain.usecase.entity.Entity;
-import domain.usecase.text.StoryText;
 
 /**
  * What the screen is showing: the current game state, the menus and the

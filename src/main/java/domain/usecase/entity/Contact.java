@@ -2,7 +2,9 @@ package domain.usecase.entity;
 
 import java.util.function.Predicate;
 
+import domain.contracts.Surroundings;
 import domain.model.character.Edge;
+import domain.model.entity.EntityType;
 import domain.model.geometry.Box;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.world.CollisionChecker;

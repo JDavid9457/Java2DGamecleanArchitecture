@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Optional;
 
+import domain.contracts.Surroundings;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 

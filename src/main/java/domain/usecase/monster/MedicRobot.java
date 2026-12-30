@@ -6,12 +6,12 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import domain.model.game.SoundId;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.RedPotion;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * It mends the robots of its side that are near, and goes to them if it has

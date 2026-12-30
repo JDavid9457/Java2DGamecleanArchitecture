@@ -19,9 +19,9 @@ import domain.usecase.item.AmmoBox;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.Pistol;
 import domain.usecase.monster.GreenSlime;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.text.GameText;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.text.GameText;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

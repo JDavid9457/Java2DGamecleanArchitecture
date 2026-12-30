@@ -1,12 +1,12 @@
 package infrastructure.drivenadapters.ui;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 
+import domain.contracts.ScreenView;
 import domain.usecase.tile.InteractiveTile;
-import domain.usecase.view.ScreenView;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**

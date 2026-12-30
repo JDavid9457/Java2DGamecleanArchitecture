@@ -10,7 +10,7 @@ import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
 import domain.model.save.SlotSummary;
 import domain.usecase.save.SaveGameUseCase;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * At a save point, after choosing a slot: "Save your progress in Game 2?"

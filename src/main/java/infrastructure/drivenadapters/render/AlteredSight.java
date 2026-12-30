@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 import domain.model.character.Intoxication;
 import domain.model.game.Sprite;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * The world as the player sees it when they are not themselves: it sways and

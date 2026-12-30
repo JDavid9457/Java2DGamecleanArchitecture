@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
+
 import domain.model.game.Material;
+import domain.model.map.TileSpot;
 import domain.model.save.SaveSection;
 import domain.usecase.map.BreakableTiles.Breakable;
 import domain.usecase.map.TileBreaker.Result;
-import org.junit.jupiter.api.Test;
 
 class TileBreakerTest {
 

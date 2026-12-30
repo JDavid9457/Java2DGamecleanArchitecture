@@ -9,7 +9,7 @@ import java.util.Map;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameState;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.resource.ClasspathResource;
 import infrastructure.drivenadapters.save.ThumbnailFiles;

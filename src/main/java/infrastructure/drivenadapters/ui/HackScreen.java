@@ -18,8 +18,8 @@ import domain.model.hack.HackPhase;
 import domain.model.hack.HackTechnique;
 import domain.model.hack.SignalPuzzle;
 import domain.usecase.entity.Entity;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /**
  * The phone over the game, which goes on behind it: hack or not, the signal

@@ -3,18 +3,20 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.Map;
 
+import domain.contracts.MonsterBrain;
+import domain.contracts.Surroundings;
 import domain.model.character.BodyPart;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.model.monster.HunterSenses;
+import domain.model.text.GameText;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Impact;
-import domain.usecase.entity.ParticleStyle;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.Medkit;
-import domain.usecase.text.GameText;
 
 /**
  * Slow and tough: it smells the player from afar and never stops coming, and

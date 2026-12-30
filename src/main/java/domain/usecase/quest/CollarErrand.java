@@ -9,8 +9,8 @@ import domain.model.game.SoundId;
 import domain.model.quest.QuestStep;
 import domain.model.text.Wording;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /** What an animal with a collar wants, what it gives for it and what it knows, once VEGA translates. */
 class CollarErrand implements Errand {

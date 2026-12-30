@@ -2,13 +2,13 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Battery;
 import domain.usecase.item.GrenadePack;
 import domain.usecase.item.MoneyCard;
 import domain.usecase.item.WeaponKit;
 import domain.usecase.projectile.Claw;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * The one that opens the way for the army, on its tracks. It has no gun: it

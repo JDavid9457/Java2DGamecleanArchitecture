@@ -2,15 +2,16 @@ package domain.usecase.item;
 
 import java.util.Objects;
 
+import domain.contracts.ItemUser;
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
+import domain.model.text.GameText;
 import domain.model.text.Phrase;
 import domain.usecase.object.WorldObject;
-import domain.usecase.text.GameText;
 
 /**
  * Something lying on the map that the player can take. Each kind of item

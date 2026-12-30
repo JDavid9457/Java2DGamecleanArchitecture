@@ -37,7 +37,7 @@ class ArchitectureTest {
     static final ArchRule layersOnlyDependInwards = layeredArchitecture()
             .consideringOnlyDependenciesInLayers()
             .layer(MODEL).definedBy("domain.model..")
-            .layer(USE_CASES).definedBy("domain.usecase..")
+            .layer(USE_CASES).definedBy("domain.usecase..", "domain.contracts..")
             .layer(DRIVEN_ADAPTERS).definedBy("infrastructure.drivenadapters..")
             .layer(ENTRY_POINTS).definedBy("infrastructure.entrypoints..")
             .layer(APPLICATION).definedBy("applications..")
@@ -74,7 +74,7 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule contractsThatOnlyNeedTheModelLiveInIt = classes()
-            .that().resideInAPackage("domain.usecase..").and().areInterfaces().and().areTopLevelClasses()
+            .that().resideInAPackage("domain.contracts..").and().areTopLevelClasses()
             .should(new ArchCondition<JavaClass>("need something of the use cases") {
                 @Override
                 public void check(JavaClass contract, ConditionEvents events) {
@@ -86,7 +86,19 @@ class ArchitectureTest {
                             contract.getName() + " only needs the model: it belongs there"));
                 }
             })
-            .because("a contract stays in the use cases only if it talks about players, monsters, items...");
+            .because("a contract stays out of the model only if it talks about players, monsters, items...");
+
+    @ArchTest
+    static final ArchRule contractsAreInterfaces = classes()
+            .that().resideInAPackage("domain.contracts..").and().areTopLevelClasses()
+            .should().beInterfaces()
+            .because("what the use cases ask of each other is a contract, with no code of its own");
+
+    @ArchTest
+    static final ArchRule useCasesHoldNoInterfaces = noClasses()
+            .that().resideInAPackage("domain.usecase..").and().areTopLevelClasses()
+            .should().beInterfaces()
+            .because("interfaces live in domain.contracts, or in the model if they only need it");
 
     @ArchTest
     static final ArchRule exceptionsLiveInTheModel = classes()

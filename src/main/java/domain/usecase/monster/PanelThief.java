@@ -9,13 +9,13 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.RedPotion;
 import domain.usecase.item.SolarPanel;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /**
  * He runs to the player, snatches the solar panel from them and sprints to a

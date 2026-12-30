@@ -1,8 +1,9 @@
 package domain.usecase.villager;
 
+import domain.contracts.Surroundings;
 import domain.model.errand.ErrandId;
 import domain.model.errand.ErrandState;
-import domain.usecase.entity.Surroundings;
+import domain.model.villager.Neighbour;
 
 /**
  * The old man of the square: he wants his book of spells back. Once he has it,

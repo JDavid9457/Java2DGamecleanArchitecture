@@ -3,8 +3,8 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
-import domain.usecase.text.StoryText;
+import domain.model.text.GameText;
+import domain.model.text.StoryText;
 
 /** No shield at all: it neither protects nor can be raised. It is never in the inventory. */
 public class NoShield extends Shield {

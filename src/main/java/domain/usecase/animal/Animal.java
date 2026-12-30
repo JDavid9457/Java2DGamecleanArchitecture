@@ -5,10 +5,10 @@ import java.util.Objects;
 
 import domain.model.game.Sprite;
 import domain.model.text.Phrase;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.monster.LyingDeath;
 import domain.usecase.monster.Monster;
-import domain.usecase.monster.MonsterBrain;
+import domain.contracts.MonsterBrain;
 
 /** An animal: it does not talk, it lives outdoors day and night, and it falls to the ground when it dies. */
 public abstract class Animal extends Monster {

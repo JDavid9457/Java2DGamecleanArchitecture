@@ -14,8 +14,8 @@ import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.item.RedPotion;
 import domain.usecase.monster.Zombie;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 import domain.usecase.projectile.Bottle;
 import domain.usecase.projectile.Bullet;
 

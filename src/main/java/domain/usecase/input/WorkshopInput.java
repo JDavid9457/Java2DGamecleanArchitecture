@@ -8,8 +8,9 @@ import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
+import domain.model.menu.MenuArea;
+import domain.model.workshop.WorkshopRow;
 import domain.usecase.workshop.Workshop;
-import domain.usecase.workshop.WorkshopRow;
 
 /**
  * The workshop: up and down choose what to change, left and right the weapon,

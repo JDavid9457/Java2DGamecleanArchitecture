@@ -13,7 +13,7 @@ import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
-import domain.usecase.item.ItemUser;
+import domain.contracts.ItemUser;
 import domain.usecase.item.Pickup;
 
 /**

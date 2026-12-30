@@ -8,8 +8,11 @@ import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import domain.contracts.Surroundings;
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
+import domain.model.entity.EntityType;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.Sprite;
 import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;

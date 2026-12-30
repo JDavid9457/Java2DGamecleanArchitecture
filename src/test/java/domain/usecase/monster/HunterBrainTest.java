@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
+import domain.contracts.MonsterBrain;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
+import domain.model.monster.HunterSenses;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
-import org.junit.jupiter.api.Test;
 
 class HunterBrainTest {
 

@@ -16,9 +16,9 @@ import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Chainsaw;
 import domain.usecase.item.Overheat;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.text.GameText;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.text.GameText;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

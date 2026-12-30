@@ -13,7 +13,7 @@ import domain.usecase.animal.Pet;
 import domain.usecase.entity.Entity;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**

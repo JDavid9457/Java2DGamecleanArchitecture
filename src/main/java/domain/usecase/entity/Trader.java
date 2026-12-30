@@ -1,5 +1,7 @@
 package domain.usecase.entity;
 
+import domain.contracts.Surroundings;
+import domain.model.entity.EntityType;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.text.Wording;

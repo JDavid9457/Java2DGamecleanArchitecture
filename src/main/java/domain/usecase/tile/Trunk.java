@@ -2,7 +2,7 @@ package domain.usecase.tile;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** What is left of a dry tree after cutting it. It can be walked over. */
 public class Trunk extends InteractiveTile {

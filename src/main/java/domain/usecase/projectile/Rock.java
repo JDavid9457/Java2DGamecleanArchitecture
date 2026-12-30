@@ -1,10 +1,10 @@
 package domain.usecase.projectile;
 
 import domain.model.game.Sprite;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /** Thrown by the green slimes. */
 public class Rock extends Projectile {

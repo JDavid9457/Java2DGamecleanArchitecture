@@ -1,9 +1,10 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A bottle of rum: a heart back, but the head spins; too many and it all comes up. The bottle is kept. */
 public class Liquor extends Potion {

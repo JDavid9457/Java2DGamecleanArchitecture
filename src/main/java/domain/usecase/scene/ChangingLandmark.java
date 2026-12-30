@@ -3,9 +3,10 @@ package domain.usecase.scene;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
+import domain.contracts.Surroundings;
 import domain.model.errand.Errand;
 import domain.model.game.Sprite;
-import domain.usecase.entity.Surroundings;
+import domain.model.scene.LandmarkKind;
 
 /** A landmark that looks different once something has happened. */
 public class ChangingLandmark extends Landmark {

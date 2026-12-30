@@ -1,7 +1,8 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Used once from the inventory, then it is gone (potions...). */
 public abstract class Consumable extends Item {

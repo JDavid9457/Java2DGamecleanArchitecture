@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import domain.model.errand.Errand;
 import domain.usecase.animal.Pet;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** An animal with a collar of VEGA: once she translates, it talks; until then it is like any other. */
 public class CollaredPet extends Pet {

@@ -22,7 +22,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Food;
 import domain.usecase.monster.Monster;
 import domain.usecase.monster.Robot;

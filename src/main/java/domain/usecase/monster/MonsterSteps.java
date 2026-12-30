@@ -6,7 +6,7 @@ import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** Where a monster puts its feet: after somebody, to a place, or away from the player. */
 public class MonsterSteps {

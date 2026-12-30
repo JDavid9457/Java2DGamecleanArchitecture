@@ -11,16 +11,16 @@ import domain.model.geometry.Direction;
 import domain.model.vehicle.CarPart;
 import domain.model.vehicle.TruckState;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.EntityType;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.EntityType;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Smoke;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.entity.Vehicle;
+import domain.contracts.Surroundings;
+import domain.contracts.Vehicle;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.TruckPart;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import domain.usecase.world.World;
 
 /**

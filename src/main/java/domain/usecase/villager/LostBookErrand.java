@@ -8,11 +8,11 @@ import domain.model.game.GameMap;
 import domain.model.game.ItemId;
 import domain.model.game.TileLocation;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.MagicBook;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * The book the old man lost in the ruins. It only appears there when he asks

@@ -7,11 +7,11 @@ import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Gun;
 import domain.usecase.monster.Recruit;
 import domain.usecase.object.WorldObject;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /**
  * The player needs a gun, and the recruit by the desert has one. Any other

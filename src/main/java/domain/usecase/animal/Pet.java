@@ -2,8 +2,9 @@ package domain.usecase.animal;
 
 import java.util.Objects;
 
+import domain.contracts.Surroundings;
+import domain.model.animal.PetKind;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
 import domain.usecase.villager.Stroller;
 
 /**

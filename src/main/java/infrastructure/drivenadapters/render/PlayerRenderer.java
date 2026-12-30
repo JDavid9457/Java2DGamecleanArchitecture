@@ -12,7 +12,7 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * The player is always drawn at the center of the screen. With the shield up

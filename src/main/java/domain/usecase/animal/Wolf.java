@@ -5,13 +5,13 @@ import java.util.stream.Stream;
 import domain.model.game.Meal;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Food;
 import domain.usecase.item.Pelt;
 import domain.usecase.monster.HunterBrain;
-import domain.usecase.monster.HunterSenses;
+import domain.model.monster.HunterSenses;
 import domain.usecase.monster.WanderBrain;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A wolf: when it finds the player it howls, and the rest of the pack comes too. Badly hurt, it runs. */
 public class Wolf extends Animal {

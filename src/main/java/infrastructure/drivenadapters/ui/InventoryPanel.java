@@ -11,8 +11,8 @@ import domain.model.geometry.Box;
 import domain.usecase.entity.Entity;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Item;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**

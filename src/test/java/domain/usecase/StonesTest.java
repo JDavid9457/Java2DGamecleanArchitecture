@@ -19,8 +19,8 @@ import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Pickaxe;
 import domain.usecase.map.BreakableTiles;
 import domain.usecase.monster.GreenSlime;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 import domain.usecase.save.PlayerSave;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;

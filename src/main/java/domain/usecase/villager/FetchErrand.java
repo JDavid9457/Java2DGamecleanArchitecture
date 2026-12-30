@@ -8,7 +8,7 @@ import domain.model.errand.ErrandId;
 import domain.model.errand.ErrandState;
 import domain.model.game.SoundId;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** Bringing something to someone. It is remembered in the errands of the game, not in whoever asks for it. */
 abstract class FetchErrand implements Errand {

@@ -6,7 +6,7 @@ import domain.model.game.Ammo;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** Something the player carries in the pouch and throws: each throw takes one. */
 abstract class PouchProjectile extends Projectile {

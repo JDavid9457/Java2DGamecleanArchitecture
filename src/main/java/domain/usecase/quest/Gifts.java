@@ -3,7 +3,7 @@ package domain.usecase.quest;
 import java.util.Objects;
 
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 

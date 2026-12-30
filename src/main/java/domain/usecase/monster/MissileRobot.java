@@ -3,14 +3,14 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.game.SoundId;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Battery;
 import domain.usecase.item.GrenadePack;
 import domain.usecase.item.MoneyCard;
-import domain.usecase.item.Rounds;
+import domain.model.item.Rounds;
 import domain.usecase.item.RoundsBox;
 import domain.usecase.projectile.Missile;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * A tank with a head and two arms, and its missiles on top: slow and very

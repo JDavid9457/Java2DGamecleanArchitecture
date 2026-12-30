@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-import domain.model.game.Volumes;
 import domain.model.text.Language;
 
 class GameSettingsTest {

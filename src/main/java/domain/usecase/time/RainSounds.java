@@ -5,7 +5,7 @@ import java.util.function.BooleanSupplier;
 
 import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * Moves the weather every frame and lets the player know: a message when a

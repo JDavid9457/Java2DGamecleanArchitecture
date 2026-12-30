@@ -1,9 +1,10 @@
 package domain.usecase.monster;
 
+import domain.contracts.DeathStyle;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A machine that is switched off: a last word, its lights go out and it collapses among a few sparks, without blowing up. */
 public class ShutDownDeath implements DeathStyle {

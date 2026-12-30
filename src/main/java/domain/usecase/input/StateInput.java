@@ -6,6 +6,7 @@ import domain.model.game.GameAction;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.gateways.AudioPort;
+import domain.model.menu.MenuArea;
 
 /**
  * What a key press means in one game state (title, play, trade, ...).

@@ -7,7 +7,7 @@ import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.quest.QuestStep;
 import domain.usecase.entity.Player;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 
 /** What has to be brought in each step of the story. */
 final class Supplies {

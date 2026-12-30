@@ -24,7 +24,7 @@ import domain.usecase.item.LaserGun;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Zombie;
 import domain.usecase.monster.Monster;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** The laser gun spends batteries and blows up robots; a robot that just shuts down leaves its battery. */
 class LaserGunTest {

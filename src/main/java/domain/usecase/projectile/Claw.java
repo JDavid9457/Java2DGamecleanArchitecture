@@ -2,9 +2,9 @@ package domain.usecase.projectile;
 
 import domain.model.character.Edge;
 import domain.model.text.Phrase;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 import java.util.Objects;
 

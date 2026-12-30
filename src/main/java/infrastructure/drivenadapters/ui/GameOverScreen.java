@@ -6,8 +6,8 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 
 import domain.usecase.input.GameOverInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /** Darkens the game and offers Retry / Quit. */
 public class GameOverScreen implements Screen {

@@ -3,11 +3,11 @@ package domain.usecase.projectile;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Explosion;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
 import domain.usecase.entity.Smoke;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 import domain.usecase.world.Refuge;
 
 /**

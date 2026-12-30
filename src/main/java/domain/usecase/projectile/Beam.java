@@ -1,10 +1,10 @@
 package domain.usecase.projectile;
 
 import domain.model.character.Edge;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /** The blue beam of the laser gun: it stops at walls and trees, and overloads machines. A new one is made for each shot. */
 public class Beam extends Projectile {

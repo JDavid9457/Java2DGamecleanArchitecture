@@ -6,7 +6,7 @@ import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
 import domain.model.vehicle.CarPart;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A wheel, the engine or a can of fuel for the old truck. Nobody pays for them: they are only useful there. */
 public class TruckPart extends Item {

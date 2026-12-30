@@ -2,7 +2,7 @@ package domain.usecase.tile;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 
 /** What is left of a vein: loose stones that can be walked over. */
 public class Rubble extends InteractiveTile {

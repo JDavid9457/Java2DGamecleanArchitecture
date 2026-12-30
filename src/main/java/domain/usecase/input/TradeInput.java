@@ -14,7 +14,7 @@ import domain.usecase.item.EmptyBottle;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Pickup;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import domain.usecase.trade.TradeUseCase;
 
 /** Trading with the merchant: choose Buy/Sell/Leave, then buy or sell items. */

@@ -11,7 +11,7 @@ import java.util.WeakHashMap;
 
 import domain.model.game.GameMap;
 import domain.model.time.SunShadow;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * Paints the shadow of a picture on the ground: its outline, lying down away

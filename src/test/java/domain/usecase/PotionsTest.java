@@ -11,7 +11,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.MachineGun;
 import domain.usecase.item.RedPotion;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import org.junit.jupiter.api.Test;
 
 /** The red potion heals, the blue one is a speed tonic; both leave an empty bottle to throw. */

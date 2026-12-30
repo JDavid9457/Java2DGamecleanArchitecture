@@ -1,8 +1,8 @@
 package domain.usecase.projectile;
 
 import domain.model.character.Edge;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
 
 /** It gives an electric shock: people stop for a few seconds, and machines blow up when they break. */
 public class ShockBullet extends Bullet {

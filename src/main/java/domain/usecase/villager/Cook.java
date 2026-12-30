@@ -2,11 +2,11 @@ package domain.usecase.villager;
 
 import domain.model.game.Meal;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.entity.Trader;
 import domain.usecase.item.Food;
 import domain.usecase.item.Liquor;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Doña Berta, who runs the restaurant of the fenced town: she sells what she cooks, and buys what is hunted. */
 public class Cook extends Trader {

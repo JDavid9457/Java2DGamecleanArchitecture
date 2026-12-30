@@ -2,12 +2,15 @@ package domain.usecase.monster;
 
 import java.util.List;
 
+import domain.contracts.Surroundings;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
+import domain.model.item.Rounds;
+import domain.model.monster.HunterSenses;
+import domain.model.text.GameText;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Banknote;
@@ -21,9 +24,7 @@ import domain.usecase.item.Medkit;
 import domain.usecase.item.MolotovPack;
 import domain.usecase.item.Mushroom;
 import domain.usecase.item.RedPotion;
-import domain.usecase.item.Rounds;
 import domain.usecase.item.RoundsBox;
-import domain.usecase.text.GameText;
 
 /**
  * Quick and greedy: it goes after the player and, when it lands a hit, steals

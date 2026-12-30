@@ -1,11 +1,12 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Three grenades, straight into the pouch. The merchant sells them, and some soldiers carry them. */
 public class GrenadePack extends Pickup {

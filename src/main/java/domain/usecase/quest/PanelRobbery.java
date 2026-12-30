@@ -13,11 +13,11 @@ import domain.model.game.TileLocation;
 import domain.model.pathfinding.GridPoint;
 import domain.model.quest.QuestStep;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.SolarPanel;
 import domain.usecase.monster.PanelThief;
 import domain.usecase.object.WorldObject;
-import domain.usecase.text.StoryText;
+import domain.model.text.StoryText;
 import domain.usecase.world.Refuge;
 
 /**

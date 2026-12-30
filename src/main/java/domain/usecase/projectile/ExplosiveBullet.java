@@ -1,8 +1,8 @@
 package domain.usecase.projectile;
 
 import domain.usecase.entity.Explosion;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
 
 /** It blows up where it ends, and hurts everyone around: not to be shot at one's feet. */
 public class ExplosiveBullet extends Bullet {

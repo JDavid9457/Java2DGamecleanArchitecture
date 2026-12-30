@@ -2,9 +2,12 @@ package domain.usecase.entity;
 
 import java.util.Map;
 
+import domain.contracts.PlayerSurroundings;
+import domain.contracts.Surroundings;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
+import domain.model.text.GameText;
 import domain.model.text.Wording;
 import domain.usecase.item.Gun;
 import domain.usecase.projectile.Beam;
@@ -17,7 +20,6 @@ import domain.usecase.projectile.IncendiaryBullet;
 import domain.usecase.projectile.Molotov;
 import domain.usecase.projectile.ShockBullet;
 import domain.usecase.projectile.Stone;
-import domain.usecase.text.GameText;
 
 /** What the player shoots and throws: bullets, fireballs, stones and bottles. */
 class RangedAttacks {

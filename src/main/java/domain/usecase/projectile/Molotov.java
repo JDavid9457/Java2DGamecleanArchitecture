@@ -4,9 +4,9 @@ import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.entity.Flames;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /**
  * A bottle with a burning rag that the player throws (Q key): where it breaks,

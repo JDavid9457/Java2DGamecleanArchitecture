@@ -11,7 +11,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Chainsaw;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import domain.usecase.map.BreakableTiles;
 import org.junit.jupiter.api.Test;
 

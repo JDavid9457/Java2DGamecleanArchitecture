@@ -1,9 +1,10 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** A strange mushroom: whoever eats it sees colours and things that are not there, and their mana comes back. */
 public class Mushroom extends Consumable {

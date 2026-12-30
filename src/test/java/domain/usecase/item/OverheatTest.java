@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import domain.model.item.SwingTiming;
+
 class OverheatTest {
 
     private final Overheat heat = new Overheat(3, 10);

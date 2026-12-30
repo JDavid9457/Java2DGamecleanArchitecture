@@ -1,5 +1,7 @@
 package domain.usecase.entity;
 
+import domain.contracts.Surroundings;
+import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Velocity;
 
 /** A puff of smoke: it goes up from whatever is damaged, and never falls. */

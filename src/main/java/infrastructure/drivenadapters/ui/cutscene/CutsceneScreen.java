@@ -9,8 +9,8 @@ import java.util.Objects;
 
 import domain.model.cutscene.Shot;
 import domain.model.cutscene.ShotId;
-import domain.usecase.text.StoryText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.StoryText;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.ui.Screen;
 import infrastructure.drivenadapters.ui.UiDraw;

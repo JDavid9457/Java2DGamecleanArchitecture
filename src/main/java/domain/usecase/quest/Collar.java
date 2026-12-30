@@ -10,15 +10,15 @@ import domain.model.game.ItemId;
 import domain.model.game.Meal;
 import domain.model.game.TileLocation;
 import domain.model.text.Wording;
-import domain.usecase.animal.PetKind;
+import domain.model.animal.PetKind;
 import domain.model.gateways.GameEvents;
 import domain.usecase.item.BluePotion;
 import domain.usecase.item.Item;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.Pelt;
 import domain.usecase.item.RedPotion;
-import domain.usecase.text.GameText;
-import domain.usecase.text.StoryText;
+import domain.model.text.GameText;
+import domain.model.text.StoryText;
 
 /**
  * The nine animals with a collar of VEGA: who they are, where they live, what they want and what they know.

@@ -2,7 +2,9 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
+import domain.contracts.MonsterBrain;
 import domain.model.geometry.Direction;
+import domain.model.monster.HunterSenses;
 
 /**
  * Hunts the player, or a robot on their side that is closer: while they are far it behaves like its idle brain; when

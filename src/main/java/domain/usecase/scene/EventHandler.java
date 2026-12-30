@@ -12,9 +12,9 @@ import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.Entity;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.input.UiState;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * Things that happen when the player steps on certain tiles: a pit, a

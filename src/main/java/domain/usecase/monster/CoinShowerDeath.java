@@ -1,8 +1,9 @@
 package domain.usecase.monster;
 
+import domain.contracts.DeathStyle;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.usecase.entity.ParticleStyle;
 
 /** A thief falls to the ground while the money it stole, if any, flies out of its pockets. */
 public class CoinShowerDeath implements DeathStyle {

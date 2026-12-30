@@ -3,15 +3,15 @@ package domain.usecase.monster;
 import java.util.List;
 
 import domain.model.game.SoundId;
-import domain.usecase.entity.ParticleStyle;
-import domain.usecase.entity.Surroundings;
+import domain.model.entity.ParticleStyle;
+import domain.contracts.Surroundings;
 import domain.usecase.item.Battery;
 import domain.usecase.item.CopperWire;
 import domain.usecase.item.MoneyCard;
 import domain.usecase.item.WeaponKit;
 import domain.usecase.item.Wood;
 import domain.usecase.projectile.Claw;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * A forklift with a hard hat. It has no gun: when someone is in front of it, it

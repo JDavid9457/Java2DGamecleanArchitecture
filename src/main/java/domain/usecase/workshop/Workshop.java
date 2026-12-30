@@ -5,10 +5,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import domain.contracts.PlayerSurroundings;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
+import domain.model.item.WeaponStat;
+import domain.model.text.GameText;
+import domain.model.workshop.WorkshopRow;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.PlayerSurroundings;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
@@ -16,8 +19,6 @@ import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Silencer;
 import domain.usecase.item.Tuning;
 import domain.usecase.item.Weapon;
-import domain.usecase.item.WeaponStat;
-import domain.usecase.text.GameText;
 
 /**
  * Where the weapons carried are improved, one at a time: each level of a

@@ -1,5 +1,6 @@
 package domain.usecase.item;
 
+import domain.contracts.ItemUser;
 import domain.model.game.Ammo;
 import domain.model.gateways.GameEvents;
 

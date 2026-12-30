@@ -3,10 +3,11 @@ package domain.usecase.villager;
 import java.util.Objects;
 import java.util.Optional;
 
+import domain.contracts.Surroundings;
 import domain.model.errand.Errand;
 import domain.model.game.TileLocation;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.model.villager.Neighbour;
 
 /**
  * Someone of the village: they stroll near the place they were put at, talk to

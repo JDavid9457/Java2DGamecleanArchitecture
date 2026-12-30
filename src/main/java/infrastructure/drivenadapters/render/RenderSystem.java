@@ -11,7 +11,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.item.Item;
 import domain.usecase.object.WorldObject;
 import domain.usecase.tile.InteractiveTile;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * Chooses how to draw each entity. A new kind of entity gets its own look by

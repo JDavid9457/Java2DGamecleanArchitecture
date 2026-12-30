@@ -11,7 +11,7 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.entity.Player;
 import domain.usecase.item.RedPotion;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import org.junit.jupiter.api.Test;
 
 /** Enemies shout while after the player and complain when knocked out; the player swears when out of things. */

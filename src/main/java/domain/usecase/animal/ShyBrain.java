@@ -5,7 +5,7 @@ import java.util.random.RandomGenerator;
 
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.monster.Monster;
-import domain.usecase.monster.MonsterBrain;
+import domain.contracts.MonsterBrain;
 
 /**
  * Grazes: it stands for a while, walks a little, and does not go far from its

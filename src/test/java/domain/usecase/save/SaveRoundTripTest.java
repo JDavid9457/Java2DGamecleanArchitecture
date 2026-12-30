@@ -39,7 +39,7 @@ import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
-import domain.usecase.item.WeaponStat;
+import domain.model.item.WeaponStat;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.RobotKind;
 

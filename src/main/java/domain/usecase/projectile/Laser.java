@@ -3,10 +3,10 @@ package domain.usecase.projectile;
 import java.util.Objects;
 
 import domain.model.character.Edge;
-import domain.usecase.entity.ParticleStyle;
+import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.Projectile;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.text.GameText;
+import domain.contracts.Surroundings;
+import domain.model.text.GameText;
 
 /** The robots' red beam: fast, and it stops at walls and trees. */
 public class Laser extends Projectile {

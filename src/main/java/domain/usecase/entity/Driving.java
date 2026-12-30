@@ -2,12 +2,14 @@ package domain.usecase.entity;
 
 import java.util.List;
 
+import domain.contracts.PlayerSurroundings;
+import domain.contracts.Vehicle;
 import domain.model.character.Edge;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
 /**

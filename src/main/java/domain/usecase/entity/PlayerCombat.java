@@ -2,9 +2,14 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
+import domain.contracts.PlayerSurroundings;
+import domain.model.entity.EntityType;
+import domain.model.entity.ParticleStyle;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
+import domain.model.map.TileSpot;
+import domain.model.text.GameText;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
@@ -13,8 +18,6 @@ import domain.usecase.item.Wood;
 import domain.usecase.map.BreakableTiles;
 import domain.usecase.map.BreakableTiles.Breakable;
 import domain.usecase.map.TileBreaker;
-import domain.usecase.map.TileSpot;
-import domain.usecase.text.GameText;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.world.CollisionChecker;
 

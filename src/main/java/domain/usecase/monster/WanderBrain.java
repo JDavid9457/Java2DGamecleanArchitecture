@@ -3,6 +3,8 @@ package domain.usecase.monster;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
+import domain.contracts.MonsterBrain;
+
 /**
  * The simplest brain: walks in a random direction, changing it every two
  * seconds, and now and then throws its projectile wherever it faces. When

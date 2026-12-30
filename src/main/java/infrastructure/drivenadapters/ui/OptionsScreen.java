@@ -6,8 +6,8 @@ import java.awt.Point;
 import java.awt.Rectangle;
 
 import domain.usecase.input.OptionsInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /** Options window and its sub-pages (controls, end game). Graphics and Sound have their own screens. */
 public class OptionsScreen implements Screen {

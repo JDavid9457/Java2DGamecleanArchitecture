@@ -12,11 +12,11 @@ import domain.model.pathfinding.GridPoint;
 import domain.model.quest.QuestStep;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.monster.Zombie;
 import domain.usecase.scene.Landmark;
-import domain.usecase.scene.LandmarkKind;
-import domain.usecase.text.StoryText;
+import domain.model.scene.LandmarkKind;
+import domain.model.text.StoryText;
 
 /**
  * A few steps from the data center the ground gives way: the player falls into the hidden laboratory where the

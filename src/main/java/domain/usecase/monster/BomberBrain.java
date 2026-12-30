@@ -3,6 +3,7 @@ package domain.usecase.monster;
 import java.util.Objects;
 import java.util.Optional;
 
+import domain.contracts.MonsterBrain;
 import domain.usecase.entity.Entity;
 
 /** Runs at the nearest enemy and goes off when it gets to it. With nobody near, it waits where it is. */

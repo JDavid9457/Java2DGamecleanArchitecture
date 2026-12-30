@@ -37,8 +37,8 @@ import domain.usecase.FakePorts;
 import domain.usecase.GameContext;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
-import domain.usecase.text.GameText;
-import domain.usecase.text.StoryText;
+import domain.model.text.GameText;
+import domain.model.text.StoryText;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

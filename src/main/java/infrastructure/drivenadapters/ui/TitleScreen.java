@@ -7,8 +7,8 @@ import java.awt.Point;
 
 import domain.model.geometry.Direction;
 import domain.usecase.input.TitleInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.Figure;
 
 /** Title screen: game name, the hero and the main menu. */

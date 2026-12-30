@@ -7,7 +7,7 @@ import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Item;
 import domain.usecase.item.Tuning;
 import domain.usecase.item.Weapon;
-import domain.usecase.item.WeaponStat;
+import domain.model.item.WeaponStat;
 
 /** What makes an item different from a new one of its kind: how it was improved, or how worn it is. */
 final class ItemDetails {

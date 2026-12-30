@@ -15,10 +15,10 @@ import domain.model.geometry.Direction;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
 import domain.usecase.monster.Zombie;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 import domain.usecase.projectile.Bullet;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

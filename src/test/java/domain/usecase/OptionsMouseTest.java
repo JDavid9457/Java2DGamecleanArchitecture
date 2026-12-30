@@ -14,12 +14,12 @@ import domain.model.game.WindowSize;
 import domain.model.geometry.Box;
 import domain.usecase.input.GraphicsInput;
 import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.MenuArea;
+import domain.model.menu.MenuArea;
 import domain.usecase.input.OptionsInput;
 import domain.usecase.input.SoundInput;
 import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

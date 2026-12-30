@@ -15,7 +15,7 @@ import domain.model.game.Sprite;
 import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Heart;
 import domain.usecase.item.ManaCrystal;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**

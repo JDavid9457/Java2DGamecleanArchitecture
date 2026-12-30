@@ -6,10 +6,10 @@ import java.awt.Point;
 import java.awt.Rectangle;
 
 import domain.model.game.Volume;
-import domain.usecase.input.MenuArea;
+import domain.model.menu.MenuArea;
 import domain.usecase.input.SoundInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.contracts.ScreenView;
 
 /**
  * Sound page: a volume bar for the music and one for the sound effects.

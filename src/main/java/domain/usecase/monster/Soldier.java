@@ -8,7 +8,7 @@ import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Surroundings;
+import domain.contracts.Surroundings;
 import domain.usecase.item.AmmoBox;
 import domain.usecase.item.Banknote;
 import domain.usecase.item.CashBundle;
@@ -21,10 +21,10 @@ import domain.usecase.item.Medkit;
 import domain.usecase.item.Phone;
 import domain.usecase.item.Pistol;
 import domain.usecase.item.RedPotion;
-import domain.usecase.item.Rounds;
+import domain.model.item.Rounds;
 import domain.usecase.item.RoundsBox;
 import domain.usecase.projectile.Bullet;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * Patrols with a machine gun on its back. When it sees the player it stops,

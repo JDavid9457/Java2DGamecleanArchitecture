@@ -13,8 +13,8 @@ import domain.model.geometry.Box;
 import domain.usecase.input.InputDispatcher;
 import domain.usecase.input.TitleInput;
 import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 

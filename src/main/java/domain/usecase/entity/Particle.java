@@ -2,6 +2,8 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
+import domain.contracts.Surroundings;
+import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Velocity;
 
 /** A small square that flies out of something that was hit, then falls and disappears. */

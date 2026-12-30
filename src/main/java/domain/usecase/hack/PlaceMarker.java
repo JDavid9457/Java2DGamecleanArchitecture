@@ -3,7 +3,7 @@ package domain.usecase.hack;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
-import domain.usecase.entity.PlayerSurroundings;
+import domain.contracts.PlayerSurroundings;
 
 /** The tile the player is pointing at to send a robot there; it never leaves the screen nor the map. */
 class PlaceMarker {

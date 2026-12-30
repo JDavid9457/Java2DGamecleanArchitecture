@@ -2,6 +2,7 @@ package domain.usecase.entity;
 
 import java.util.function.IntConsumer;
 
+import domain.contracts.Surroundings;
 import domain.model.character.Edge;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;

@@ -3,7 +3,7 @@ package domain.usecase.item;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** The book of spells the old man lost. It is good for nothing but giving it back. */
 public class MagicBook extends Item {
