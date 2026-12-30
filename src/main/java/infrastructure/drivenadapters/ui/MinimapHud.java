@@ -30,13 +30,6 @@ public class MinimapHud {
     private static final int RING = 4;
     private static final int ARROW = 6;
     private static final Color FRAME = new Color(20, 22, 28);
-    private static final Color ENEMY = new Color(255, 60, 50);
-    private static final Color ANIMAL = new Color(196, 142, 84);
-    private static final Color ALLY = new Color(70, 255, 130);
-    private static final Color PERSON = Color.white;
-    private static final Color GOAL = new Color(255, 120, 230);
-    private static final Color THING = new Color(255, 215, 60);
-    private static final Color COMPUTER = new Color(90, 220, 255);
 
     private final ScreenView game;
     private final MinimapGround ground;
@@ -72,16 +65,16 @@ public class MinimapHud {
 
     private void drawDots(Graphics2D g2, Point center) {
         for (Item item : game.world().objectsHere()) {
-            drawIfSeen(g2, center, item, item != null && item.isSolid() ? COMPUTER : THING);
+            drawIfSeen(g2, center, item, item != null && item.isSolid() ? MapColors.COMPUTER : MapColors.THING);
         }
         for (Entity person : game.world().npcsHere()) {
-            drawIfSeen(g2, center, person, person instanceof Pet ? ANIMAL : PERSON);
+            drawIfSeen(g2, center, person, person instanceof Pet ? MapColors.ANIMAL : MapColors.PERSON);
         }
         for (Entity monster : game.world().monstersHere()) {
             if (monster != null && monster.isOnPlayersSide()) {
-                drawDot(g2, onTheEdgeIfFar(center, onMap(center, monster)), ALLY);
+                drawDot(g2, onTheEdgeIfFar(center, onMap(center, monster)), MapColors.ALLY);
             } else {
-                drawIfSeen(g2, center, monster, monster == null || monster.isHostile() ? ENEMY : ANIMAL);
+                drawIfSeen(g2, center, monster, monster == null || monster.isHostile() ? MapColors.ENEMY : MapColors.ANIMAL);
             }
         }
     }
@@ -92,7 +85,7 @@ public class MinimapHud {
         game.guide().target().filter(goal -> goal.map() == game.world().currentMap()).ifPresent(goal -> {
             Point dot = new Point(center.x + (goal.col() * tile - game.player().worldX()) * MinimapGround.SCALE / tile,
                     center.y + (goal.row() * tile - game.player().worldY()) * MinimapGround.SCALE / tile);
-            drawDot(g2, onTheEdgeIfFar(center, dot), GOAL);
+            drawDot(g2, onTheEdgeIfFar(center, dot), MapColors.GOAL);
         });
     }
 

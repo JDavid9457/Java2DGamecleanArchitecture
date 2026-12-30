@@ -10,6 +10,7 @@ import domain.usecase.map.TileMap;
 import domain.usecase.quest.StoryGuide;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.settings.SettingsUseCase;
+import domain.usecase.time.Weather;
 import domain.usecase.world.World;
 
 /**
@@ -25,6 +26,9 @@ public interface ScreenView extends GameView {
 
     /** @return the ground */
     TileMap tileMap();
+
+    /** @return the weather: clear or raining */
+    Weather weather();
 
     /** @return what has been seen of the maps */
     ExploredMap explored();

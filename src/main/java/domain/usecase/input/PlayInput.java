@@ -30,6 +30,7 @@ public class PlayInput extends StateInput {
         switch (action) {
             case PAUSE -> ui.changeState(GameState.PAUSE);
             case CHARACTER -> ui.changeState(GameState.CHARACTER);
+            case MAP -> ui.changeState(GameState.MAP);
             case MENU -> OptionsInput.open(ui, GameState.PLAY);
             // Talk, attack or interact; consumed by Player/EventHandler
             case CONFIRM -> game.player().pressEnter();

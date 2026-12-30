@@ -44,6 +44,32 @@ public class ExploredMap {
         return inside && seen.containsKey(map) && seen.get(map).get(index(col, row));
     }
 
+    /**
+     * @param map    number of the map, &gt;= 0
+     * @param width  columns of the map, &gt;= 0
+     * @param height rows of the map, &gt;= 0
+     * @return how many tiles inside that rectangle have been seen
+     */
+    public int exploredCount(int map, int width, int height) {
+        Preconditions.requireNonNegative(width, "width");
+        Preconditions.requireNonNegative(height, "height");
+        BitSet tiles = seen.get(map);
+        if (tiles == null || width == 0 || height == 0) {
+            return 0;
+        }
+        int maxCol = Math.min(width, MAX_SIDE);
+        int maxRow = Math.min(height, MAX_SIDE);
+        int count = 0;
+        for (int row = 0; row < maxRow; row++) {
+            int start = index(0, row);
+            int end = start + maxCol;
+            for (int bit = tiles.nextSetBit(start); bit >= 0 && bit < end; bit = tiles.nextSetBit(bit + 1)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Nothing has been seen yet: a new game. */
     public void clear() {
         seen.clear();

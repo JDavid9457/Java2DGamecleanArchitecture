@@ -159,7 +159,7 @@ class TranslationsTest {
     @EnumSource(Language.class)
     void everyControlSaysItsKey(Language language) {
         speak(language);
-        assertEquals(11, GameText.CONTROLS.lines().size());
+        assertEquals(12, GameText.CONTROLS.lines().size());
         GameText.CONTROLS.lines().forEach(row -> assertEquals(2, row.split(" \\| ").length, row));
     }
 

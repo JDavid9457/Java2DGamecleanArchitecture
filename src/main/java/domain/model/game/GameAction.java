@@ -21,6 +21,7 @@ public enum GameAction {
     CHANGE_ROUNDS, // X (choose other bullets for the gun)
     PAUSE,       // P
     CHARACTER,   // C
+    MAP,         // M (open or close the explored map)
     MENU,        // Escape
     RELOAD_MAP,  // R (debug: reload the current map file)
     ADVANCE_TIME, // T (debug: the clock jumps one hour ahead)

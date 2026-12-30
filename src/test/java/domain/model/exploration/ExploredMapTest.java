@@ -1,5 +1,6 @@
 package domain.model.exploration;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,5 +53,17 @@ class ExploredMapTest {
         explored.clear();
 
         assertFalse(explored.isExplored(0, 20, 30));
+    }
+
+    @Test
+    void countsOnlySeenTilesInsideTheMap() {
+        assertEquals(0, explored.exploredCount(0, 10, 10));
+
+        explored.reveal(0, new GridPoint(0, 0), 1);
+
+        assertEquals(3, explored.exploredCount(0, 10, 10));
+        assertEquals(1, explored.exploredCount(0, 1, 1));
+        assertEquals(0, explored.exploredCount(1, 10, 10));
+        assertEquals(0, explored.exploredCount(0, 0, 10));
     }
 }

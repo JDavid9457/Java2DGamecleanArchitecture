@@ -43,4 +43,11 @@ class KeyHandlerTest {
 
         assertEquals(GameAction.ADVANCE_TIME, keys.pollPressed());
     }
+
+    @Test
+    void theMKeyTogglesTheExploredMap() {
+        press(KeyEvent.VK_M);
+
+        assertEquals(GameAction.MAP, keys.pollPressed());
+    }
 }
