@@ -4,13 +4,13 @@ import java.util.Objects;
 
 /**
  * A thief: it hunts the player like its hunter brain until it has stolen
- * something; then it only runs, and once far away it just wanders, keeping
- * what it took.
+ * something; then it does as its runaway brain says, keeping what it took. By
+ * default it runs until it is far away, and then just wanders.
  */
 public class ThiefBrain implements MonsterBrain {
 
     private final MonsterBrain hunter;
-    private final double safeTiles;
+    private final MonsterBrain runaway;
 
     /**
      * @param hunter    what it does while it has stolen nothing, not null
@@ -19,26 +19,43 @@ public class ThiefBrain implements MonsterBrain {
      * @throws IllegalArgumentException if safeTiles is not positive
      */
     public ThiefBrain(MonsterBrain hunter, double safeTiles) {
+        this(hunter, untilFar(safeTiles));
+    }
+
+    /**
+     * @param hunter  what it does while it has stolen nothing, not null
+     * @param runaway what it does with what it stole, not null
+     * @throws NullPointerException if one of them is null
+     */
+    public ThiefBrain(MonsterBrain hunter, MonsterBrain runaway) {
+        this.hunter = Objects.requireNonNull(hunter, "hunter");
+        this.runaway = Objects.requireNonNull(runaway, "runaway");
+    }
+
+    private static MonsterBrain untilFar(double safeTiles) {
         if (safeTiles <= 0) {
             throw new IllegalArgumentException("safeTiles must be > 0 but was " + safeTiles);
         }
-        this.hunter = Objects.requireNonNull(hunter, "hunter");
-        this.safeTiles = safeTiles;
+        return monster -> {
+            if (monster.tilesToPlayer() < safeTiles) {
+                monster.fleeFromPlayer();
+            } else {
+                monster.wander();
+            }
+        };
     }
 
     @Override
     public void think(Monster monster) {
         if (!monster.carriesLoot()) {
             hunter.think(monster);
-        } else if (monster.tilesToPlayer() < safeTiles) {
-            monster.fleeFromPlayer();
         } else {
-            monster.wander();
+            runaway.think(monster);
         }
     }
 
     @Override
     public void hurt(Monster monster) {
-        hunter.hurt(monster);
+        (monster.carriesLoot() ? runaway : hunter).hurt(monster);
     }
 }

@@ -21,6 +21,7 @@ import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
+import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Impact;
@@ -36,6 +37,7 @@ import domain.usecase.item.ManaCrystal;
 import domain.usecase.machine.AiCore;
 import domain.usecase.monster.Bandit;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.monster.PanelThief;
 import domain.usecase.monster.Recruit;
 import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
@@ -72,7 +74,8 @@ class EntitySpritesTest {
                 game -> new Villager(game, Neighbour.ROGELIO),
                 game -> new Pet(game, PetKind.DOG), game -> new Pet(game, PetKind.CAT),
                 game -> new Pet(game, PetKind.COW), game -> new Pet(game, PetKind.SHEEP),
-                GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new, Recruit::new);
+                GreenSlime::new, Zombie::new, Robot::new, Bandit::new, Soldier::new, Recruit::new,
+                game -> new PanelThief(game, List.of(new GridPoint(1, 1), new GridPoint(9, 9))));
     }
 
     @ParameterizedTest
@@ -93,12 +96,13 @@ class EntitySpritesTest {
 
     @Test
     void thePicturesOfTheDeathsExist() {
-        Stream.of("soldier", "bandit", "robot", "robot_ally")
+        Stream.of("soldier", "bandit", "thief", "robot", "robot_ally")
                 .forEach(who -> assertExists(Sprite.tile("monster/" + who + "_fallen")));
         assertExists(Sprite.tile("objects/machine_gun"));
         Stream.of("hollow", "fire", "blast", "shock").forEach(kind -> SpriteSet.walking("projectile/bullet_" + kind).all()
                 .forEach(this::assertExists));
         assertExists(Sprite.tile("effect/vomit"));
+        SpriteSet.striding("monster/thief_loot", 8).all().forEach(this::assertExists);
         SpriteSet.walking("projectile/beam").all().forEach(this::assertExists);
         SpriteSet.striding("monster/robot_ally", 8).all().forEach(this::assertExists);
         SpriteSet.striding("monster/robot_lit", 8).all().forEach(this::assertExists);
