@@ -11,6 +11,7 @@ import domain.usecase.quest.StoryGuide;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.time.Weather;
+import domain.usecase.workshop.Workshop;
 import domain.usecase.world.World;
 
 /**
@@ -47,6 +48,9 @@ public interface ScreenView extends GameView {
 
     /** @return what the player has to do now, and where */
     StoryGuide guide();
+
+    /** @return where weapons are improved */
+    Workshop workshop();
 
     /** @return the scene being played, if there is one */
     CutscenePlayer cutscene();

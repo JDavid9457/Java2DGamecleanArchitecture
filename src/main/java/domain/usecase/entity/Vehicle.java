@@ -7,9 +7,9 @@ public interface Vehicle {
      * It goes with who drives it.
      *
      * @param driver where it is now, and where it points; not null
-     * @param moving false if it is standing with the engine on
+     * @param pace   pixels it has moved in this frame, &gt;= 0; 0 if it is standing with the engine on
      */
-    void carry(Entity driver, boolean moving);
+    void carry(Entity driver, int pace);
 
     /**
      * Puts the driver in their seat.

@@ -8,6 +8,8 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
@@ -16,21 +18,27 @@ import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
+import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
 import domain.model.hack.PasswordTerminal;
+import domain.model.hack.PulsePuzzle;
+import domain.model.hack.PulseWave.Dial;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Player;
 import domain.usecase.hack.Hacking;
 import domain.usecase.input.InputDispatcher;
+import domain.usecase.input.MenuArea;
+import domain.usecase.input.PulseInput;
 import domain.usecase.input.UiState;
 import domain.usecase.item.Phone;
 import domain.usecase.monster.AttackBrain;
 import domain.usecase.monster.GuardBrain;
 import domain.usecase.monster.RepairBrain;
 import domain.usecase.monster.Robot;
+import domain.usecase.monster.RobotKind;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
 import domain.usecase.text.GameText;
@@ -44,9 +52,10 @@ class HackingTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Events events = new FakePorts.Events();
+    private final FakePorts.Audio audio = new FakePorts.Audio();
     private final UiState ui = new UiState();
     private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
+            new GamePorts(audio, FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             ui, events);
     private final InputDispatcher dispatcher = new InputDispatcher(game);
@@ -68,9 +77,11 @@ class HackingTest {
     }
 
     private void beginGuessing() {
-        beginHacking();
         tap(GameAction.HACK);
-        beginHacking();
+        while (game.hacking().selectedTechnique() != domain.model.hack.HackTechnique.PASSWORD) {
+            tap(GameAction.RIGHT);
+        }
+        tap(GameAction.CONFIRM);
     }
 
     private PasswordTerminal terminal() {
@@ -513,5 +524,214 @@ class HackingTest {
         player.combat().takeHit(robot);
 
         assertEquals(life, player.life().current());
+    }
+
+    private void putInstead(Robot model) {
+        model.moveTo(robot.worldX(), robot.worldY());
+        model.face(Direction.RIGHT);
+        game.world().monstersHere()[0] = model;
+    }
+
+    @ParameterizedTest
+    @EnumSource(RobotKind.class)
+    void thePhoneBeginsByTheWeakSpotOfEachModel(RobotKind kind) {
+        putInstead(kind.build(game));
+
+        assertTrue(game.hacking().start());
+
+        assertEquals(kind.weakSpot(), game.hacking().weakSpot());
+        kind.weakSpot().ifPresent(way -> assertEquals(way, game.hacking().selectedTechnique()));
+    }
+
+    @Test
+    void byItsWeakSpotADroneForgivesOneMoreMistake() {
+        putInstead(RobotKind.DRONE.build(game));
+        tap(GameAction.HACK);
+        tap(GameAction.CONFIRM);
+
+        for (int mistake = 1; mistake <= 3; mistake++) {
+            stopPiece(false);
+            assertTrue(game.hacking().isActive(), "mistake " + mistake);
+        }
+        stopPiece(false);
+
+        assertFalse(game.hacking().isActive());
+    }
+
+    @Test
+    void menuLeftAndRightCycleThroughAllSixTechniques() {
+        tap(GameAction.HACK);
+        assertEquals(domain.model.hack.HackTechnique.SIGNAL, game.hacking().selectedTechnique());
+
+        tap(GameAction.RIGHT);
+        assertEquals(domain.model.hack.HackTechnique.PULSE, game.hacking().selectedTechnique());
+
+        tap(GameAction.LEFT);
+        assertEquals(domain.model.hack.HackTechnique.SIGNAL, game.hacking().selectedTechnique());
+
+        tap(GameAction.RIGHT);
+        tap(GameAction.CONFIRM);
+        assertEquals(HackPhase.PULSING, game.hacking().phase());
+    }
+
+    private PulsePuzzle pulse() {
+        return game.hacking().pulse().orElseThrow();
+    }
+
+    private void beginPulse() {
+        tap(GameAction.HACK);
+        game.hacking().hack(domain.model.hack.HackTechnique.PULSE);
+    }
+
+    // With the keys, as a player does
+    private void copyTheTarget() {
+        for (Dial dial : Dial.values()) {
+            while (ui.selectedOption != dial.ordinal()) {
+                tap(GameAction.UP);
+            }
+            for (int i = 0; i < 100 && Math.abs(pulse().yours().at(dial) - pulse().target().at(dial)) > 1; i++) {
+                tap(pulse().yours().at(dial) < pulse().target().at(dial) ? GameAction.RIGHT : GameAction.LEFT);
+            }
+        }
+    }
+
+    @Test
+    void lockingTheFiveSignalsOpensTheRobot() {
+        beginPulse();
+
+        for (int i = 0; i < Hacking.PULSE.signals(); i++) {
+            assertEquals(i, pulse().locked());
+            copyTheTarget();
+            tap(GameAction.CONFIRM);
+        }
+
+        assertEquals(HackPhase.CHOOSING, game.hacking().phase());
+        assertEquals(0, ui.selectedOption);
+        assertTrue(robot.isUnderControl());
+    }
+
+    @Test
+    void theMomentTheSignalsAreAlikeIsHeardOnce() {
+        beginPulse();
+        audio.played.clear();
+
+        copyTheTarget();
+
+        assertTrue(pulse().isAlike());
+        assertEquals(1, audio.played.stream().filter(sound -> sound == SoundId.BEEP).count());
+    }
+
+    @Test
+    void tooManyWrongSignalsRaiseTheAlarm() {
+        beginPulse();
+
+        for (int i = 0; i < Hacking.PULSE.mistakes(); i++) {
+            assertEquals(HackPhase.PULSING, game.hacking().phase());
+            tap(GameAction.CONFIRM);
+        }
+
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.isOnGuard());
+    }
+
+    @Test
+    void theWorldWaitsForThePulseButItsClockDoesNot() {
+        beginPulse();
+        long before = game.playTime().seconds();
+
+        frames(Hacking.PULSE.frames() - 1);
+        assertEquals(HackPhase.PULSING, game.hacking().phase());
+        assertEquals(before, game.playTime().seconds());
+
+        frames(2);
+        assertEquals(GameState.PLAY, ui.state());
+        assertTrue(robot.isOnGuard());
+    }
+
+    @Test
+    void theMouseDragsTheDialsAndPressesTheButton() {
+        beginPulse();
+        ui.addMenuArea(MenuArea.slider(Dial.AMPLITUDE.ordinal(), new Box(100, 50, 200, 20)));
+        ui.addOptionArea(PulseInput.LOCK_ROW, new Box(100, 100, 50, 20));
+
+        point(PointerEvent.Type.CLICK, 119, 60);
+        assertEquals(10, pulse().yours().amplitude());
+        point(PointerEvent.Type.DRAG, 500, 300);
+        assertEquals(100, pulse().yours().amplitude());
+        point(PointerEvent.Type.RELEASE, 500, 300);
+        point(PointerEvent.Type.DRAG, 0, 60);
+        assertEquals(100, pulse().yours().amplitude());
+
+        pulse().tune(Dial.AMPLITUDE, pulse().target().amplitude());
+        pulse().tune(Dial.FREQUENCY, pulse().target().frequency());
+        point(PointerEvent.Type.CLICK, 120, 110);
+        assertEquals(1, pulse().locked());
+    }
+
+    private void point(PointerEvent.Type type, int x, int y) {
+        input.pointer.add(new PointerEvent(type, x, y));
+        frame();
+    }
+
+    @Test
+    void commandSequenceOpensTheRobot() {
+        tap(GameAction.HACK);
+        game.hacking().hack(domain.model.hack.HackTechnique.COMMANDS);
+        assertEquals(HackPhase.SCRIPTING, game.hacking().phase());
+
+        var sequence = game.hacking().commands().orElseThrow().sequence();
+        for (Direction command : sequence) {
+            GameAction key = switch (command) {
+                case UP -> GameAction.UP;
+                case DOWN -> GameAction.DOWN;
+                case LEFT -> GameAction.LEFT;
+                case RIGHT -> GameAction.RIGHT;
+            };
+            tap(key);
+        }
+
+        assertEquals(HackPhase.CHOOSING, game.hacking().phase());
+        assertTrue(robot.isUnderControl());
+    }
+
+    // The keyboard sends a held key again and again
+    @Test
+    void aHeldKeyIsOnlyOneCommand() {
+        tap(GameAction.HACK);
+        input.held.add(GameAction.UP);
+        game.hacking().hack(domain.model.hack.HackTechnique.COMMANDS);
+        var commands = game.hacking().commands().orElseThrow();
+        for (int i = 0; i < 10; i++) {
+            input.pressed.add(GameAction.UP);
+            frame();
+        }
+        assertEquals(0, commands.entered(), "it was down before");
+        assertEquals(Hacking.FORGIVEN, commands.mistakesLeft());
+
+        input.held.remove(GameAction.UP);
+        frame();
+        input.held.add(GameAction.UP);
+        for (int i = 0; i < 10; i++) {
+            input.pressed.add(GameAction.UP);
+            frame();
+        }
+        assertEquals(1, commands.entered() + Hacking.FORGIVEN - commands.mistakesLeft());
+    }
+
+    @Test
+    void circuitsAndExploitCanBeOpenedAndCancelledWithoutAlarm() {
+        tap(GameAction.HACK);
+        game.hacking().hack(domain.model.hack.HackTechnique.CIRCUITS);
+        assertEquals(HackPhase.WIRING, game.hacking().phase());
+        assertTrue(game.hacking().circuits().isPresent());
+        tap(GameAction.MENU);
+        assertFalse(robot.isOnGuard());
+
+        tap(GameAction.HACK);
+        game.hacking().hack(domain.model.hack.HackTechnique.EXPLOIT);
+        assertEquals(HackPhase.EXPLOITING, game.hacking().phase());
+        assertTrue(game.hacking().exploit().isPresent());
+        tap(GameAction.MENU);
+        assertFalse(robot.isOnGuard());
     }
 }

@@ -1,7 +1,11 @@
 package domain.usecase.monster;
 
+import domain.model.gateways.GameEvents;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Surroundings;
+import domain.usecase.item.Gun;
+
+import java.util.function.Function;
 
 /** A soldier with a post: with nobody to shoot at, it never strolls far from it. */
 public abstract class Sentry extends Soldier {
@@ -15,6 +19,14 @@ public abstract class Sentry extends Soldier {
     /** @param game the place, not null */
     protected Sentry(Surroundings game) {
         super(game);
+    }
+
+    /**
+     * @param game the place, not null
+     * @param gun  makes the gun it carries, not null
+     */
+    protected Sentry(Surroundings game, Function<GameEvents, Gun> gun) {
+        super(game, gun);
     }
 
     /** Put there, that is its post from now on. */

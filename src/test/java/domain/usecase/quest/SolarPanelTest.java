@@ -24,6 +24,7 @@ import domain.usecase.GameContext;
 import domain.usecase.entity.Entity;
 import domain.usecase.entity.Player;
 import domain.usecase.input.UiState;
+import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
 import domain.usecase.item.ItemBag;
 import domain.usecase.item.ItemCatalog;
@@ -97,18 +98,19 @@ class SolarPanelTest {
         return Stream.of(game.world().monsters[WORLD]).filter(Soldier.class::isInstance);
     }
 
-    private long pistolsLying() {
-        return Stream.of(game.world().objects[WORLD]).filter(Pistol.class::isInstance).count();
-    }
-
     @Test
-    void whileThePlayerIsAfterAGunEverySoldierDropsItsPistol() {
+    void whileThePlayerIsAfterAGunEverySoldierLeavesItsOwnAndSomeBullets() {
         Arrays.fill(game.world().objects[WORLD], null);
         game.quests().goTo(QuestStep.TAKE_GUN);
 
-        soldiers().findFirst().orElseThrow().dropLoot();
+        Soldier soldier = (Soldier) soldiers().findFirst().orElseThrow();
+        soldier.dropLoot();
+        soldier.startDying();
+        for (int frame = 0; frame < 30; frame++) {
+            soldier.updateDying();
+        }
 
-        assertTrue(pistolsLying() >= 1);
+        assertTrue(Stream.of(game.world().objects[WORLD]).anyMatch(Gun.class::isInstance));
         assertTrue(Stream.of(game.world().objects[WORLD])
                 .anyMatch(item -> item != null && item.id() == ItemId.AMMO_BOX));
     }

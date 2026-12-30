@@ -23,4 +23,12 @@ public interface MonsterBrain {
      */
     default void hurt(Monster monster) {
     }
+
+    /**
+     * The player has fired a gun near enough to be heard. Does nothing by default.
+     *
+     * @param monster the monster that heard it, not null
+     */
+    default void hear(Monster monster) {
+    }
 }

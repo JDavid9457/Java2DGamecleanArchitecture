@@ -8,7 +8,8 @@ import domain.model.geometry.Direction;
 /** A part of a body, or what it held, that flies off, lies on the ground for a few seconds, blinks and disappears. */
 public class SeveredPart extends Entity {
 
-    private static final int FLIGHT_FRAMES = 12;
+    /** How long it flies before it lies on the ground. */
+    public static final int FLIGHT_FRAMES = 12;
     private static final int LYING_FRAMES = 6 * 60;
     private static final int SPEED = 3;
 

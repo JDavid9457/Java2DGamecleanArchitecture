@@ -36,6 +36,9 @@ public abstract class Monster extends Entity {
     // Closer than this it just walks straight at the player
     private static final double STRAIGHT_AT_TILES = 1.5;
 
+    // A laser does not fly much farther
+    private static final double LASER_TILES = 8;
+
     private MonsterBrain brain;
     private int framesToNextPath;
     private boolean wayFound = true;
@@ -117,6 +120,13 @@ public abstract class Monster extends Entity {
             return;
         }
         brain.think(this);
+    }
+
+    @Override
+    public void hearShot(int tiles) {
+        if (isHostile() && !isDying() && tilesToPlayer() <= tiles) {
+            brain.hear(this);
+        }
     }
 
     /** Monsters and machines. */
@@ -325,6 +335,11 @@ public abstract class Monster extends Entity {
     /** @return true if it has something to throw and can still do it, ready or not */
     public boolean isArmed() {
         return projectile != null;
+    }
+
+    /** @return how far what it throws gets, in tiles, &gt; 0 */
+    public double reachTiles() {
+        return LASER_TILES;
     }
 
     /** @return true if it has a projectile ready: the last one has landed and the cool-down is over */

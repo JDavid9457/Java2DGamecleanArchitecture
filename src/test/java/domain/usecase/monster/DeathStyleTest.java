@@ -25,6 +25,7 @@ import domain.usecase.entity.Player;
 import domain.usecase.entity.SeveredPart;
 import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Cash;
+import domain.usecase.item.MachineGun;
 
 /** Each enemy dies its own way, and all of them end up leaving the map. */
 class DeathStyleTest {
@@ -36,7 +37,7 @@ class DeathStyleTest {
     private final List<SoundId> sounds = ((FakePorts.Events) game.events()).sounds;
 
     static Stream<Function<Surroundings, Monster>> enemies() {
-        return Stream.of(GreenSlime::new, Robot::new, Bandit::new, Soldier::new);
+        return Stream.of(GreenSlime::new, Robot::new, WarRobot::new, DroneRobot::new, Bandit::new, Soldier::new);
     }
 
     private <T extends Monster> T dyingFarAway(T monster) {
@@ -59,7 +60,7 @@ class DeathStyleTest {
                 return roll;
             }
         };
-        soldier.useDeath(new FallingDeath(Sprite.tile("a"), Sprite.tile("b"), fixed));
+        soldier.useDeath(new FallingDeath(Sprite.tile("a"), MachineGun::new, fixed));
         for (int i = 0; i < 60; i++) {
             soldier.updateDying();
         }

@@ -39,7 +39,9 @@ import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.Shield;
 import domain.usecase.item.Weapon;
+import domain.usecase.item.WeaponStat;
 import domain.usecase.monster.Robot;
+import domain.usecase.monster.RobotKind;
 
 /** A real game saved, changed and loaded back: what the player sees must be the same. */
 class SaveRoundTripTest {
@@ -55,7 +57,7 @@ class SaveRoundTripTest {
     private final ItemCatalog catalog = new ItemCatalog(game.events());
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
-            List.of(new WorldSave(game, catalog), new AllySave(game, () -> new Robot(game)),
+            List.of(new WorldSave(game, catalog), new AllySave(game, kind -> kind.build(game)),
                     new PlayerSave(game, catalog), new ExplorationSave(game.explored()),
                     new ErrandSave(game.errands()), new TruckSave(game.truck())), Clock.systemDefaultZone());
     private Player player;
@@ -131,7 +133,7 @@ class SaveRoundTripTest {
 
     @Test
     void theImprovedWeaponAndItsBulletsComeBack() {
-        player.weapon().setUpgrades(2);
+        player.weapon().tuning().setLevel(WeaponStat.DAMAGE, 2);
         player.equip(player.weapon());
         int attack = player.attack();
         player.pouch().add(Ammo.SHELL, 7);
@@ -259,6 +261,38 @@ class SaveRoundTripTest {
         assertEquals(1, allies.size());
         assertEquals(11 * TILE + 5, allies.getFirst().worldX());
         assertEquals(allies.getFirst().life().max() - 7, allies.getFirst().life().current());
+    }
+
+    @Test
+    void aHackedRobotIsStillOfItsModel() {
+        Robot robot = RobotKind.WAR.build(game);
+        robot.takeOver();
+        robot.moveTo(11 * TILE, 12 * TILE);
+        game.world().addMonster(0, robot);
+
+        saveAndStartAgain();
+
+        assertTrue(Arrays.stream(game.world().monsters[0]).anyMatch(monster -> monster instanceof Robot back
+                && back.isOnPlayersSide() && back.kind() == RobotKind.WAR));
+    }
+
+    @Test
+    void everythingDoneInTheWorkshopComesBackInTheBagAndOnTheFloor() {
+        Weapon pistol = (Weapon) catalog.create(ItemId.PISTOL);
+        pistol.tuning().setLevel(WeaponStat.RATE, 3);
+        pistol.tuning().setLevel(WeaponStat.RANGE, 1);
+        pistol.tuning().setSilenced(true);
+        player.inventory().add(catalog.create(ItemId.PISTOL));
+        player.inventory().add(pistol);
+        player.equip(pistol);
+        Item left = catalog.anotherLike(pistol);
+        left.moveTo(10 * TILE, 12 * TILE);
+        game.world().addObject(0, left);
+
+        saveAndStartAgain();
+
+        assertTrue(player.weapon().isLike(pistol), "the improved one is in hand, not the plain one");
+        assertTrue(Arrays.stream(game.world().objects[0]).anyMatch(item -> item != null && item.isLike(pistol)));
     }
 
     @Test

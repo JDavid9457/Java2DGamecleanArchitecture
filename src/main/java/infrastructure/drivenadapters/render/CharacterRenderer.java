@@ -31,6 +31,8 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
     private static final Color HP_BAR_BACKGROUND = new Color(35, 35, 35);
     private static final Color HP_BAR_FILL = new Color(255, 0, 30);
 
+    private static final Sprite SOLDERING_IRON = Sprite.tile("objects/soldering_iron");
+
     private final WorldView game;
     private final SpriteRepository sprites;
     private final Camera camera;
@@ -62,6 +64,8 @@ public class CharacterRenderer implements EntityRenderer<Entity> {
         entity.carried().ifPresent(load -> g2.drawImage(sprites.image(load.image()), x,
                 head - Math.round(game.dimensions().tileSize() * LOAD_HEIGHT), null));
         Sprites.setOpacity(g2, VISIBLE);
+        entity.repairProgress().ifPresent(done ->
+                RepairEffect.draw(g2, sprites.image(SOLDERING_IRON), new Point(x, head), done));
         if (entity.isDazed() && !entity.isDying()) {
             DazeEffect.draw(g2, entity.dazeKind(), new Point(x, head), game.dimensions().tileSize());
         }

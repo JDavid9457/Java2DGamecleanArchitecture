@@ -36,6 +36,7 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.GLASS, "glass");
         FILES.put(SoundId.GUNSHOT, "gunshot");
         FILES.put(SoundId.DRY_FIRE, "dryfire");
+        FILES.put(SoundId.SILENCED_SHOT, "silencedshot");
         FILES.put(SoundId.RAIN, "rain");
         FILES.put(SoundId.SPLASH, "splash");
         FILES.put(SoundId.BITE, "bite");
@@ -58,6 +59,7 @@ public class JavaSoundAudio implements AudioPort {
         FILES.put(SoundId.BAA, "baa");
         FILES.put(SoundId.JET, "jet");
         FILES.put(SoundId.MISSILE, "missile");
+        FILES.put(SoundId.GROWL, "growl");
         FILES.put(SoundId.PLANE_FALL, "planefall");
         FILES.put(SoundId.PLANE_CRASH, "planecrash");
         FILES.put(SoundId.BICYCLE_BELL, "bicyclebell");

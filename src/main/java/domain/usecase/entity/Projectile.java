@@ -59,7 +59,7 @@ public class Projectile extends Entity {
     }
 
     /**
-     * Makes it one pellet of many: it opens to one side as it flies, and does not get far.
+     * Says how it flies: how far, and to which side it opens if it is one pellet of many.
      *
      * @param drift  pixels aside each frame; negative to the other side, 0 straight
      * @param frames how long it flies, &gt;= 1

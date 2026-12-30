@@ -15,6 +15,7 @@ public class Shotgun extends Gun {
     private static final WeaponStats STATS = new WeaponStats(6, 30, 6);
     private static final SwingTiming RECOIL = new SwingTiming(4, 40);
     private static final int SIDE_PELLETS = 2;
+    private static final double PELLET_TILES = 13.0 / 3;
     private static final int PRICE = 650;
 
     public Shotgun(GameEvents events) {
@@ -38,6 +39,11 @@ public class Shotgun extends Gun {
     @Override
     public int sidePellets() {
         return SIDE_PELLETS;
+    }
+
+    @Override
+    protected double shotTiles() {
+        return PELLET_TILES;
     }
 
     @Override

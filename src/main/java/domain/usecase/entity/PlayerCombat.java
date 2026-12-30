@@ -69,7 +69,8 @@ public class PlayerCombat {
      */
     public boolean takeHit(Entity attacker) {
         Objects.requireNonNull(attacker, "attacker");
-        boolean harmless = attacker.isDying() || attacker.isDazed() || !attacker.isHostile();
+        boolean harmless = attacker.isDying() || attacker.isDazed() || !attacker.isHostile()
+                || !attacker.hurtsWhoeverItTouches();
         // Inside the truck only what is fired reaches them
         boolean outOfReach = player.isDriving() && !(attacker instanceof Projectile);
         if (player.isInvincible() || harmless || outOfReach) {

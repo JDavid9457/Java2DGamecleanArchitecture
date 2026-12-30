@@ -1,0 +1,4 @@
+# The restaurant of the fenced town: whoever cooks is behind the counter.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+NPC     COOK           5  3

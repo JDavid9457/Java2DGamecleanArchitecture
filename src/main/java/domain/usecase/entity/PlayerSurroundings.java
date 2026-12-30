@@ -3,6 +3,7 @@ package domain.usecase.entity;
 import domain.model.gateways.InputPort;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
+import domain.usecase.item.Item;
 import domain.usecase.map.TileBreaker;
 
 /**
@@ -34,6 +35,13 @@ public interface PlayerSurroundings extends Surroundings {
 
     /** The robots that follow the player come to their side at once: they rode in the back. */
     void callCompanions();
+
+    /**
+     * Opens the workshop, where weapons are improved.
+     *
+     * @param first the weapon to begin with; not null, anything else is ignored
+     */
+    void openWorkshop(Item first);
 
     /** Opens the list of slots to save the game. */
     void openSaveSlots();

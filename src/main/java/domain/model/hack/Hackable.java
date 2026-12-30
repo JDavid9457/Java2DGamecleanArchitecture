@@ -2,6 +2,8 @@ package domain.model.hack;
 
 import domain.model.pathfinding.GridPoint;
 
+import java.util.Optional;
+
 /** A machine that a phone can get into. */
 public interface Hackable {
 
@@ -10,6 +12,11 @@ public interface Hackable {
 
     /** @return true if it has noticed the player: it does not let the phone in */
     boolean isOnGuard();
+
+    /** @return the way in that forgives more mistakes with it; empty if they are all the same */
+    default Optional<HackTechnique> weakSpot() {
+        return Optional.empty();
+    }
 
     /** The phone is getting in: it stays where it is, harmless, until told otherwise. */
     void connect();

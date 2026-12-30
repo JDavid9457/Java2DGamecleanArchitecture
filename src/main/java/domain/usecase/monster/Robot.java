@@ -3,6 +3,7 @@ package domain.usecase.monster;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 import domain.model.character.Edge;
 import domain.model.game.GameMap;
@@ -10,6 +11,7 @@ import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.hack.HackOrder;
+import domain.model.hack.HackTechnique;
 import domain.model.hack.Hackable;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.Impact;
@@ -44,22 +46,15 @@ import domain.usecase.vehicle.Truck;
 public class Robot extends Monster implements Hackable {
 
     private static final int STEPS = 8;
-    private static final String SPRITES = "monster/robot";
-    private static final String LIT_SPRITES = "monster/robot_lit";
+    // After the name of the pictures of its model: about to blow up, on the player's side, on the ground
+    private static final String LIT = "_lit";
+    private static final String ALLY = "_ally";
+    private static final String FALLEN = "_fallen";
     private static final ParticleStyle SPARKS = new ParticleStyle(0xFFD24A, 5, 2, 18);
-    private static final Sprite FALLEN = Sprite.tile("monster/robot_fallen");
-    private static final Sprite ALLY_FALLEN = Sprite.tile("monster/robot_ally_fallen");
     // With this part of its life or less, in percent, it smokes: a puff every so many frames
     private static final int BADLY_DAMAGED = 50;
     private static final int SMOKE_EVERY = 18;
-    private static final int SPEED = 2;
-    private static final int MAX_LIFE = 8;
-    private static final int ATTACK = 2;
-    private static final int DEFENSE = 2;
-    private static final int EXP_REWARD = 6;
     private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
-    // It sees the player 6 tiles ahead of it, gives up at 10 and aims its laser up to 7 tiles
-    private static final HunterSenses SENSES = new HunterSenses(6, 10, 7, 0);
     // While on watch it fires now and then wherever it faces
     private static final int LASER_ONE_IN = 240;
     // What a robot may carry: money cards ($50 to $200), potions...; one in five a card of $200 to $1000
@@ -71,15 +66,10 @@ public class Robot extends Monster implements Hackable {
             .add(1, ManaCrystal::new)
             .jackpot(5, LootTable.money(MoneyCard::new, 5, 4, RANDOM));
 
-    private static final String ALLY_SPRITES = "monster/robot_ally";
-    // As an ally it hurries to keep up with the player
-    private static final int ALLY_SPEED = 3;
-    // faster than the player walks when it has been left behind
+    // As an ally it goes faster than the player walks when it has been left behind
     private static final int CATCH_UP_SPEED = 5;
     private static final double LEFT_BEHIND_TILES = 4.5;
-    // it is repaired and holds out four times as long
-    private static final int ALLY_LIFE = 4 * MAX_LIFE;
-    // and its laser goes at full power: two shots for a soldier or a bandit, three for another robot
+    // Its laser goes at full power: two shots for a soldier or a bandit, three for another robot
     private static final int ALLY_LASER = 5;
     // Told to blow up: with nobody to run at, three seconds counting the beeps; if not, as long as it may take
     private static final int OVERLOAD_FRAMES = 3 * 60 - ExplodingDeath.FUSE_FRAMES;
@@ -87,6 +77,7 @@ public class Robot extends Monster implements Hackable {
     // Already next to its target, it goes off almost at once
     private static final int SHORT_FUSE = 24;
 
+    private final RobotKind kind;
     private final HunterBrain ownBrain;
     private boolean overloaded;
     private int framesToSmoke;
@@ -97,22 +88,39 @@ public class Robot extends Monster implements Hackable {
     private Item load;
 
     public Robot(Surroundings game) {
-        this(game, new HunterBrain(SENSES, new WanderBrain(RANDOM, LASER_ONE_IN), Eyes.FORWARD));
+        this(game, RobotKind.GUARD);
     }
 
-    private Robot(Surroundings game, HunterBrain brain) {
+    /**
+     * @param game the place, not null
+     * @param kind its model, not null
+     */
+    protected Robot(Surroundings game, RobotKind kind) {
+        this(game, kind, new HunterBrain(kind.senses(), new WanderBrain(RANDOM, LASER_ONE_IN), Eyes.FORWARD));
+    }
+
+    private Robot(Surroundings game, RobotKind kind, HunterBrain brain) {
         super(game, brain);
+        this.kind = kind;
         ownBrain = brain;
-        name = GameText.ROBOT;
-        defaultSpeed = SPEED;
-        speed = defaultSpeed;
-        life().resetTo(MAX_LIFE);
-        attack = ATTACK;
-        defense = DEFENSE;
-        exp = EXP_REWARD;
+        name = kind.title();
+        exp = kind.exp();
         projectile = new Laser(game);
         solidArea = SOLID_AREA;
-        useFigureSprites(SPRITES, STEPS);
+        fitWith(kind.foe());
+        useFigureSprites(kind.sprites(), STEPS);
+    }
+
+    private void fitWith(RobotBuild build) {
+        walkAt(build.speed());
+        life().resetTo(build.life());
+        attack = build.attack();
+        defense = build.armour();
+    }
+
+    /** @return its model, never null */
+    public final RobotKind kind() {
+        return kind;
     }
 
     // Metal does not get dizzy: it only makes fun of the bottle
@@ -136,15 +144,19 @@ public class Robot extends Monster implements Hackable {
         }
     }
 
-    // How it looks now: blue if it is on the player's side
+    // How it looks now: on the player's side only its lights change, from red to green
     private void dress() {
-        useFigureSprites(isOnPlayersSide() ? ALLY_SPRITES : SPRITES, STEPS);
+        useFigureSprites(sprites(), STEPS);
+    }
+
+    private String sprites() {
+        return isOnPlayersSide() ? kind.sprites() + ALLY : kind.sprites();
     }
 
     @Override
     public void startDying() {
-        useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.striding(LIT_SPRITES, STEPS), fuse)
-                : new ShutDownDeath(isOnPlayersSide() ? ALLY_FALLEN : FALLEN));
+        useDeath(overloaded ? new ExplodingDeath(walkSprites(), SpriteSet.striding(kind.sprites() + LIT, STEPS), fuse)
+                : new ShutDownDeath(Sprite.tile(sprites() + FALLEN)));
         putDown();
         super.startDying();
     }
@@ -182,6 +194,18 @@ public class Robot extends Monster implements Hackable {
     }
 
     @Override
+    public Optional<HackTechnique> weakSpot() {
+        return kind.weakSpot();
+    }
+
+    /** Another robot has seen the player: it goes after them too, if nobody has hacked it. */
+    final void hearAlarm() {
+        if (canBeHacked()) {
+            ownBrain.hurt(this);
+        }
+    }
+
+    @Override
     public void connect() {
         useBrain(Monster::holdStill);
         speech().say(GameText.ROBOT_CONNECTED.text());
@@ -201,10 +225,9 @@ public class Robot extends Monster implements Hackable {
     public void takeOver() {
         controlled = true;
         projectile = new Laser(game, ALLY_LASER, Edge.CUTTING);
-        life().resetTo(ALLY_LIFE);
+        fitWith(kind.friend());
         useBrain(new GuardBrain());
         dress();
-        walkAt(ALLY_SPEED);
         speech().say(GameText.ROBOT_ALLY.text());
     }
 
@@ -241,9 +264,20 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void setAction() {
         if (followsPlayer()) {
-            walkAt(tilesToPlayer() > LEFT_BEHIND_TILES ? CATCH_UP_SPEED : ALLY_SPEED);
+            walkAt(tilesToPlayer() > LEFT_BEHIND_TILES ? CATCH_UP_SPEED : kind.friend().speed());
         }
         super.setAction();
+    }
+
+    /** @return the pace of its model now, in pixels each frame */
+    final int ownPace() {
+        return (isOnPlayersSide() ? kind.friend() : kind.foe()).speed();
+    }
+
+    @Override
+    public OptionalDouble repairProgress() {
+        return brain() instanceof RepairBrain
+                ? OptionalDouble.of((double) life().current() / life().max()) : OptionalDouble.empty();
     }
 
     @Override
@@ -293,11 +327,16 @@ public class Robot extends Monster implements Hackable {
         }
     }
 
+    /** @return how many blows at a vein each of its own is worth, &gt;= 1 */
+    protected int workPower() {
+        return 1;
+    }
+
     // One blow at a vein of the mine: when it breaks, what was in it goes to its arms
     void hit(OreVein vein) {
         vein.playSe();
         generateParticle(vein, vein);
-        vein.life().drain(1);
+        vein.life().drain(workPower());
         if (vein.life().isEmpty()) {
             InteractiveTile[] tiles = game.world().interactiveTilesHere();
             tiles[Arrays.asList(tiles).indexOf(vein)] = vein.getDestroyedForm();
@@ -354,7 +393,7 @@ public class Robot extends Monster implements Hackable {
         breakDown(true);
     }
 
-    private void walkAt(int pace) {
+    final void walkAt(int pace) {
         defaultSpeed = pace;
         speed = pace;
     }
@@ -362,6 +401,12 @@ public class Robot extends Monster implements Hackable {
     @Override
     public boolean isOnPlayersSide() {
         return controlled;
+    }
+
+    /** Once it obeys the player it goes with them everywhere, also into the fenced town. */
+    @Override
+    public boolean staysOutOfRefuges() {
+        return !isOnPlayersSide();
     }
 
     // Under control it stays with the player also at night
@@ -388,10 +433,15 @@ public class Robot extends Monster implements Hackable {
     // If it did not blow up, its battery can still be used
     @Override
     public void dropLoot() {
-        dropFrom(LOOT);
+        dropFrom(loot());
         if (!overloaded) {
             dropItem(new Battery(events()));
         }
+    }
+
+    /** @return what it may carry, never null */
+    protected LootTable loot() {
+        return LOOT;
     }
 
     @Override

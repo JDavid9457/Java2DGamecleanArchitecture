@@ -10,7 +10,7 @@ import domain.model.game.Sprite;
 import domain.model.gateways.GameEvents;
 import domain.usecase.text.GameText;
 
-/** Something to eat: it gives back some life, less than a potion. */
+/** Something to eat: it takes the hunger away and gives back some life. */
 public class Food extends Consumable {
 
     private final Meal meal;
@@ -23,15 +23,17 @@ public class Food extends Consumable {
         super(events);
         this.meal = Objects.requireNonNull(meal, "meal");
         name = GameText.mealName(meal);
-        description = GameText.itemDescription(name, GameText.FOOD_DESCRIPTION.with(meal.life()));
+        description = GameText.itemDescription(name, meal.mana() > 0
+                ? GameText.DRINK_DESCRIPTION.with(meal.life(), meal.mana()) : GameText.FOOD_DESCRIPTION.with(meal.life()));
         image = Sprite.tile("objects/" + meal.item().name().toLowerCase(Locale.ROOT));
         price = meal.price();
     }
 
-    // With full life it would be wasted: it stays in the inventory for later
+    // Not hungry and with nothing to recover it would be wasted: it stays in the inventory for later
     @Override
     protected boolean isUsefulFor(ItemUser user) {
-        return user.life().current() < user.life().max();
+        return user.isHungry() || user.life().current() < user.life().max()
+                || meal.mana() > 0 && user.mana().current() < user.mana().max();
     }
 
     @Override
@@ -41,7 +43,9 @@ public class Food extends Consumable {
 
     @Override
     protected void consume(ItemUser user) {
+        user.eat();
         user.life().restore(meal.life());
+        user.mana().restore(meal.mana());
         events().playSound(SoundId.GULP);
         events().showDialogue(GameText.FOOD_EATEN.formatted(name, meal.life()));
     }

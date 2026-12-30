@@ -51,6 +51,14 @@ public abstract class Item extends WorldObject {
         this.amount = amount;
     }
 
+    /**
+     * @param other not null
+     * @return true if they are so alike that they can share a slot
+     */
+    public boolean isLike(Item other) {
+        return id() == other.id();
+    }
+
     /** @return its picture, on the map and in the inventory */
     public Sprite image() {
         return image;

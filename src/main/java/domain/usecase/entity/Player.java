@@ -6,6 +6,7 @@ import java.util.Objects;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
+import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.character.Magazine;
 import domain.model.character.Pouch;
@@ -25,6 +26,8 @@ import domain.usecase.item.BulletproofVest;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Gun;
 import domain.usecase.item.Item;
+import domain.usecase.item.ItemBag;
+import domain.usecase.item.ItemCatalog;
 import domain.usecase.item.ItemUser;
 import domain.usecase.item.Key;
 import domain.usecase.item.NoShield;
@@ -60,6 +63,8 @@ public class Player extends Entity implements ItemUser {
     private static final int START_COINS = 150;
     // A speed tonic doubles the walking speed
     private static final int HASTE_BONUS = 4;
+    // Whoever starves drags their feet
+    private static final int STARVING_SLOWDOWN = 1;
     static final Box SOLID_AREA = new Box(12, 16, 24, 30);
     // Attack sprites are two tiles long in the direction of the swing
     private static final int ATTACK_SPRITE_TILES = 2;
@@ -79,6 +84,7 @@ public class Player extends Entity implements ItemUser {
     private Wallet wallet;
     private final PlayerCombat combat;
     private final Vices vices;
+    private final Hunger hunger = new Hunger();
     private final Driving driving;
     private final Work work = new Work();
     // They are walking in this frame; and how long they have walked, for the picture of the step
@@ -137,6 +143,7 @@ public class Player extends Entity implements ItemUser {
         pouch.clear();
         magazine.clear();
         vices.state().clear();
+        hunger.eat();
         driving.leave();
         work.giveUp();
         haste.stop();
@@ -158,6 +165,7 @@ public class Player extends Entity implements ItemUser {
     public void restoreLifeAndMana() {
         life().refill();
         mana().refill();
+        hunger.eat();
         invincible = false;
     }
 
@@ -451,11 +459,11 @@ public class Player extends Entity implements ItemUser {
     /**
      * One swing of the weapon: it winds up, then hits everything in front of
      * the player until the swing ends. Heavy weapons take longer (see
-     * {@link Weapon#swingTiming()}).
+     * {@link Weapon#currentTiming()}).
      */
     public void updateAttack() {
         spriteCounter++;
-        SwingTiming timing = equipment.weapon().swingTiming();
+        SwingTiming timing = equipment.weapon().currentTiming();
 
         if (spriteCounter <= timing.windUpFrames()) {
             spriteFrame = FIRST_FRAME;
@@ -568,6 +576,42 @@ public class Player extends Entity implements ItemUser {
         }
     }
 
+    /**
+     * Leaves one of the things of that slot on the floor; if it is the one in
+     * use, it is put away first. Does nothing if the slot is empty.
+     *
+     * @param itemIndex position in the inventory, &gt;= 0
+     */
+    public void dropFromBag(int itemIndex) {
+        if (!inventory().hasItemAt(itemIndex)) {
+            return;
+        }
+        Item chosen = inventory().get(itemIndex);
+        if (chosen.amount() == 1) {
+            putAway(chosen);
+        }
+        Item left = ItemBag.takeOut(inventory(), chosen, new ItemCatalog(events()));
+        if (hands.putDown(left)) {
+            events().playSound(SoundId.BLOCK);
+            events().showMessage(GameText.ITEM_LEFT.formatted(left.name()));
+        } else {
+            ItemBag.store(inventory(), left);
+            events().showMessage(GameText.NO_ROOM_ON_THE_FLOOR.text());
+        }
+    }
+
+    private void putAway(Item item) {
+        if (item == equipment.weapon()) {
+            equip(new BareHands(events()));
+        } else if (item == equipment.shield()) {
+            equip(new NoShield(events()));
+        } else if (item instanceof BulletproofVest vest && isEquipped(vest)) {
+            equipment.wear(vest);
+        } else if (item instanceof Boots boots && isEquipped(boots)) {
+            equipment.wear(boots);
+        }
+    }
+
     /** Takes this weapon in hand: attack, reach and swing images change. */
     @Override
     public void equip(Weapon weapon) {
@@ -589,9 +633,14 @@ public class Player extends Entity implements ItemUser {
             events().showMessage(GameText.NO_ROUNDS_FOR_IT.text());
             return;
         }
+        loadOthers();
+        events().showMessage(GameText.roundsLoaded(loadedRound(gun)));
+    }
+
+    /** The guns fire the next kind of special rounds carried from now on; after the last, the usual ones. */
+    public void loadOthers() {
         magazine.next(pouch);
         events().playSound(SoundId.CURSOR);
-        events().showMessage(GameText.roundsLoaded(loadedRound(gun)));
     }
 
     /**
@@ -673,6 +722,21 @@ public class Player extends Entity implements ItemUser {
         updateSpeed();
     }
 
+    /** @return how long they have been waiting for their meal, never null */
+    public Hunger hunger() {
+        return hunger;
+    }
+
+    @Override
+    public boolean isHungry() {
+        return hunger.isHungry();
+    }
+
+    @Override
+    public void eat() {
+        hunger.eat();
+    }
+
     /** @return the speed tonic: whether it is at work and how much of it is left */
     public TimedEffect haste() {
         return haste;
@@ -682,7 +746,7 @@ public class Player extends Entity implements ItemUser {
     private void updateSpeed() {
         int load = inventory().items().stream().mapToInt(Item::load).max().orElse(0);
         int base = swimming ? SWIM_SPEED : defaultSpeed - Math.max(load, equipment.weapon().slowdown());
-        speed = base + (haste.isActive() ? HASTE_BONUS : 0);
+        speed = base + (haste.isActive() ? HASTE_BONUS : 0) - (hunger.isStarving() ? STARVING_SLOWDOWN : 0);
     }
 
     /** @return the stones, bottles and bullets carried */
@@ -719,6 +783,20 @@ public class Player extends Entity implements ItemUser {
     @Override
     public void sayOneOf(List<String> lines) {
         speech().say(GameText.pick(lines, RANDOM));
+    }
+
+    @Override
+    public void openWorkshop() {
+        openWorkshop(weapon());
+    }
+
+    /**
+     * Opens the workshop to improve the weapons carried.
+     *
+     * @param first the one to begin with, if it is a weapon; not null
+     */
+    public void openWorkshop(Item first) {
+        surroundings.openWorkshop(first);
     }
 
     @Override

@@ -25,7 +25,7 @@ import domain.usecase.monster.Bandit;
 import domain.usecase.monster.CampGuard;
 import domain.usecase.monster.GreenSlime;
 import domain.usecase.monster.Recruit;
-import domain.usecase.monster.Robot;
+import domain.usecase.monster.RobotKind;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
@@ -40,6 +40,7 @@ import domain.usecase.tile.DryTree;
 import domain.usecase.tile.OreVein;
 import domain.usecase.vehicle.Truck;
 import domain.usecase.villager.BottlesErrand;
+import domain.usecase.villager.Cook;
 import domain.usecase.villager.Gunsmith;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
@@ -61,11 +62,15 @@ public class EntityCatalog {
             entry("OLD_MAN", OldMan::new),
             entry("MERCHANT", Merchant::new),
             entry("VERA", Gunsmith::new),
+            entry("COOK", Cook::new),
             entry("TRUCK", Truck::new),
             entry("AI_CORE", AiCore::new),
             entry("PLANE_WRECK", game -> new Landmark(game, LandmarkKind.PLANE_WRECK)),
             entry("SOLAR_ARRAY", game -> new Landmark(game, LandmarkKind.SOLAR_ARRAY, new PanelErrand(game))),
             entry("ARMY_TENT", game -> new Landmark(game, LandmarkKind.ARMY_TENT)),
+            entry("BASE_HANGAR", game -> new Landmark(game, LandmarkKind.BASE_HANGAR)),
+            entry("BASE_TOWER", game -> new Landmark(game, LandmarkKind.BASE_TOWER)),
+            entry("BASE_HELICOPTER", game -> new Landmark(game, LandmarkKind.BASE_HELICOPTER)),
             entry("LAB_LOG", game -> new Landmark(game, LandmarkKind.LAB_LOG)),
             entry("LAB_DIARY", game -> new Landmark(game, LandmarkKind.LAB_DIARY)),
             entry("LAB_CONSOLE", game -> new Landmark(game, LandmarkKind.LAB_CONSOLE, new LabEscape(game)::useConsole)),
@@ -100,17 +105,24 @@ public class EntityCatalog {
             entry("COLMILLO", game -> new CollaredPet(game, Collar.COLMILLO)),
             entry("COW", game -> new Pet(game, PetKind.COW)),
             entry("SHEEP", game -> new Pet(game, PetKind.SHEEP)));
-    private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(
-            "GREEN_SLIME", GreenSlime::new,
-            "ZOMBIE", Zombie::new,
-            "ROBOT", Robot::new,
-            "BANDIT", Bandit::new,
-            "SOLDIER", Soldier::new,
-            "RECRUIT", Recruit::new,
-            "CAMP_GUARD", CampGuard::new,
-            "DEER", Deer::new,
-            "CHICKEN", Chicken::new,
-            "WOLF", Wolf::new);
+    private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.ofEntries(
+            entry("GREEN_SLIME", GreenSlime::new),
+            entry("ZOMBIE", Zombie::new),
+            entry("ROBOT", RobotKind.GUARD::build),
+            entry("WAR_ROBOT", RobotKind.WAR::build),
+            entry("MISSILE_ROBOT", RobotKind.MISSILE::build),
+            entry("ROCKET_ROBOT", RobotKind.ROCKET::build),
+            entry("SAPPER_ROBOT", RobotKind.SAPPER::build),
+            entry("FACTORY_ROBOT", RobotKind.FACTORY::build),
+            entry("DRONE", RobotKind.DRONE::build),
+            entry("MEDIC_ROBOT", RobotKind.MEDIC::build),
+            entry("BANDIT", Bandit::new),
+            entry("SOLDIER", Soldier::new),
+            entry("RECRUIT", Recruit::new),
+            entry("CAMP_GUARD", CampGuard::new),
+            entry("DEER", Deer::new),
+            entry("CHICKEN", Chicken::new),
+            entry("WOLF", Wolf::new));
     private static final Map<String, TileFactory> TILES = Map.of(
             "DRY_TREE", DryTree::new,
             "GOLD_VEIN", (game, col, row) -> new OreVein(game, Ore.GOLD, col, row),

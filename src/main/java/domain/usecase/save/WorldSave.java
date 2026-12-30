@@ -101,8 +101,10 @@ public class WorldSave implements Saveable {
         for (int map = 0; map < World.MAX_MAPS; map++) {
             for (Item item : game.world().objects[map]) {
                 if (item != null) {
-                    saved.add(place(map, item.worldX(), item.worldY()).putString(ITEM_ID, item.id().name())
-                            .putInt(AMOUNT, item.amount()));
+                    SaveSection entry = place(map, item.worldX(), item.worldY()).putString(ITEM_ID, item.id().name())
+                            .putInt(AMOUNT, item.amount());
+                    ItemDetails.write(entry, item);
+                    saved.add(entry);
                 }
             }
         }
@@ -175,6 +177,7 @@ public class WorldSave implements Saveable {
     private Item at(Item item, SaveSection entry) {
         int tile = game.dimensions().tileSize();
         item.moveTo(entry.getInt(COL, 0) * tile, entry.getInt(ROW, 0) * tile);
+        ItemDetails.read(entry, item);
         item.setAmount(Math.clamp(entry.getInt(AMOUNT, 1), 1, ItemBag.MOST_IN_A_SLOT));
         return item;
     }

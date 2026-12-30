@@ -40,9 +40,15 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.input.UiState;
 import domain.usecase.machine.AiCore;
 import domain.usecase.monster.Bandit;
+import domain.usecase.monster.DroneRobot;
+import domain.usecase.monster.FactoryRobot;
 import domain.usecase.monster.GreenSlime;
+import domain.usecase.monster.MedicRobot;
 import domain.usecase.monster.Robot;
+import domain.usecase.monster.RobotKind;
+import domain.usecase.monster.SapperRobot;
 import domain.usecase.monster.Soldier;
+import domain.usecase.monster.WarRobot;
 import domain.usecase.monster.Zombie;
 import domain.usecase.ports.GamePorts;
 import domain.usecase.ports.SettingsPorts;
@@ -75,7 +81,8 @@ class RefugeTest {
     private final Player player = game.player();
 
     static Stream<Function<Surroundings, Entity>> dangers() {
-        return Stream.of(Zombie::new, Robot::new, Soldier::new, Bandit::new, GreenSlime::new, Wolf::new, Deer::new);
+        return Stream.of(Zombie::new, Robot::new, WarRobot::new, FactoryRobot::new, SapperRobot::new, RobotKind.MISSILE::build, RobotKind.ROCKET::build, DroneRobot::new, MedicRobot::new,
+                 Soldier::new, Bandit::new, GreenSlime::new, Wolf::new, Deer::new);
     }
 
     @BeforeEach
@@ -255,7 +262,7 @@ class RefugeTest {
     }
 
     @Test
-    void aFriendlyRobotWaitsOutsideAndThenFollowsAgain() {
+    void aRobotOfThePlayerGoesInWithThemAndAnotherOneDoesNot() {
         alone();
         playerAt(ROAD);
         Robot robot = put(new Robot(game), new GridPoint(53, 71));
@@ -263,18 +270,11 @@ class RefugeTest {
         playerAt(SQUARE);
 
         IntStream.range(0, 900).forEach(i -> robot.update());
-        assertFalse(isKeptAway(robot));
+        assertTrue(Refuge.TOWN.shelters(WORLD, tileOf(robot)), "it is at " + tileOf(robot));
+        assertTrue(new Robot(game).staysOutOfRefuges());
 
         new Companions(game).travel(() -> game.world().goToMap(LABORATORY));
-        assertSame(robot, game.world().monsters[WORLD][0]);
-        assertTrue(Stream.of(game.world().monstersHere()).allMatch(Objects::isNull));
-
-        game.world().goToMap(WORLD);
-        playerAt(new GridPoint(50, 62));
-        for (int i = 0; i < 1200 && robot.tilesToPlayer() > 3; i++) {
-            robot.update();
-        }
-        assertTrue(robot.tilesToPlayer() <= 3, "it is " + robot.tilesToPlayer() + " tiles away");
+        assertTrue(Stream.of(game.world().monstersHere()).anyMatch(who -> who == robot));
     }
 
     @Test

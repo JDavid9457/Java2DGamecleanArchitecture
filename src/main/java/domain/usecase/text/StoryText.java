@@ -59,6 +59,12 @@ public enum StoryText implements Wording {
     PANEL_TAKEN,
     ARMY_TENT,
     ARMY_TENT_DIALOGUES,
+    BASE_HANGAR,
+    BASE_HANGAR_DIALOGUES,
+    BASE_TOWER,
+    BASE_TOWER_DIALOGUES,
+    BASE_HELICOPTER,
+    BASE_HELICOPTER_DIALOGUES,
 
     // ------------------------------------------------------------------
     // The thief of the panel

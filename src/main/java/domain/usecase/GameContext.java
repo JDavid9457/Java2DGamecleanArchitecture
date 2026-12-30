@@ -18,7 +18,6 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
-import domain.model.hack.HackPhase;
 import domain.model.pathfinding.GridPoint;
 import domain.model.quest.QuestLog;
 import domain.model.rules.CombatRules;
@@ -37,6 +36,8 @@ import domain.usecase.input.GameControls;
 import domain.usecase.input.SlotsInput;
 import domain.usecase.input.TradeInput;
 import domain.usecase.input.UiState;
+import domain.usecase.input.WorkshopInput;
+import domain.usecase.item.Item;
 import domain.usecase.item.ItemCatalog;
 import domain.usecase.map.TileBreaker;
 import domain.usecase.map.TileMap;
@@ -63,11 +64,14 @@ import domain.usecase.scene.Companions;
 import domain.usecase.scene.EventHandler;
 import domain.usecase.scene.NightShift;
 import domain.usecase.settings.SettingsUseCase;
+import domain.usecase.text.GameText;
+import domain.usecase.time.Appetite;
 import domain.usecase.time.GameClock;
 import domain.usecase.time.RainSounds;
 import domain.usecase.time.Weather;
 import domain.usecase.view.ScreenView;
 import domain.usecase.view.WorldView;
+import domain.usecase.workshop.Workshop;
 import domain.usecase.world.CollisionChecker;
 import domain.usecase.world.PathFinder;
 import domain.usecase.world.World;
@@ -124,7 +128,9 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     private final Weather weather = new Weather(new Random());
     private final RainSounds rainSounds;
     private final NightShift nightShift = new NightShift(this, clock, new Random());
+    private final Appetite appetite = new Appetite(this, clock);
     private final Hacking hacking = new Hacking(this, new Random());
+    private final Workshop workshop = new Workshop(this);
     private final ItemCatalog items;
     private SaveGameUseCase saves;
 
@@ -169,7 +175,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     // Every part of the game that is kept in saved games; the world first: the player is placed in it
     private SaveGameUseCase createSaves(StoragePorts storage) {
         return new SaveGameUseCase(storage.saves(), storage.thumbnails(),
-                List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, () -> new Robot(this)),
+                List.of(tileBreaker, new WorldSave(this, items), new AllySave(this, kind -> kind.build(this)),
                         new PlayerSave(this, items), new ExplorationSave(explored), new ErrandSave(errands),
                         new TruckSave(truck), new QuestSave(quests),
                         playTime, clock),
@@ -291,6 +297,20 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public void callCompanions() {
         new Companions(this).travel(() -> { });
+    }
+
+    @Override
+    public Workshop workshop() {
+        return workshop;
+    }
+
+    @Override
+    public void openWorkshop(Item first) {
+        if (workshop.open(first)) {
+            WorkshopInput.open(ui);
+        } else {
+            events.showMessage(GameText.NO_WEAPON_TO_IMPROVE.text());
+        }
     }
 
     @Override
@@ -418,6 +438,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
     @Override
     public void placeAllEntities() {
         nightShift.reset();
+        appetite.reset();
         assetSetter.placeObjects();
         assetSetter.placeNpcs();
         assetSetter.placeMonsters();
@@ -477,9 +498,9 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         hacking.reset();
     }
 
-    /** One frame of game logic while playing. With a robot's terminal open, which covers the game, all waits. */
+    /** One frame of game logic while playing. With the phone covering the game, all waits. */
     public void updateWorld() {
-        if (hacking.phase() == HackPhase.GUESSING) {
+        if (hacking.phase().coversTheGame()) {
             hacking.tick();
             return;
         }
@@ -489,6 +510,7 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         clock.tick();
         rainSounds.update();
         nightShift.update();
+        appetite.update();
         ui.update();
         world.update();
         // Whatever has just opened a window is read first

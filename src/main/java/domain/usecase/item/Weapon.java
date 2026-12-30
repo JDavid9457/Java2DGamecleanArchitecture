@@ -11,17 +11,18 @@ import domain.model.geometry.Box;
 /** Held in the weapon hand. Selecting it in the inventory equips it. */
 public abstract class Weapon extends Item {
 
-    /** How many times a weapon can be improved. */
-    public static final int MOST_UPGRADES = 3;
-
     // What each upgrade adds to its price
     private static final int UPGRADE_WORTH = 120;
+    private static final int SILENCER_WORTH = 300;
+    // What each level of power adds to the push
+    private static final int PUSH_STEP = 2;
+    private static final double FRAMES_PER_SECOND = 60;
 
     private final int attackValue;
     private final String attackSprites;
     private final Box attackArea;
     private final int knockBackPower;
-    private int upgrades;
+    private final Tuning tuning = new Tuning();
 
     /**
      * @param events    the game
@@ -43,12 +44,32 @@ public abstract class Weapon extends Item {
 
     /** @return how far a hit pushes a monster back, &gt;= 0 */
     public int knockBackPower() {
-        return knockBackPower;
+        return pushAt(tuning.level(WeaponStat.POWER));
     }
 
     /** Multiplied by the player's strength to get the attack. */
     public int attackValue() {
-        return attackValue + upgrades;
+        return attackValue + tuning.level(WeaponStat.DAMAGE);
+    }
+
+    private int pushAt(int level) {
+        return knockBackPower + level * PUSH_STEP;
+    }
+
+    /**
+     * One of its numbers, as it would be at some level.
+     *
+     * @param stat  not null
+     * @param level 0 to {@link Tuning#MOST}
+     * @return attack value, push, hits a second or tiles, &gt;= 0
+     */
+    public double measure(WeaponStat stat, int level) {
+        return switch (stat) {
+            case DAMAGE -> attackValue + level;
+            case POWER -> pushAt(level);
+            case RATE -> FRAMES_PER_SECOND / swingTiming().faster(level).endFrame();
+            case RANGE -> 0;
+        };
     }
 
     /** Base name of the swing images, for example "player/boy_attack". */
@@ -72,7 +93,12 @@ public abstract class Weapon extends Item {
         return SoundId.CUT_TREE;
     }
 
-    /** @return how long a swing takes; heavy tools are slower */
+    /** @return how long a swing takes with what has been improved in it */
+    public final SwingTiming currentTiming() {
+        return swingTiming().faster(tuning.level(WeaponStat.RATE));
+    }
+
+    /** @return how long a swing takes as it was made; heavy tools are slower */
     public SwingTiming swingTiming() {
         return SwingTiming.NORMAL;
     }
@@ -107,16 +133,9 @@ public abstract class Weapon extends Item {
         return powerAgainst(Material.WOOD) > 0;
     }
 
-    /** @return how many times it has been improved: 0..{@link #MOST_UPGRADES} */
-    public final int upgrades() {
-        return upgrades;
-    }
-
-    /**
-     * @param times how many times it has been improved; kept within 0..{@link #MOST_UPGRADES}
-     */
-    public final void setUpgrades(int times) {
-        upgrades = Math.clamp(times, 0, MOST_UPGRADES);
+    /** @return what has been done to it in the workshop, never null */
+    public final Tuning tuning() {
+        return tuning;
     }
 
     /** @return false if there is nothing to swing: empty hands */
@@ -124,19 +143,33 @@ public abstract class Weapon extends Item {
         return true;
     }
 
-    /** @return false if it cannot get any better */
-    public final boolean canImprove() {
-        return canFight() && upgrades < MOST_UPGRADES;
+    /**
+     * @param stat not null
+     * @return true if that number means something in this weapon, so it can be improved
+     */
+    public boolean hasStat(WeaponStat stat) {
+        return canFight() && stat != WeaponStat.RANGE;
+    }
+
+    /** @return true if a silencer fits on it */
+    public boolean canBeSilenced() {
+        return false;
+    }
+
+    /** An improved one does not mix with the others: they would all be improved, or none. */
+    @Override
+    public final boolean isLike(Item other) {
+        return super.isLike(other) && other instanceof Weapon weapon && weapon.tuning.isLike(tuning);
     }
 
     @Override
     public final String mark() {
-        return upgrades == 0 ? "" : "+" + upgrades;
+        return tuning.total() == 0 ? "" : "+" + tuning.total();
     }
 
     @Override
     public int price() {
-        return super.price() + upgrades * UPGRADE_WORTH;
+        return super.price() + tuning.total() * UPGRADE_WORTH + (tuning.isSilenced() ? SILENCER_WORTH : 0);
     }
 
     @Override

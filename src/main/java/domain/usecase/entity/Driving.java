@@ -6,17 +6,27 @@ import domain.model.character.Edge;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
+import domain.model.geometry.Direction;
 import domain.usecase.text.GameText;
 import domain.usecase.world.CollisionChecker;
 
 /**
- * The player at the wheel: twice as fast as walking, running over any enemy
- * in the way, and out of reach of their hands (not of their bullets). It does
- * not go into the water nor through doors.
+ * The player at the wheel: it picks up speed little by little until it goes
+ * twice as fast as walking, slows down on each bend and rolls on for a moment
+ * when the keys are let go. It runs over any enemy in the way, and nobody
+ * reaches the player with their hands (their bullets do). It does not go into
+ * the water nor through doors.
  */
 class Driving {
 
-    private static final int SPEED = 8;
+    private static final double SPEED = 8;
+    private static final double STARTING_SPEED = 2;
+    private static final double PICK_UP = 0.22;
+    private static final double SLOW_DOWN = 0.45;
+    // What is left of the speed after a bend
+    private static final double AFTER_A_BEND = 0.55;
+    // From this speed on, whoever is in the way is run over, and a wall makes noise
+    private static final int CRASH_SPEED = 4;
     private static final Box BUMPERS = new Box(2, 10, 44, 36);
     private static final int CRASH_ATTACK = 14;
     private static final int CRASH_PUSH = 8;
@@ -32,6 +42,7 @@ class Driving {
     private final Player player;
     private Vehicle vehicle;
     private int frames;
+    private double pace;
 
     Driving(PlayerSurroundings game, Player player) {
         this.game = game;
@@ -47,6 +58,7 @@ class Driving {
         chosen.seat(player);
         player.takeUp(BUMPERS);
         frames = 0;
+        pace = 0;
         game.events().playSound(SoundId.ENGINE_START);
         game.events().showMessage(GameText.DRIVING_HELP.text());
     }
@@ -65,15 +77,30 @@ class Driving {
             getOut();
             return;
         }
-        boolean moving = canSteer && isSteering();
-        if (moving) {
-            player.steer();
-            roll();
+        if (canSteer && isSteering()) {
+            accelerate();
             if (frames++ % MOTOR_EVERY == 0) {
                 game.events().playSound(SoundId.MOTOR);
             }
+        } else {
+            pace = Math.max(0, pace - SLOW_DOWN);
         }
-        vehicle.carry(player, moving);
+        int pixels = (int) Math.round(pace);
+        if (pixels > 0) {
+            roll(pixels);
+        }
+        vehicle.carry(player, pace > 0 ? pixels : 0);
+    }
+
+    private void accelerate() {
+        Direction before = player.direction();
+        player.steer();
+        if (player.direction() == before.opposite()) {
+            pace = 0;
+        } else if (player.direction() != before) {
+            pace *= AFTER_A_BEND;
+        }
+        pace = Math.min(SPEED, Math.max(STARTING_SPEED, pace + PICK_UP));
     }
 
     private boolean isSteering() {
@@ -81,8 +108,8 @@ class Driving {
                 || game.input().isHeld(GameAction.LEFT) || game.input().isHeld(GameAction.RIGHT);
     }
 
-    private void roll() {
-        player.speed = SPEED;
+    private void roll(int pixels) {
+        player.speed = pixels;
         player.collisionOn = false;
         CollisionChecker checker = game.collisionChecker();
         checker.checkTile(player);
@@ -90,10 +117,22 @@ class Driving {
         checker.checkEntity(player, game.world().npcs, other -> other != vehicle);
         checker.checkEntity(player, game.world().interactiveTiles);
         boolean blocked = player.collisionOn;
-        runOver(checker.checkEntity(player, game.world().monsters, Entity::isHostile));
-        if (!blocked) {
+        int enemy = checker.checkEntity(player, game.world().monsters, Entity::isHostile);
+        if (pixels >= CRASH_SPEED) {
+            runOver(enemy);
+        }
+        if (blocked) {
+            stopAgainstIt(pixels);
+        } else {
             player.moveForward(player.direction());
         }
+    }
+
+    private void stopAgainstIt(int pixels) {
+        if (pixels >= CRASH_SPEED) {
+            game.events().playSound(SoundId.CLANK);
+        }
+        pace = 0;
     }
 
     private void runOver(int monster) {

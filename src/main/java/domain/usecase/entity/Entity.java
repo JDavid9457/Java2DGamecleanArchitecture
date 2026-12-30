@@ -3,6 +3,7 @@ package domain.usecase.entity;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -334,6 +335,20 @@ public class Entity extends WorldObject {
         return false;
     }
 
+    /**
+     * The player has just fired a gun. By default nobody minds.
+     *
+     * @param tiles from how far it is heard, &gt;= 0
+     */
+    public void hearShot(int tiles) {
+        // Only who hunts the player comes to see
+    }
+
+    /** @return false if running into it does no harm, even if it is an enemy */
+    public boolean hurtsWhoeverItTouches() {
+        return true;
+    }
+
     /** @return true if it also attacks the robots on the player's side; a zombie only wants the living */
     public boolean attacksMachines() {
         return true;
@@ -591,6 +606,11 @@ public class Entity extends WorldObject {
     /** @return what it carries in its arms, in sight of everyone; usually nothing */
     public Optional<Item> carried() {
         return Optional.empty();
+    }
+
+    /** @return how much of it is already mended while it is being repaired, 0 to 1; empty the rest of the time */
+    public OptionalDouble repairProgress() {
+        return OptionalDouble.empty();
     }
 
     /** Throws 4 particles from {@code target} with the look defined by {@code generator}; none if it has no look for them. */

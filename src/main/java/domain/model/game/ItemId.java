@@ -65,5 +65,10 @@ public enum ItemId {
     COPPER_WIRE,
     BARE_HANDS,
     NO_SHIELD,
-    SOLAR_PANEL
+    SOLAR_PANEL,
+    SILENCER,
+    AREPA,
+    EMPANADA,
+    STEW,
+    JUICE
 }

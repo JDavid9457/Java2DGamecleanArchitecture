@@ -2,6 +2,7 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
+import domain.model.game.SoundId;
 import domain.usecase.entity.ParticleStyle;
 
 /** Stands still while it is being repaired: its life comes back little by little, and then it tells whoever is waiting. */
@@ -9,6 +10,7 @@ public class RepairBrain implements MonsterBrain {
 
     /** Frames each point of life takes to come back. */
     public static final int FRAMES_PER_POINT = 15;
+    private static final int SOLDER_EVERY = 40;
     private static final ParticleStyle GLOW = new ParticleStyle(0x5CF08A, 4, 1, 16);
 
     private final Runnable repaired;
@@ -26,6 +28,9 @@ public class RepairBrain implements MonsterBrain {
         if (frames % FRAMES_PER_POINT == 0) {
             monster.life().restore(1);
             monster.burst(GLOW);
+        }
+        if (frames % SOLDER_EVERY == 1) {
+            monster.surroundings().events().playSound(SoundId.CLANK);
         }
         if (monster.lifeAtOrBelow(99)) {
             return;

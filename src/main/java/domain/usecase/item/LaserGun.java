@@ -17,6 +17,8 @@ public class LaserGun extends Gun {
     private static final String SHOOT_IMAGES = "player/boy_laser";
     private static final WeaponStats STATS = new WeaponStats(4, 30, 0);
     private static final SwingTiming RECOIL = new SwingTiming(4, 28);
+    // It hums, it does not bang
+    private static final int HUM_TILES = 4;
     private static final int PRICE = 800;
 
     public LaserGun(GameEvents events) {
@@ -40,6 +42,11 @@ public class LaserGun extends Gun {
     @Override
     public boolean takesSpecialRounds() {
         return false;
+    }
+
+    @Override
+    protected int bangTiles() {
+        return HUM_TILES;
     }
 
     @Override

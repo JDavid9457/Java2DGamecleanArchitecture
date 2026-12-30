@@ -9,6 +9,7 @@ import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.character.Gauge;
+import domain.model.character.Hunger;
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.geometry.Box;
@@ -57,13 +58,12 @@ public class PlayerSave implements Saveable {
     private static final String INVENTORY = "inventory";
     private static final String AMOUNT = "amount";
     private static final String ITEM_ID = "id";
-    // Times a weapon has been improved; not there in older saves
-    private static final String UPGRADES = "upgrades";
     private static final String WEAPON_SLOT = "weaponSlot";
     private static final String SHIELD_SLOT = "shieldSlot";
     private static final String VEST_SLOT = "vestSlot";
     private static final String BOOTS_SLOT = "bootsSlot";
     private static final String VEST_SHOTS = "vestShots";
+    private static final String HUNGER = "hunger";
     private static final int NONE = -1;
 
     private final WorldToSave game;
@@ -94,7 +94,7 @@ public class PlayerSave implements Saveable {
                 .putInt(STRENGTH, stats.strength()).putInt(DEXTERITY, stats.dexterity());
         writeGauge(out, player.life(), LIFE, MAX_LIFE);
         writeGauge(out, player.mana(), MANA, MAX_MANA);
-        out.putInt(COINS, player.wallet().coins());
+        out.putInt(COINS, player.wallet().coins()).putInt(HUNGER, player.hunger().waited());
         for (Ammo kind : Ammo.values()) {
             out.putInt(keyOf(kind), player.pouch().count(kind));
         }
@@ -115,6 +115,7 @@ public class PlayerSave implements Saveable {
         readLife(in, player.life());
         readGauge(in, player.mana(), MANA, MAX_MANA);
         player.setCoins(in.getInt(COINS, player.wallet().coins()));
+        player.hunger().restore(in.getInt(HUNGER, Hunger.SATISFIED));
         for (Ammo kind : Ammo.values()) {
             player.pouch().add(kind, Math.max(0, in.getInt(keyOf(kind), 0)));
         }
@@ -209,9 +210,7 @@ public class PlayerSave implements Saveable {
         List<SaveSection> items = new ArrayList<>();
         for (Item item : player.inventory().items()) {
             SaveSection entry = new SaveSection().putString(ITEM_ID, item.id().name()).putInt(AMOUNT, item.amount());
-            if (item instanceof Weapon weapon) {
-                entry.putInt(UPGRADES, weapon.upgrades());
-            }
+            ItemDetails.write(entry, item);
             items.add(entry);
         }
         Equipment used = player.equipment();
@@ -250,9 +249,7 @@ public class PlayerSave implements Saveable {
 
     private Item itemOf(SaveSection entry, ItemId id) {
         Item item = catalog.create(id);
-        if (item instanceof Weapon weapon) {
-            weapon.setUpgrades(entry.getInt(UPGRADES, 0));
-        }
+        ItemDetails.read(entry, item);
         return item;
     }
 
@@ -264,12 +261,13 @@ public class PlayerSave implements Saveable {
     }
 
     // By its id, not by its place: in older saves alike items had a slot each, and now they share one
-    private static Optional<Item> carriedFrom(Player player, List<SaveSection> saved, int slot) {
+    private Optional<Item> carriedFrom(Player player, List<SaveSection> saved, int slot) {
         if (slot < 0 || slot >= saved.size()) {
             return Optional.empty();
         }
-        return ItemIds.parse(saved.get(slot).getString(ITEM_ID, "")).flatMap(id -> player.inventory().items().stream()
-                .filter(item -> item.id() == id).findFirst());
+        SaveSection entry = saved.get(slot);
+        return ItemIds.parse(entry.getString(ITEM_ID, "")).map(id -> itemOf(entry, id)).flatMap(held -> player.inventory().items()
+                .stream().filter(held::isLike).findFirst());
     }
 
     private static void putOn(Player player, Item item) {
