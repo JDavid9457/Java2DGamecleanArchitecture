@@ -74,9 +74,13 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     private final transient UiRenderer uiRenderer;
     private final transient GameLoop gameLoop = new GameLoop(this, FPS);
 
-    // The frame is drawn on frameBuffer at the game size, then scaled to the panel
+    // The frame is drawn on frameBuffer at the game size, then scaled to the panel.
+    // worldBuffer remembers the last world frame so paused overlays (map, menus...) do not redraw it.
     private transient BufferedImage frameBuffer;
     private transient Graphics2D g2;
+    private transient BufferedImage worldBuffer;
+    private transient Graphics2D worldG2;
+    private transient GameState lastRenderedState;
 
     /**
      * @param window the window this panel goes in; its size and full screen follow the settings
@@ -124,6 +128,9 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
 
         frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
         g2 = (Graphics2D) frameBuffer.getGraphics();
+        worldBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
+        worldG2 = (Graphics2D) worldBuffer.getGraphics();
+        lastRenderedState = null;
     }
 
     // The world alone, without menus, for the picture of a saved game (called on the game thread)
@@ -171,7 +178,15 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     @Override
     public void render() {
         if (game.ui().showsWorld()) {
-            worldRenderer.draw(g2);
+            GameState state = game.ui().state();
+            if (lastRenderedState == null || state != lastRenderedState
+                    || game.ui().worldRuns() || state == GameState.TRANSITION) {
+                worldRenderer.draw(worldG2);
+            }
+            g2.drawImage(worldBuffer, 0, 0, null);
+            lastRenderedState = state;
+        } else {
+            lastRenderedState = game.ui().state();
         }
         uiRenderer.draw(g2);
 
@@ -182,7 +197,8 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         }
         Rectangle area = Letterbox.fit(getWidth(), getHeight(), DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight());
         drawBars(screen, area);
-        ((Graphics2D) screen).setRenderingHint(RenderingHints.KEY_INTERPOLATION, scaling(area));
+        ((Graphics2D) screen).setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         screen.drawImage(frameBuffer, area.x, area.y, area.width, area.height, null);
         screen.dispose();
     }
@@ -200,12 +216,5 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         screen.fillRect(0, area.y + area.height, getWidth(), getHeight() - area.y - area.height);
         screen.fillRect(0, area.y, area.x, area.height);
         screen.fillRect(area.x + area.width, area.y, getWidth() - area.x - area.width, area.height);
-    }
-
-    // Smaller than the game: smooth, so thin lines do not vanish. Bigger: sharp pixels
-    private Object scaling(Rectangle area) {
-        return area.width < DIMENSIONS.screenWidth()
-                ? RenderingHints.VALUE_INTERPOLATION_BILINEAR
-                : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
     }
 }

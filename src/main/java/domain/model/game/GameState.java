@@ -10,6 +10,7 @@ public enum GameState {
     PAUSE,
     DIALOGUE,
     CHARACTER,
+    MAP,
     OPTIONS,
     GRAPHICS,
     SOUND,

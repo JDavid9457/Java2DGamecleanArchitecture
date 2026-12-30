@@ -39,6 +39,7 @@ public class KeyHandler implements KeyListener, FocusListener {
             Map.entry(KeyEvent.VK_X, GameAction.CHANGE_ROUNDS),
             Map.entry(KeyEvent.VK_P, GameAction.PAUSE),
             Map.entry(KeyEvent.VK_C, GameAction.CHARACTER),
+            Map.entry(KeyEvent.VK_M, GameAction.MAP),
             Map.entry(KeyEvent.VK_ESCAPE, GameAction.MENU),
             Map.entry(KeyEvent.VK_R, GameAction.RELOAD_MAP),
             Map.entry(KeyEvent.VK_T, GameAction.ADVANCE_TIME),

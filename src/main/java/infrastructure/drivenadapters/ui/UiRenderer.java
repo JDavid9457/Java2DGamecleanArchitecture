@@ -53,6 +53,7 @@ public class UiRenderer {
         screens.put(GameState.PAUSE, new PauseScreen(game, hud, corner));
         screens.put(GameState.DIALOGUE, dialogue);
         screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
+        screens.put(GameState.MAP, new WorldMapScreen(game, sprites));
         screens.put(GameState.OPTIONS, new OptionsScreen(game));
         screens.put(GameState.GRAPHICS, new GraphicsScreen(game));
         screens.put(GameState.SOUND, new SoundScreen(game));

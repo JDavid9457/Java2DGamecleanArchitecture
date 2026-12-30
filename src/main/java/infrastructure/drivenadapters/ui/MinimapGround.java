@@ -5,13 +5,9 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 
-import domain.model.game.Sprite;
-import domain.usecase.map.TileMap;
 import domain.usecase.tile.InteractiveTile;
 import domain.usecase.view.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
-import infrastructure.drivenadapters.render.TileCatalog;
-import infrastructure.drivenadapters.render.TileDefinition;
 
 /**
  * The ground of the little map: each tile is a small square of the average
@@ -22,14 +18,11 @@ class MinimapGround {
 
     /** Pixels of each tile. */
     static final int SCALE = 4;
-    private static final String TILE_FOLDER = "tiles/";
-    private static final int UNSEEN = new Color(16, 20, 26).getRGB();
-    private static final int DRY_TREE = new Color(122, 104, 48).getRGB();
     // Something seen from afar by a robot, or a tree cut down, takes this long to appear
     private static final int REPAINT_FRAMES = 20;
 
     private final ScreenView game;
-    private final int[] colors = new int[TileMap.TILE_KINDS];
+    private final int[] colors;
     private final int tiles;
     private final BufferedImage picture;
     private Point painted;
@@ -41,28 +34,10 @@ class MinimapGround {
      */
     MinimapGround(ScreenView game, SpriteRepository sprites, int radius) {
         this.game = game;
-        for (TileDefinition tile : TileCatalog.definitions()) {
-            colors[tile.number()] = averageOf(sprites.image(Sprite.tile(TILE_FOLDER + tile.image())));
-        }
+        this.colors = MapColors.tileColors(sprites);
         // One more on each side, for the tiles that are only partly inside
         this.tiles = radius * 2 / SCALE + 3;
         this.picture = new BufferedImage(tiles, tiles, BufferedImage.TYPE_INT_RGB);
-    }
-
-    private static int averageOf(BufferedImage image) {
-        long red = 0;
-        long green = 0;
-        long blue = 0;
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                Color pixel = new Color(image.getRGB(x, y));
-                red += pixel.getRed();
-                green += pixel.getGreen();
-                blue += pixel.getBlue();
-            }
-        }
-        long pixels = (long) image.getWidth() * image.getHeight();
-        return new Color((int) (red / pixels), (int) (green / pixels), (int) (blue / pixels)).getRGB();
     }
 
     /** Draws it with the middle of the player at that point. */
@@ -100,7 +75,7 @@ class MinimapGround {
     private int colorAt(int col, int row) {
         boolean seen = game.tileMap().contains(paintedMap, col, row)
                 && game.explored().isExplored(paintedMap, col, row);
-        return seen ? colors[game.tileMap().tileAt(paintedMap, col, row)] : UNSEEN;
+        return seen ? colors[game.tileMap().tileAt(paintedMap, col, row)] : MapColors.UNSEEN;
     }
 
     private void paintTree(int col, int row) {
@@ -108,7 +83,7 @@ class MinimapGround {
         int dy = row - painted.y;
         boolean inside = dx >= 0 && dy >= 0 && dx < tiles && dy < tiles;
         if (inside && game.explored().isExplored(paintedMap, col, row)) {
-            picture.setRGB(dx, dy, DRY_TREE);
+            picture.setRGB(dx, dy, MapColors.DRY_TREE);
         }
     }
 }

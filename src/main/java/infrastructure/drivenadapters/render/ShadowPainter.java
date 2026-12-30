@@ -44,7 +44,9 @@ public class ShadowPainter {
         if (game.world().currentMap() != GameMap.WORLD.ordinal()) {
             return SunShadow.NONE;
         }
-        return SunShadow.at(game.clock().time()).dimmed(1f - CLOUDS * game.weather().intensity());
+        // Quantized in 10% steps so TreeRenderer does not rebuild every tree shadow on every rain-fade frame
+        float cloudStep = Math.round(game.weather().intensity() * 10f) / 10f;
+        return SunShadow.at(game.clock().time()).dimmed(1f - CLOUDS * cloudStep);
     }
 
     /**

@@ -2,10 +2,13 @@ package infrastructure.drivenadapters.ui;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.FontMetrics;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import domain.model.geometry.Box;
 
@@ -19,19 +22,44 @@ public final class UiDraw {
     private static final int BORDER_WIDTH = 5;
     private static final int BORDER_ROUNDING = 25;
     private static final String LINE_BREAK = "\n";
+    private static final int MAX_CACHED_WINDOWS = 24;
+
+    // Rounded translucent windows are expensive to rasterize every frame in software Java2D
+    private static final Map<Long, BufferedImage> WINDOW_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, BufferedImage> eldest) {
+            return size() > MAX_CACHED_WINDOWS;
+        }
+    };
 
     private UiDraw() {
     }
 
     /** Black rounded window with a white border (dialogue boxes, menus...). */
     public static void subWindow(Graphics2D g2, Rectangle frame) {
-        g2.setColor(WINDOW_BACKGROUND);
-        g2.fillRoundRect(frame.x, frame.y, frame.width, frame.height, WINDOW_ROUNDING, WINDOW_ROUNDING);
+        if (frame.width <= 0 || frame.height <= 0) {
+            return;
+        }
+        long key = ((long) frame.width << 32) | (frame.height & 0xFFFFFFFFL);
+        BufferedImage cached = WINDOW_CACHE.get(key);
+        if (cached == null) {
+            cached = renderSubWindow(frame.width, frame.height);
+            WINDOW_CACHE.put(key, cached);
+        }
+        g2.drawImage(cached, frame.x, frame.y, null);
+    }
 
-        g2.setColor(Color.white);
-        g2.setStroke(new BasicStroke(BORDER_WIDTH));
-        g2.drawRoundRect(frame.x + BORDER_INSET, frame.y + BORDER_INSET,
-                frame.width - BORDER_INSET * 2, frame.height - BORDER_INSET * 2, BORDER_ROUNDING, BORDER_ROUNDING);
+    private static BufferedImage renderSubWindow(int width, int height) {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D canvas = image.createGraphics();
+        canvas.setColor(WINDOW_BACKGROUND);
+        canvas.fillRoundRect(0, 0, width, height, WINDOW_ROUNDING, WINDOW_ROUNDING);
+        canvas.setColor(Color.white);
+        canvas.setStroke(new BasicStroke(BORDER_WIDTH));
+        canvas.drawRoundRect(BORDER_INSET, BORDER_INSET,
+                width - BORDER_INSET * 2, height - BORDER_INSET * 2, BORDER_ROUNDING, BORDER_ROUNDING);
+        canvas.dispose();
+        return image;
     }
 
     /** X position that centers the text on a screen of the given width. */

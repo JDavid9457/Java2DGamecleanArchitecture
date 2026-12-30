@@ -450,7 +450,33 @@ public enum GameText implements Wording {
     ORE_RUBY,
     PART_WHEEL,
     PART_ENGINE,
-    PART_FUEL;
+    PART_FUEL,
+
+    // ------------------------------------------------------------------
+    // Explored map screen
+    // ------------------------------------------------------------------
+    /** %d percent of the current map explored. */
+    MAP_EXPLORED,
+    MAP_CLOSE_HINT,
+    MAP_LEGEND_YOU,
+    MAP_LEGEND_GOAL,
+    MAP_LEGEND_ALLY,
+    MAP_LEGEND_ENEMY,
+    MAP_LEGEND_PEOPLE,
+    MAP_LEGEND_ANIMAL,
+    MAP_LEGEND_ITEM,
+    MAP_LEGEND_COMPUTER,
+    MAP_GOAL_TITLE,
+    MAP_NO_GOAL,
+    MAP_PERIOD_DAWN,
+    MAP_PERIOD_DAY,
+    MAP_PERIOD_DUSK,
+    MAP_PERIOD_NIGHT,
+    MAP_WEATHER_CLEAR,
+    MAP_WEATHER_RAIN,
+    MAP_WIND_CALM,
+    MAP_WIND_BREEZE,
+    MAP_WIND_STRONG;
 
     /**
      * @param lines  what may be said, not empty
