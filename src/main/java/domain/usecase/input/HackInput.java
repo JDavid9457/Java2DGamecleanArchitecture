@@ -7,6 +7,8 @@ import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
 import domain.model.geometry.Direction;
+import domain.model.hack.CircuitPuzzle;
+import domain.model.hack.ExploitPuzzle;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
 import domain.usecase.hack.Hacking;
@@ -23,10 +25,12 @@ public class HackInput extends StateInput {
             GameAction.LEFT, Direction.LEFT, GameAction.RIGHT, Direction.RIGHT);
 
     private final Hacking hacking;
+    private final PulseInput pulse;
 
     public HackInput(MenuDesk desk, Hacking hacking) {
         super(desk);
         this.hacking = Objects.requireNonNull(hacking, "hacking");
+        pulse = new PulseInput(desk, hacking);
     }
 
     @Override
@@ -34,7 +38,7 @@ public class HackInput extends StateInput {
         switch (action) {
             case MENU, HACK -> hacking.cancel();
             case CONFIRM -> {
-                if (hacking.enterPressed()) {
+                if (hacking.isNewPress(action)) {
                     confirm();
                 }
             }
@@ -45,9 +49,23 @@ public class HackInput extends StateInput {
 
     private void move(GameAction action) {
         switch (hacking.phase()) {
-            case MENU -> moveMenuCursor(action, MENU_LAST, true);
+            case MENU -> {
+                if (action == GameAction.LEFT || action == GameAction.RIGHT) {
+                    hacking.cycleTechnique(action == GameAction.LEFT ? -1 : 1);
+                } else {
+                    moveMenuCursor(action, MENU_LAST, true);
+                }
+            }
             case GUESSING -> hacking.terminal()
                     .ifPresent(terminal -> moveOverTerminal(action, terminal.entries().size()));
+            case SCRIPTING -> {
+                if (ARROWS.containsKey(action) && hacking.isNewPress(action)) {
+                    hacking.enterCommand(ARROWS.get(action));
+                }
+            }
+            case PULSING -> pulse.handle(action);
+            case WIRING -> moveOverGrid(action, CircuitPuzzle.SIZE);
+            case EXPLOITING -> moveOverGrid(action, ExploitPuzzle.SIZE);
             case CHOOSING -> moveMenuCursor(action, ORDERS.length - 1, true);
             case PLACING -> {
                 if (ARROWS.containsKey(action)) {
@@ -64,7 +82,10 @@ public class HackInput extends StateInput {
         switch (hacking.phase()) {
             case MENU -> chooseInMenu();
             case ALIGNING -> stopPiece();
+            case PULSING -> pulse.handle(GameAction.CONFIRM);
             case GUESSING -> tryWord();
+            case WIRING -> rotateSelectedCircuit();
+            case EXPLOITING -> probeSelectedExploit();
             case CHOOSING -> giveOrder();
             case PLACING -> hacking.send();
             default -> {
@@ -76,8 +97,40 @@ public class HackInput extends StateInput {
     private void chooseInMenu() {
         if (ui.selectedOption == HACK_OPTION) {
             hacking.hack();
+            pulse.open();
         } else {
             hacking.cancel();
+        }
+    }
+
+    private void moveOverGrid(GameAction action, int size) {
+        int col = ui.selectedOption % size;
+        int row = ui.selectedOption / size;
+        switch (action) {
+            case UP -> row = (row + size - 1) % size;
+            case DOWN -> row = (row + 1) % size;
+            case LEFT -> col = (col + size - 1) % size;
+            case RIGHT -> col = (col + 1) % size;
+            default -> {
+                return;
+            }
+        }
+        selectOption(row * size + col, true);
+    }
+
+    private void rotateSelectedCircuit() {
+        int size = CircuitPuzzle.SIZE;
+        hacking.rotateCircuit(ui.selectedOption % size, ui.selectedOption / size);
+        if (hacking.phase() != HackPhase.WIRING) {
+            ui.selectedOption = 0;
+        }
+    }
+
+    private void probeSelectedExploit() {
+        int size = ExploitPuzzle.SIZE;
+        hacking.probeExploit(ui.selectedOption % size, ui.selectedOption / size);
+        if (hacking.phase() != HackPhase.EXPLOITING) {
+            ui.selectedOption = 0;
         }
     }
 
@@ -123,7 +176,12 @@ public class HackInput extends StateInput {
         if (phase == HackPhase.PLACING) {
             hacking.pointMark(event.x(), event.y());
         }
+        if (phase == HackPhase.PULSING) {
+            pulse.handlePointer(event);
+            return;
+        }
         boolean overOption = phase == HackPhase.MENU || phase == HackPhase.GUESSING
+                || phase == HackPhase.WIRING || phase == HackPhase.EXPLOITING
                 || phase == HackPhase.CHOOSING;
         boolean clicked = overOption ? pointAtOption(event, true) : event.isClick();
         if (clicked) {

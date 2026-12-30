@@ -2,9 +2,11 @@ package domain.usecase.hack;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
@@ -14,11 +16,16 @@ import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
+import domain.model.hack.CircuitPuzzle;
+import domain.model.hack.CommandPuzzle;
+import domain.model.hack.ExploitPuzzle;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
+import domain.model.hack.HackTechnique;
 import domain.model.hack.Hackable;
 import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.PasswordTerminal;
+import domain.model.hack.PulsePuzzle;
 import domain.model.hack.PuzzleStatus;
 import domain.model.hack.SignalPuzzle;
 import domain.model.pathfinding.GridPoint;
@@ -32,7 +39,7 @@ import domain.usecase.text.GameText;
  * noticed, by guessing its password or lining up its signal (they take turns),
  * and then tells it what to do. Too many mistakes raise the alarm and lock the
  * phone for a while. The world does not stop meanwhile, except while guessing
- * the password: the terminal covers it.
+ * the password or tuning the pulse: they cover it.
  */
 public class Hacking {
 
@@ -40,6 +47,15 @@ public class Hacking {
     public static final double REACH_TILES = 2.5;
     /** Frames each piece of the signal takes to go and come back: each line is faster. */
     public static final List<Integer> SIGNAL = List.of(170, 135, 105);
+    /** The electronic pulse: five signals, the fifth mistake is the last one, and a minute for all of them. */
+    public static final PulsePuzzle.Rules PULSE = new PulsePuzzle.Rules(5, 5, 60 * 60);
+    /** Commands required for the command sequence hack. */
+    public static final int COMMAND_LENGTH = 6;
+    /** Maximum rotations allowed in the 3x3 circuit hack. */
+    public static final int CIRCUIT_MOVES = 18;
+    /** Hidden vulnerabilities and firewalls in the 3x3 exploit hack. */
+    public static final int EXPLOIT_WEAK = 3;
+    public static final int EXPLOIT_TRAPS = 3;
     /** Words to choose from when guessing the password. */
     public static final int WORDS = 8;
     /** Charges of the laser gun that a repair takes. */
@@ -56,12 +72,16 @@ public class Hacking {
     private Entity robot;
     private SignalPuzzle signal;
     private PasswordTerminal terminal;
-    // The two ways in take turns
-    private boolean signalNext;
+    private PulsePuzzle pulse;
+    private CommandPuzzle commands;
+    private CircuitPuzzle circuits;
+    private ExploitPuzzle exploit;
+    // The ways in take turns, and the player can also pick one with LEFT/RIGHT in MENU
+    private HackTechnique selectedTechnique = HackTechnique.PASSWORD;
     private PlaceMarker marker;
     private int lockFrames;
-    // Enter is still down since it last counted: the keyboard repeats a held key, and that is not another press
-    private boolean enterDown;
+    // Still down since they last counted: the keyboard repeats a held key, and that is not another press
+    private final Set<GameAction> down = EnumSet.noneOf(GameAction.class);
 
     /**
      * @param game   the place where the player and the robots are, not null
@@ -94,7 +114,7 @@ public class Hacking {
         if (free.isPresent()) {
             target().connect();
         }
-        enterDown = game.input().isHeld(GameAction.CONFIRM);
+        rememberHeldKeys();
         game.events().playSound(SoundId.BEEP);
         return true;
     }
@@ -149,7 +169,7 @@ public class Hacking {
 
     /** The player puts the phone away. A robot that was not hacked yet does not notice; the others go on as they were. */
     public void cancel() {
-        if (phase == HackPhase.MENU || phase == HackPhase.ALIGNING || phase == HackPhase.GUESSING) {
+        if (phase.isIntrusion()) {
             target().disconnect(false);
         }
         end();
@@ -160,6 +180,10 @@ public class Hacking {
         robot = null;
         signal = null;
         terminal = null;
+        pulse = null;
+        commands = null;
+        circuits = null;
+        exploit = null;
         marker = null;
     }
 
@@ -172,7 +196,7 @@ public class Hacking {
     /** One frame passes, with the phone out or not. */
     public void tick() {
         lockFrames = Math.max(0, lockFrames - 1);
-        enterDown = enterDown && game.input().isHeld(GameAction.CONFIRM);
+        down.removeIf(key -> !game.input().isHeld(key));
         if (!isActive()) {
             return;
         }
@@ -181,6 +205,15 @@ public class Hacking {
             end();
         } else if (phase == HackPhase.ALIGNING) {
             signal.tick();
+        } else if (phase == HackPhase.PULSING) {
+            pulse.tick();
+            alarmIfLate();
+        }
+    }
+
+    private void alarmIfLate() {
+        if (pulse.status() == PuzzleStatus.FAILED) {
+            raiseAlarm();
         }
     }
 
@@ -190,35 +223,102 @@ public class Hacking {
         return !robot.isAlive() || robot.isDying() || givingOrders && !target().isUnderControl();
     }
 
+    // Whatever was already down is not meant for what comes next
+    private void rememberHeldKeys() {
+        Arrays.stream(GameAction.values()).filter(game.input()::isHeld).forEach(down::add);
+    }
+
     /**
-     * Enter has been pressed. A key that is held is sent again and again by
-     * the keyboard: only the first time counts.
+     * A key has been pressed. One that is held is sent again and again by the
+     * keyboard: only the first time counts.
      *
+     * @param key which one, not null
      * @return true if it counts
      */
-    public boolean enterPressed() {
-        boolean counts = !enterDown;
-        enterDown = true;
-        return counts;
+    public boolean isNewPress(GameAction key) {
+        return down.add(Objects.requireNonNull(key, "key"));
     }
 
     // ------------------------------------------------------------------
     // Hacking
     // ------------------------------------------------------------------
 
-    /** The player chooses to hack the robot: there comes its password or its signal. Only from the menu. */
-    public void hack() {
+    /** Changes the hacking technique selected in the phone menu. */
+    public void cycleTechnique(int step) {
         if (phase != HackPhase.MENU) {
             return;
         }
-        if (signalNext) {
-            signal = new SignalPuzzle(SIGNAL, FORGIVEN, random);
-            phase = HackPhase.ALIGNING;
-        } else {
-            terminal = new PasswordTerminal(new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, FORGIVEN, random), random);
-            phase = HackPhase.GUESSING;
+        selectedTechnique = step < 0 ? selectedTechnique.previous() : selectedTechnique.next();
+    }
+
+    /** @return the technique that {@link #hack()} will launch next */
+    public HackTechnique selectedTechnique() {
+        return selectedTechnique;
+    }
+
+    /** The player chooses to hack the robot with the currently selected technique. Only from the menu. */
+    public void hack() {
+        hack(selectedTechnique);
+    }
+
+    /** Starts hacking the robot with the given technique. Only from the menu. */
+    public void hack(HackTechnique technique) {
+        Objects.requireNonNull(technique, "technique");
+        if (phase != HackPhase.MENU) {
+            return;
         }
-        signalNext = !signalNext;
+        switch (technique) {
+            case PASSWORD -> terminal = new PasswordTerminal(
+                    new PasswordPuzzle(GameText.PASSWORDS.lines(), WORDS, FORGIVEN, random), random);
+            case SIGNAL -> signal = new SignalPuzzle(SIGNAL, FORGIVEN, random);
+            case PULSE -> pulse = new PulsePuzzle(PULSE, random);
+            case COMMANDS -> commands = new CommandPuzzle(COMMAND_LENGTH, FORGIVEN, random);
+            case CIRCUITS -> circuits = new CircuitPuzzle(CIRCUIT_MOVES, random);
+            case EXPLOIT -> exploit = new ExploitPuzzle(EXPLOIT_WEAK, EXPLOIT_TRAPS, FORGIVEN, random);
+        }
+        phase = HackPhase.of(technique);
+        rememberHeldKeys();
+        selectedTechnique = technique.next();
+    }
+
+    /** The player says their signal is like the target. Only while in {@link HackPhase#PULSING}. */
+    public void lockPulse() {
+        if (phase != HackPhase.PULSING) {
+            return;
+        }
+        int before = pulse.locked();
+        PuzzleStatus status = pulse.lock();
+        goOn(status, pulse.locked() > before);
+    }
+
+    /** Enters a directional command. Only while in {@link HackPhase#SCRIPTING}. */
+    public void enterCommand(Direction command) {
+        if (phase != HackPhase.SCRIPTING) {
+            return;
+        }
+        int before = commands.entered();
+        PuzzleStatus status = commands.enter(Objects.requireNonNull(command, "command"));
+        goOn(status, commands.entered() > before);
+    }
+
+    /** Rotates a wire piece 90 degrees clockwise. Only while in {@link HackPhase#WIRING}. */
+    public void rotateCircuit(int col, int row) {
+        if (phase != HackPhase.WIRING) {
+            return;
+        }
+        PuzzleStatus status = circuits.rotate(col, row);
+        goOn(status, circuits.isPowered(col, row));
+    }
+
+    /** Probes a node in the vulnerability grid. Only while in {@link HackPhase#EXPLOITING}. */
+    public void probeExploit(int col, int row) {
+        if (phase != HackPhase.EXPLOITING || exploit.isRevealed(col, row)) {
+            return;
+        }
+        int before = exploit.found();
+        int mistakesBefore = exploit.mistakesLeft();
+        PuzzleStatus status = exploit.probe(col, row);
+        goOn(status, exploit.found() > before || exploit.mistakesLeft() == mistakesBefore);
     }
 
     /**
@@ -365,6 +465,26 @@ public class Hacking {
     /** @return the screen of the robot with the possible passwords; empty if it is not being guessed */
     public Optional<PasswordTerminal> terminal() {
         return phase == HackPhase.GUESSING ? Optional.of(terminal) : Optional.empty();
+    }
+
+    /** @return the signals to tune; empty if not pulsing */
+    public Optional<PulsePuzzle> pulse() {
+        return phase == HackPhase.PULSING ? Optional.of(pulse) : Optional.empty();
+    }
+
+    /** @return the command sequence puzzle; empty if not scripting */
+    public Optional<CommandPuzzle> commands() {
+        return phase == HackPhase.SCRIPTING ? Optional.of(commands) : Optional.empty();
+    }
+
+    /** @return the circuit rotation puzzle; empty if not wiring */
+    public Optional<CircuitPuzzle> circuits() {
+        return phase == HackPhase.WIRING ? Optional.of(circuits) : Optional.empty();
+    }
+
+    /** @return the vulnerability probe puzzle; empty if not exploiting */
+    public Optional<ExploitPuzzle> exploit() {
+        return phase == HackPhase.EXPLOITING ? Optional.of(exploit) : Optional.empty();
     }
 
     /** @return the tile the player is pointing at; empty if they are not choosing a place */

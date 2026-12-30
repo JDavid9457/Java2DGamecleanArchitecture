@@ -18,7 +18,6 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
-import domain.model.hack.HackPhase;
 import domain.model.pathfinding.GridPoint;
 import domain.model.quest.QuestLog;
 import domain.model.rules.CombatRules;
@@ -477,9 +476,9 @@ public final class GameContext implements PlayerSurroundings, WorldToSave, GameC
         hacking.reset();
     }
 
-    /** One frame of game logic while playing. With a robot's terminal open, which covers the game, all waits. */
+    /** One frame of game logic while playing. With the phone covering the game, all waits. */
     public void updateWorld() {
-        if (hacking.phase() == HackPhase.GUESSING) {
+        if (hacking.phase().coversTheGame()) {
             hacking.tick();
             return;
         }

@@ -46,10 +46,14 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 
 **Hacking robots**
 
-- With a phone, come up to a robot from behind and press H. The two ways in take turns:
+- With a phone, come up to a robot from behind and press H. There are six ways in; A and D choose one:
   - **Password**: the terminal of the robot fills the screen, with eight words lost among signs. A wrong one tells how many of its letters are in their place, and the signs between `<` and `>` take away a wrong word.
   - **Signal**: stop three moving pieces in the middle.
-- Two mistakes are forgiven; the third raises the alarm and locks the phone for a while.
+  - **Electronic pulse**: tune the frequency and the amplitude of your signal until it is like the target, and lock it. Five signals in a minute; the fifth mistake is the last one.
+  - **Commands**: enter six directions in order.
+  - **Circuits**: turn the pieces so the power gets to the core, in 18 turns.
+  - **Vulnerabilities**: find the three weak nodes and avoid the firewalls. A number tells how many weak ones there are around.
+- In the others, two mistakes are forgiven. Failing raises the alarm and locks the phone for a while.
 - A hacked robot (green eyes) is yours until it breaks: it goes through doors with you and is saved with the game. Zombies ignore it. It protects you, attacks, goes where you say, explores the map on its own, gets repaired, shuts down or blows up on an enemy.
 
 **Inventory and shop**

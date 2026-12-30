@@ -12,6 +12,7 @@ import domain.model.game.GameMap;
 import domain.model.game.Meal;
 import domain.model.game.Ore;
 import domain.model.hack.HackOrder;
+import domain.model.hack.HackTechnique;
 import domain.model.text.Phrase;
 import domain.model.text.Wording;
 import domain.model.vehicle.CarPart;
@@ -477,7 +478,44 @@ public enum GameText implements Wording {
     MAP_WEATHER_RAIN,
     MAP_WIND_CALM,
     MAP_WIND_BREEZE,
-    MAP_WIND_STRONG;
+    MAP_WIND_STRONG,
+
+    // ------------------------------------------------------------------
+    // Additional hacking techniques
+    // ------------------------------------------------------------------
+    HACK_TECH_PASSWORD,
+    HACK_TECH_SIGNAL,
+    HACK_TECH_PULSE,
+    HACK_TECH_COMMANDS,
+    HACK_TECH_CIRCUITS,
+    HACK_TECH_EXPLOIT,
+    /** %s selected technique name shown between arrows. */
+    HACK_MENU_TECHNIQUE,
+    /** %d locked, %d in all. */
+    HACK_PULSE_LOCKED,
+    /** %d how alike they are, in percent. */
+    HACK_PULSE_MATCH,
+    /** %d made, %d the last one. */
+    HACK_PULSE_MISTAKES,
+    HACK_PULSE_TARGET,
+    HACK_PULSE_YOURS,
+    HACK_PULSE_FREQUENCY,
+    HACK_PULSE_AMPLITUDE,
+    HACK_PULSE_LOCK,
+    HACK_PULSE_HELP,
+    HACK_COMMANDS_TITLE,
+    HACK_COMMANDS_HELP,
+    HACK_CIRCUITS_TITLE,
+    HACK_CIRCUITS_HELP,
+    /** %d rotations remaining. */
+    HACK_CIRCUITS_MOVES,
+    /** Where the power comes in, and where it has to get to. */
+    HACK_CIRCUITS_IN,
+    HACK_CIRCUITS_CORE,
+    HACK_EXPLOIT_TITLE,
+    HACK_EXPLOIT_HELP,
+    /** %d found, %d required. */
+    HACK_EXPLOIT_NODES;
 
     /**
      * @param lines  what may be said, not empty
@@ -554,6 +592,21 @@ public enum GameText implements Wording {
                 .map(part -> truck.missing(part) + " x " + partName(part).text().toLowerCase(Locale.ROOT))
                 .collect(Collectors.joining(", "));
         return TRUCK_NEEDS.formatted(parts, TRUCK_HINT);
+    }
+
+    /**
+     * @param technique hacking method, not null
+     * @return localized name shown in the phone menu
+     */
+    public static GameText techniqueName(HackTechnique technique) {
+        return switch (technique) {
+            case PASSWORD -> HACK_TECH_PASSWORD;
+            case SIGNAL -> HACK_TECH_SIGNAL;
+            case PULSE -> HACK_TECH_PULSE;
+            case COMMANDS -> HACK_TECH_COMMANDS;
+            case CIRCUITS -> HACK_TECH_CIRCUITS;
+            case EXPLOIT -> HACK_TECH_EXPLOIT;
+        };
     }
 
     /**
