@@ -26,8 +26,8 @@ public class TileManager {
     private final BufferedImage[] images = new BufferedImage[TileMap.TILE_KINDS];
     // Beyond the edge of the world map the sea goes on; beyond the edge of a house, darkness
     private BufferedImage sea;
-    // Debug aid: paints in red the last path an NPC found
-    boolean drawPath = true;
+    // Debug aid, off in the game: paints in red the last path an NPC found
+    boolean drawPath;
 
     /**
      * @param game        the map to draw and the tile map to fill, not null
