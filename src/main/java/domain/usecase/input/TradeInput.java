@@ -5,6 +5,7 @@ import java.util.Objects;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
+import domain.model.game.GameState;
 import domain.model.game.SoundId;
 import domain.model.gateways.GameEvents;
 import domain.usecase.entity.Entity;
@@ -88,9 +89,11 @@ public class TradeInput extends StateInput {
         }
     }
 
+    // The game goes on at once: the goodbye is seen over their head, and there is no box to close
     private void leave() {
         ui.selectedOption = 0;
-        showDialogue(GameText.COME_AGAIN.text());
+        ui.merchant.speech().say(GameText.COME_AGAIN.text());
+        ui.changeState(GameState.PLAY);
     }
 
     // One each time Enter is pressed, so some can be kept to throw

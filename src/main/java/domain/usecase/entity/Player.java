@@ -81,6 +81,7 @@ public class Player extends Entity implements ItemUser {
     private Equipment equipment;
     private final ItemPicker hands;
     private final RangedAttacks ranged;
+    private final Conversation conversation;
     private Wallet wallet;
     private final PlayerCombat combat;
     private final Vices vices;
@@ -111,6 +112,7 @@ public class Player extends Entity implements ItemUser {
         solidArea = SOLID_AREA;
         combat = new PlayerCombat(game, this);
         ranged = new RangedAttacks(game, this);
+        conversation = new Conversation(game, this);
         vices = new Vices(game, this);
         driving = new Driving(game, this);
         hands = new ItemPicker(game, this);
@@ -414,6 +416,10 @@ public class Player extends Entity implements ItemUser {
         combat.contactMonster(game.collisionChecker().checkEntity(this, game.world().monsters, Player::isInTheWay));
         game.collisionChecker().checkEntity(this, game.world().interactiveTiles);
         surroundings.checkMapEvents();
+        // Near somebody, Enter is for talking, never for the weapon
+        if (enterPressed && !attackCanceled) {
+            attackCanceled = conversation.talkToTheNearest();
+        }
     }
 
     // Their own robots let them pass, and their weapon does not touch them
@@ -422,6 +428,9 @@ public class Player extends Entity implements ItemUser {
     }
 
     private void startAttackIfRequested() {
+        if (enterPressed && attackCanceled) {
+            ranged.holdFire();
+        }
         if (swimming) {
             // No weapon works in the water
             enterPressed = false;

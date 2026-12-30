@@ -44,6 +44,8 @@ class RangedAttacks {
     private final Bottle bottle;
     private final Grenade grenade;
     private final Molotov molotov;
+    // Enter was used for something else, and it has not been let go since
+    private boolean holdingFire;
 
     /**
      * @param game   the place where the shots fly, not null
@@ -68,9 +70,16 @@ class RangedAttacks {
         tryLaunch(GameAction.THROW_MOLOTOV, molotov, SoundId.SWING_WEAPON);
     }
 
+    /** Enter has been used to talk or to open something: an automatic weapon waits until the key is let go. */
+    void holdFire() {
+        holdingFire = true;
+    }
+
     // Holding Enter with the machine gun: a new shot as soon as the last one's recoil ends
     private void keepShootingIfAutomatic() {
-        boolean holding = game.input().isHeld(GameAction.CONFIRM) && !player.isAttacking() && !player.guard().isUp();
+        boolean pressed = game.input().isHeld(GameAction.CONFIRM);
+        holdingFire = holdingFire && pressed;
+        boolean holding = pressed && !holdingFire && !player.isAttacking() && !player.guard().isUp();
         if (holding && player.equipment().weapon() instanceof Gun gun && gun.isAutomatic()) {
             shoot(gun, false);
         }

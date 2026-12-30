@@ -140,6 +140,7 @@ class NewPlacesTest {
         ui.changeState(GameState.TRADE);
         input.pressed.add(GameAction.MENU);
         new InputDispatcher(game).processPendingInput();
-        assertEquals(List.of(GameText.COME_AGAIN.text()), events.dialogues, "they say goodbye");
+        assertEquals(GameState.PLAY, ui.state(), "no box is left open");
+        assertEquals(GameText.COME_AGAIN.text(), cook.speech().line().orElseThrow(), "they say goodbye");
     }
 }

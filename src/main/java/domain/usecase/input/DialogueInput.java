@@ -11,7 +11,7 @@ public class DialogueInput extends StateInput {
 
     @Override
     public void handle(GameAction action) {
-        if (action == GameAction.CONFIRM) {
+        if (action == GameAction.CONFIRM || action == GameAction.MENU) {
             ui.turnPage();
         }
     }
