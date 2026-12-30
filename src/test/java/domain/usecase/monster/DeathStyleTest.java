@@ -15,40 +15,41 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import domain.contracts.Surroundings;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.SeveredPart;
-import domain.usecase.entity.Surroundings;
-import domain.usecase.item.Cash;
-import domain.usecase.item.MachineGun;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.entity.SeveredPartUseCase;
+import domain.usecase.item.CashUseCase;
+import domain.usecase.item.MachineGunUseCase;
 
 /** Each enemy dies its own way, and all of them end up leaving the map. */
 class DeathStyleTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
     private final List<SoundId> sounds = ((FakePorts.Events) game.events()).sounds;
 
-    static Stream<Function<Surroundings, Monster>> enemies() {
-        return Stream.of(GreenSlime::new, Robot::new, WarRobot::new, DroneRobot::new, Bandit::new, Soldier::new);
+    static Stream<Function<Surroundings, MonsterUseCase>> enemies() {
+        return Stream.of(GreenSlimeUseCase::new, RobotUseCase::new, WarRobotUseCase::new, DroneRobotUseCase::new,
+                BanditUseCase::new, SoldierUseCase::new);
     }
 
-    private <T extends Monster> T dyingFarAway(T monster) {
-        monster.moveTo(player.worldX() + 6 * TILE, player.worldY());
+    private <T extends MonsterUseCase> T dyingFarAway(T monster) {
+        monster.moveTo(playerUseCase.worldX() + 6 * TILE, playerUseCase.worldY());
         game.world().monstersHere()[0] = monster;
         monster.startDying();
         return monster;
     }
 
     private long shotsOfASoldierWith(int roll) {
-        Soldier soldier = dyingFarAway(new Soldier(game));
+        SoldierUseCase soldierUseCase = dyingFarAway(new SoldierUseCase(game));
         RandomGenerator fixed = new RandomGenerator() {
             @Override
             public long nextLong() {
@@ -60,16 +61,16 @@ class DeathStyleTest {
                 return roll;
             }
         };
-        soldier.useDeath(new FallingDeath(Sprite.tile("a"), MachineGun::new, fixed));
+        soldierUseCase.useDeath(new FallingDeathUseCase(Sprite.tile("a"), MachineGunUseCase::new, fixed));
         for (int i = 0; i < 60; i++) {
-            soldier.updateDying();
+            soldierUseCase.updateDying();
         }
         return sounds.stream().filter(SoundId.GUNSHOT::equals).count();
     }
 
     @ParameterizedTest
     @MethodSource("enemies")
-    void everyEnemyLeavesTheMapInTheEnd(Function<Surroundings, Monster> enemy) {
+    void everyEnemyLeavesTheMapInTheEnd(Function<Surroundings, MonsterUseCase> enemy) {
         dyingFarAway(enemy.apply(game));
 
         for (int i = 0; i < 180; i++) {
@@ -81,7 +82,7 @@ class DeathStyleTest {
 
     @Test
     void theSlimeBurstsIntoDropsAtOnce() {
-        GreenSlime slime = dyingFarAway(new GreenSlime(game));
+        GreenSlimeUseCase slime = dyingFarAway(new GreenSlimeUseCase(game));
 
         slime.updateDying();
 
@@ -92,14 +93,14 @@ class DeathStyleTest {
 
     @Test
     void theSoldierFallsAndLosesItsGun() {
-        Soldier soldier = dyingFarAway(new Soldier(game));
+        SoldierUseCase soldierUseCase = dyingFarAway(new SoldierUseCase(game));
 
-        soldier.updateDying();
+        soldierUseCase.updateDying();
 
-        assertEquals("monster/soldier_fallen", soldier.walkFrame().name());
-        assertFalse(soldier.isAttacking());
-        assertFalse(soldier.isUnseen());
-        assertTrue(game.world().particles.stream().anyMatch(SeveredPart.class::isInstance));
+        assertEquals("monster/soldier_fallen", soldierUseCase.walkFrame().name());
+        assertFalse(soldierUseCase.isAttacking());
+        assertFalse(soldierUseCase.isUnseen());
+        assertTrue(game.world().particles.stream().anyMatch(SeveredPartUseCase.class::isInstance));
     }
 
     @Test
@@ -115,42 +116,43 @@ class DeathStyleTest {
 
     @Test
     void theStolenMoneyLandsAroundTheBandit() {
-        player.setCoins(100);
-        Bandit bandit = new Bandit(game);
-        bandit.moveTo(player.worldX() + TILE, player.worldY());
-        player.combat().takeHit(bandit);
-        dyingFarAway(bandit);
+        playerUseCase.setCoins(100);
+        BanditUseCase banditUseCase = new BanditUseCase(game);
+        banditUseCase.moveTo(playerUseCase.worldX() + TILE, playerUseCase.worldY());
+        playerUseCase.combat().takeHit(banditUseCase);
+        dyingFarAway(banditUseCase);
 
-        for (int i = 0; i < 60 && bandit.isAlive(); i++) {
-            bandit.updateDying();
+        for (int i = 0; i < 60 && banditUseCase.isAlive(); i++) {
+            banditUseCase.updateDying();
         }
         Arrays.fill(game.world().objectsHere(), null);
-        bandit.dropLoot();
+        banditUseCase.dropLoot();
 
         assertTrue(sounds.contains(SoundId.COIN));
-        long around = Arrays.stream(game.world().objectsHere()).filter(Cash.class::isInstance)
-                .filter(cash -> cash.worldX() != bandit.worldX() || cash.worldY() != bandit.worldY()).count();
+        long around = Arrays.stream(game.world().objectsHere()).filter(CashUseCase.class::isInstance)
+                .filter(cash -> cash.worldX() != banditUseCase.worldX()
+                || cash.worldY() != banditUseCase.worldY()).count();
         assertEquals(4, around);
     }
 
     @Test
     void theBanditFallsAndLiesThereForAWhile() {
-        Bandit bandit = dyingFarAway(new Bandit(game));
+        BanditUseCase banditUseCase = dyingFarAway(new BanditUseCase(game));
 
         for (int i = 0; i < 60; i++) {
-            bandit.updateDying();
-            assertFalse(bandit.isUnseen());
+            banditUseCase.updateDying();
+            assertFalse(banditUseCase.isUnseen());
         }
 
-        assertEquals("monster/bandit_fallen", bandit.walkFrame().name());
-        assertTrue(bandit.isAlive());
+        assertEquals("monster/bandit_fallen", banditUseCase.walkFrame().name());
+        assertTrue(banditUseCase.isAlive());
     }
 
     @Test
     void aBanditThatStoleNothingShowsNoCoins() {
-        Bandit bandit = dyingFarAway(new Bandit(game));
+        BanditUseCase banditUseCase = dyingFarAway(new BanditUseCase(game));
 
-        bandit.updateDying();
+        banditUseCase.updateDying();
 
         assertTrue(game.world().particles.isEmpty());
     }

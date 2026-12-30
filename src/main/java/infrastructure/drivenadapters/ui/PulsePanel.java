@@ -8,16 +8,18 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 
+import domain.contracts.ScreenView;
 import domain.model.geometry.Box;
 import domain.model.hack.PulsePuzzle;
-import domain.model.hack.PulseWave;
 import domain.model.hack.PulseWave.Dial;
-import domain.usecase.input.MenuArea;
-import domain.usecase.input.PulseInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.hack.PulseWave;
+import domain.model.menu.MenuArea;
+import domain.model.text.GameText;
+import domain.usecase.input.PulseInputUseCase;
 
-/** The electronic pulse, over the whole game: the signal to copy, the one of the player with its dials, and the time. */
+/**
+ * The electronic pulse, over the whole game: the signal to copy, the one of the player with its dials, and the time.
+ */
 class PulsePanel {
 
     private static final Color BRIGHT = new Color(34, 197, 94);
@@ -181,14 +183,14 @@ class PulsePanel {
     }
 
     private void drawButton(Graphics2D g2) {
-        boolean selected = game.ui().selectedOption == PulseInput.LOCK_ROW;
+        boolean selected = game.ui().selectedOption == PulseInputUseCase.LOCK_ROW;
         g2.setStroke(new BasicStroke(2f));
         g2.setColor(selected ? BRIGHT : Color.black);
         g2.fill(BUTTON);
         g2.setColor(BRIGHT);
         g2.draw(BUTTON);
         drawCentered(g2, GameText.HACK_PULSE_LOCK, BUTTON.y + 23, selected ? Color.black : BRIGHT);
-        game.ui().addOptionArea(PulseInput.LOCK_ROW, new Box(BUTTON.x, BUTTON.y, BUTTON.width, BUTTON.height));
+        game.ui().addOptionArea(PulseInputUseCase.LOCK_ROW, new Box(BUTTON.x, BUTTON.y, BUTTON.width, BUTTON.height));
     }
 
     private void drawCentered(Graphics2D g2, GameText text, int baseline, Color color) {

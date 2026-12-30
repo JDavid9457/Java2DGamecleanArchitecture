@@ -30,15 +30,15 @@ import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.hack.HackOrder;
 import domain.model.quest.QuestStep;
+import domain.model.text.GameText;
 import domain.model.text.Language;
 import domain.model.text.Phrasebook;
+import domain.model.text.StoryText;
 import domain.model.text.Wording;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.item.Item;
-import domain.usecase.item.ItemCatalog;
-import domain.usecase.text.GameText;
-import domain.usecase.text.StoryText;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.item.ItemCatalogUseCase;
+import domain.usecase.item.ItemUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -46,7 +46,8 @@ import infrastructure.drivenadapters.text.ResourceTextRepository;
 class TranslationsTest {
 
     // What is read in the dialogue box, by the end of its name or one by one
-    private static final Pattern DIALOGUE = Pattern.compile(".*(_DIALOGUES|_AWAKE|_ASKS|_HINT|_REMINDER|_ASKED|_THANKS|_GREETING)");
+    private static final Pattern DIALOGUE = Pattern
+            .compile(".*(_DIALOGUES|_AWAKE|_ASKS|_HINT|_REMINDER|_ASKED|_THANKS|_GREETING)");
     private static final Set<Wording> MORE_DIALOGUES = Set.of(GameText.VEGA_SCREEN, GameText.LEVEL_UP,
             GameText.HASTE_DRUNK, GameText.POTION_DRUNK, GameText.LIFE_ALREADY_FULL, GameText.FELL_INTO_PIT,
             GameText.HEALING_POOL, GameText.FOOD_EATEN, GameText.NOT_HUNGRY, GameText.TRUCK_FIXED,
@@ -55,7 +56,8 @@ class TranslationsTest {
             StoryText.WELCOME, StoryText.CANTEEN_FULL, StoryText.PANELS_PLAN, StoryText.PANEL_GUARDED,
             StoryText.PANEL_NO_ROOM, StoryText.PANEL_TAKEN, StoryText.ASSESSMENT,
             StoryText.LAB_LANDING, StoryText.LAB_UNLOCKED, StoryText.LAB_DOOR_OPEN, StoryText.PANEL_RACK_ONE,
-            StoryText.PANEL_CONNECTED, StoryText.COFFEE_UNPLUGGED, StoryText.COFFEE_MACHINE_OFF, StoryText.VEGA_NO_POWER,
+            StoryText.PANEL_CONNECTED, StoryText.COFFEE_UNPLUGGED, StoryText.COFFEE_MACHINE_OFF,
+            StoryText.VEGA_NO_POWER,
             StoryText.VEGA_STILL_NO_POWER, StoryText.VEGA_WAKES, StoryText.VEGA_CHAT, StoryText.VEGA_TRANSLATOR,
             StoryText.VEGA_COLLARS, StoryText.VEGA_FAREWELL);
     private static final int DIALOGUE_LINES = 4;
@@ -63,7 +65,7 @@ class TranslationsTest {
     private static final float DIALOGUE_FONT = 32f;
     private static final Pattern BLANK = Pattern.compile("%[0-9]*[a-zA-Z%]");
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private Graphics2D g2;
 
     @BeforeEach
@@ -84,12 +86,14 @@ class TranslationsTest {
     }
 
     private static List<Wording> everyText() {
-        return Stream.concat(Stream.of(GameText.values()), Stream.of(StoryText.values())).map(Wording.class::cast).toList();
+        return Stream.concat(Stream.of(GameText.values()), Stream.of(StoryText.values())).map(Wording.class::cast)
+                .toList();
     }
 
     private static Properties file(Language language) throws Exception {
         Properties texts = new Properties();
-        try (InputStream stream = TranslationsTest.class.getResourceAsStream("/res/text/" + language.code() + ".properties")) {
+        try (InputStream stream = TranslationsTest.class.getResourceAsStream("/res/text/" + language.code()
+                + ".properties")) {
             texts.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
         }
         return texts;
@@ -143,10 +147,10 @@ class TranslationsTest {
     void theDescriptionsFitInTheirBox(Language language) {
         speak(language);
         InventoryPanel panel = new InventoryPanel(game, new SpriteRepository(48));
-        ItemCatalog catalog = new ItemCatalog(game.events());
+        ItemCatalogUseCase catalog = new ItemCatalogUseCase(game.events());
         for (ItemId id : ItemId.values()) {
-            Item item = catalog.create(id);
-            assertTrue(panel.descriptionFits(g2, item.description()), id + ": " + item.description());
+            ItemUseCase itemUseCase = catalog.create(id);
+            assertTrue(panel.descriptionFits(g2, itemUseCase.description()), id + ": " + itemUseCase.description());
         }
     }
 

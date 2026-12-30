@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Player;
-import domain.usecase.item.Axe;
-import domain.usecase.item.Chainsaw;
-import domain.usecase.tile.DryTree;
-import domain.usecase.map.BreakableTiles;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.AxeUseCase;
+import domain.usecase.item.ChainsawUseCase;
+import domain.usecase.map.BreakableTilesUseCase;
+import domain.usecase.tile.DryTreeUseCase;
 import org.junit.jupiter.api.Test;
 
 /** Swinging the axe at a green tree cuts it down; the sword does nothing to it. */
@@ -18,23 +18,23 @@ class CutTreeTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final int col = player.worldX() / TILE;
-    private final int row = player.worldY() / TILE;
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final int col = playerUseCase.worldX() / TILE;
+    private final int row = playerUseCase.worldY() / TILE;
 
     private void treeAt(int treeCol, int treeRow) {
         int[][] layout = new int[120][120];
-        layout[treeCol][treeRow] = BreakableTiles.TREE;
+        layout[treeCol][treeRow] = BreakableTilesUseCase.TREE;
         game.tileMap().setLayout(game.world().currentMap(), layout);
     }
 
     private void swing(int times) {
         for (int n = 0; n < times; n++) {
-            player.pressEnter();
-            player.update();
-            while (player.isAttacking()) {
-                player.update();
+            playerUseCase.pressEnter();
+            playerUseCase.update();
+            while (playerUseCase.isAttacking()) {
+                playerUseCase.update();
             }
         }
     }
@@ -46,69 +46,69 @@ class CutTreeTest {
     @Test
     void fourAxeSwingsCutDownATree() {
         treeAt(col + 1, row);
-        player.equip(new Axe(game.events()));
-        player.face(Direction.RIGHT);
+        playerUseCase.equip(new AxeUseCase(game.events()));
+        playerUseCase.face(Direction.RIGHT);
 
         swing(3);
-        assertEquals(BreakableTiles.TREE, tileAt(col + 1, row));
+        assertEquals(BreakableTilesUseCase.TREE, tileAt(col + 1, row));
 
         swing(1);
-        assertEquals(BreakableTiles.STUMP, tileAt(col + 1, row));
+        assertEquals(BreakableTilesUseCase.STUMP, tileAt(col + 1, row));
         assertFalse(game.tileMap().isSolid(game.world().currentMap(), col + 1, row));
     }
 
     @Test
     void itWorksFacingUpToo() {
         treeAt(col, row - 1);
-        player.equip(new Axe(game.events()));
-        player.face(Direction.UP);
+        playerUseCase.equip(new AxeUseCase(game.events()));
+        playerUseCase.face(Direction.UP);
 
         swing(4);
 
-        assertEquals(BreakableTiles.STUMP, tileAt(col, row - 1));
+        assertEquals(BreakableTilesUseCase.STUMP, tileAt(col, row - 1));
     }
 
     @Test
     void theChainsawCutsATreeInTwoSwings() {
         treeAt(col + 1, row);
-        player.equip(new Chainsaw(game.events()));
-        player.face(Direction.RIGHT);
+        playerUseCase.equip(new ChainsawUseCase(game.events()));
+        playerUseCase.face(Direction.RIGHT);
 
         swing(1);
-        assertEquals(BreakableTiles.TREE, tileAt(col + 1, row));
+        assertEquals(BreakableTilesUseCase.TREE, tileAt(col + 1, row));
 
         swing(1);
-        assertEquals(BreakableTiles.STUMP, tileAt(col + 1, row));
+        assertEquals(BreakableTilesUseCase.STUMP, tileAt(col + 1, row));
     }
 
     @Test
     void theChainsawCutsADryTreeInOneSwing() {
         treeAt(0, 0);
-        DryTree dry = new DryTree(game, col + 1, row);
+        DryTreeUseCase dry = new DryTreeUseCase(game, col + 1, row);
         game.world().interactiveTilesHere()[0] = dry;
-        player.equip(new Chainsaw(game.events()));
-        player.face(Direction.RIGHT);
+        playerUseCase.equip(new ChainsawUseCase(game.events()));
+        playerUseCase.face(Direction.RIGHT);
 
         swing(1);
 
-        assertFalse(game.world().interactiveTilesHere()[0] instanceof DryTree);
+        assertFalse(game.world().interactiveTilesHere()[0] instanceof DryTreeUseCase);
     }
 
     @Test
     void theSwordDoesNotCutTrees() {
         treeAt(col + 1, row);
-        player.face(Direction.RIGHT);
+        playerUseCase.face(Direction.RIGHT);
 
         swing(6);
 
-        assertEquals(BreakableTiles.TREE, tileAt(col + 1, row));
+        assertEquals(BreakableTilesUseCase.TREE, tileAt(col + 1, row));
     }
 
     @Test
     void aNewGameBringsTheTreesBack() {
         treeAt(col + 1, row);
-        game.tileBreaker().hit(new domain.usecase.map.TileSpot(game.world().currentMap(), col + 1, row),
-                BreakableTiles.of(BreakableTiles.TREE).orElseThrow(), 10, 1);
+        game.tileBreaker().hit(new domain.model.map.TileSpot(game.world().currentMap(), col + 1, row),
+                BreakableTilesUseCase.of(BreakableTilesUseCase.TREE).orElseThrow(), 10, 1);
 
         game.restart();
 

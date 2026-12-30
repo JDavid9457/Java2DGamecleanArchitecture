@@ -7,11 +7,11 @@ import java.util.List;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
+import domain.model.text.GameText;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
-import domain.usecase.item.RedPotion;
-import domain.usecase.text.GameText;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.RedPotionUseCase;
 import org.junit.jupiter.api.Test;
 
 /** Enemies shout while after the player and complain when knocked out; the player swears when out of things. */
@@ -19,19 +19,19 @@ class TalkTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
 
-    private <T extends Monster> T nextToThePlayer(T monster) {
-        monster.moveTo(player.worldX() + TILE, player.worldY());
+    private <T extends MonsterUseCase> T nextToThePlayer(T monster) {
+        monster.moveTo(playerUseCase.worldX() + TILE, playerUseCase.worldY());
         return monster;
     }
 
-    private String said(Monster monster) {
+    private String said(MonsterUseCase monster) {
         return monster.speech().line().orElse("");
     }
 
-    private void chaseUntilItTalks(Monster monster) {
+    private void chaseUntilItTalks(MonsterUseCase monster) {
         for (int i = 0; i < 2000 && monster.speech().line().isEmpty(); i++) {
             monster.chasePlayer();
             monster.speech().tick();
@@ -40,12 +40,14 @@ class TalkTest {
 
     @Test
     void eachEnemyShoutsItsOwnLines() {
-        List<Monster> enemies = List.of(new Soldier(game), new Zombie(game), new Robot(game), new Bandit(game));
-        List<List<String>> lines = List.of(GameText.SOLDIER_LINES.lines(), GameText.ZOMBIE_LINES.lines(), GameText.ROBOT_LINES.lines(),
+        List<MonsterUseCase> enemies = List.of(new SoldierUseCase(game), new ZombieUseCase(game),
+                new RobotUseCase(game), new BanditUseCase(game));
+        List<List<String>> lines = List.of(GameText.SOLDIER_LINES.lines(), GameText.ZOMBIE_LINES.lines(),
+                GameText.ROBOT_LINES.lines(),
                 GameText.BANDIT_LINES.lines());
 
         for (int i = 0; i < enemies.size(); i++) {
-            Monster enemy = nextToThePlayer(enemies.get(i));
+            MonsterUseCase enemy = nextToThePlayer(enemies.get(i));
             chaseUntilItTalks(enemy);
 
             assertTrue(lines.get(i).contains(said(enemy)), enemy.getClass().getSimpleName() + ": " + said(enemy));
@@ -54,8 +56,8 @@ class TalkTest {
 
     @Test
     void aStoneMakesItComplainAndABottleMakesItSleepy() {
-        Soldier stoned = new Soldier(game);
-        Zombie bottled = new Zombie(game);
+        SoldierUseCase stoned = new SoldierUseCase(game);
+        ZombieUseCase bottled = new ZombieUseCase(game);
 
         stoned.stun(60);
         bottled.makeDizzy(60);
@@ -66,32 +68,32 @@ class TalkTest {
 
     @Test
     void aRobotMakesFunOfTheBottle() {
-        Robot robot = new Robot(game);
+        RobotUseCase robotUseCase = new RobotUseCase(game);
 
-        robot.makeDizzy(60);
+        robotUseCase.makeDizzy(60);
 
-        assertEquals(GameText.ROBOT_NOT_DIZZY.text(), said(robot));
+        assertEquals(GameText.ROBOT_NOT_DIZZY.text(), said(robotUseCase));
     }
 
     @Test
     void drinkingTheLastPotionThePlayerComplains() {
-        player.life().drain(4);
-        RedPotion potion = new RedPotion(game.events());
-        potion.pickUp(player);
+        playerUseCase.life().drain(4);
+        RedPotionUseCase potion = new RedPotionUseCase(game.events());
+        potion.pickUp(playerUseCase);
 
-        potion.useFromInventory(player);
+        potion.useFromInventory(playerUseCase);
 
-        assertTrue(GameText.LAST_ONE_LINES.lines().contains(player.speech().line().orElse("")));
+        assertTrue(GameText.LAST_ONE_LINES.lines().contains(playerUseCase.speech().line().orElse("")));
     }
 
     @Test
     void theFirstOfTwoPotionsSaysNothing() {
-        player.life().drain(4);
-        new RedPotion(game.events()).pickUp(player);
-        new RedPotion(game.events()).pickUp(player);
+        playerUseCase.life().drain(4);
+        new RedPotionUseCase(game.events()).pickUp(playerUseCase);
+        new RedPotionUseCase(game.events()).pickUp(playerUseCase);
 
-        player.inventory().get(player.inventory().size() - 1).useFromInventory(player);
+        playerUseCase.inventory().get(playerUseCase.inventory().size() - 1).useFromInventory(playerUseCase);
 
-        assertTrue(player.speech().line().isEmpty());
+        assertTrue(playerUseCase.speech().line().isEmpty());
     }
 }

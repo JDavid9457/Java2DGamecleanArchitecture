@@ -10,11 +10,11 @@ import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.PointerEvent;
 import domain.model.geometry.Box;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.TitleInput;
-import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.TitleInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -22,17 +22,17 @@ import infrastructure.drivenadapters.text.ResourceTextRepository;
 class TitleMouseTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
-    private final GameContext game = GameContext.create(
+    private final GameContextUseCase game = GameContextUseCase.create(
             new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
-            new UiState(), new FakePorts.Events());
-    private final InputDispatcher dispatcher = new InputDispatcher(game);
+            new UiStateUseCase(), new FakePorts.Events());
+    private final InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
     // The title screen draws its four options one below the other
     @BeforeEach
     void drawTheTitleMenu() {
-        for (int option = TitleInput.NEW_GAME; option <= TitleInput.QUIT; option++) {
+        for (int option = TitleInputUseCase.NEW_GAME; option <= TitleInputUseCase.QUIT; option++) {
             game.ui().addOptionArea(option, new Box(400, 300 + option * 48, 160, 40));
         }
     }
@@ -44,24 +44,24 @@ class TitleMouseTest {
 
     @Test
     void pointingAtAnOptionSelectsItWithoutChoosingIt() {
-        mouse(PointerEvent.Type.MOVE, 450, 300 + TitleInput.OPTIONS * 48 + 10);
+        mouse(PointerEvent.Type.MOVE, 450, 300 + TitleInputUseCase.OPTIONS * 48 + 10);
 
-        assertEquals(TitleInput.OPTIONS, game.ui().selectedOption);
+        assertEquals(TitleInputUseCase.OPTIONS, game.ui().selectedOption);
         assertEquals(GameState.TITLE, game.ui().state());
     }
 
     @Test
     void pointingAtNothingKeepsTheSelection() {
-        game.ui().selectedOption = TitleInput.LOAD_GAME;
+        game.ui().selectedOption = TitleInputUseCase.LOAD_GAME;
 
         mouse(PointerEvent.Type.MOVE, 10, 10);
 
-        assertEquals(TitleInput.LOAD_GAME, game.ui().selectedOption);
+        assertEquals(TitleInputUseCase.LOAD_GAME, game.ui().selectedOption);
     }
 
     @Test
     void clickingAnOptionChoosesIt() {
-        mouse(PointerEvent.Type.CLICK, 450, 300 + TitleInput.OPTIONS * 48 + 10);
+        mouse(PointerEvent.Type.CLICK, 450, 300 + TitleInputUseCase.OPTIONS * 48 + 10);
 
         assertEquals(GameState.OPTIONS, game.ui().state());
     }
@@ -78,7 +78,7 @@ class TitleMouseTest {
         mouse(PointerEvent.Type.CLICK, 10, 10);
 
         assertEquals(GameState.TITLE, game.ui().state());
-        assertEquals(TitleInput.NEW_GAME, game.ui().selectedOption);
+        assertEquals(TitleInputUseCase.NEW_GAME, game.ui().selectedOption);
     }
 
     @Test

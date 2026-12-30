@@ -13,16 +13,16 @@ import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.ports.StoragePorts;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
 import domain.model.save.SlotSummary;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.SlotsInput;
-import domain.usecase.input.TitleInput;
-import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.ports.StoragePorts;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.SlotsInputUseCase;
+import domain.usecase.input.TitleInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -31,12 +31,14 @@ class LoadGameTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Saves saves = new FakePorts.Saves();
-    private final GameContext game = GameContext.create(
+    private final GameContextUseCase game = GameContextUseCase.create(
             new GameDimensions(48, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, new FakePorts.Thumbnails()),
-                    input, new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
-            new UiState(), new FakePorts.Events());
-    private final InputDispatcher dispatcher = new InputDispatcher(game);
+            new GamePorts(new FakePorts.Audio(), new StoragePorts(new FakePorts.Maps(), saves, new FakePorts
+            .Thumbnails()),
+                    input, new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(),
+                    new ResourceTextRepository())),
+            new UiStateUseCase(), new FakePorts.Events());
+    private final InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
     @BeforeEach
     void startOnTheTitle() {
@@ -55,7 +57,7 @@ class LoadGameTest {
     void withoutSavedGamesTheCursorJumpsOverLoadGame() {
         press(GameAction.DOWN);
 
-        assertEquals(TitleInput.OPTIONS, game.ui().selectedOption);
+        assertEquals(TitleInputUseCase.OPTIONS, game.ui().selectedOption);
         assertFalse(game.saves().anySaved());
     }
 
@@ -106,11 +108,11 @@ class LoadGameTest {
         press(GameAction.DOWN, GameAction.CONFIRM, GameAction.MENU);
 
         assertEquals(GameState.TITLE, game.ui().state());
-        assertEquals(TitleInput.LOAD_GAME, game.ui().selectedOption);
+        assertEquals(TitleInputUseCase.LOAD_GAME, game.ui().selectedOption);
         assertFalse(game.ui().choosingSlotToSave);
 
         // Over the title the list has no world behind it
-        SlotsInput.openToLoad(game.ui(), game.saves());
+        SlotsInputUseCase.openToLoad(game.ui(), game.saves());
         assertTrue(game.ui().menuOverTitle());
         assertFalse(game.ui().showsWorld());
     }

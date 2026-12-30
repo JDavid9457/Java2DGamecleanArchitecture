@@ -29,17 +29,17 @@ import domain.model.gateways.InputPort;
 import domain.model.gateways.MapLoader;
 import domain.model.gateways.SaveGameRepository;
 import domain.model.gateways.SaveThumbnails;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.ports.StoragePorts;
 import domain.model.save.SaveGame;
-import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.ports.StoragePorts;
+import domain.usecase.input.UiStateUseCase;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /**
  * Test doubles of every port: the whole game runs in memory, without a window.
- * Public so that the tests of the adapters can build a real {@link GameContext}.
+ * Public so that the tests of the adapters can build a real {@link GameContextUseCase}.
  * The state the doubles record is visible to the tests of this package only.
  */
 public final class FakePorts {
@@ -49,7 +49,8 @@ public final class FakePorts {
 
     /** @return a fresh set of doubles: silent audio, all-zero maps, no keys, default settings */
     public static GamePorts ports() {
-        return new GamePorts(new Audio(), storage(), new Input(), new SettingsPorts(new Settings(), new Display(), new ResourceTextRepository()));
+        return new GamePorts(new Audio(), storage(), new Input(), new SettingsPorts(new Settings(), new Display(),
+                new ResourceTextRepository()));
     }
 
     /** @return all-zero maps and saved games kept in memory */
@@ -61,8 +62,8 @@ public final class FakePorts {
      * @param dimensions sizes of the game, not null
      * @return a new game built on {@link #ports()}, in its initial state
      */
-    public static GameContext game(GameDimensions dimensions) {
-        return GameContext.create(dimensions, ports(), new UiState(), new Events());
+    public static GameContextUseCase game(GameDimensions dimensions) {
+        return GameContextUseCase.create(dimensions, ports(), new UiStateUseCase(), new Events());
     }
 
     /** Remembers the sounds played and the volumes it was given. */

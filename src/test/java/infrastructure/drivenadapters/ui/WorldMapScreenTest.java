@@ -23,9 +23,9 @@ import domain.model.pathfinding.GridPoint;
 import domain.model.text.Language;
 import domain.model.text.Phrasebook;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.monster.Robot;
-import domain.usecase.monster.Zombie;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.monster.RobotUseCase;
+import domain.usecase.monster.ZombieUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -35,7 +35,7 @@ class WorldMapScreenTest {
     private static final int TILE = 48;
     private static final int MAP_SIDE = 100;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final WorldMapScreen screen = new WorldMapScreen(game, new SpriteRepository(TILE));
     private Font maruMonica;
 
@@ -81,9 +81,9 @@ class WorldMapScreenTest {
 
     @Test
     void enemiesAppearOnlyWhenSeen() {
-        Zombie zombie = new Zombie(game);
-        zombie.moveTo(60 * TILE, 60 * TILE);
-        game.world().monstersHere()[0] = zombie;
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        zombieUseCase.moveTo(60 * TILE, 60 * TILE);
+        game.world().monstersHere()[0] = zombieUseCase;
 
         assertEquals(MapColors.UNSEEN, pixelAtTile(draw(), 60, 60));
 
@@ -93,10 +93,10 @@ class WorldMapScreenTest {
 
     @Test
     void alliedRobotsAlwaysAppearEvenInUnseenAreas() {
-        Robot robot = new Robot(game);
-        robot.moveTo(75 * TILE, 25 * TILE);
-        robot.takeOver();
-        game.world().monstersHere()[0] = robot;
+        RobotUseCase robotUseCase = new RobotUseCase(game);
+        robotUseCase.moveTo(75 * TILE, 25 * TILE);
+        robotUseCase.takeOver();
+        game.world().monstersHere()[0] = robotUseCase;
 
         assertEquals(MapColors.ALLY.getRGB(), pixelAtTile(draw(), 75, 25));
     }

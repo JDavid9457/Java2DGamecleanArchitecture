@@ -12,19 +12,19 @@ import domain.model.character.Inventory;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
-import domain.usecase.item.Item;
-import domain.usecase.item.Key;
-import domain.usecase.item.NormalSword;
-import domain.usecase.rules.StandardTradeRules;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.item.KeyUseCase;
+import domain.usecase.item.NormalSwordUseCase;
+import domain.usecase.rules.StandardTradeRulesUseCase;
 import org.junit.jupiter.api.Test;
 
 class TradeUseCaseTest {
 
     private static final GameEvents EVENTS = new FakePorts.Events();
 
-    private final TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
-    private final Inventory<Item> inventory = new Inventory<>(2);
-    private final Item key = new Key(EVENTS);
+    private final TradeUseCase trade = new TradeUseCase(new StandardTradeRulesUseCase());
+    private final Inventory<ItemUseCase> inventory = new Inventory<>(2);
+    private final ItemUseCase key = new KeyUseCase(EVENTS);
 
     @Test
     void buyingPaysThePriceAndTakesTheItem() {
@@ -45,8 +45,8 @@ class TradeUseCaseTest {
 
     @Test
     void withAFullInventoryNothingChanges() {
-        inventory.add(new NormalSword(EVENTS));
-        inventory.add(new NormalSword(EVENTS));
+        inventory.add(new NormalSwordUseCase(EVENTS));
+        inventory.add(new NormalSwordUseCase(EVENTS));
         Wallet wallet = new Wallet(key.price());
         BusinessException error = assertThrows(BusinessException.class, () -> trade.buy(wallet, inventory, key));
         assertEquals(BusinessErrorMessage.INVENTORY_FULL, error.error());
@@ -55,7 +55,7 @@ class TradeUseCaseTest {
 
     @Test
     void sellingGivesHalfThePrice() {
-        Item sword = new NormalSword(EVENTS);
+        ItemUseCase sword = new NormalSwordUseCase(EVENTS);
         inventory.add(sword);
         Wallet wallet = new Wallet(0);
         trade.sell(wallet, inventory, 0, false);
@@ -65,7 +65,7 @@ class TradeUseCaseTest {
 
     @Test
     void anEquippedItemCannotBeSold() {
-        inventory.add(new NormalSword(EVENTS));
+        inventory.add(new NormalSwordUseCase(EVENTS));
         Wallet wallet = new Wallet(0);
         BusinessException error = assertThrows(BusinessException.class, () -> trade.sell(wallet, inventory, 0, true));
         assertEquals(BusinessErrorMessage.ITEM_EQUIPPED, error.error());

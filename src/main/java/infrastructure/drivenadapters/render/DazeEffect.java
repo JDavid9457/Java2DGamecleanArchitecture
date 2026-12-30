@@ -6,7 +6,7 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.usecase.entity.Daze;
+import domain.usecase.entity.DazeUseCase;
 
 /**
  * What is drawn over the head of a dazed entity, in pixels as big as the
@@ -54,17 +54,17 @@ final class DazeEffect {
      * @param at   top left of the entity on screen
      * @param tile tile size in pixels
      */
-    static void draw(Graphics2D g2, Daze.Kind kind, Point at, int tile) {
+    static void draw(Graphics2D g2, DazeUseCase.Kind kind, Point at, int tile) {
         new DazeEffect(g2, tile).over(kind, at.x, at.y);
     }
 
-    private void over(Daze.Kind kind, int x, int y) {
+    private void over(DazeUseCase.Kind kind, int x, int y) {
         int centerX = x + tile / 2;
         int centerY = y + pixel;
-        if (kind == Daze.Kind.KNOCKED_OUT) {
+        if (kind == DazeUseCase.Kind.KNOCKED_OUT) {
             drawStars(centerX, centerY);
             drawZ(x + tile - 3 * pixel, centerY - 2 * pixel);
-        } else if (kind == Daze.Kind.DIZZY) {
+        } else if (kind == DazeUseCase.Kind.DIZZY) {
             drawSpiral(centerX, centerY);
         }
     }

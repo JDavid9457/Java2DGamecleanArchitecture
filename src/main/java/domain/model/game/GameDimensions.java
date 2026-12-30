@@ -6,7 +6,7 @@ import domain.model.validation.Preconditions;
 
 /**
  * How big things are: one tile in pixels and the visible screen, in tiles.
- * Each map has its own size (see the TileMap).
+ * Each map has its own size (see the TileMapUseCase).
  *
  * @param tileSize pixels of one tile on screen, &gt;= 1
  * @param screen   tiles visible at once, not null

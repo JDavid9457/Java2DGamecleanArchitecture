@@ -2,10 +2,10 @@ package infrastructure.drivenadapters.render;
 
 import java.awt.Graphics2D;
 
-import domain.usecase.item.Item;
+import domain.usecase.item.ItemUseCase;
 
 /** Draws the items lying on the map: a single picture. */
-public class ItemRenderer implements EntityRenderer<Item> {
+public class ItemRenderer implements EntityRenderer<ItemUseCase> {
 
     private final Camera camera;
     private final SpriteRepository sprites;
@@ -20,9 +20,10 @@ public class ItemRenderer implements EntityRenderer<Item> {
     }
 
     @Override
-    public void draw(Graphics2D g2, Item item) {
-        if (camera.isVisible(item)) {
-            g2.drawImage(sprites.image(item.image()), camera.toScreenX(item.worldX()), camera.toScreenY(item.worldY()), null);
+    public void draw(Graphics2D g2, ItemUseCase itemUseCase) {
+        if (camera.isVisible(itemUseCase)) {
+            g2.drawImage(sprites.image(itemUseCase.image()), camera.toScreenX(itemUseCase.worldX()), camera
+                    .toScreenY(itemUseCase.worldY()), null);
         }
     }
 }

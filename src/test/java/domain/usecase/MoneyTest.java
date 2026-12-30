@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
-import domain.usecase.entity.Player;
-import domain.usecase.item.Banknote;
-import domain.usecase.item.BronzeCoin;
-import domain.usecase.item.CashBundle;
-import domain.usecase.item.Pickaxe;
-import domain.usecase.rules.StandardTradeRules;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.BanknoteUseCase;
+import domain.usecase.item.BronzeCoinUseCase;
+import domain.usecase.item.CashBundleUseCase;
+import domain.usecase.item.PickaxeUseCase;
+import domain.usecase.rules.StandardTradeRulesUseCase;
 import domain.usecase.trade.TradeUseCase;
 import org.junit.jupiter.api.Test;
 
@@ -19,38 +19,39 @@ class MoneyTest {
 
     private static final int START_MONEY = 150;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final TradeUseCase trade = new TradeUseCase(new StandardTradeRulesUseCase());
 
     @Test
     void aNewGameStartsWithALittleMoney() {
-        assertEquals(START_MONEY, player.wallet().coins());
+        assertEquals(START_MONEY, playerUseCase.wallet().coins());
     }
 
     @Test
     void coinsBillsAndWadsAddTheirValue() {
-        new BronzeCoin(game.events()).pickUp(player);
-        new Banknote(game.events()).pickUp(player);
-        new CashBundle(game.events()).pickUp(player);
+        new BronzeCoinUseCase(game.events()).pickUp(playerUseCase);
+        new BanknoteUseCase(game.events()).pickUp(playerUseCase);
+        new CashBundleUseCase(game.events()).pickUp(playerUseCase);
 
-        assertEquals(START_MONEY + 5 + 20 + 100, player.wallet().coins());
+        assertEquals(START_MONEY + 5 + 20 + 100, playerUseCase.wallet().coins());
     }
 
     @Test
     void buyingTakesThePriceAndSellingGivesHalfBack() {
-        Pickaxe pickaxe = new Pickaxe(game.events());
-        trade.buy(player.wallet(), player.inventory(), pickaxe);
-        assertEquals(START_MONEY - pickaxe.price(), player.wallet().coins());
+        PickaxeUseCase pickaxeUseCase = new PickaxeUseCase(game.events());
+        trade.buy(playerUseCase.wallet(), playerUseCase.inventory(), pickaxeUseCase);
+        assertEquals(START_MONEY - pickaxeUseCase.price(), playerUseCase.wallet().coins());
 
-        int slot = player.inventory().items().indexOf(pickaxe);
-        trade.sell(player.wallet(), player.inventory(), slot, false);
-        assertEquals(START_MONEY - pickaxe.price() / 2, player.wallet().coins());
+        int slot = playerUseCase.inventory().items().indexOf(pickaxeUseCase);
+        trade.sell(playerUseCase.wallet(), playerUseCase.inventory(), slot, false);
+        assertEquals(START_MONEY - pickaxeUseCase.price() / 2, playerUseCase.wallet().coins());
     }
 
     @Test
     void cashIsNeverWorthNothing() {
-        assertThrows(IllegalArgumentException.class, () -> new domain.usecase.item.Cash(game.events(), 0, "objects/banknote") {
+        assertThrows(IllegalArgumentException.class, () -> new domain.usecase.item.CashUseCase(game.events(), 0,
+                "objects/banknote") {
             @Override
             public domain.model.game.ItemId id() {
                 return domain.model.game.ItemId.BANKNOTE;

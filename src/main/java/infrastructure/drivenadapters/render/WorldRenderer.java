@@ -6,11 +6,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import domain.usecase.object.WorldObject;
-import domain.usecase.tile.InteractiveTile;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
+import domain.usecase.object.WorldObjectUseCase;
+import domain.usecase.tile.InteractiveTileUseCase;
 
-/** Draws the current map: tiles first, then interactive tiles, then the entities, the rain, the light of the hour and what the characters say. */
+/**
+ * Draws the current map: tiles first, then interactive tiles, then the entities, the rain, the light of the hour and
+ * what the characters say.
+ */
 public class WorldRenderer {
 
     private final WorldView game;
@@ -65,16 +68,16 @@ public class WorldRenderer {
     private void drawScene(Graphics2D g2) {
         tileManager.draw(g2);
         trees.draw(g2);
-        List<WorldObject> entities = game.world().entitiesToDraw(game.player());
+        List<WorldObjectUseCase> entities = game.world().entitiesToDraw(game.player());
         drawShadows(g2, entities);
 
-        for (InteractiveTile tile : game.world().interactiveTilesHere()) {
+        for (InteractiveTileUseCase tile : game.world().interactiveTilesHere()) {
             if (tile != null) {
                 renderSystem.draw(g2, tile);
             }
         }
 
-        for (WorldObject entity : entities) {
+        for (WorldObjectUseCase entity : entities) {
             renderSystem.draw(g2, entity);
         }
 
@@ -85,13 +88,13 @@ public class WorldRenderer {
     }
 
     // On the ground, under everything that stands on it
-    private void drawShadows(Graphics2D g2, List<WorldObject> entities) {
-        for (InteractiveTile tile : game.world().interactiveTilesHere()) {
+    private void drawShadows(Graphics2D g2, List<WorldObjectUseCase> entities) {
+        for (InteractiveTileUseCase tile : game.world().interactiveTilesHere()) {
             if (tile != null) {
                 renderSystem.drawShadow(g2, tile, shadows);
             }
         }
-        for (WorldObject entity : entities) {
+        for (WorldObjectUseCase entity : entities) {
             renderSystem.drawShadow(g2, entity, shadows);
         }
     }

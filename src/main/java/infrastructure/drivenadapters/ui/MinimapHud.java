@@ -8,12 +8,12 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 
+import domain.contracts.ScreenView;
 import domain.model.geometry.Direction;
-import domain.usecase.animal.Pet;
-import domain.usecase.entity.Entity;
-import domain.usecase.item.Item;
-import domain.usecase.object.WorldObject;
-import domain.usecase.view.ScreenView;
+import domain.usecase.animal.PetUseCase;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.object.WorldObjectUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -64,17 +64,19 @@ public class MinimapHud {
     }
 
     private void drawDots(Graphics2D g2, Point center) {
-        for (Item item : game.world().objectsHere()) {
-            drawIfSeen(g2, center, item, item != null && item.isSolid() ? MapColors.COMPUTER : MapColors.THING);
+        for (ItemUseCase itemUseCase : game.world().objectsHere()) {
+            drawIfSeen(g2, center, itemUseCase, itemUseCase != null && itemUseCase.isSolid() ? MapColors.COMPUTER
+                    : MapColors.THING);
         }
-        for (Entity person : game.world().npcsHere()) {
-            drawIfSeen(g2, center, person, person instanceof Pet ? MapColors.ANIMAL : MapColors.PERSON);
+        for (EntityUseCase person : game.world().npcsHere()) {
+            drawIfSeen(g2, center, person, person instanceof PetUseCase ? MapColors.ANIMAL : MapColors.PERSON);
         }
-        for (Entity monster : game.world().monstersHere()) {
+        for (EntityUseCase monster : game.world().monstersHere()) {
             if (monster != null && monster.isOnPlayersSide()) {
                 drawDot(g2, onTheEdgeIfFar(center, onMap(center, monster)), MapColors.ALLY);
             } else {
-                drawIfSeen(g2, center, monster, monster == null || monster.isHostile() ? MapColors.ENEMY : MapColors.ANIMAL);
+                drawIfSeen(g2, center, monster, monster == null || monster.isHostile() ? MapColors.ENEMY
+                        : MapColors.ANIMAL);
             }
         }
     }
@@ -89,19 +91,19 @@ public class MinimapHud {
         });
     }
 
-    private void drawIfSeen(Graphics2D g2, Point center, WorldObject thing, Color color) {
+    private void drawIfSeen(Graphics2D g2, Point center, WorldObjectUseCase thing, Color color) {
         if (thing != null && isSeen(thing)) {
             drawDot(g2, onMap(center, thing), color);
         }
     }
 
-    private boolean isSeen(WorldObject thing) {
+    private boolean isSeen(WorldObjectUseCase thing) {
         int tile = game.dimensions().tileSize();
         return game.explored().isExplored(game.world().currentMap(), (thing.worldX() + tile / 2) / tile,
                 (thing.worldY() + tile / 2) / tile);
     }
 
-    private Point onMap(Point center, WorldObject thing) {
+    private Point onMap(Point center, WorldObjectUseCase thing) {
         int tile = game.dimensions().tileSize();
         return new Point(center.x + (thing.worldX() - game.player().worldX()) * MinimapGround.SCALE / tile,
                 center.y + (thing.worldY() - game.player().worldY()) * MinimapGround.SCALE / tile);

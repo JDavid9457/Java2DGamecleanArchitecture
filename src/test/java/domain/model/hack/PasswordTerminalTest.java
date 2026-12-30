@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 import domain.model.hack.PasswordTerminal.Entry;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** The words lost among signs, and the hints that take the wrong ones away. */
 class PasswordTerminalTest {

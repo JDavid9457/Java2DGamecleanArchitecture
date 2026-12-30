@@ -13,9 +13,9 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.monster.Robot;
-import domain.usecase.monster.Zombie;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.monster.RobotUseCase;
+import domain.usecase.monster.ZombieUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** The little map: dark until it is seen, with a dot for each enemy and robot. */
@@ -29,7 +29,7 @@ class MinimapHudTest {
     private static final int ENEMY = 0xFFFF3C32;
     private static final int ALLY = 0xFF46FF82;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final MinimapHud map = new MinimapHud(game, new SpriteRepository(TILE));
 
     @BeforeEach
@@ -56,9 +56,9 @@ class MinimapHudTest {
 
     @Test
     void anEnemyIsShownOnlyWhereItHasBeenSeen() {
-        Zombie zombie = new Zombie(game);
-        zombie.moveTo(60 * TILE, 50 * TILE);
-        game.world().monstersHere()[0] = zombie;
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        zombieUseCase.moveTo(60 * TILE, 50 * TILE);
+        game.world().monstersHere()[0] = zombieUseCase;
         assertEquals(UNSEEN, pixel(10));
 
         game.explored().reveal(0, new GridPoint(50, 50), 12);
@@ -68,10 +68,10 @@ class MinimapHudTest {
 
     @Test
     void thePlayersRobotIsShownOnTheEdgeWhenItIsFar() {
-        Robot robot = new Robot(game);
-        robot.moveTo(100 * TILE, 50 * TILE);
-        robot.takeOver();
-        game.world().monstersHere()[0] = robot;
+        RobotUseCase robotUseCase = new RobotUseCase(game);
+        robotUseCase.moveTo(100 * TILE, 50 * TILE);
+        robotUseCase.takeOver();
+        game.world().monstersHere()[0] = robotUseCase;
 
         assertEquals(ALLY, pixel(17));
     }

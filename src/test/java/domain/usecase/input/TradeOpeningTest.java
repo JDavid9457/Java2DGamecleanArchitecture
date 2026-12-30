@@ -7,22 +7,22 @@ import org.junit.jupiter.api.Test;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Merchant;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.MerchantUseCase;
 
 /** The trade always opens on its first page and option, whatever menu was used before. */
 class TradeOpeningTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
 
     @Test
     void itForgetsTheCursorOfTheLastMenu() {
         game.ui().selectedOption = 4;
-        game.ui().subState = TradeInput.SELL;
+        game.ui().subState = TradeInputUseCase.SELL;
 
-        game.openTradeWith(new Merchant(game));
+        game.openTradeWith(new MerchantUseCase(game));
 
-        assertEquals(TradeInput.BUY_OPTION, game.ui().selectedOption);
-        assertEquals(TradeInput.SELECT, game.ui().subState);
+        assertEquals(TradeInputUseCase.BUY_OPTION, game.ui().selectedOption);
+        assertEquals(TradeInputUseCase.SELECT, game.ui().subState);
     }
 }

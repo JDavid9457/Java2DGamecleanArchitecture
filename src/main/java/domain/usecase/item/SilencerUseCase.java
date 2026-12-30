@@ -1,0 +1,32 @@
+package domain.usecase.item;
+
+import domain.contracts.ItemUser;
+import domain.model.game.ItemId;
+import domain.model.game.Sprite;
+import domain.model.gateways.GameEvents;
+import domain.model.text.GameText;
+
+/** Screwed on a pistol or a machine gun in the workshop, nobody hears its shots. It can be taken off again. */
+public class SilencerUseCase extends ItemUseCase {
+
+    private static final int PRICE = 300;
+
+    public SilencerUseCase(GameEvents events) {
+        super(events);
+        name = GameText.SILENCER;
+        image = Sprite.tile("objects/silencer");
+        description = GameText.itemDescription(name, GameText.SILENCER_DESCRIPTION);
+        price = PRICE;
+    }
+
+    /** Opens the workshop: it is put on there. */
+    @Override
+    public void useFromInventory(ItemUser user) {
+        user.openWorkshop();
+    }
+
+    @Override
+    public ItemId id() {
+        return ItemId.SILENCER;
+    }
+}

@@ -2,11 +2,11 @@ package infrastructure.drivenadapters.ui;
 
 import java.util.Objects;
 
+import domain.model.game.GameState;
 import domain.model.game.SoundId;
 import domain.model.gateways.AudioPort;
 import domain.model.gateways.GameEvents;
-import domain.model.game.GameState;
-import domain.usecase.input.UiState;
+import domain.usecase.input.UiStateUseCase;
 
 /** Shows the game events on screen (through the UI state) and plays them through the audio port. */
 public class ScreenGameEvents implements GameEvents {
@@ -17,13 +17,13 @@ public class ScreenGameEvents implements GameEvents {
     // On the game over screen no option is selected until the player moves the cursor
     private static final int NO_OPTION = -1;
 
-    private final UiState ui;
+    private final UiStateUseCase ui;
     private final AudioPort audio;
 
     /**
      * @throws NullPointerException if an argument is null
      */
-    public ScreenGameEvents(UiState ui, AudioPort audio) {
+    public ScreenGameEvents(UiStateUseCase ui, AudioPort audio) {
         this.ui = Objects.requireNonNull(ui, "ui");
         this.audio = Objects.requireNonNull(audio, "audio");
     }

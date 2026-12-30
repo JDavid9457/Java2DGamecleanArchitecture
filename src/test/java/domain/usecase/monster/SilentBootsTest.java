@@ -10,43 +10,43 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
-import domain.usecase.item.Boots;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.BootsUseCase;
 
 /** With the silent boots on, whoever looks and listens notices the player from half as far. */
 class SilentBootsTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final Boots boots = new Boots(game.events());
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final BootsUseCase bootsUseCase = new BootsUseCase(game.events());
 
     private boolean robotNotices(double tiles, Direction facing) {
-        Robot robot = new Robot(game);
-        robot.moveTo((int) (player.worldX() + tiles * TILE), player.worldY());
-        robot.face(facing);
-        robot.setAction();
-        return robot.isOnGuard();
+        RobotUseCase robotUseCase = new RobotUseCase(game);
+        robotUseCase.moveTo((int) (playerUseCase.worldX() + tiles * TILE), playerUseCase.worldY());
+        robotUseCase.face(facing);
+        robotUseCase.setAction();
+        return robotUseCase.isOnGuard();
     }
 
     private boolean soldierFires(double tiles, boolean hurtBefore) {
-        Soldier soldier = new Soldier(game);
-        soldier.moveTo((int) (player.worldX() + tiles * TILE), player.worldY());
-        soldier.face(Direction.LEFT);
+        SoldierUseCase soldierUseCase = new SoldierUseCase(game);
+        soldierUseCase.moveTo((int) (playerUseCase.worldX() + tiles * TILE), playerUseCase.worldY());
+        soldierUseCase.face(Direction.LEFT);
         if (hurtBefore) {
-            soldier.brain().hurt(soldier);
+            soldierUseCase.brain().hurt(soldierUseCase);
         }
-        soldier.setAction();
-        return soldier.isAttacking();
+        soldierUseCase.setAction();
+        return soldierUseCase.isAttacking();
     }
 
     @Test
     void aRobotNoticesThemFromHalfAsFar() {
         assertTrue(robotNotices(5, Direction.LEFT));
 
-        boots.useFromInventory(player);
+        bootsUseCase.useFromInventory(playerUseCase);
 
         assertFalse(robotNotices(5, Direction.LEFT));
         assertTrue(robotNotices(2.5, Direction.LEFT));
@@ -56,7 +56,7 @@ class SilentBootsTest {
     void rightBehindARobotTheyAreNotHeard() {
         assertTrue(robotNotices(1, Direction.RIGHT));
 
-        boots.useFromInventory(player);
+        bootsUseCase.useFromInventory(playerUseCase);
 
         assertFalse(robotNotices(1, Direction.RIGHT));
     }
@@ -65,7 +65,7 @@ class SilentBootsTest {
     void aSoldierAlreadyLookingForThemIsNotFooled() {
         assertTrue(soldierFires(6, false));
 
-        boots.useFromInventory(player);
+        bootsUseCase.useFromInventory(playerUseCase);
 
         assertFalse(soldierFires(6, false));
         assertTrue(soldierFires(6, true));
@@ -73,15 +73,15 @@ class SilentBootsTest {
 
     @Test
     void whoSmellsIsNotFooled() {
-        boots.useFromInventory(player);
+        bootsUseCase.useFromInventory(playerUseCase);
 
-        assertEquals(6, Eyes.ALL_ROUND.reach(new GreenSlime(game), 6));
+        assertEquals(6, EyesUseCase.ALL_ROUND.reach(new GreenSlimeUseCase(game), 6));
     }
 
     @Test
     void choosingThemAgainTakesThemOff() {
-        boots.useFromInventory(player);
-        boots.useFromInventory(player);
+        bootsUseCase.useFromInventory(playerUseCase);
+        bootsUseCase.useFromInventory(playerUseCase);
 
         assertTrue(robotNotices(5, Direction.LEFT));
     }

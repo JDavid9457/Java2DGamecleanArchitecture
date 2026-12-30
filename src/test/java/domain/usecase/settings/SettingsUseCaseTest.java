@@ -13,7 +13,7 @@ import domain.model.gateways.AudioPort;
 import domain.model.gateways.ConfigRepository;
 import domain.model.gateways.DisplayPort;
 import domain.model.text.Language;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.SettingsPorts;
 import org.junit.jupiter.api.Test;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;

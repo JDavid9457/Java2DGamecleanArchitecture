@@ -10,14 +10,14 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.item.BlueShield;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.item.BlueShieldUseCase;
 import org.junit.jupiter.api.Test;
 
 /** With Space held the shield in hand is drawn in front of the player. */
 class PlayerShieldDrawingTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final PlayerRenderer renderer = new PlayerRenderer(game, new SpriteRepository(48));
 
     // The pixels around the player
@@ -50,7 +50,7 @@ class PlayerShieldDrawingTest {
         game.player().guard().hold();
         int[] wood = drawn();
 
-        game.player().equip(new BlueShield(game.events()));
+        game.player().equip(new BlueShieldUseCase(game.events()));
 
         assertNotEquals(Arrays.hashCode(wood), Arrays.hashCode(drawn()));
     }

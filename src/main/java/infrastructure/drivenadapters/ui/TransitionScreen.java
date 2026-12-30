@@ -3,11 +3,11 @@ package infrastructure.drivenadapters.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
 
 /**
  * Fade to black when teleporting between maps. Only draws: the fade
- * progress and the map change are handled by EventHandler.updateTransition().
+ * progress and the map change are handled by EventHandlerUseCase.updateTransition().
  */
 public class TransitionScreen implements Screen {
 

@@ -6,9 +6,9 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.usecase.input.SaveInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
+import domain.model.text.GameText;
+import domain.usecase.input.SaveInputUseCase;
 
 /**
  * After choosing a slot at a save point: the list stays behind, and a
@@ -62,8 +62,8 @@ public class SaveScreen implements Screen {
         UiDraw.lines(g2, game.ui().dialogue(), new Point(box.x + tile, box.y + tile + TEXT_TOP), LINE_HEIGHT);
 
         int optionsY = box.y + box.height - tile / 2 - PADDING_BOTTOM;
-        option(g2, GameText.YES.text(), new Point(box.x + tile * YES_COL, optionsY), SaveInput.YES);
-        option(g2, GameText.NO.text(), new Point(box.x + tile * NO_COL, optionsY), SaveInput.NO);
+        option(g2, GameText.YES.text(), new Point(box.x + tile * YES_COL, optionsY), SaveInputUseCase.YES);
+        option(g2, GameText.NO.text(), new Point(box.x + tile * NO_COL, optionsY), SaveInputUseCase.NO);
     }
 
     // Drawn with the "&gt;" when selected, and clickable

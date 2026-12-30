@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.WeakHashMap;
 
 import domain.model.game.GameMap;
-import domain.usecase.view.WorldView;
+import domain.contracts.WorldView;
 
 /**
  * What grows on the ground bends with the wind: the foot stays where it is and

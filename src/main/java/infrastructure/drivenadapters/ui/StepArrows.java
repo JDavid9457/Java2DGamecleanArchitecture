@@ -4,8 +4,8 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 
 import domain.model.geometry.Box;
-import domain.usecase.input.MenuArea;
-import domain.usecase.input.UiState;
+import domain.model.menu.MenuArea;
+import domain.usecase.input.UiStateUseCase;
 
 /**
  * A value between arrows, "<  1440x864  >": it draws it, and makes the arrows work with the mouse.
@@ -24,7 +24,7 @@ record StepArrows(String value, int row) {
      * @param at where its baseline starts
      * @param ui who remembers where the arrows are
      */
-    void draw(Graphics2D g2, Point at, UiState ui) {
+    void draw(Graphics2D g2, Point at, UiStateUseCase ui) {
         g2.drawString(value, at.x, at.y);
         Box whole = UiDraw.textArea(g2, value, at, 0);
         Box left = UiDraw.textArea(g2, LEFT_ARROW, at, 0);

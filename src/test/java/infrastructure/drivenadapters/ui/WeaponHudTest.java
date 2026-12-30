@@ -13,16 +13,16 @@ import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.item.Axe;
-import domain.usecase.item.Pistol;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.item.AxeUseCase;
+import domain.usecase.item.PistolUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import org.junit.jupiter.api.Test;
 
 /** Draws the weapon box on an image and compares what is inside it. */
 class WeaponHudTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final WeaponHud hud = new WeaponHud(game, new SpriteRepository(48));
     // Where a clock would be: against the right edge, at the top
     private final Rectangle clock = new Rectangle(830, 19, 110, 70);
@@ -53,7 +53,7 @@ class WeaponHudTest {
     void theBoxChangesWhenAnotherWeaponIsEquipped() {
         int[] sword = insideTheBox();
 
-        game.player().equip(new Axe(game.events()));
+        game.player().equip(new AxeUseCase(game.events()));
         int[] axe = insideTheBox();
 
         assertTrue(Arrays.stream(sword).distinct().count() > 2, "the sword picture should be drawn");
@@ -63,7 +63,7 @@ class WeaponHudTest {
     // The rounds are part of the box: nothing is drawn beside it
     @Test
     void theRoundsOfAGunGoInsideTheBox() {
-        game.player().equip(new Pistol(game.events()));
+        game.player().equip(new PistolUseCase(game.events()));
         int[] none = insideTheBox();
         game.player().pouch().add(Ammo.BULLET, 281);
         int[] many = insideTheBox();

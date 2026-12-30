@@ -7,12 +7,12 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
+import domain.contracts.ScreenView;
 import domain.model.geometry.Box;
-import domain.usecase.entity.Entity;
-import domain.usecase.input.UiState;
-import domain.usecase.item.Item;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.ItemUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -58,7 +58,7 @@ public class InventoryPanel {
      * @param owner      whose items to show (the player's grid is on the right, any other on the left)
      * @param showCursor true to show the cursor and the selected item's description
      */
-    public void draw(Graphics2D g2, Entity owner, boolean showCursor) {
+    public void draw(Graphics2D g2, EntityUseCase owner, boolean showCursor) {
         int tile = game.dimensions().tileSize();
         boolean isPlayer = owner == game.player();
         int frameX = tile * (isPlayer ? PLAYER_FRAME_COL : MERCHANT_FRAME_COL);
@@ -71,22 +71,24 @@ public class InventoryPanel {
             int col = isPlayer ? game.ui().playerSlotCol : game.ui().merchantSlotCol;
             int row = isPlayer ? game.ui().playerSlotRow : game.ui().merchantSlotRow;
             drawCursor(g2, frame, new Point(col, row));
-            drawDescription(g2, owner, frame, UiState.itemIndexOnSlot(col, row));
+            drawDescription(g2, owner, frame, UiStateUseCase.itemIndexOnSlot(col, row));
         }
     }
 
-    private void drawItems(Graphics2D g2, Entity owner, Rectangle frame) {
+    private void drawItems(Graphics2D g2, EntityUseCase owner, Rectangle frame) {
         for (int i = 0; i < owner.inventory().size(); i++) {
-            Item item = owner.inventory().get(i);
-            Point slot = slotPosition(frame, new Point(i % UiState.INVENTORY_COLUMNS, i / UiState.INVENTORY_COLUMNS));
+            ItemUseCase itemUseCase = owner.inventory().get(i);
+            Point slot = slotPosition(frame, new Point(i % UiStateUseCase.INVENTORY_COLUMNS,
+                    i / UiStateUseCase.INVENTORY_COLUMNS));
 
-            if (owner.isEquipped(item)) {
+            if (owner.isEquipped(itemUseCase)) {
                 g2.setColor(EQUIPPED_BACKGROUND);
-                g2.fillRoundRect(slot.x, slot.y, game.dimensions().tileSize(), game.dimensions().tileSize(), ROUNDING, ROUNDING);
+                g2.fillRoundRect(slot.x, slot.y, game.dimensions().tileSize(), game.dimensions().tileSize(), ROUNDING,
+                        ROUNDING);
             }
-            g2.drawImage(sprites.image(item.image()), slot.x, slot.y, null);
-            drawAmount(g2, item.amount(), slot);
-            drawMark(g2, item.mark(), slot);
+            g2.drawImage(sprites.image(itemUseCase.image()), slot.x, slot.y, null);
+            drawAmount(g2, itemUseCase.amount(), slot);
+            drawMark(g2, itemUseCase.mark(), slot);
         }
     }
 
@@ -127,7 +129,7 @@ public class InventoryPanel {
     }
 
     // Description box under the grid, only if the cursor is on an item
-    private void drawDescription(Graphics2D g2, Entity owner, Rectangle frame, int itemIndex) {
+    private void drawDescription(Graphics2D g2, EntityUseCase owner, Rectangle frame, int itemIndex) {
         g2.setFont(g2.getFont().deriveFont(DESCRIPTION_FONT_SIZE));
         if (itemIndex >= owner.inventory().size()) {
             return;
@@ -143,7 +145,8 @@ public class InventoryPanel {
         int tile = game.dimensions().tileSize();
         Rectangle frame = new Rectangle(tile * PLAYER_FRAME_COL, tile, tile * FRAME_WIDTH, tile * FRAME_HEIGHT);
         for (int i = 0; i < game.player().inventory().size(); i++) {
-            Point at = slotPosition(frame, new Point(i % UiState.INVENTORY_COLUMNS, i / UiState.INVENTORY_COLUMNS));
+            Point at = slotPosition(frame, new Point(i % UiStateUseCase.INVENTORY_COLUMNS,
+                    i / UiStateUseCase.INVENTORY_COLUMNS));
             game.ui().addOptionArea(i, new Box(at.x, at.y, tile, tile));
         }
         Rectangle strip = new Rectangle(frame.x, frame.y + frame.height + tile * DESCRIPTION_HEIGHT, frame.width, tile);
@@ -155,7 +158,8 @@ public class InventoryPanel {
         if (width > room) {
             g2.setFont(g2.getFont().deriveFont(HELP_FONT_SIZE * room / width));
         }
-        g2.drawString(help, strip.x + (strip.width - g2.getFontMetrics().stringWidth(help)) / 2, strip.y + HELP_BASELINE);
+        g2.drawString(help, strip.x + (strip.width - g2.getFontMetrics().stringWidth(help)) / 2, strip.y
+                + HELP_BASELINE);
     }
 
     /**

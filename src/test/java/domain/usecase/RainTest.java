@@ -12,13 +12,13 @@ import domain.model.game.GameMap;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.UiState;
-import domain.usecase.item.Chainsaw;
-import domain.usecase.item.Overheat;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.text.GameText;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.model.text.GameText;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.ChainsawUseCase;
+import domain.usecase.item.OverheatUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -27,10 +27,10 @@ class RainTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Events events = new FakePorts.Events();
-    private final GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
+    private final GameContextUseCase game = GameContextUseCase.create(new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
-            new UiState(), events);
+            new UiStateUseCase(), events);
 
     private void play(int frames) {
         for (int i = 0; i < frames; i++) {
@@ -70,9 +70,9 @@ class RainTest {
 
     @Test
     void theRainCoolsAHotChainsawTwiceAsFast() {
-        Chainsaw saw = new Chainsaw(game.events());
+        ChainsawUseCase saw = new ChainsawUseCase(game.events());
         game.player().equip(saw);
-        Overheat heat = saw.overheat().orElseThrow();
+        OverheatUseCase heat = saw.overheat().orElseThrow();
         while (!heat.isHot()) {
             heat.treeCut();
         }
@@ -87,7 +87,7 @@ class RainTest {
     @Test
     void theDebugKeyStartsAndStopsTheRain() {
         game.ui().changeState(GameState.PLAY);
-        InputDispatcher dispatcher = new InputDispatcher(game);
+        InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
         input.pressed.add(GameAction.TOGGLE_RAIN);
         dispatcher.processPendingInput();

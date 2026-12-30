@@ -7,7 +7,7 @@ import java.util.Objects;
 
 import domain.model.game.Volume;
 import domain.model.geometry.Box;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * Horizontal volume slider: one segment per volume step, lit from the left

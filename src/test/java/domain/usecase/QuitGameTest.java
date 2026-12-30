@@ -7,11 +7,11 @@ import org.junit.jupiter.api.Test;
 import domain.model.game.GameAction;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.TitleInput;
-import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.TitleInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -22,14 +22,14 @@ class QuitGameTest {
     void quitOnTheTitleClosesTheWindow() {
         FakePorts.Input input = new FakePorts.Input();
         FakePorts.Display display = new FakePorts.Display();
-        GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
+        GameContextUseCase game = GameContextUseCase.create(new GameDimensions(48, new GridSize(20, 12)),
                 new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                         new SettingsPorts(new FakePorts.Settings(), display, new ResourceTextRepository())),
-                new UiState(), new FakePorts.Events());
-        game.ui().selectedOption = TitleInput.QUIT;
+                new UiStateUseCase(), new FakePorts.Events());
+        game.ui().selectedOption = TitleInputUseCase.QUIT;
 
         input.pressed.add(GameAction.CONFIRM);
-        new InputDispatcher(game).processPendingInput();
+        new InputDispatcherUseCase(game).processPendingInput();
 
         assertTrue(display.closed);
     }

@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /** Guessing the password with the letters that are in their place. */
 class PasswordPuzzleTest {

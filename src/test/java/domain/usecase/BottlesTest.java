@@ -14,20 +14,20 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
 import domain.model.save.SaveSection;
-import domain.usecase.entity.Entity;
-import domain.usecase.villager.OldMan;
-import domain.usecase.entity.Player;
-import domain.usecase.input.UiState;
-import domain.usecase.item.BottlePack;
-import domain.usecase.item.EmptyBottle;
-import domain.usecase.item.ItemCatalog;
-import domain.usecase.monster.GreenSlime;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.rules.StandardTradeRules;
-import domain.usecase.save.PlayerSave;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.BottlePackUseCase;
+import domain.usecase.item.EmptyBottleUseCase;
+import domain.usecase.item.ItemCatalogUseCase;
+import domain.usecase.monster.GreenSlimeUseCase;
+import domain.usecase.rules.StandardTradeRulesUseCase;
+import domain.usecase.save.PlayerSaveUseCase;
 import domain.usecase.trade.TradeUseCase;
+import domain.usecase.villager.OldManUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -37,54 +37,54 @@ class BottlesTest {
     private static final int TILE = 48;
 
     private final FakePorts.Input input = new FakePorts.Input();
-    private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
+    private final GameContextUseCase game = GameContextUseCase.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
-            new UiState(), new FakePorts.Events());
-    private final Player player = game.player();
+            new UiStateUseCase(), new FakePorts.Events());
+    private final PlayerUseCase playerUseCase = game.player();
 
     // Throws a bottle to the right and lets it fly until it breaks or falls
-    private Entity throwRight() {
-        player.face(Direction.RIGHT);
-        for (int frame = 0; frame < Entity.SHOT_COOLDOWN_FRAMES; frame++) {
-            player.update();
+    private EntityUseCase throwRight() {
+        playerUseCase.face(Direction.RIGHT);
+        for (int frame = 0; frame < EntityUseCase.SHOT_COOLDOWN_FRAMES; frame++) {
+            playerUseCase.update();
         }
         input.held.add(GameAction.THROW_BOTTLE);
-        player.update();
+        playerUseCase.update();
         input.held.remove(GameAction.THROW_BOTTLE);
-        Entity bottle = game.world().projectilesHere()[0];
+        EntityUseCase bottle = game.world().projectilesHere()[0];
         for (int frame = 0; frame < 30 && bottle != null && bottle.isAlive(); frame++) {
             bottle.update();
         }
         return bottle;
     }
 
-    private <T extends Entity> T twoTilesRight(T who) {
-        who.moveTo(player.worldX() + 2 * TILE, player.worldY());
+    private <T extends EntityUseCase> T twoTilesRight(T who) {
+        who.moveTo(playerUseCase.worldX() + 2 * TILE, playerUseCase.worldY());
         return who;
     }
 
     @Test
     void aBottleMakesAMonsterDizzyWithoutHurtingIt() {
-        GreenSlime slime = twoTilesRight(new GreenSlime(game));
+        GreenSlimeUseCase slime = twoTilesRight(new GreenSlimeUseCase(game));
         game.world().monstersHere()[0] = slime;
         int life = slime.life().current();
-        player.pouch().add(Ammo.BOTTLE, 2);
+        playerUseCase.pouch().add(Ammo.BOTTLE, 2);
 
-        Entity bottle = throwRight();
+        EntityUseCase bottle = throwRight();
 
         assertFalse(bottle.isAlive());
         assertTrue(slime.isDazed());
         assertFalse(slime.isStunned());
         assertEquals(life, slime.life().current());
-        assertEquals(1, player.pouch().count(Ammo.BOTTLE));
+        assertEquals(1, playerUseCase.pouch().count(Ammo.BOTTLE));
     }
 
     @Test
     void aDizzyMonsterStandsStillForFiveSeconds() {
-        GreenSlime slime = twoTilesRight(new GreenSlime(game));
+        GreenSlimeUseCase slime = twoTilesRight(new GreenSlimeUseCase(game));
         game.world().monstersHere()[0] = slime;
-        player.pouch().add(Ammo.BOTTLE, 1);
+        playerUseCase.pouch().add(Ammo.BOTTLE, 1);
         throwRight();
         int x = slime.worldX();
         int y = slime.worldY();
@@ -102,13 +102,13 @@ class BottlesTest {
 
     @Test
     void aBottleMakesAPersonDizzyToo() {
-        OldMan oldMan = twoTilesRight(new OldMan(game));
-        game.world().npcsHere()[0] = oldMan;
-        player.pouch().add(Ammo.BOTTLE, 1);
+        OldManUseCase oldManUseCase = twoTilesRight(new OldManUseCase(game));
+        game.world().npcsHere()[0] = oldManUseCase;
+        playerUseCase.pouch().add(Ammo.BOTTLE, 1);
 
         throwRight();
 
-        assertTrue(oldMan.isDazed());
+        assertTrue(oldManUseCase.isDazed());
     }
 
     @Test
@@ -118,46 +118,47 @@ class BottlesTest {
 
     @Test
     void anEmptyBottleOnTheGroundGivesOne() {
-        new EmptyBottle(game.events()).pickUp(player);
+        new EmptyBottleUseCase(game.events()).pickUp(playerUseCase);
 
-        assertEquals(1, player.pouch().count(Ammo.BOTTLE));
+        assertEquals(1, playerUseCase.pouch().count(Ammo.BOTTLE));
     }
 
     @Test
     void aBoughtPackGoesStraightToThePouch() {
-        TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
-        BottlePack pack = new BottlePack(game.events());
-        int coins = player.wallet().coins();
-        int slots = player.inventory().freeSlots();
+        TradeUseCase trade = new TradeUseCase(new StandardTradeRulesUseCase());
+        BottlePackUseCase pack = new BottlePackUseCase(game.events());
+        int coins = playerUseCase.wallet().coins();
+        int slots = playerUseCase.inventory().freeSlots();
 
-        trade.buyAndUse(player.wallet(), pack, player);
+        trade.buyAndUse(playerUseCase.wallet(), pack, playerUseCase);
 
-        assertEquals(5, player.pouch().count(Ammo.BOTTLE));
-        assertEquals(coins - pack.price(), player.wallet().coins());
-        assertEquals(slots, player.inventory().freeSlots());
+        assertEquals(5, playerUseCase.pouch().count(Ammo.BOTTLE));
+        assertEquals(coins - pack.price(), playerUseCase.wallet().coins());
+        assertEquals(slots, playerUseCase.inventory().freeSlots());
     }
 
     @Test
     void withoutCoinsThePackIsNotSold() {
-        TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
-        player.setCoins(0);
+        TradeUseCase trade = new TradeUseCase(new StandardTradeRulesUseCase());
+        playerUseCase.setCoins(0);
 
-        assertThrows(BusinessException.class, () -> trade.buyAndUse(player.wallet(), new BottlePack(game.events()), player));
-        assertEquals(0, player.pouch().count(Ammo.BOTTLE));
+        assertThrows(BusinessException.class, () -> trade.buyAndUse(playerUseCase.wallet(), new BottlePackUseCase(game
+                .events()), playerUseCase));
+        assertEquals(0, playerUseCase.pouch().count(Ammo.BOTTLE));
     }
 
     @Test
     void bottlesAndBulletsAreSaved() {
-        player.pouch().add(Ammo.BOTTLE, 4);
-        player.pouch().add(Ammo.BULLET, 30);
-        PlayerSave save = new PlayerSave(game, new ItemCatalog(game.events()));
+        playerUseCase.pouch().add(Ammo.BOTTLE, 4);
+        playerUseCase.pouch().add(Ammo.BULLET, 30);
+        PlayerSaveUseCase save = new PlayerSaveUseCase(game, new ItemCatalogUseCase(game.events()));
         SaveSection saved = new SaveSection();
         save.writeTo(saved);
 
         game.restart();
         save.readFrom(saved);
 
-        assertEquals(4, player.pouch().count(Ammo.BOTTLE));
-        assertEquals(30, player.pouch().count(Ammo.BULLET));
+        assertEquals(4, playerUseCase.pouch().count(Ammo.BOTTLE));
+        assertEquals(30, playerUseCase.pouch().count(Ammo.BULLET));
     }
 }

@@ -12,13 +12,13 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.WindowSize;
-import domain.usecase.input.GraphicsInput;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.OptionsInput;
-import domain.usecase.input.TitleInput;
-import domain.usecase.input.UiState;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.usecase.input.GraphicsInputUseCase;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.OptionsInputUseCase;
+import domain.usecase.input.TitleInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -28,11 +28,12 @@ class GraphicsMenuTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Display display = new FakePorts.Display();
     private final FakePorts.Settings saved = new FakePorts.Settings();
-    private final GameContext game = GameContext.create(
+    private final GameContextUseCase game = GameContextUseCase.create(
             new GameDimensions(48, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display, new ResourceTextRepository())),
-            new UiState(), new FakePorts.Events());
-    private final InputDispatcher dispatcher = new InputDispatcher(game);
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display,
+            new ResourceTextRepository())),
+            new UiStateUseCase(), new FakePorts.Events());
+    private final InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
     private void press(GameAction... actions) {
         for (GameAction action : actions) {
@@ -52,12 +53,12 @@ class GraphicsMenuTest {
         press(GameAction.MENU);
 
         assertEquals(GameState.TITLE, game.ui().state());
-        assertEquals(TitleInput.OPTIONS, game.ui().selectedOption);
+        assertEquals(TitleInputUseCase.OPTIONS, game.ui().selectedOption);
     }
 
     @Test
     void backInTheOptionsReturnsToTheTitle() {
-        OptionsInput.open(game.ui(), GameState.TITLE);
+        OptionsInputUseCase.open(game.ui(), GameState.TITLE);
 
         press(GameAction.UP, GameAction.CONFIRM);
 
@@ -66,24 +67,24 @@ class GraphicsMenuTest {
 
     @Test
     void onTheTitleTheCursorSkipsEndGameBothWays() {
-        OptionsInput.open(game.ui(), GameState.TITLE);
-        game.ui().selectedOption = OptionsInput.CONTROLS_ROW;
+        OptionsInputUseCase.open(game.ui(), GameState.TITLE);
+        game.ui().selectedOption = OptionsInputUseCase.CONTROLS_ROW;
 
         press(GameAction.DOWN);
-        assertEquals(OptionsInput.BACK_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.BACK_ROW, game.ui().selectedOption);
 
         press(GameAction.UP);
-        assertEquals(OptionsInput.CONTROLS_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.CONTROLS_ROW, game.ui().selectedOption);
     }
 
     @Test
     void duringTheGameEndGameCanBeChosen() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
-        game.ui().selectedOption = OptionsInput.CONTROLS_ROW;
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
+        game.ui().selectedOption = OptionsInputUseCase.CONTROLS_ROW;
 
         press(GameAction.DOWN);
 
-        assertEquals(OptionsInput.END_GAME_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.END_GAME_ROW, game.ui().selectedOption);
     }
 
     @Test
@@ -100,7 +101,7 @@ class GraphicsMenuTest {
 
     @Test
     void graphicsOpenedFromTheTitleOptionsKeepsTheWorldHidden() {
-        OptionsInput.open(game.ui(), GameState.TITLE);
+        OptionsInputUseCase.open(game.ui(), GameState.TITLE);
 
         press(GameAction.CONFIRM);
         assertEquals(GameState.GRAPHICS, game.ui().state());
@@ -108,19 +109,19 @@ class GraphicsMenuTest {
 
         press(GameAction.MENU);
         assertEquals(GameState.OPTIONS, game.ui().state());
-        assertEquals(OptionsInput.GRAPHICS_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.GRAPHICS_ROW, game.ui().selectedOption);
     }
 
     @Test
     void optionsOpenOnlyFromTheTitleOrTheGame() {
-        UiState ui = game.ui();
-        assertThrows(IllegalArgumentException.class, () -> OptionsInput.open(ui, GameState.TRADE));
-        assertThrows(NullPointerException.class, () -> OptionsInput.open(null, GameState.PLAY));
+        UiStateUseCase ui = game.ui();
+        assertThrows(IllegalArgumentException.class, () -> OptionsInputUseCase.open(ui, GameState.TRADE));
+        assertThrows(NullPointerException.class, () -> OptionsInputUseCase.open(null, GameState.PLAY));
     }
 
     @Test
     void theOptionsWindowOpensGraphicsAndBackReturnsToIt() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
 
         press(GameAction.CONFIRM);
         assertEquals(GameState.GRAPHICS, game.ui().state());
@@ -128,12 +129,12 @@ class GraphicsMenuTest {
 
         press(GameAction.DOWN, GameAction.DOWN, GameAction.CONFIRM);
         assertEquals(GameState.OPTIONS, game.ui().state());
-        assertEquals(OptionsInput.GRAPHICS_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.GRAPHICS_ROW, game.ui().selectedOption);
     }
 
     @Test
     void leftAndRightChangeTheWindowSizeRightAway() {
-        GraphicsInput.open(game.ui());
+        GraphicsInputUseCase.open(game.ui());
 
         press(GameAction.DOWN, GameAction.LEFT, GameAction.LEFT);
 
@@ -146,7 +147,7 @@ class GraphicsMenuTest {
 
     @Test
     void enterSwitchesFullScreenRightAway() {
-        GraphicsInput.open(game.ui());
+        GraphicsInputUseCase.open(game.ui());
 
         press(GameAction.CONFIRM);
 

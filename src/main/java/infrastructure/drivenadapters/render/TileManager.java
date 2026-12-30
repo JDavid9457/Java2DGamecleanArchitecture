@@ -5,11 +5,11 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+import domain.contracts.WorldView;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameMap;
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.map.TileMap;
-import domain.usecase.view.WorldView;
+import domain.usecase.map.TileMapUseCase;
 
 /**
  * Loads the tile images, tells the tile map which tiles are solid and draws
@@ -23,7 +23,7 @@ public class TileManager {
     private final WorldView game;
     private final Camera camera;
     // Index = tile number in the map files
-    private final BufferedImage[] images = new BufferedImage[TileMap.TILE_KINDS];
+    private final BufferedImage[] images = new BufferedImage[TileMapUseCase.TILE_KINDS];
     // Beyond the edge of the world map the sea goes on; beyond the edge of a house, darkness
     private BufferedImage sea;
     // Debug aid, off in the game: paints in red the last path an NPC found
@@ -52,9 +52,9 @@ public class TileManager {
     }
 
     private static void checkFits(TileDefinition tile) {
-        if (tile.number() >= TileMap.TILE_KINDS) {
+        if (tile.number() >= TileMapUseCase.TILE_KINDS) {
             throw new IllegalArgumentException(
-                    "tile number must be < " + TileMap.TILE_KINDS + ": " + tile.number());
+                    "tile number must be < " + TileMapUseCase.TILE_KINDS + ": " + tile.number());
         }
     }
 

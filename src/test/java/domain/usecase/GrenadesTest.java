@@ -14,19 +14,19 @@ import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.Flames;
-import domain.usecase.entity.Player;
-import domain.usecase.input.UiState;
-import domain.usecase.item.GrenadePack;
-import domain.usecase.item.MolotovPack;
-import domain.usecase.monster.Robot;
-import domain.usecase.monster.Soldier;
-import domain.usecase.monster.Zombie;
-import domain.usecase.ports.GamePorts;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.projectile.Grenade;
-import domain.usecase.projectile.Molotov;
+import domain.model.ports.GamePorts;
+import domain.model.ports.SettingsPorts;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.FlamesUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.GrenadePackUseCase;
+import domain.usecase.item.MolotovPackUseCase;
+import domain.usecase.monster.RobotUseCase;
+import domain.usecase.monster.SoldierUseCase;
+import domain.usecase.monster.ZombieUseCase;
+import domain.usecase.projectile.GrenadeUseCase;
+import domain.usecase.projectile.MolotovUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -37,17 +37,17 @@ class GrenadesTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Events events = new FakePorts.Events();
-    private final UiState ui = new UiState();
-    private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
+    private final UiStateUseCase ui = new UiStateUseCase();
+    private final GameContextUseCase game = GameContextUseCase.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
             ui, events);
-    private final Player player = game.player();
+    private final PlayerUseCase playerUseCase = game.player();
 
     @BeforeEach
     void facingRight() {
         ui.changeState(GameState.PLAY);
-        player.face(Direction.RIGHT);
+        playerUseCase.face(Direction.RIGHT);
         frames(40);
     }
 
@@ -63,8 +63,8 @@ class GrenadesTest {
         input.held.remove(key);
     }
 
-    private <T extends Entity> T put(T monster, int slot, double tilesRight) {
-        monster.moveTo((int) (player.worldX() + tilesRight * TILE), player.worldY());
+    private <T extends EntityUseCase> T put(T monster, int slot, double tilesRight) {
+        monster.moveTo((int) (playerUseCase.worldX() + tilesRight * TILE), playerUseCase.worldY());
         monster.stun(10_000);
         game.world().monstersHere()[slot] = monster;
         return monster;
@@ -72,19 +72,19 @@ class GrenadesTest {
 
     @Test
     void aGrenadeBlowsUpAmongTheEnemiesAndNotBefore() {
-        new GrenadePack(events).pickUp(player);
-        Soldier soldier = put(new Soldier(game), 0, 4.5);
-        int life = player.life().current();
+        new GrenadePackUseCase(events).pickUp(playerUseCase);
+        SoldierUseCase soldierUseCase = put(new SoldierUseCase(game), 0, 4.5);
+        int life = playerUseCase.life().current();
 
         press(GameAction.THROW_GRENADE);
-        frames(Grenade.FUSE_FRAMES - 10);
+        frames(GrenadeUseCase.FUSE_FRAMES - 10);
         assertFalse(events.sounds.contains(SoundId.EXPLOSION));
         frames(15);
 
         assertTrue(events.sounds.contains(SoundId.EXPLOSION));
-        assertTrue(soldier.isDying());
-        assertEquals(life, player.life().current());
-        assertEquals(2, player.pouch().count(Ammo.GRENADE));
+        assertTrue(soldierUseCase.isDying());
+        assertEquals(life, playerUseCase.life().current());
+        assertEquals(2, playerUseCase.pouch().count(Ammo.GRENADE));
     }
 
     @Test
@@ -100,25 +100,25 @@ class GrenadesTest {
 
     @Test
     void whoThrowsItAndStandsNextToItIsHurt() {
-        Grenade grenade = new Grenade(game);
-        grenade.launchFrom(player);
-        int life = player.life().current();
-        player.moveBy(4 * TILE, 0);
+        GrenadeUseCase grenadeUseCase = new GrenadeUseCase(game);
+        grenadeUseCase.launchFrom(playerUseCase);
+        int life = playerUseCase.life().current();
+        playerUseCase.moveBy(4 * TILE, 0);
 
-        for (int i = 0; i < Grenade.FUSE_FRAMES; i++) {
-            grenade.update();
+        for (int i = 0; i < GrenadeUseCase.FUSE_FRAMES; i++) {
+            grenadeUseCase.update();
         }
 
-        assertTrue(player.life().current() < life);
-        assertFalse(grenade.isAlive());
+        assertTrue(playerUseCase.life().current() < life);
+        assertFalse(grenadeUseCase.isAlive());
     }
 
     @Test
     void thePlayersOwnRobotIsNotHurt() {
-        Robot ally = put(new Robot(game), 0, 4);
+        RobotUseCase ally = put(new RobotUseCase(game), 0, 4);
         ally.takeOver();
-        new GrenadePack(events).pickUp(player);
-        new MolotovPack(events).pickUp(player);
+        new GrenadePackUseCase(events).pickUp(playerUseCase);
+        new MolotovPackUseCase(events).pickUp(playerUseCase);
 
         press(GameAction.THROW_GRENADE);
         frames(100);
@@ -130,34 +130,34 @@ class GrenadesTest {
 
     @Test
     void aMolotovBurnsWhoeverStaysInItsFire() {
-        new MolotovPack(events).pickUp(player);
-        Zombie zombie = put(new Zombie(game), 0, 3);
+        new MolotovPackUseCase(events).pickUp(playerUseCase);
+        ZombieUseCase zombieUseCase = put(new ZombieUseCase(game), 0, 3);
 
         press(GameAction.THROW_MOLOTOV);
         frames(60);
-        int afterAWhile = zombie.life().current();
+        int afterAWhile = zombieUseCase.life().current();
         frames(120);
 
-        assertTrue(afterAWhile < zombie.life().max());
-        assertTrue(zombie.life().current() < afterAWhile || zombie.isDying());
-        assertEquals(2, player.pouch().count(Ammo.MOLOTOV));
+        assertTrue(afterAWhile < zombieUseCase.life().max());
+        assertTrue(zombieUseCase.life().current() < afterAWhile || zombieUseCase.isDying());
+        assertEquals(2, playerUseCase.pouch().count(Ammo.MOLOTOV));
     }
 
     private long fires() {
-        return game.world().particles.stream().filter(Flames.class::isInstance).count();
+        return game.world().particles.stream().filter(FlamesUseCase.class::isInstance).count();
     }
 
     @Test
     void theFireBurnsThePlayerTooAndGoesOut() {
-        Flames.at(game, player);
-        int life = player.life().current();
+        FlamesUseCase.at(game, playerUseCase);
+        int life = playerUseCase.life().current();
 
         frames(5);
-        assertEquals(life - 1, player.life().current());
+        assertEquals(life - 1, playerUseCase.life().current());
         assertEquals(1, fires());
 
-        player.moveBy(6 * TILE, 0);
-        frames(Flames.BURNING_FRAMES);
+        playerUseCase.moveBy(6 * TILE, 0);
+        frames(FlamesUseCase.BURNING_FRAMES);
         assertEquals(0, fires());
     }
 
@@ -170,11 +170,11 @@ class GrenadesTest {
         game.tileMap().setSolid(12, true);
         game.tileMap().setWater(12, true);
         game.tileMap().setLayout(game.world().currentMap(), sea);
-        Molotov molotov = new Molotov(game);
-        molotov.launchFrom(player);
+        MolotovUseCase molotovUseCase = new MolotovUseCase(game);
+        molotovUseCase.launchFrom(playerUseCase);
 
-        while (molotov.isAlive()) {
-            molotov.update();
+        while (molotovUseCase.isAlive()) {
+            molotovUseCase.update();
         }
 
         assertEquals(0, fires());
@@ -183,7 +183,7 @@ class GrenadesTest {
 
     @Test
     void theFireStaysOnItsMap() {
-        Flames.at(game, player);
+        FlamesUseCase.at(game, playerUseCase);
 
         game.world().goToMap(1);
 

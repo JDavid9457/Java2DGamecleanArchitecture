@@ -12,8 +12,8 @@ import domain.model.gateways.DisplayPort;
 import domain.model.gateways.TextRepository;
 import domain.model.text.Language;
 import domain.model.text.Phrasebook;
-import domain.usecase.ports.SettingsPorts;
-import domain.usecase.text.GameText;
+import domain.model.ports.SettingsPorts;
+import domain.model.text.GameText;
 
 /**
  * Full screen, window size, volumes and language: loaded at start, saved every time

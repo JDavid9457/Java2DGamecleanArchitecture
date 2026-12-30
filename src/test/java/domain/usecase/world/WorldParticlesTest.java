@@ -8,19 +8,19 @@ import org.junit.jupiter.api.Test;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Entity;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.EntityUseCase;
 
 /** What flies or burns can throw more things while it moves. */
 class WorldParticlesTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
 
     @Test
     void aParticleCanThrowAnotherWhileItMoves() {
-        Entity thrown = new Entity(game) {
+        EntityUseCase thrown = new EntityUseCase(game) {
         };
-        Entity flame = new Entity(game) {
+        EntityUseCase flame = new EntityUseCase(game) {
             @Override
             public void update() {
                 game.world().particles.add(thrown);
@@ -28,7 +28,7 @@ class WorldParticlesTest {
         };
         game.world().particles.clear();
         game.world().particles.add(flame);
-        game.world().particles.add(new Entity(game) {
+        game.world().particles.add(new EntityUseCase(game) {
         });
 
         game.world().update();

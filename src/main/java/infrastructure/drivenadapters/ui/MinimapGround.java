@@ -1,12 +1,12 @@
 package infrastructure.drivenadapters.ui;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 
-import domain.usecase.tile.InteractiveTile;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
+import domain.usecase.tile.InteractiveTileUseCase;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -65,7 +65,7 @@ class MinimapGround {
             }
         }
         int tile = game.dimensions().tileSize();
-        for (InteractiveTile tree : game.world().interactiveTilesHere()) {
+        for (InteractiveTileUseCase tree : game.world().interactiveTilesHere()) {
             if (tree != null && tree.isDestructible()) {
                 paintTree(tree.worldX() / tile, tree.worldY() / tile);
             }

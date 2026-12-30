@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
-import domain.usecase.monster.GreenSlime;
+import domain.usecase.monster.GreenSlimeUseCase;
 import org.junit.jupiter.api.Test;
 
 /** A knocked out or dizzy monster stays where it is and does not hurt the player. */
@@ -14,10 +14,10 @@ class KnockOutTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final GreenSlime slime = new GreenSlime(game);
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final GreenSlimeUseCase slime = new GreenSlimeUseCase(game);
 
-    private GreenSlime nextToThePlayer() {
+    private GreenSlimeUseCase nextToThePlayer() {
         slime.moveTo(game.player().worldX() + TILE, game.player().worldY());
         game.world().monstersHere()[0] = slime;
         return slime;

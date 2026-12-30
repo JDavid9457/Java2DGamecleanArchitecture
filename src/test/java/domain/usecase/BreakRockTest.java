@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Player;
-import domain.usecase.item.Axe;
-import domain.usecase.item.Pickaxe;
-import domain.usecase.map.BreakableTiles;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.AxeUseCase;
+import domain.usecase.item.PickaxeUseCase;
+import domain.usecase.map.BreakableTilesUseCase;
 import org.junit.jupiter.api.Test;
 
 /** The pickaxe breaks rocks; the axe does not, and the pickaxe does not cut trees. */
@@ -18,24 +18,24 @@ class BreakRockTest {
     private static final int GRASS = 10;
     private static final int SAND = 26;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final int col = player.worldX() / TILE;
-    private final int row = player.worldY() / TILE;
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final int col = playerUseCase.worldX() / TILE;
+    private final int row = playerUseCase.worldY() / TILE;
 
     private void tileRightOfPlayer(int number) {
         int[][] layout = new int[120][120];
         layout[col + 1][row] = number;
         game.tileMap().setLayout(game.world().currentMap(), layout);
-        player.face(Direction.RIGHT);
+        playerUseCase.face(Direction.RIGHT);
     }
 
     private void swing(int times) {
         for (int n = 0; n < times; n++) {
-            player.pressEnter();
-            player.update();
-            while (player.isAttacking()) {
-                player.update();
+            playerUseCase.pressEnter();
+            playerUseCase.update();
+            while (playerUseCase.isAttacking()) {
+                playerUseCase.update();
             }
         }
     }
@@ -46,11 +46,11 @@ class BreakRockTest {
 
     @Test
     void threePickaxeSwingsBreakARockOnGrass() {
-        tileRightOfPlayer(BreakableTiles.ROCK_ON_GRASS);
-        player.equip(new Pickaxe(game.events()));
+        tileRightOfPlayer(BreakableTilesUseCase.ROCK_ON_GRASS);
+        playerUseCase.equip(new PickaxeUseCase(game.events()));
 
         swing(2);
-        assertEquals(BreakableTiles.ROCK_ON_GRASS, tileRight());
+        assertEquals(BreakableTilesUseCase.ROCK_ON_GRASS, tileRight());
 
         swing(1);
         assertEquals(GRASS, tileRight());
@@ -58,8 +58,8 @@ class BreakRockTest {
 
     @Test
     void aRockOnSandLeavesSand() {
-        tileRightOfPlayer(BreakableTiles.ROCK_ON_SAND);
-        player.equip(new Pickaxe(game.events()));
+        tileRightOfPlayer(BreakableTilesUseCase.ROCK_ON_SAND);
+        playerUseCase.equip(new PickaxeUseCase(game.events()));
 
         swing(3);
 
@@ -68,21 +68,21 @@ class BreakRockTest {
 
     @Test
     void theAxeDoesNotBreakRocks() {
-        tileRightOfPlayer(BreakableTiles.ROCK_ON_GRASS);
-        player.equip(new Axe(game.events()));
+        tileRightOfPlayer(BreakableTilesUseCase.ROCK_ON_GRASS);
+        playerUseCase.equip(new AxeUseCase(game.events()));
 
         swing(5);
 
-        assertEquals(BreakableTiles.ROCK_ON_GRASS, tileRight());
+        assertEquals(BreakableTilesUseCase.ROCK_ON_GRASS, tileRight());
     }
 
     @Test
     void thePickaxeDoesNotCutTrees() {
-        tileRightOfPlayer(BreakableTiles.TREE);
-        player.equip(new Pickaxe(game.events()));
+        tileRightOfPlayer(BreakableTilesUseCase.TREE);
+        playerUseCase.equip(new PickaxeUseCase(game.events()));
 
         swing(6);
 
-        assertEquals(BreakableTiles.TREE, tileRight());
+        assertEquals(BreakableTilesUseCase.TREE, tileRight());
     }
 }

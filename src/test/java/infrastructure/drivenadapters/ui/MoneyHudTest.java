@@ -10,13 +10,13 @@ import java.awt.image.BufferedImage;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
+import domain.usecase.GameContextUseCase;
 import org.junit.jupiter.api.Test;
 
 /** The money goes under the clock row, against its right edge, and paints something there. */
 class MoneyHudTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final MoneyHud hud = new MoneyHud(game);
     private final Rectangle clockRow = new Rectangle(760, 19, 180, 72);
 

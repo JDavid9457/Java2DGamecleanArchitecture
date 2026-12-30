@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 /** A notice ("Checkpoint saved.") closes by itself; a normal dialogue waits for Enter. */
 class DialogueNoticeTest {
 
-    private final UiState ui = new UiState();
+    private final UiStateUseCase ui = new UiStateUseCase();
 
     private void frames(int count) {
         for (int i = 0; i < count; i++) {

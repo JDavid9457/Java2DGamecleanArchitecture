@@ -3,8 +3,10 @@ package domain.usecase.input;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import domain.model.geometry.Box;
 import org.junit.jupiter.api.Test;
+
+import domain.model.geometry.Box;
+import domain.model.menu.MenuArea;
 
 class MenuAreaTest {
 

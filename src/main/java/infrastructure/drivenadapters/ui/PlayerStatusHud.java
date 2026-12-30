@@ -8,14 +8,14 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
+import domain.contracts.ScreenView;
 import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.game.Ammo;
 import domain.model.game.Sprite;
-import domain.usecase.item.BulletproofVest;
-import domain.usecase.item.Heart;
-import domain.usecase.item.ManaCrystal;
-import domain.usecase.view.ScreenView;
+import domain.usecase.item.BulletproofVestUseCase;
+import domain.usecase.item.HeartUseCase;
+import domain.usecase.item.ManaCrystalUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -61,12 +61,12 @@ public class PlayerStatusHud {
         this.game = game;
         this.sprites = sprites;
 
-        heartFull = sprites.image(Heart.FULL);
-        heartHalf = sprites.image(Heart.HALF);
-        heartBlank = sprites.image(Heart.BLANK);
+        heartFull = sprites.image(HeartUseCase.FULL);
+        heartHalf = sprites.image(HeartUseCase.HALF);
+        heartBlank = sprites.image(HeartUseCase.BLANK);
 
-        crystalFull = sprites.image(ManaCrystal.FULL);
-        crystalBlank = sprites.image(ManaCrystal.BLANK);
+        crystalFull = sprites.image(ManaCrystalUseCase.FULL);
+        crystalBlank = sprites.image(ManaCrystalUseCase.BLANK);
         for (Ammo kind : Ammo.values()) {
             pictures.put(kind, sprites.image(AmmoPictures.of(kind)));
         }
@@ -77,15 +77,16 @@ public class PlayerStatusHud {
         drawLife(g2);
         drawMana(g2);
         int y = drawSupplies(g2);
-        Optional<BulletproofVest> vest = game.player().equipment().vest();
+        Optional<BulletproofVestUseCase> vest = game.player().equipment().vest();
         if (vest.isPresent()) {
-            drawSupply(g2, sprites.image(BulletproofVest.PICTURE), vest.get().shotsLeft(), y);
+            drawSupply(g2, sprites.image(BulletproofVestUseCase.PICTURE), vest.get().shotsLeft(), y);
             y += (int) (game.dimensions().tileSize() * SUPPLY_ROW_HEIGHT);
         }
         Intoxication state = game.player().intoxication();
         y = drawEffect(g2, new EffectBar(HASTE, HASTE_COLOR, game.player().haste().left()), y);
         Hunger hunger = game.player().hunger();
-        y = drawEffect(g2, new EffectBar(HUNGER, hunger.isStarving() ? STARVING_COLOR : HUNGER_COLOR, hunger.level()), y);
+        y = drawEffect(g2, new EffectBar(HUNGER, hunger.isStarving() ? STARVING_COLOR : HUNGER_COLOR, hunger.level()),
+                y);
         y = drawEffect(g2, new EffectBar(DRUNK, DRUNK_COLOR, state.drunkenness()), y);
         return drawEffect(g2, new EffectBar(VISIONS, VISIONS_COLOR, state.visionsLeft()), y);
     }

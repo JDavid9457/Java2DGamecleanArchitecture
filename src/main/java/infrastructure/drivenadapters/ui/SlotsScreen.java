@@ -10,12 +10,12 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;
 
+import domain.contracts.ScreenView;
 import domain.model.geometry.Box;
 import domain.model.save.SlotSummary;
-import domain.usecase.input.SlotsInput;
-import domain.usecase.save.PlayTime;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.usecase.input.SlotsInputUseCase;
+import domain.usecase.save.PlayTimeUseCase;
 import infrastructure.drivenadapters.save.ThumbnailFiles;
 
 /**
@@ -61,7 +61,8 @@ public class SlotsScreen implements Screen {
         int width = game.dimensions().screenWidth();
         MenuLook look = look();
         look.background(g2, width, game.dimensions().screenHeight());
-        String title = look.prompt(game.ui().choosingSlotToSave ? GameText.SAVE_TITLE.text() : GameText.LOAD_TITLE.text());
+        String title = look.prompt(game.ui().choosingSlotToSave ? GameText.SAVE_TITLE.text() : GameText.LOAD_TITLE
+                .text());
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
         g2.drawString(title, UiDraw.centeredX(g2, title, width), TITLE_Y);
@@ -74,8 +75,8 @@ public class SlotsScreen implements Screen {
         g2.setColor(look.text());
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, NAME_FONT_SIZE));
         Point back = new Point(UiDraw.centeredX(g2, GameText.BACK.text(), width), BACK_Y);
-        CURSOR.option(g2, GameText.BACK.text(), back, game.ui().selectedOption == SlotsInput.BACK);
-        game.ui().addOptionArea(SlotsInput.BACK, UiDraw.textArea(g2, GameText.BACK.text(), back, CURSOR_OFFSET));
+        CURSOR.option(g2, GameText.BACK.text(), back, game.ui().selectedOption == SlotsInputUseCase.BACK);
+        game.ui().addOptionArea(SlotsInputUseCase.BACK, UiDraw.textArea(g2, GameText.BACK.text(), back, CURSOR_OFFSET));
     }
 
     // The whole window is the option: pointing anywhere on it selects the slot
@@ -89,7 +90,8 @@ public class SlotsScreen implements Screen {
         }
         game.ui().addOptionArea(option, new Box(frame.x, frame.y, frame.width, frame.height));
 
-        Rectangle picture = new Rectangle(frame.x + PADDING, frame.y + PADDING, ThumbnailFiles.WIDTH, ThumbnailFiles.HEIGHT);
+        Rectangle picture = new Rectangle(frame.x + PADDING, frame.y + PADDING, ThumbnailFiles.WIDTH,
+                ThumbnailFiles.HEIGHT);
         drawPicture(g2, slot, picture);
         drawTexts(g2, slot, new Point(picture.x + picture.width + TEXT_GAP, frame.y + PADDING));
     }
@@ -126,7 +128,7 @@ public class SlotsScreen implements Screen {
             case SAVED -> {
                 g2.setColor(look.detail());
                 g2.drawString(date(slot.savedAt()), at.x, y);
-                g2.drawString(GameText.SLOT_DETAILS.formatted(PlayTime.format(slot.playSeconds()), slot.level(),
+                g2.drawString(GameText.SLOT_DETAILS.formatted(PlayTimeUseCase.format(slot.playSeconds()), slot.level(),
                         GameText.mapName(slot.map())), at.x, y + LINE_HEIGHT);
             }
         }

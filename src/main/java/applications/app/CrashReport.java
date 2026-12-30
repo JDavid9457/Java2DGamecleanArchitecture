@@ -1,14 +1,13 @@
 package applications.app;
 
-import java.lang.System.Logger.Level;
-
 import java.awt.GraphicsEnvironment;
+import java.lang.System.Logger.Level;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import domain.model.exceptions.TechnicalException;
-import domain.usecase.text.GameText;
+import domain.model.text.GameText;
 
 /**
  * The last line of defense: an error nobody could handle. It is logged with

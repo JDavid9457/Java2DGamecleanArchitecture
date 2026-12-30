@@ -5,9 +5,9 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.usecase.input.GameOverInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.contracts.ScreenView;
+import domain.model.text.GameText;
+import domain.usecase.input.GameOverInputUseCase;
 
 /** Darkens the game and offers Retry / Quit. */
 public class GameOverScreen implements Screen {
@@ -44,9 +44,9 @@ public class GameOverScreen implements Screen {
 
         g2.setFont(g2.getFont().deriveFont(OPTION_FONT_SIZE));
         y += game.dimensions().tileSize() * OPTIONS_GAP;
-        drawCenteredOption(g2, GameText.RETRY.text(), y, GameOverInput.RETRY);
+        drawCenteredOption(g2, GameText.RETRY.text(), y, GameOverInputUseCase.RETRY);
         y += OPTION_SPACING;
-        drawCenteredOption(g2, GameText.QUIT.text(), y, GameOverInput.QUIT);
+        drawCenteredOption(g2, GameText.QUIT.text(), y, GameOverInputUseCase.QUIT);
     }
 
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {

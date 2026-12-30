@@ -16,7 +16,7 @@ import domain.model.game.PointerEvent;
  *
  * Like the KeyHandler, Swing calls it on its own thread (the EDT): it stores
  * each event, already in game pixels, in a thread-safe queue that the game
- * thread empties once per frame (see domain.usecase.input.InputDispatcher).
+ * thread empties once per frame (see domain.usecase.input.InputDispatcherUseCase).
  */
 public class MouseHandler extends MouseAdapter {
 

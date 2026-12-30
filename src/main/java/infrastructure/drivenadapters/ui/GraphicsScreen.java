@@ -6,10 +6,10 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
+import domain.contracts.ScreenView;
 import domain.model.geometry.Box;
-import domain.usecase.input.GraphicsInput;
-import domain.usecase.text.GameText;
-import domain.usecase.view.ScreenView;
+import domain.model.text.GameText;
+import domain.usecase.input.GraphicsInputUseCase;
 
 /**
  * Graphics page: full screen check box and the window size. Drawn over the
@@ -49,19 +49,21 @@ public class GraphicsScreen implements Screen {
 
         Point frame = new Point(tile * FRAME_COL, tile);
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
-        g2.drawString(GameText.GRAPHICS.text(), UiDraw.centeredX(g2, GameText.GRAPHICS.text(), game.dimensions().screenWidth()),
+        g2.drawString(GameText.GRAPHICS.text(), UiDraw.centeredX(g2, GameText.GRAPHICS.text(), game.dimensions()
+                .screenWidth()),
                 frame.y + tile);
 
         int x = frame.x + tile;
         int y = frame.y + tile * FIRST_OPTION_ROW;
-        option(g2, GameText.FULL_SCREEN.text(), new Point(x, y), GraphicsInput.FULL_SCREEN_ROW);
+        option(g2, GameText.FULL_SCREEN.text(), new Point(x, y), GraphicsInputUseCase.FULL_SCREEN_ROW);
         Point checkBox = new Point(frame.x + (int) (tile * VALUE_COL), y - BOX_SIZE);
         drawCheckBox(g2, checkBox);
-        game.ui().addOptionArea(GraphicsInput.FULL_SCREEN_ROW, new Box(checkBox.x, checkBox.y, BOX_SIZE, BOX_SIZE));
-        option(g2, GameText.WINDOW_SIZE.text(), new Point(x, y + tile), GraphicsInput.WINDOW_SIZE_ROW);
+        game.ui().addOptionArea(GraphicsInputUseCase.FULL_SCREEN_ROW, new Box(checkBox.x, checkBox.y, BOX_SIZE,
+                BOX_SIZE));
+        option(g2, GameText.WINDOW_SIZE.text(), new Point(x, y + tile), GraphicsInputUseCase.WINDOW_SIZE_ROW);
         drawWindowSize(g2, new Point(checkBox.x, y + tile));
         drawNote(g2, frame);
-        option(g2, GameText.BACK.text(), new Point(x, frame.y + tile * BACK_ROW), GraphicsInput.BACK_ROW);
+        option(g2, GameText.BACK.text(), new Point(x, frame.y + tile * BACK_ROW), GraphicsInputUseCase.BACK_ROW);
     }
 
     private void drawCheckBox(Graphics2D g2, Point at) {
@@ -76,7 +78,7 @@ public class GraphicsScreen implements Screen {
     private void drawWindowSize(Graphics2D g2, Point at) {
         String value = GameText.WINDOW_SIZE_VALUE.formatted(game.settings().windowSize().label());
         g2.setColor(game.settings().fullScreen() ? Color.gray : Color.white);
-        new StepArrows(value, GraphicsInput.WINDOW_SIZE_ROW).draw(g2, at, game.ui());
+        new StepArrows(value, GraphicsInputUseCase.WINDOW_SIZE_ROW).draw(g2, at, game.ui());
         g2.setColor(Color.white);
     }
 

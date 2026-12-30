@@ -18,7 +18,7 @@ import domain.model.game.GameAction;
  * Swing calls keyPressed/keyReleased on its own thread (the EDT), while the
  * game runs on the game thread. So this class just stores what happened in
  * thread-safe collections, and the game thread reads them once per frame
- * (see domain.usecase.input.InputDispatcher). That way all game state is only
+ * (see domain.usecase.input.InputDispatcherUseCase). That way all game state is only
  * ever changed from one thread.
  */
 public class KeyHandler implements KeyListener, FocusListener {
