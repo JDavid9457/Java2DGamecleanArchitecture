@@ -89,8 +89,8 @@ public class EventHandler {
                 new MapEvent(HEALING_POOL, Direction.UP, this::healingPool),
                 new MapEvent(MERCHANT_COUNTER, Direction.UP, () -> speak(game.world().npcs[INTERIOR][0]))));
         for (Door door : DOORS) {
-            mapEvents.add(new MapEvent(door.outside(), null, () -> teleport(door.inside())));
-            mapEvents.add(new MapEvent(door.inside(), null, () -> teleport(door.outside())));
+            mapEvents.add(new MapEvent(door.outside(), null, () -> takePlayerTo(door.inside(), SoundId.STAIRS)));
+            mapEvents.add(new MapEvent(door.inside(), null, () -> takePlayerTo(door.outside(), SoundId.STAIRS)));
         }
     }
 
@@ -146,11 +146,17 @@ public class EventHandler {
         }
     }
 
-    private void teleport(TileLocation target) {
+    /**
+     * The screen goes dark and the player appears in another place.
+     *
+     * @param place where, not null
+     * @param sound how it sounds, not null
+     */
+    public void takePlayerTo(TileLocation place, SoundId sound) {
+        teleportTarget = Objects.requireNonNull(place, "place");
         ui.changeState(GameState.TRANSITION);
-        teleportTarget = target;
         canTouchEvent = false;
-        events.playSound(SoundId.STAIRS);
+        events.playSound(sound);
     }
 
     private void speak(Entity entity) {

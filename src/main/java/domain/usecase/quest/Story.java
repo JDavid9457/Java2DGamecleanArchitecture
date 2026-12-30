@@ -39,11 +39,12 @@ public class Story {
         wakeUp();
     }
 
-    /** The player opens their eyes in the refuge: at the beginning, and whenever they fall during the act. */
+    /** The player opens their eyes, at the beginning and whenever they fall: in the refuge, or where they were locked in. */
     public void wakeUp() {
         int tile = game.dimensions().tileSize();
-        game.world().goToMap(BED.map());
-        game.player().moveTo(BED.col() * tile, BED.row() * tile);
+        TileLocation place = new LabEscape(game).isLockedIn() ? LabEscape.LANDING : BED;
+        game.world().goToMap(place.map());
+        game.player().moveTo(place.col() * tile, place.row() * tile);
         game.player().face(Direction.DOWN);
     }
 
@@ -55,6 +56,8 @@ public class Story {
             lookForTheRobot();
         } else if (game.quests().isAt(QuestStep.CARRY_PANEL) || game.quests().isAt(QuestStep.CATCH_THIEF)) {
             new PanelRobbery(game).update();
+        } else if (game.quests().step().filter(step -> step.compareTo(QuestStep.REACH_VEGA) >= 0).isPresent()) {
+            new LabEscape(game).update();
         }
     }
 

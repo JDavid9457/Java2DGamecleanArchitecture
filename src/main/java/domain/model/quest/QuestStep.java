@@ -31,6 +31,12 @@ public enum QuestStep {
     CARRY_PANEL,
     /** He has it: he has to be caught. */
     CATCH_THIEF,
+    /** With the panel, to the data center: the ground gives way at its door. */
+    REACH_VEGA,
+    /** In the hidden laboratory: its way out is locked. */
+    UNLOCK_LAB,
+    /** The way out is open: they have to get to it. */
+    LEAVE_LAB,
     /** This part of the story is over. */
     COMPLETE;
 

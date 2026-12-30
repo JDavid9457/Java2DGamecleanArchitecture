@@ -44,7 +44,7 @@ public class StoryGuide {
         if (Supplies.areReady(step, game.player())) {
             return StoryText.BACK_TO_ROGELIO.text();
         }
-        if (step == QuestStep.CARRY_PANEL && !new PanelRobbery(game).hasPanel()) {
+        if (isForThePanel(step) && !new PanelRobbery(game).hasPanel()) {
             return StoryText.objective(QuestStep.TAKE_PANEL);
         }
         String progress = Supplies.progress(step, game.player());
@@ -52,7 +52,11 @@ public class StoryGuide {
         return progress.isEmpty() ? words : words + "\n" + progress;
     }
 
-    /** @return where to go, on the world map; empty if it is anywhere, or there is nothing to do */
+    private static boolean isForThePanel(QuestStep step) {
+        return step == QuestStep.CARRY_PANEL || step == QuestStep.REACH_VEGA;
+    }
+
+    /** @return where to go; empty if it is anywhere, has to be found, or there is nothing to do */
     public Optional<TileLocation> target() {
         return game.quests().step().flatMap(this::placeOf);
     }
@@ -70,9 +74,10 @@ public class StoryGuide {
             case ASSESS_DATA_CENTER -> Optional.of(LABORATORY_DOOR);
             case TAKE_GUN -> new GunHunt(game).target();
             case TAKE_PANEL -> Optional.of(CAMP);
-            case CARRY_PANEL -> Optional.of(new PanelRobbery(game).hasPanel() ? LABORATORY_DOOR : CAMP);
+            case CARRY_PANEL, REACH_VEGA -> Optional.of(new PanelRobbery(game).hasPanel() ? LABORATORY_DOOR : CAMP);
             case CATCH_THIEF -> new PanelRobbery(game).target();
-            case CHOP_WOOD, COMPLETE -> Optional.empty();
+            case LEAVE_LAB -> Optional.of(LabEscape.DOOR);
+            case CHOP_WOOD, UNLOCK_LAB, COMPLETE -> Optional.empty();
         };
     }
 }

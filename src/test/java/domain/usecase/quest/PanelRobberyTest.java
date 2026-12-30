@@ -218,7 +218,7 @@ class PanelRobberyTest {
         player.inventory().add(new SolarPanel(events));
         new Story(game).update();
 
-        assertEquals(QuestStep.COMPLETE, step());
+        assertEquals(QuestStep.REACH_VEGA, step());
         assertTrue(events.messages.contains(StoryText.PANEL_SAFE.text()));
     }
 
@@ -230,7 +230,7 @@ class PanelRobberyTest {
 
         assertTrue(hasPanel());
         assertFalse(isPanelLying());
-        assertEquals(QuestStep.COMPLETE, step());
+        assertEquals(QuestStep.REACH_VEGA, step());
     }
 
     @Test
@@ -240,7 +240,7 @@ class PanelRobberyTest {
         new Story(game).update();
         new Story(game).update();
 
-        assertEquals(QuestStep.COMPLETE, step());
+        assertEquals(QuestStep.REACH_VEGA, step());
         assertTrue(hasPanel());
     }
 

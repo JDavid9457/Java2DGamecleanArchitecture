@@ -104,7 +104,10 @@ public class PlayerSave implements Saveable {
     @Override
     public void readFrom(SaveSection in) {
         Player player = game.player();
+        // The defaults take the player to the world map: back to the one that was saved
+        int map = game.world().currentMap();
         player.setDefaultValues();
+        game.world().goToMap(map);
         if (WorldSave.isCurrentLayout(in)) {
             readPosition(in, player);
         }

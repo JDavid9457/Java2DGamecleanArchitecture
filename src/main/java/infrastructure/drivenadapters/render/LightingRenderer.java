@@ -22,6 +22,8 @@ public class LightingRenderer {
     private static final int OPAQUE = 255;
     // The mine is as dark by day as by night; the houses have their lights on
     private static final Daylight UNDERGROUND = new Daylight(0.8f, 0x08060A);
+    // The emergency lights still work: gloomy, but not dark
+    private static final Daylight EMERGENCY_LIGHTS = new Daylight(0.32f, 0x1A0A12);
     private static final Daylight INDOORS = new Daylight(0f, 0);
     // The flashlight's circle: its radius in tiles, and how far ahead of the player it reaches
     private static final float FLASHLIGHT_RADIUS_TILES = 7f;
@@ -65,6 +67,9 @@ public class LightingRenderer {
         int map = game.world().currentMap();
         if (map == GameMap.GOLD_MINE.ordinal()) {
             return UNDERGROUND;
+        }
+        if (map == GameMap.LEAK_LAB.ordinal()) {
+            return EMERGENCY_LIGHTS;
         }
         return map == GameMap.WORLD.ordinal() ? game.clock().daylight() : INDOORS;
     }

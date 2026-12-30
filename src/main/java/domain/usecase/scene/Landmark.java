@@ -10,6 +10,7 @@ import domain.usecase.entity.Surroundings;
 /** Something big that never moves; looking at it (Enter) says something, or does what its errand says. */
 public class Landmark extends Entity {
 
+    private final LandmarkKind kind;
     private final int footY;
     private final Errand errand;
 
@@ -25,6 +26,7 @@ public class Landmark extends Entity {
      */
     public Landmark(Surroundings game, LandmarkKind kind, Errand errand) {
         super(game);
+        this.kind = Objects.requireNonNull(kind, "kind");
         this.errand = Objects.requireNonNull(errand, "errand");
         type = EntityType.NPC;
         name = kind.title();
@@ -32,6 +34,11 @@ public class Landmark extends Entity {
         footY = kind.look().footY();
         dialogues = kind::words;
         useFramesForAllDirections(kind.look().picture(), kind.look().picture());
+    }
+
+    /** @return what it is */
+    public LandmarkKind kind() {
+        return kind;
     }
 
     @Override
