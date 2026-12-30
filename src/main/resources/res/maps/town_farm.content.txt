@@ -2,3 +2,6 @@
 # One thing per line: KIND NAME COL ROW (the tile, counted from 0).
 
 ITEM    RED_POTION     7  6
+
+# Animals with a collar of VEGA (see Collar: the guide leads to these places)
+NPC     MIGA          6 3

@@ -47,7 +47,8 @@ public class StoryGuide {
         if (isForThePanel(step) && !new PanelRobbery(game).hasPanel()) {
             return StoryText.objective(QuestStep.TAKE_PANEL);
         }
-        String progress = Supplies.progress(step, game.player());
+        String progress = step == QuestStep.MEET_ANIMALS ? new CollarHunt(game).progress()
+                : Supplies.progress(step, game.player());
         String words = StoryText.objective(step);
         return progress.isEmpty() ? words : words + "\n" + progress;
     }
@@ -76,7 +77,9 @@ public class StoryGuide {
             case TAKE_PANEL -> Optional.of(CAMP);
             case CARRY_PANEL, REACH_VEGA -> Optional.of(new PanelRobbery(game).hasPanel() ? LABORATORY_DOOR : CAMP);
             case CONNECT_PANEL -> Optional.of(new PanelRobbery(game).hasPanel() ? VegaStart.RACK : CAMP);
-            case CHECK_VEGA, UNPLUG_COFFEE, WAKE_VEGA -> Optional.of(new VegaStart(game).target());
+            case CHECK_VEGA, UNPLUG_COFFEE, WAKE_VEGA, INSTALL_TRANSLATOR, REPORT_VEGA ->
+                    Optional.of(new VegaStart(game).target());
+            case MEET_ANIMALS -> new CollarHunt(game).target();
             case CATCH_THIEF -> new PanelRobbery(game).target();
             case LEAVE_LAB -> Optional.of(LabEscape.DOOR);
             case CHOP_WOOD, UNLOCK_LAB, COMPLETE -> Optional.empty();

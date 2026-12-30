@@ -2,6 +2,7 @@ package infrastructure.drivenadapters.render;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.List;
@@ -52,6 +53,8 @@ import domain.usecase.villager.Gunsmith;
 import domain.usecase.scene.Landmark;
 import domain.usecase.scene.LandmarkKind;
 import domain.model.errand.Errand;
+import domain.usecase.quest.Collar;
+import domain.usecase.quest.CollaredPet;
 import domain.usecase.villager.Neighbour;
 import domain.usecase.villager.OldMan;
 import domain.usecase.villager.Villager;
@@ -90,6 +93,15 @@ class EntitySpritesTest {
         Entity thing = new ChangingLandmark(game, kind, Errand.NONE, () -> isChanged);
         thing.setAction();
         return thing;
+    }
+
+    @ParameterizedTest
+    @EnumSource(Collar.class)
+    void everyAnimalWithACollarHasItsPictures(Collar who) {
+        Entity animal = new CollaredPet(FakePorts.game(new GameDimensions(48, new GridSize(20, 12))), who);
+
+        assertTrue(animal.walkSprites().all().iterator().next().name().matches("animal/(cat_|puppy|wolf_collar).*"));
+        animal.walkSprites().all().forEach(this::assertExists);
     }
 
     @ParameterizedTest

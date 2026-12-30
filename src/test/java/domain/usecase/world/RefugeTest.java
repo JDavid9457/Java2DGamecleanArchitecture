@@ -299,9 +299,9 @@ class RefugeTest {
 
         List<Entity> out = Stream.of(game.world().npcs[WORLD]).filter(Objects::nonNull).toList();
 
-        assertEquals(6, out.stream().filter(Pet.class::isInstance).count());
+        assertEquals(12, out.stream().filter(Pet.class::isInstance).count());
         assertTrue(out.stream().noneMatch(Villager.class::isInstance));
-        assertEquals(2, Stream.of(game.world().npcs[GameMap.TOWN_FARM.ordinal()]).filter(Objects::nonNull).count());
+        assertEquals(2, Stream.of(game.world().npcs[GameMap.TOWN_FARM.ordinal()]).filter(Villager.class::isInstance).count());
         assertEquals(1, Stream.of(game.world().npcs[GameMap.TOWN_COTTAGE.ordinal()]).filter(Objects::nonNull).count());
     }
 

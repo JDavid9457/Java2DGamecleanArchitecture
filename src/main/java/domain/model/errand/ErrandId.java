@@ -5,5 +5,15 @@ public enum ErrandId {
     /** The old man's book of spells, lost in the ruins. */
     LOST_BOOK,
     /** Empty bottles for the workshop. */
-    EMPTY_BOTTLES
+    EMPTY_BOTTLES,
+    /** What each animal with a collar wants, or has to tell. */
+    CAT_SIESTA,
+    CAT_BIT,
+    CAT_MIGA,
+    CAT_BIGOTES,
+    CAT_SARDINA,
+    CAT_DUNA,
+    CAT_PEPITA,
+    PUPPY_TUERCA,
+    WOLF_COLMILLO
 }

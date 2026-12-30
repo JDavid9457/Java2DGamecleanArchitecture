@@ -21,7 +21,7 @@ public class World {
     public static final int MAX_MAPS = 11;
     // How many of each thing fit on one map
     public static final int MAX_OBJECTS = 150;
-    public static final int MAX_NPCS = 24;
+    public static final int MAX_NPCS = 32;
     public static final int MAX_MONSTERS = 60;
     public static final int MAX_INTERACTIVE_TILES = 50;
     public static final int MAX_PROJECTILES = 40;

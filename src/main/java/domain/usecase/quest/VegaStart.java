@@ -92,13 +92,14 @@ public final class VegaStart {
      * @return what it says; empty while it has no power at all
      */
     public Optional<String> talkToVega() {
-        if (isAwake()) {
-            return Optional.of(StoryText.VEGA_CHAT.text());
-        }
         return game.quests().step().flatMap(step -> switch (step) {
             case CHECK_VEGA -> Optional.of(goOn(SoundId.BEEP, StoryText.VEGA_NO_POWER));
             case UNPLUG_COFFEE -> Optional.of(StoryText.VEGA_STILL_NO_POWER.text());
             case WAKE_VEGA -> Optional.of(goOn(SoundId.FANFARE, StoryText.VEGA_WAKES));
+            case INSTALL_TRANSLATOR -> Optional.of(goOn(SoundId.POWER_UP, StoryText.VEGA_TRANSLATOR));
+            case MEET_ANIMALS -> Optional.of(StoryText.VEGA_COLLARS.text());
+            case REPORT_VEGA -> Optional.of(goOn(SoundId.FANFARE, StoryText.VEGA_FAREWELL));
+            case COMPLETE -> Optional.of(StoryText.VEGA_CHAT.text());
             default -> Optional.empty();
         });
     }
