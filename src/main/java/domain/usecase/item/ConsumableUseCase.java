@@ -1,7 +1,7 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
-import domain.model.gateways.GameEvents;
+import domain.usecase.item.gateway.ItemUser;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** Used once from the inventory, then it is gone (potions...). */

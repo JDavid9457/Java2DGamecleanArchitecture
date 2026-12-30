@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;

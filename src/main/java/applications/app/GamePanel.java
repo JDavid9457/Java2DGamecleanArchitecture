@@ -17,7 +17,7 @@ import javax.swing.JPanel;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
-import domain.model.gateways.AudioPort;
+import domain.model.game.gateway.AudioPort;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.ports.StoragePorts;

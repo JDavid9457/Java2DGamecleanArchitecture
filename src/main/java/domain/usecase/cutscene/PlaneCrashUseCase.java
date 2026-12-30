@@ -6,13 +6,13 @@ import java.util.Optional;
 import domain.model.cutscene.Shot;
 import domain.model.cutscene.ShotId;
 import domain.model.game.SoundId;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.model.text.StoryText;
 
 /** How it all begins: the engineer's plane is shot down over the country at war, and Don Rogelio sees it fall. */
 public final class PlaneCrashUseCase {
 
-    private static final Phrase SILENCE = () -> "";
+    private static final PhraseRepository SILENCE = () -> "";
 
     /** The shots, in order; their length in frames. */
     public static final List<Shot> SHOTS = List.of(
@@ -28,7 +28,7 @@ public final class PlaneCrashUseCase {
     private PlaneCrashUseCase() {
     }
 
-    private static Shot shot(ShotId id, int frames, SoundId sound, Phrase caption) {
+    private static Shot shot(ShotId id, int frames, SoundId sound, PhraseRepository caption) {
         return new Shot(id, frames, Optional.of(sound), caption);
     }
 }

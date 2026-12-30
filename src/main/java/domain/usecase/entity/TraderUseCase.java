@@ -1,10 +1,10 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.EntityType;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 
 /** Someone who buys and sells: talking to them opens the trade. What they sell is in their inventory. */
 public abstract class TraderUseCase extends EntityUseCase {
@@ -17,7 +17,7 @@ public abstract class TraderUseCase extends EntityUseCase {
      * @param sprites  their pictures, not null
      * @param greeting what they say before trading, not null
      */
-    protected TraderUseCase(Surroundings game, String sprites, Wording greeting) {
+    protected TraderUseCase(Surroundings game, String sprites, WordingRepository greeting) {
         super(game);
         type = EntityType.NPC;
         direction = Direction.DOWN;

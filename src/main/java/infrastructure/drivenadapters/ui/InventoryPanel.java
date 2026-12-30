@@ -7,7 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.geometry.Box;
 import domain.model.text.GameText;
 import domain.usecase.entity.EntityUseCase;

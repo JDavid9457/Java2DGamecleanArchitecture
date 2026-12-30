@@ -5,7 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameMap;
 import domain.model.pathfinding.GridPoint;

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
-import domain.model.rules.LevelingRules;
+import domain.model.rules.gateway.LevelingRules;
 import org.junit.jupiter.api.Test;
 
 class StandardLevelingRulesUseCaseTest {

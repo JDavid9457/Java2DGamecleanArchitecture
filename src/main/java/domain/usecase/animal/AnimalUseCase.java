@@ -3,17 +3,17 @@ package domain.usecase.animal;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.MonsterBrain;
-import domain.contracts.Surroundings;
+import domain.usecase.monster.gateway.MonsterBrain;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Sprite;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.usecase.monster.LyingDeathUseCase;
 import domain.usecase.monster.MonsterUseCase;
 
 /** An animal: it does not talk, it lives outdoors day and night, and it falls to the ground when it dies. */
 public abstract class AnimalUseCase extends MonsterUseCase {
 
-    private final Phrase noise;
+    private final PhraseRepository noise;
 
     /**
      * @param game    the place, not null
@@ -21,7 +21,7 @@ public abstract class AnimalUseCase extends MonsterUseCase {
      * @param sprites its pictures, not null
      * @param noise   what is read over its head when it makes itself heard, not null
      */
-    protected AnimalUseCase(Surroundings game, MonsterBrain brain, String sprites, Phrase noise) {
+    protected AnimalUseCase(Surroundings game, MonsterBrain brain, String sprites, PhraseRepository noise) {
         super(game, brain);
         this.noise = Objects.requireNonNull(noise, "noise");
         look().useWalkSprites(sprites);

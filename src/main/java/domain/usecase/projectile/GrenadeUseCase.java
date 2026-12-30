@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;

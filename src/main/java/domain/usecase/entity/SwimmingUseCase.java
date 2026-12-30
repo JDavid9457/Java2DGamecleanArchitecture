@@ -1,6 +1,6 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.text.GameText;

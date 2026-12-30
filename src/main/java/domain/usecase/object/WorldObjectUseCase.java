@@ -1,7 +1,7 @@
 package domain.usecase.object;
 
 import domain.model.geometry.Box;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 
 /**
  * Something that has a place on a map: a character, an item, a projectile, a
@@ -13,7 +13,7 @@ public abstract class WorldObjectUseCase {
     // Solid area of an object that does not define its own: the whole tile
     private static final int DEFAULT_SOLID_SIZE = 48;
 
-    protected Phrase name;
+    protected PhraseRepository name;
     protected int worldX;
     protected int worldY;
     // Part of the sprite that collides, relative to (worldX, worldY)

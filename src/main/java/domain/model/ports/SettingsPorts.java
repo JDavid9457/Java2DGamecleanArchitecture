@@ -2,9 +2,9 @@ package domain.model.ports;
 
 import java.util.Objects;
 
-import domain.model.gateways.ConfigRepository;
-import domain.model.gateways.DisplayPort;
-import domain.model.gateways.TextRepository;
+import domain.model.game.gateway.ConfigRepository;
+import domain.model.game.gateway.DisplayPort;
+import domain.model.text.gateway.TextRepository;
 
 /**
  * Where the settings are kept and the window they are applied to.

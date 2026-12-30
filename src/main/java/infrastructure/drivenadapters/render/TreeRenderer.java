@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.Objects;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.model.time.SunShadow;
 import domain.usecase.map.BreakableTilesUseCase;
 import domain.usecase.map.TileMapUseCase;

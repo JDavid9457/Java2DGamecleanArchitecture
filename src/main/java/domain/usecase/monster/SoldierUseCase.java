@@ -3,11 +3,11 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.function.Function;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Box;
 import domain.model.item.Rounds;
 import domain.model.text.GameText;

@@ -2,7 +2,7 @@ package domain.usecase.animal;
 
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Meal;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.item.WeaponStat;

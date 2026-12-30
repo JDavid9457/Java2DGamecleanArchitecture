@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.animal.PetKind;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;

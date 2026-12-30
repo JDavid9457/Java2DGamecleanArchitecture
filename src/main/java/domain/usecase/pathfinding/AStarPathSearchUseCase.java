@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 import domain.model.pathfinding.GridPoint;
-import domain.model.pathfinding.PathSearch;
+import domain.model.pathfinding.gateway.PathSearch;
 
 /**
  * Best-first search on a grid, as in the original game: each cell costs its

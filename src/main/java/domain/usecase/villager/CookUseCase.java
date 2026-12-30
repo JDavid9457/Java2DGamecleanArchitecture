@@ -1,6 +1,6 @@
 package domain.usecase.villager;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Meal;
 import domain.model.geometry.Direction;
 import domain.model.text.GameText;

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.model.pathfinding.GridPoint;

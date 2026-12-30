@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.GameState;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.text.GameText;

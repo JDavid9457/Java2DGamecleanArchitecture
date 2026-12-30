@@ -12,7 +12,7 @@ import domain.model.geometry.Box;
 import domain.model.menu.MenuArea;
 import domain.model.save.SlotSummary;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.entity.EntityUseCase;
 
 /**
@@ -177,7 +177,7 @@ public class UiStateUseCase {
             throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
         }
         nextPages.clear();
-        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(Wording.PAGE)));
+        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(WordingRepository.PAGE)));
         currentDialogue = nextPages.poll();
         dialogueFramesLeft = closeAfter;
         gameState = GameState.DIALOGUE;

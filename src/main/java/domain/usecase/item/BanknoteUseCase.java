@@ -1,7 +1,7 @@
 package domain.usecase.item;
 
 import domain.model.game.ItemId;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** A $20 bill. Monsters sometimes drop one; a few lie around the world. */

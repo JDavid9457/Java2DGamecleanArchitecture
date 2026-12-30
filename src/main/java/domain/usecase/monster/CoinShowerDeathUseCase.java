@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.contracts.DeathStyle;
+import domain.usecase.monster.gateway.DeathStyle;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;

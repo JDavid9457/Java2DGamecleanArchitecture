@@ -3,13 +3,13 @@ package domain.usecase.quest;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.Surroundings;
-import domain.model.errand.Errand;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.model.errand.gateway.Errand;
 import domain.model.errand.ErrandState;
 import domain.model.game.SoundId;
 import domain.model.quest.QuestStep;
 import domain.model.text.GameText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.entity.PlayerUseCase;
 
 /** What an animal with a collar wants, what it gives for it and what it knows, once VEGA translates. */
@@ -43,7 +43,7 @@ class CollarErrandUseCase implements Errand {
 
     private String meet() {
         if (who.favour().isEmpty()) {
-            return who.asks() + Wording.PAGE + finish();
+            return who.asks() + WordingRepository.PAGE + finish();
         }
         game.errands().set(who.errand(), ErrandState.ASKED);
         return who.asks();
@@ -70,6 +70,6 @@ class CollarErrandUseCase implements Errand {
         game.events().showMessage(GameText.EXP_GAINED.formatted(EXP));
         playerUseCase.growth().gainExp(EXP);
         int now = playerUseCase.growth().progress().experience().level();
-        return now > before ? Wording.PAGE + GameText.LEVEL_UP.formatted(now) : "";
+        return now > before ? WordingRepository.PAGE + GameText.LEVEL_UP.formatted(now) : "";
     }
 }

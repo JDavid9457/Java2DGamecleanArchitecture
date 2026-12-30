@@ -29,7 +29,7 @@ import domain.model.ports.StoragePorts;
 import domain.model.quest.QuestStep;
 import domain.model.save.SaveSection;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContextUseCase;
 import domain.usecase.entity.EntityUseCase;
@@ -315,7 +315,7 @@ class StoryUseCaseTest {
                 StoryText.WOOD_THANKS.text(),
                 StoryText.MINE_REMINDER.text(), StoryText.MINE_THANKS.text(), StoryText.ROBOT_REMINDER.text(),
                 StoryText.DATA_CENTER_REMINDER.text(), StoryText.PANELS_PLAN.text(), StoryText.ASSESSMENT.text())
-                .flatMap(text -> Stream.of(text.split(Wording.PAGE))).forEach(page -> {
+                .flatMap(text -> Stream.of(text.split(WordingRepository.PAGE))).forEach(page -> {
                     assertTrue(page.lines().count() <= 4, page);
                     page.lines().forEach(line -> assertTrue(line.strip().length() <= 46, line));
                 });

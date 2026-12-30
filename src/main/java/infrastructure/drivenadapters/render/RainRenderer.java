@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Random;
 
 import domain.model.game.GameMap;
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 
 /**
  * The rain over the world map: a grey veil, drops falling slantwise and small

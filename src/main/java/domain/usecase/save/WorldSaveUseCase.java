@@ -5,10 +5,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.WorldToSave;
+import domain.usecase.save.gateway.WorldToSave;
 import domain.model.game.GameMap;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.usecase.item.ItemBagUseCase;
 import domain.usecase.item.ItemCatalogUseCase;
 import domain.usecase.item.ItemUseCase;

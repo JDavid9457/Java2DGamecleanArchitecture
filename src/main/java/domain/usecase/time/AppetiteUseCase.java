@@ -2,7 +2,7 @@ package domain.usecase.time;
 
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Hunger;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;

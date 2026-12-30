@@ -4,7 +4,7 @@ import domain.model.character.Edge;
 import domain.model.game.ItemId;
 import domain.model.game.Material;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.item.WeaponStats;
 import domain.model.text.GameText;
 

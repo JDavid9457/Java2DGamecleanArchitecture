@@ -1,6 +1,6 @@
 package domain.usecase.tile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 

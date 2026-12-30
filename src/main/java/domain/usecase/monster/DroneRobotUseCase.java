@@ -3,7 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;

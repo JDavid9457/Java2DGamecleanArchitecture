@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.WorldToSave;
+import domain.usecase.save.gateway.WorldToSave;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
@@ -16,7 +16,7 @@ import domain.model.game.ItemId;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.usecase.entity.EquipmentUseCase;
 import domain.usecase.entity.PlayerUseCase;
 import domain.usecase.item.BootsUseCase;

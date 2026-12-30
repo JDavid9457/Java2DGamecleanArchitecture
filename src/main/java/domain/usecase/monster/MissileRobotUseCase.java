@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.SoundId;
 import domain.model.item.Rounds;
 import domain.model.text.GameText;

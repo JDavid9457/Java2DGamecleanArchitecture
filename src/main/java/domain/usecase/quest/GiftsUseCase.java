@@ -2,7 +2,7 @@ package domain.usecase.quest;
 
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.entity.PlayerUseCase;
 import domain.usecase.item.ItemBagUseCase;
 import domain.usecase.item.ItemUseCase;

@@ -3,7 +3,7 @@ package domain.usecase.entity;
 import java.util.HashSet;
 import java.util.Set;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.exceptions.BusinessException;
 import domain.model.text.GameText;
 import domain.usecase.item.ItemUseCase;

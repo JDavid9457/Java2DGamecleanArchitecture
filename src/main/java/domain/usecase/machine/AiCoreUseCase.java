@@ -1,8 +1,8 @@
 package domain.usecase.machine;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.EntityType;
-import domain.model.errand.Errand;
+import domain.model.errand.gateway.Errand;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.text.GameText;

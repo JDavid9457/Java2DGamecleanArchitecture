@@ -1,6 +1,6 @@
 package domain.usecase.villager;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.item.Rounds;
 import domain.model.text.GameText;
 import domain.usecase.entity.TraderUseCase;

@@ -8,7 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.game.Ammo;

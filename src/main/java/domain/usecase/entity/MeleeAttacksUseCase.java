@@ -1,6 +1,6 @@
 package domain.usecase.entity;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
 import domain.model.item.SwingTiming;

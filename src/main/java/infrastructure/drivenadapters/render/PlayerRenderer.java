@@ -8,7 +8,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.EntityUseCase;

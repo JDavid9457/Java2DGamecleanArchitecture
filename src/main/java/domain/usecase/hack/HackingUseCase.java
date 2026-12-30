@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.character.Pouch;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
@@ -23,7 +23,7 @@ import domain.model.hack.ExploitPuzzle;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
 import domain.model.hack.HackTechnique;
-import domain.model.hack.Hackable;
+import domain.model.hack.gateway.Hackable;
 import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.PasswordTerminal;
 import domain.model.hack.PulsePuzzle;

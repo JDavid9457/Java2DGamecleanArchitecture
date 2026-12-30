@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.ParticleUseCase;
 import domain.usecase.entity.PlayerUseCase;

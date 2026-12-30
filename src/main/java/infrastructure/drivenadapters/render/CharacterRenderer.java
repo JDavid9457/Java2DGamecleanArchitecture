@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.model.entity.EntityType;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;

@@ -9,7 +9,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Objects;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /**
  * The money the player has, always in sight: big green digits with a black

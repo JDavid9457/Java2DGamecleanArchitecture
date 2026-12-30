@@ -11,7 +11,7 @@ import java.util.Optional;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
-import domain.model.gateways.SaveGameRepository;
+import domain.model.save.gateway.SaveGameRepository;
 import domain.model.save.SaveGame;
 
 /**

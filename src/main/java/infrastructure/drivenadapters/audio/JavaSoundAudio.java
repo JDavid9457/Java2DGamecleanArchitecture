@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
-import domain.model.gateways.AudioPort;
+import domain.model.game.gateway.AudioPort;
 
 /** Plays the game's .wav files with Java Sound (javax.sound.sampled). */
 public class JavaSoundAudio implements AudioPort {

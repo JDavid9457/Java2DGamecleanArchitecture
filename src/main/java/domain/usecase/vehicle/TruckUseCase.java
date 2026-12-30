@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
-import domain.contracts.Vehicle;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.usecase.vehicle.gateway.Vehicle;
 import domain.model.entity.EntityType;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;

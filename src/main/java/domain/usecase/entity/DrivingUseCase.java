@@ -2,8 +2,8 @@ package domain.usecase.entity;
 
 import java.util.List;
 
-import domain.contracts.PlayerSurroundings;
-import domain.contracts.Vehicle;
+import domain.usecase.entity.gateway.PlayerSurroundings;
+import domain.usecase.vehicle.gateway.Vehicle;
 import domain.model.character.Edge;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;

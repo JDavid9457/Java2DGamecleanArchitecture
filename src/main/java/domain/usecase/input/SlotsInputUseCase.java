@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.GameSession;
+import domain.usecase.input.gateway.GameSession;
 import domain.model.exceptions.BusinessException;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameAction;

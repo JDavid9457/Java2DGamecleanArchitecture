@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.entity.ParticleStyle;
 

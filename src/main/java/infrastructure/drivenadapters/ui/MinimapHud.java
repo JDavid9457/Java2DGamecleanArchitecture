@@ -8,7 +8,7 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.geometry.Direction;
 import domain.usecase.animal.PetUseCase;
 import domain.usecase.entity.EntityUseCase;

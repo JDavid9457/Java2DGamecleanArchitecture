@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import domain.model.exploration.ExploredMap;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.usecase.world.WorldUseCase;
 
 /** What has been seen of each map. An older save, without it, starts with nothing seen. */

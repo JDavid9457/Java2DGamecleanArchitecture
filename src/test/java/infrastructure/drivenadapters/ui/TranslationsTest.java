@@ -34,7 +34,7 @@ import domain.model.text.GameText;
 import domain.model.text.Language;
 import domain.model.text.Phrasebook;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContextUseCase;
 import domain.usecase.item.ItemCatalogUseCase;
@@ -48,7 +48,7 @@ class TranslationsTest {
     // What is read in the dialogue box, by the end of its name or one by one
     private static final Pattern DIALOGUE = Pattern
             .compile(".*(_DIALOGUES|_AWAKE|_ASKS|_HINT|_REMINDER|_ASKED|_THANKS|_GREETING)");
-    private static final Set<Wording> MORE_DIALOGUES = Set.of(GameText.VEGA_SCREEN, GameText.LEVEL_UP,
+    private static final Set<WordingRepository> MORE_DIALOGUES = Set.of(GameText.VEGA_SCREEN, GameText.LEVEL_UP,
             GameText.HASTE_DRUNK, GameText.POTION_DRUNK, GameText.LIFE_ALREADY_FULL, GameText.FELL_INTO_PIT,
             GameText.HEALING_POOL, GameText.FOOD_EATEN, GameText.NOT_HUNGRY, GameText.TRUCK_FIXED,
             GameText.BOTTLE_SOLD, GameText.COME_AGAIN,
@@ -85,8 +85,8 @@ class TranslationsTest {
         Phrasebook.use(new ResourceTextRepository().load(language));
     }
 
-    private static List<Wording> everyText() {
-        return Stream.concat(Stream.of(GameText.values()), Stream.of(StoryText.values())).map(Wording.class::cast)
+    private static List<WordingRepository> everyText() {
+        return Stream.concat(Stream.of(GameText.values()), Stream.of(StoryText.values())).map(WordingRepository.class::cast)
                 .toList();
     }
 
@@ -108,7 +108,7 @@ class TranslationsTest {
     void itsFileHasTheWordsOfEveryTextAndNoOther(Language language) throws Exception {
         Set<String> written = file(language).stringPropertyNames().stream().map(key -> key.split("\\.")[0])
                 .collect(Collectors.toCollection(TreeSet::new));
-        Set<String> needed = everyText().stream().map(Wording::name).collect(Collectors.toCollection(TreeSet::new));
+        Set<String> needed = everyText().stream().map(WordingRepository::name).collect(Collectors.toCollection(TreeSet::new));
 
         assertEquals(needed, written);
         assertEquals(everyText().size(), needed.size(), "two texts with the same name");
@@ -179,7 +179,7 @@ class TranslationsTest {
                 .forEach(step -> assertTrue(!StoryText.objective(step).isBlank()));
     }
 
-    private static void assertHasWords(Wording text) {
+    private static void assertHasWords(WordingRepository text) {
         assertTrue(!text.text().equals(text.name()), text.name());
     }
 }

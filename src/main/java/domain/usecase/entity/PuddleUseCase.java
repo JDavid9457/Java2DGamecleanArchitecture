@@ -1,6 +1,6 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Sprite;
 
 /** What is left on the floor in front of someone who has thrown up; it dries after a while. */

@@ -6,7 +6,7 @@ import java.util.function.ToIntFunction;
 
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.usecase.entity.PlayerUseCase;
 import domain.usecase.item.ItemBagUseCase;
 import domain.usecase.item.ItemUseCase;
@@ -19,7 +19,7 @@ import domain.usecase.item.ItemUseCase;
  * @param carried how many the player carries, not null
  * @param takeOne takes one away from the player, not null
  */
-record SupplyUseCase(Phrase name, int needed, ToIntFunction<PlayerUseCase> carried, Consumer<PlayerUseCase> takeOne) {
+record SupplyUseCase(PhraseRepository name, int needed, ToIntFunction<PlayerUseCase> carried, Consumer<PlayerUseCase> takeOne) {
 
     SupplyUseCase {
         Objects.requireNonNull(name, "name");
@@ -31,13 +31,13 @@ record SupplyUseCase(Phrase name, int needed, ToIntFunction<PlayerUseCase> carri
     }
 
     /** Something kept in the inventory. */
-    static SupplyUseCase of(ItemId id, Phrase name, int needed) {
+    static SupplyUseCase of(ItemId id, PhraseRepository name, int needed) {
         return new SupplyUseCase(name, needed, playerUseCase -> count(playerUseCase, id), playerUseCase
                 -> takeOne(playerUseCase, id));
     }
 
     /** Something kept in the pouch. */
-    static SupplyUseCase of(Ammo kind, Phrase name, int needed) {
+    static SupplyUseCase of(Ammo kind, PhraseRepository name, int needed) {
         return new SupplyUseCase(name, needed, playerUseCase -> playerUseCase.pouch().count(kind), playerUseCase
                 -> playerUseCase.pouch().use(kind, 1));
     }

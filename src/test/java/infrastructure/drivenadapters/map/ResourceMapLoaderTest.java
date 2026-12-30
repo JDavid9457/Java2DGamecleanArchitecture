@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 import domain.model.game.GameMap;
 import domain.model.game.Placement;
-import domain.model.gateways.MapLoader;
+import domain.model.map.gateway.MapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.render.TileDefinition;
 import org.junit.jupiter.params.ParameterizedTest;

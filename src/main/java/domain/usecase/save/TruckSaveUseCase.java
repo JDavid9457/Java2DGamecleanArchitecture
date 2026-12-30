@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 
 import domain.model.geometry.Direction;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.model.vehicle.CarPart;
 import domain.model.vehicle.TruckState;
 

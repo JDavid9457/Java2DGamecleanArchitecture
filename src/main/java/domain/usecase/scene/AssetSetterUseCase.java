@@ -5,12 +5,12 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameMap;
 import domain.model.game.Placement;
-import domain.model.gateways.MapLoader;
+import domain.model.map.gateway.MapLoader;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.tile.InteractiveTileUseCase;

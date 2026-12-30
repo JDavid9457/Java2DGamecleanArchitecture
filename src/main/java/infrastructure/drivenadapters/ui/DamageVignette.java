@@ -9,7 +9,7 @@ import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import domain.model.character.Gauge;
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /**
  * Red at the edges of the screen when the player is badly hurt, beating like

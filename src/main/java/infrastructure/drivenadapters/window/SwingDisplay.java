@@ -9,7 +9,7 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
 import domain.model.game.WindowSize;
-import domain.model.gateways.DisplayPort;
+import domain.model.game.gateway.DisplayPort;
 
 /**
  * Changes the real Swing window: full screen, or a window of the chosen size.

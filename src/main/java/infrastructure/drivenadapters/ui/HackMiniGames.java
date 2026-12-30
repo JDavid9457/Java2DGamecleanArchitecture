@@ -16,7 +16,7 @@ import domain.model.hack.CommandPuzzle;
 import domain.model.hack.ExploitPuzzle;
 import domain.model.hack.PuzzleStatus;
 import domain.model.text.GameText;
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /**
  * Draws three of the hacking mini-games inside the phone glass:

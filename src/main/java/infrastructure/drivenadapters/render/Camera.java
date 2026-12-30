@@ -1,6 +1,6 @@
 package infrastructure.drivenadapters.render;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.usecase.object.WorldObjectUseCase;
 
 /**

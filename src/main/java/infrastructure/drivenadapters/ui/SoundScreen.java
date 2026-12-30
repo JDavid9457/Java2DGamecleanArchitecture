@@ -5,7 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.game.Volume;
 import domain.model.menu.MenuArea;
 import domain.model.text.GameText;

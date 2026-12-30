@@ -1,7 +1,7 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
-import domain.model.gateways.GameEvents;
+import domain.usecase.item.gateway.ItemUser;
+import domain.model.game.gateway.GameEvents;
 import domain.model.validation.Preconditions;
 
 /** Held in the shield hand. Selecting it in the inventory equips it. */

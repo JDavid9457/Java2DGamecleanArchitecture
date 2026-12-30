@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /**
  * During normal play: life/mana, the clock, the weapon in hand, the money,

@@ -1,7 +1,7 @@
 package domain.usecase.monster;
 
-import domain.contracts.Surroundings;
-import domain.model.gateways.GameEvents;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.model.game.gateway.GameEvents;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.item.GunUseCase;
 

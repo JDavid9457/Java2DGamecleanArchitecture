@@ -13,11 +13,11 @@ import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
-import domain.model.gateways.SaveGameRepository;
-import domain.model.gateways.SaveThumbnails;
+import domain.model.save.gateway.SaveGameRepository;
+import domain.model.save.gateway.SaveThumbnails;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.model.save.SlotSummary;
 
 /**

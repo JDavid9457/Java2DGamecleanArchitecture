@@ -5,7 +5,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.game.Sprite;
 import domain.model.text.GameText;
 import domain.usecase.entity.EntityUseCase;

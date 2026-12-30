@@ -5,7 +5,7 @@ import java.util.Optional;
 import domain.model.game.GameAction;
 import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
-import domain.model.gateways.AudioPort;
+import domain.model.game.gateway.AudioPort;
 import domain.model.menu.MenuArea;
 
 /**

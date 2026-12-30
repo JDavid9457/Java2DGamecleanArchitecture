@@ -8,7 +8,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.geometry.Box;
 import domain.model.hack.PulsePuzzle;
 import domain.model.hack.PulseWave.Dial;

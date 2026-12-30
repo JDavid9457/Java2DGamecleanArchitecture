@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.DeathStyle;
+import domain.usecase.monster.gateway.DeathStyle;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 

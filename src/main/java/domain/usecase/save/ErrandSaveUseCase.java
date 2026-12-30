@@ -7,7 +7,7 @@ import domain.model.errand.ErrandId;
 import domain.model.errand.ErrandLog;
 import domain.model.errand.ErrandState;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 
 /** What the player has been asked to do. An older save, without it, starts with nothing asked. */
 public class ErrandSaveUseCase implements Saveable {

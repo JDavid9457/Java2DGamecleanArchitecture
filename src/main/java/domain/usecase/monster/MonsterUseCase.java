@@ -3,9 +3,9 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.DeathStyle;
-import domain.contracts.MonsterBrain;
-import domain.contracts.Surroundings;
+import domain.usecase.monster.gateway.DeathStyle;
+import domain.usecase.monster.gateway.MonsterBrain;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.EntityType;
 import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Direction;

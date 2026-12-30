@@ -1,6 +1,6 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.text.GameText;
 import domain.usecase.item.AmmoBoxUseCase;
 import domain.usecase.item.AxeUseCase;

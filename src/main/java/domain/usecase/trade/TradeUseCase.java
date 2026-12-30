@@ -2,14 +2,14 @@ package domain.usecase.trade;
 
 import java.util.Objects;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.character.Inventory;
 import domain.model.character.Pouch;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
-import domain.model.rules.TradeRules;
+import domain.model.rules.gateway.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
 import domain.usecase.item.ItemBagUseCase;

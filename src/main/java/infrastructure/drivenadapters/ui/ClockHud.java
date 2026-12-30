@@ -12,7 +12,7 @@ import java.util.Objects;
 
 import domain.model.time.DayPeriod;
 import domain.model.time.TimeOfDay;
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /**
  * The digital clock in the top right corner, white with a black outline,

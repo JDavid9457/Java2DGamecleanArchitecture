@@ -3,7 +3,7 @@ package domain.usecase.monster;
 import java.util.Arrays;
 import java.util.Optional;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.hack.HackTechnique;
 import domain.model.monster.HunterSenses;
 import domain.model.monster.RobotBuild;

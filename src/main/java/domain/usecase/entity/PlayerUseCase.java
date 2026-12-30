@@ -3,9 +3,9 @@ package domain.usecase.entity;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.ItemUser;
-import domain.contracts.PlayerSurroundings;
-import domain.contracts.Vehicle;
+import domain.usecase.item.gateway.ItemUser;
+import domain.usecase.entity.gateway.PlayerSurroundings;
+import domain.usecase.vehicle.gateway.Vehicle;
 import domain.model.character.Hunger;
 import domain.model.character.Intoxication;
 import domain.model.character.Pouch;

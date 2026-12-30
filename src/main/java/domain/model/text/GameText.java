@@ -15,6 +15,8 @@ import domain.model.game.Ore;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackTechnique;
 import domain.model.item.WeaponStat;
+import domain.model.text.gateway.PhraseRepository;
+import domain.model.text.gateway.WordingRepository;
 import domain.model.time.MealTime;
 import domain.model.time.TimeOfDay;
 import domain.model.vehicle.CarPart;
@@ -24,9 +26,9 @@ import domain.model.vehicle.TruckState;
  * Every text the player can read, except those of the story. Here are only
  * their names: the words are in one file for each language, "res/text/en.properties"
  * and "res/text/es.properties". Texts with %s / %d are format patterns: use
- * {@link Wording#formatted(Object...)}.
+ * {@link WordingRepository#formatted(Object...)}.
  */
-public enum GameText implements Wording {
+public enum GameText implements WordingRepository {
 
     // ------------------------------------------------------------------
     // Window and title screen
@@ -603,7 +605,7 @@ public enum GameText implements Wording {
     }
 
     /** @return the inventory description: the name in brackets, then the text on the next line */
-    public static Phrase itemDescription(Phrase name, Phrase text) {
+    public static PhraseRepository itemDescription(PhraseRepository name, PhraseRepository text) {
         return () -> "[" + name.text() + "]\n" + text.text();
     }
 

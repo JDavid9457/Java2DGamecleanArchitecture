@@ -10,10 +10,10 @@ import domain.model.game.GameMap;
 import domain.model.game.ItemId;
 import domain.model.game.Meal;
 import domain.model.game.TileLocation;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.item.BluePotionUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.item.MedkitUseCase;
@@ -107,7 +107,7 @@ public enum CollarUseCase {
         return place;
     }
 
-    Wording title() {
+    WordingRepository title() {
         return words.name();
     }
 
@@ -118,7 +118,7 @@ public enum CollarUseCase {
 
     /** @return something worth knowing, thanking the player first if they have done them a favour */
     String thanks() {
-        return words.thanks() == null ? hint() : words.thanks().text() + Wording.PAGE + hint();
+        return words.thanks() == null ? hint() : words.thanks().text() + WordingRepository.PAGE + hint();
     }
 
     String hint() {

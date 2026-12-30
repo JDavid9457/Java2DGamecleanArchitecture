@@ -1,9 +1,9 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** Parts and tools: in the workshop, each one improves one number of a weapon for good. */

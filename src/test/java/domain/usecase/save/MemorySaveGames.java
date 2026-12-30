@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import domain.model.gateways.SaveGameRepository;
+import domain.model.save.gateway.SaveGameRepository;
 import domain.model.save.SaveGame;
 
 /** Saved games kept in memory, for the tests. */

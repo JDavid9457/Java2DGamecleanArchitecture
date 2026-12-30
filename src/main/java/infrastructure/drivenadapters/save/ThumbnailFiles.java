@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 
 import javax.imageio.ImageIO;
 
-import domain.model.gateways.SaveThumbnails;
+import domain.model.save.gateway.SaveThumbnails;
 
 /**
  * The picture of each saved game: a small PNG next to its JSON file

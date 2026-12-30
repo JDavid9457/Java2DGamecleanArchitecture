@@ -2,7 +2,7 @@ package domain.model.animal;
 
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.usecase.animal.WolfUseCase;
 
 /** The animals that live with people, or at least talk to them: their name, their pictures and the noise they make. */
@@ -14,19 +14,19 @@ public enum PetKind {
     /** Only the one with a collar: the others hunt (see {@link WolfUseCase}). */
     WOLF(GameText.WOLF, "animal/wolf", GameText.WOLF_NOISE, SoundId.HOWL);
 
-    private final Phrase displayName;
+    private final PhraseRepository displayName;
     private final String sprites;
-    private final Phrase noise;
+    private final PhraseRepository noise;
     private final SoundId sound;
 
-    PetKind(Phrase displayName, String sprites, Phrase noise, SoundId sound) {
+    PetKind(PhraseRepository displayName, String sprites, PhraseRepository noise, SoundId sound) {
         this.displayName = displayName;
         this.sprites = sprites;
         this.noise = noise;
         this.sound = sound;
     }
 
-    public Phrase displayName() {
+    public PhraseRepository displayName() {
         return displayName;
     }
 
@@ -36,7 +36,7 @@ public enum PetKind {
     }
 
     /** @return what is read over its head when it makes itself heard */
-    public Phrase noise() {
+    public PhraseRepository noise() {
         return noise;
     }
 

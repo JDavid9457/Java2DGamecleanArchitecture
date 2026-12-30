@@ -1,6 +1,6 @@
 package domain.usecase.villager;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.EntityType;
 import domain.model.geometry.Direction;
 import domain.usecase.entity.EntityUseCase;

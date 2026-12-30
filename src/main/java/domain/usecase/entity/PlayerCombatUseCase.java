@@ -2,7 +2,7 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.entity.EntityType;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.Material;

@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import domain.model.cutscene.Shot;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 
 /** Plays a scene shot by shot. The player can go on to the next shot, or skip it whole. */
 public class CutscenePlayerUseCase {

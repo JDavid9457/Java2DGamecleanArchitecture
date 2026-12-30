@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.usecase.object.WorldObjectUseCase;
 import domain.usecase.tile.InteractiveTileUseCase;
 

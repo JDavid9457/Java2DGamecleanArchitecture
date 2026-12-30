@@ -2,7 +2,7 @@ package domain.usecase.input;
 
 import java.util.Objects;
 
-import domain.contracts.PlayControls;
+import domain.usecase.input.gateway.PlayControls;
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
 

@@ -10,7 +10,7 @@ import domain.model.game.GridSize;
 import domain.model.geometry.Box;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
-import domain.model.pathfinding.PathSearch;
+import domain.model.pathfinding.gateway.PathSearch;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.map.TileMapUseCase;
 import domain.usecase.pathfinding.AStarPathSearchUseCase;

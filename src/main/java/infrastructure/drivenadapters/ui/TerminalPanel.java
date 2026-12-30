@@ -11,7 +11,7 @@ import domain.model.hack.PasswordPuzzle;
 import domain.model.hack.PasswordTerminal;
 import domain.model.hack.PasswordTerminal.Entry;
 import domain.model.text.GameText;
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /** The screen of a robot, over the whole game: its signs with the words among them, and what each try answered. */
 class TerminalPanel {

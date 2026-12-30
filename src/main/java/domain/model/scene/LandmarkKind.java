@@ -4,7 +4,7 @@ import java.util.List;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.model.text.StoryText;
 
 /** The big things of the world that never move. */
@@ -79,7 +79,7 @@ public enum LandmarkKind {
         return new Sprite(look.picture().name() + AFTER, look.picture().width(), look.picture().height());
     }
 
-    public Phrase title() {
+    public PhraseRepository title() {
         return title;
     }
 

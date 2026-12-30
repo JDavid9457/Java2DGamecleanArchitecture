@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.item.WeaponStats;
 import domain.usecase.FakePorts;
 

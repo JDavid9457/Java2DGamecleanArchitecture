@@ -2,9 +2,9 @@ package domain.model.ports;
 
 import java.util.Objects;
 
-import domain.model.gateways.MapLoader;
-import domain.model.gateways.SaveGameRepository;
-import domain.model.gateways.SaveThumbnails;
+import domain.model.map.gateway.MapLoader;
+import domain.model.save.gateway.SaveGameRepository;
+import domain.model.save.gateway.SaveThumbnails;
 
 /**
  * What the game reads and keeps on disk (or wherever the adapters decide):

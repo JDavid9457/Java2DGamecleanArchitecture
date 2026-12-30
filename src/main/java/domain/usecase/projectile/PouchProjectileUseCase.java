@@ -2,7 +2,7 @@ package domain.usecase.projectile;
 
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Ammo;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.PlayerUseCase;

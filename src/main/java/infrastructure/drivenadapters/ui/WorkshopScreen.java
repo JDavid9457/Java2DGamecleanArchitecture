@@ -7,7 +7,7 @@ import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Locale;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;

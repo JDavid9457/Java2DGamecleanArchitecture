@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import domain.model.pathfinding.GridPoint;
-import domain.model.pathfinding.PathSearch;
+import domain.model.pathfinding.gateway.PathSearch;
 import org.junit.jupiter.api.Test;
 
 class AStarPathSearchUseCaseTest {

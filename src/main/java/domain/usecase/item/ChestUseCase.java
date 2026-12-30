@@ -1,9 +1,9 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** Fixed to the map: touching it does not take it. Not placed in any map yet. */
