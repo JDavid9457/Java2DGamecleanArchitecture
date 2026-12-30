@@ -97,7 +97,7 @@ class AllyRobotTest {
         robot.goTo(new GridPoint(player.worldX() / TILE + 4, player.worldY() / TILE));
         frames(200);
 
-        assertTrue(robot.tilesToPlayer() > 3, "at " + robot.tilesToPlayer());
+        assertTrue(robot.senses().tilesToPlayer() > 3, "at " + robot.senses().tilesToPlayer());
     }
 
     // Out of its sight if it only protects the player
@@ -106,7 +106,7 @@ class AllyRobotTest {
         Zombie zombie = zombieTilesRight(14);
         zombie.stun(5000);
         frames(120);
-        assertTrue(robot.tilesToPlayer() < 3, "protecting, it stays");
+        assertTrue(robot.senses().tilesToPlayer() < 3, "protecting, it stays");
 
         robot.obey(HackOrder.ATTACK);
         frames(300);
@@ -118,13 +118,13 @@ class AllyRobotTest {
     void guardingAPlaceItShootsButDoesNotLeave() {
         robot.goTo(new GridPoint(player.worldX() / TILE + 3, player.worldY() / TILE));
         frames(120);
-        double post = robot.tilesToPlayer();
+        double post = robot.senses().tilesToPlayer();
         Zombie zombie = zombieTilesRight(8);
         zombie.stun(5000);
 
         frames(120);
 
-        assertEquals(post, robot.tilesToPlayer());
+        assertEquals(post, robot.senses().tilesToPlayer());
         assertTrue(zombie.life().current() < zombie.life().max());
     }
 
@@ -160,7 +160,7 @@ class AllyRobotTest {
 
         frames(120);
 
-        assertTrue(robot.tilesToPlayer() < 3, "at " + robot.tilesToPlayer() + " tiles");
+        assertTrue(robot.senses().tilesToPlayer() < 3, "at " + robot.senses().tilesToPlayer() + " tiles");
     }
 
     @Test

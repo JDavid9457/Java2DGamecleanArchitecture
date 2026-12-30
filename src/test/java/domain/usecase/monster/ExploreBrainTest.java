@@ -60,7 +60,7 @@ class ExploreBrainTest {
         }
         assertInstanceOf(GuardBrain.class, robot.brain());
         frames(40 * 60);
-        assertTrue(robot.tilesToPlayer() < 4, "at " + robot.tilesToPlayer() + " tiles");
+        assertTrue(robot.senses().tilesToPlayer() < 4, "at " + robot.senses().tilesToPlayer() + " tiles");
     }
 
     @Test

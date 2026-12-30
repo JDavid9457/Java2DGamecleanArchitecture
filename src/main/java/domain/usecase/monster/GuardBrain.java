@@ -15,7 +15,7 @@ public class GuardBrain extends AllyBrain {
 
     @Override
     public void think(Monster monster) {
-        goingBack = monster.tilesToPlayer() > (goingBack ? BACK_TILES : LEASH_TILES);
+        goingBack = monster.senses().tilesToPlayer() > (goingBack ? BACK_TILES : LEASH_TILES);
         if (!fight(monster, goingBack ? IN_THE_WAY_TILES : SIGHT_TILES)) {
             follow(monster);
         }

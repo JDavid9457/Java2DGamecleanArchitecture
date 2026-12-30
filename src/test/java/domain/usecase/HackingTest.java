@@ -379,7 +379,7 @@ class HackingTest {
         assertEquals(GameState.PLAY, ui.state());
         frames(300);
 
-        assertEquals(place, robot.ownTile());
+        assertEquals(place, robot.senses().ownTile());
     }
 
     @Test

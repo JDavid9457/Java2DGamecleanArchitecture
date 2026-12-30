@@ -50,7 +50,7 @@ class CompanionsTest {
 
         assertTrue(isOn(INSIDE));
         assertFalse(isOn(0));
-        assertTrue(robot.tilesToPlayer() < 3);
+        assertTrue(robot.senses().tilesToPlayer() < 3);
         assertFalse(robot.solidBoxInWorld().intersects(game.player().solidBoxInWorld()));
     }
 
@@ -79,7 +79,7 @@ class CompanionsTest {
         assertEquals(0, game.world().currentMap());
         assertTrue(isOn(0));
         assertFalse(isOn(INSIDE));
-        assertTrue(robot.tilesToPlayer() < 3);
+        assertTrue(robot.senses().tilesToPlayer() < 3);
     }
 
     @Test

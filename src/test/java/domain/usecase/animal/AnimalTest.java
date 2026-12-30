@@ -69,7 +69,7 @@ class AnimalTest {
 
         frames(90);
 
-        assertTrue(deer.tilesToPlayer() > 6, "it is " + deer.tilesToPlayer() + " tiles away");
+        assertTrue(deer.senses().tilesToPlayer() > 6, "it is " + deer.senses().tilesToPlayer() + " tiles away");
     }
 
     @Test
@@ -92,7 +92,7 @@ class AnimalTest {
         frames(300);
 
         assertEquals(life, player.life().current());
-        assertTrue(robot.nearestEnemyOfThePlayer(20).isEmpty());
+        assertTrue(robot.senses().nearestEnemyOfThePlayer(20).isEmpty());
     }
 
     @Test

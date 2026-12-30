@@ -51,7 +51,7 @@ public class Chicken extends ShyAnimal {
             return;
         }
         dropItem(new Food(events(), Meal.EGG));
-        if (tilesToPlayer() <= HEARD_TILES) {
+        if (senses().tilesToPlayer() <= HEARD_TILES) {
             makeNoise();
             events().playSound(SoundId.CLUCK);
         }

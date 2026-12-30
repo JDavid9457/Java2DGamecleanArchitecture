@@ -46,20 +46,20 @@ public class StalkerBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        double distance = monster.tilesToPlayer();
+        double distance = monster.senses().tilesToPlayer();
         if (distance > giveUpTiles) {
             idle.think(monster);
         } else if (rushLeft > 0) {
             rush(monster);
         } else if (backOffLeft > 0) {
             backOffLeft--;
-            monster.fleeFromPlayer();
+            monster.steps().fleeFromPlayer();
         } else if (distance > ringTiles + 1) {
             monster.chasePlayer();
         } else if (--waitLeft <= 0) {
             rushLeft = RUSH_FRAMES;
         } else if (distance < ringTiles - 1) {
-            monster.fleeFromPlayer();
+            monster.steps().fleeFromPlayer();
         } else {
             goRound(monster);
         }
@@ -79,7 +79,7 @@ public class StalkerBrain implements MonsterBrain {
         if (random.nextInt(TURN_ROUND_ONE_IN) == 0) {
             side = -side;
         }
-        monster.face(Direction.toward(-monster.playerDy() * side, monster.playerDx() * side));
+        monster.face(Direction.toward(-monster.senses().playerDy() * side, monster.senses().playerDx() * side));
     }
 
     private int nextWait() {

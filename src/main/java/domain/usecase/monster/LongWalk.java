@@ -26,8 +26,8 @@ class LongWalk {
      */
     boolean advance(Monster walker, Predicate<GridPoint> goal) {
         framesLeft--;
-        if (framesLeft <= 0 || walker.ownTile().equals(stop)) {
-            List<GridPoint> way = walker.surroundings().pathFinder().wayToNearest(walker.ownTile(), goal,
+        if (framesLeft <= 0 || walker.senses().ownTile().equals(stop)) {
+            List<GridPoint> way = walker.surroundings().pathFinder().wayToNearest(walker.senses().ownTile(), goal,
                     walker.tilesItAvoids());
             stop = way.isEmpty() ? null : way.get(Math.min(STRETCH, way.size()) - 1);
             framesLeft = stop == null ? WAIT : PATIENCE;
@@ -36,7 +36,7 @@ class LongWalk {
             walker.holdStill();
             return false;
         }
-        walker.walkTo(stop);
+        walker.steps().walkTo(stop);
         return true;
     }
 }

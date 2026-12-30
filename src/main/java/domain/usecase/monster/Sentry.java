@@ -42,7 +42,7 @@ public abstract class Sentry extends Soldier {
         double away = tilesToPost();
         isGoingBack = isGoingBack ? away >= 1 : away > STROLL_TILES;
         if (isGoingBack) {
-            walkTo(post);
+            steps().walkTo(post);
         } else {
             super.wander();
         }

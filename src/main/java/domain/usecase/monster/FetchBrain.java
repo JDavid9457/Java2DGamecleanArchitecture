@@ -50,7 +50,7 @@ public class FetchBrain extends AllyBrain {
             tired.run();
             return;
         }
-        boolean shooting = monster.nearestEnemyOfThePlayer(SIGHT_TILES)
+        boolean shooting = monster.senses().nearestEnemyOfThePlayer(SIGHT_TILES)
                 .filter(enemy -> shootIfInLine(monster, enemy)).isPresent();
         if (!shooting) {
             Truck.in(game.world()).ifPresentOrElse(truck -> work(game, truck), finished);
@@ -63,13 +63,13 @@ public class FetchBrain extends AllyBrain {
             return;
         }
         Optional<TruckPart> next = new SpareParts(game).onTheFloor()
-                .min(Comparator.comparingDouble(part -> robot.tilesTo(part)));
+                .min(Comparator.comparingDouble(part -> robot.senses().tilesTo(part)));
         next.ifPresentOrElse(this::goFor, finished);
     }
 
     private void goFor(TruckPart part) {
-        GridPoint place = robot.tileOf(part);
-        if (robot.ownTile().equals(place)) {
+        GridPoint place = robot.senses().tileOf(part);
+        if (robot.senses().ownTile().equals(place)) {
             robot.pickUp(part);
             walk = new LongWalk();
         } else {
@@ -79,8 +79,8 @@ public class FetchBrain extends AllyBrain {
 
     // The middle of the truck is a tile right and down from its corner
     private void bringTo(Truck truck) {
-        GridPoint corner = robot.tileOf(truck);
-        boolean there = isNear(corner, robot.ownTile());
+        GridPoint corner = robot.senses().tileOf(truck);
+        boolean there = isNear(corner, robot.senses().ownTile());
         if (there) {
             robot.handOver(truck);
             walk = new LongWalk();

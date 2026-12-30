@@ -60,7 +60,7 @@ public class DroneRobot extends Robot {
         events().playSound(SoundId.ALARM);
         speech().say(GameText.DRONE_CALLS.text());
         Stream.of(game.world().monstersHere())
-                .filter(other -> other != this && other instanceof Robot && tilesTo(other) <= CALL_TILES)
+                .filter(other -> other != this && other instanceof Robot && senses().tilesTo(other) <= CALL_TILES)
                 .map(Robot.class::cast).forEach(Robot::hearAlarm);
     }
 

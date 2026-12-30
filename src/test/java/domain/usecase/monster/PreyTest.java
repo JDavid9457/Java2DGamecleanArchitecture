@@ -50,21 +50,21 @@ class PreyTest {
 
     @Test
     void thePreyIsWhoeverIsCloser() {
-        assertSame(ally, enemyTilesRight(new Bandit(game), 8).prey());
-        assertSame(player, enemyTilesRight(new Bandit(game), 1).prey());
+        assertSame(ally, enemyTilesRight(new Bandit(game), 8).senses().prey());
+        assertSame(player, enemyTilesRight(new Bandit(game), 1).senses().prey());
     }
 
     @Test
     void withoutAlliesThePreyIsThePlayer() {
         game.world().monstersHere()[0] = new Robot(game);
 
-        assertSame(player, enemyTilesRight(new Zombie(game), 8).prey());
+        assertSame(player, enemyTilesRight(new Zombie(game), 8).senses().prey());
     }
 
     @Test
     void aZombieOnlyWantsTheLiving() {
         Zombie zombie = enemyTilesRight(new Zombie(game), 7);
-        assertSame(player, zombie.prey());
+        assertSame(player, zombie.senses().prey());
 
         frames(150);
 

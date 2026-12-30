@@ -13,7 +13,7 @@ public enum Eyes {
     FORWARD {
         @Override
         boolean notice(Monster monster) {
-            return monster.tilesToPrey() <= reach(monster, HEARING_TILES) || monster.preyInFront();
+            return monster.senses().tilesToPrey() <= reach(monster, HEARING_TILES) || monster.senses().preyInFront();
         }
     };
 
@@ -25,7 +25,7 @@ public enum Eyes {
      * @return how far it notices its prey: less if it goes silently, except for one that smells
      */
     double reach(Monster monster, double tiles) {
-        return this == ALL_ROUND ? tiles : tiles * monster.preyNoticeability();
+        return this == ALL_ROUND ? tiles : tiles * monster.senses().preyNoticeability();
     }
 
     /** @return true if it notices the player where they are, however far */

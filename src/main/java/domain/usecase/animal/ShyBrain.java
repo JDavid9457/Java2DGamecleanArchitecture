@@ -43,14 +43,14 @@ public class ShyBrain implements MonsterBrain {
     @Override
     public void think(Monster monster) {
         if (place == null) {
-            place = monster.ownTile();
+            place = monster.senses().ownTile();
         }
-        if (monster.tilesToPlayer() <= sightTiles * monster.preyNoticeability()) {
+        if (monster.senses().tilesToPlayer() <= sightTiles * monster.senses().preyNoticeability()) {
             scared = Math.max(scared, SCARED_FRAMES);
         }
         if (scared > 0) {
             scared--;
-            monster.fleeFromPlayer();
+            monster.steps().fleeFromPlayer();
         } else {
             graze(monster);
         }
@@ -62,11 +62,11 @@ public class ShyBrain implements MonsterBrain {
     }
 
     private void graze(Monster monster) {
-        int far = distance(monster.ownTile(), place);
+        int far = distance(monster.senses().ownTile(), place);
         goingBack = far > ROAM_TILES || goingBack && far > 1;
         frames = (frames + 1) % (GRAZE_FRAMES + STROLL_FRAMES);
         if (goingBack) {
-            monster.walkTo(place);
+            monster.steps().walkTo(place);
         } else if (frames < GRAZE_FRAMES) {
             monster.holdStill();
         } else {

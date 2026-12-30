@@ -64,7 +64,7 @@ public class Wolf extends Animal {
         events().playSound(SoundId.HOWL);
         Stream.of(game.world().monstersHere())
                 .filter(Wolf.class::isInstance).map(Wolf.class::cast)
-                .filter(wolf -> wolf != this && !wolf.isDying() && tilesTo(wolf) <= PACK_TILES)
+                .filter(wolf -> wolf != this && !wolf.isDying() && senses().tilesTo(wolf) <= PACK_TILES)
                 .forEach(wolf -> wolf.hunter.hurt(wolf));
     }
 

@@ -34,12 +34,12 @@ public class ExploreBrain extends AllyBrain {
         World world = monster.surroundings().world();
         ExploredMap explored = monster.surroundings().explored();
         int map = world.currentMap();
-        explored.reveal(map, monster.ownTile(), SIGHT_TILES);
+        explored.reveal(map, monster.senses().ownTile(), SIGHT_TILES);
         if (monster.lifeAtOrBelow(BADLY_DAMAGED)) {
             tired.run();
             return;
         }
-        boolean shooting = monster.nearestEnemyOfThePlayer(SIGHT_TILES)
+        boolean shooting = monster.senses().nearestEnemyOfThePlayer(SIGHT_TILES)
                 .filter(enemy -> shootIfInLine(monster, enemy)).isPresent();
         if (!shooting && !walk.advance(monster, place -> !explored.isExplored(map, place.col(), place.row()))) {
             finished.run();

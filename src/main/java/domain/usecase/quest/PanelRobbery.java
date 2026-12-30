@@ -115,7 +115,7 @@ final class PanelRobbery {
     }
 
     private boolean isNear(PanelThief thief) {
-        return thief.tilesToPlayer() <= LOST_TILES;
+        return thief.senses().tilesToPlayer() <= LOST_TILES;
     }
 
     // The best of the places that the player cannot see; if they see them all, another time

@@ -45,21 +45,21 @@ public class HideoutBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        GridPoint here = monster.ownTile();
+        GridPoint here = monster.senses().ownTile();
         boolean arrived = here.equals(goal);
         outOfBreath |= arrived;
         if (framesAside > 0) {
             framesAside--;
-            monster.sidestepPlayer();
+            monster.steps().sidestepPlayer();
             return;
         }
         boolean stuck = !arrived && isStuck(here);
-        if (goal == null || stuck || arrived && monster.tilesToPlayer() < SCARE_TILES) {
+        if (goal == null || stuck || arrived && monster.senses().tilesToPlayer() < SCARE_TILES) {
             goal = farthestFromPlayer(monster);
             framesOnTile = 0;
             framesAside = stuck ? ASIDE_FRAMES : 0;
         }
-        monster.walkTo(goal);
+        monster.steps().walkTo(goal);
     }
 
     private boolean isStuck(GridPoint here) {
@@ -70,7 +70,7 @@ public class HideoutBrain implements MonsterBrain {
 
     // Never the one they are going to, or in: that one is no longer good
     private GridPoint farthestFromPlayer(Monster monster) {
-        GridPoint player = monster.tileOf(monster.surroundings().player());
+        GridPoint player = monster.senses().tileOf(monster.surroundings().player());
         return hideouts.stream().filter(place -> !place.equals(goal))
                 .max(Comparator.comparingDouble(place -> tilesBetween(place, player))).orElseThrow();
     }

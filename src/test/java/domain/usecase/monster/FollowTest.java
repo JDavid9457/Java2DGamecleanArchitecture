@@ -42,11 +42,11 @@ class FollowTest {
         player.moveTo(col * TILE, row * TILE);
         robot.moveTo(robotCol * TILE, robotRow * TILE);
 
-        for (int i = 0; i < ENOUGH && robot.tilesToPlayer() > 3; i++) {
+        for (int i = 0; i < ENOUGH && robot.senses().tilesToPlayer() > 3; i++) {
             robot.update();
         }
 
-        assertTrue(robot.tilesToPlayer() <= 3, "it is " + robot.tilesToPlayer() + " tiles away");
+        assertTrue(robot.senses().tilesToPlayer() <= 3, "it is " + robot.senses().tilesToPlayer() + " tiles away");
     }
 
     @Test
@@ -58,7 +58,7 @@ class FollowTest {
         for (int i = 0; i < 300; i++) {
             player.moveTo(player.worldX() + 4, player.worldY());
             robot.update();
-            assertTrue(robot.tilesToPlayer() < 6.5, "it is " + robot.tilesToPlayer() + " tiles away");
+            assertTrue(robot.senses().tilesToPlayer() < 6.5, "it is " + robot.senses().tilesToPlayer() + " tiles away");
         }
     }
 
@@ -70,10 +70,10 @@ class FollowTest {
         zombie.moveTo(60 * TILE, 55 * TILE);
         game.world().monstersHere()[1] = zombie;
 
-        for (int i = 0; i < 240 && robot.tilesToPlayer() > 3.5; i++) {
+        for (int i = 0; i < 240 && robot.senses().tilesToPlayer() > 3.5; i++) {
             robot.update();
         }
 
-        assertTrue(robot.tilesToPlayer() <= 3.5);
+        assertTrue(robot.senses().tilesToPlayer() <= 3.5);
     }
 }

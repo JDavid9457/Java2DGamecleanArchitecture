@@ -21,9 +21,9 @@ public class PostBrain extends AllyBrain {
     @Override
     public void think(Monster monster) {
         Optional<Entity> enemy = monster.isArmed()
-                ? monster.nearestEnemyOfThePlayer(SIGHT_TILES) : Optional.empty();
+                ? monster.senses().nearestEnemyOfThePlayer(SIGHT_TILES) : Optional.empty();
         if (enemy.isEmpty() || !shootIfInLine(monster, enemy.get())) {
-            monster.walkTo(post);
+            monster.steps().walkTo(post);
         }
     }
 }

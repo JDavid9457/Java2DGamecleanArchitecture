@@ -46,7 +46,7 @@ public class MineBrain extends AllyBrain {
             tired.run();
             return;
         }
-        boolean shooting = monster.nearestEnemyOfThePlayer(SIGHT_TILES)
+        boolean shooting = monster.senses().nearestEnemyOfThePlayer(SIGHT_TILES)
                 .filter(enemy -> shootIfInLine(monster, enemy)).isPresent();
         if (shooting) {
             return;
@@ -59,7 +59,7 @@ public class MineBrain extends AllyBrain {
     }
 
     private void bringItToThePlayer() {
-        if (robot.tilesToPlayer() <= GIVE_TILES) {
+        if (robot.senses().tilesToPlayer() <= GIVE_TILES) {
             robot.holdStill();
             robot.giveToPlayer();
         } else {
@@ -74,9 +74,9 @@ public class MineBrain extends AllyBrain {
         }
         if (vein == null) {
             finished.run();
-        } else if (isBeside(robot.tileOf(vein), robot.ownTile())) {
+        } else if (isBeside(robot.senses().tileOf(vein), robot.senses().ownTile())) {
             hit();
-        } else if (!walk.advance(robot, place -> isBeside(robot.tileOf(vein), place))) {
+        } else if (!walk.advance(robot, place -> isBeside(robot.senses().tileOf(vein), place))) {
             finished.run();
         }
     }
@@ -91,7 +91,7 @@ public class MineBrain extends AllyBrain {
     }
 
     private Optional<OreVein> nearestVein() {
-        return veins().min(Comparator.comparingDouble(robot::tilesTo));
+        return veins().min(Comparator.comparingDouble(robot.senses()::tilesTo));
     }
 
     private boolean stands(OreVein wanted) {

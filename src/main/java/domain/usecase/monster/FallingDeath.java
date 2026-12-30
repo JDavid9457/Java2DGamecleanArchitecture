@@ -71,7 +71,7 @@ public class FallingDeath implements DeathStyle {
     // Where nobody could take it (a wall, the water), it stays by its owner
     private void landGun(Monster dying) {
         flying.vanish();
-        GridPoint place = dying.tileOf(flying);
+        GridPoint place = dying.senses().tileOf(flying);
         World world = dying.surroundings().world();
         boolean outOfReach = dying.surroundings().tileMap().isSolid(world.currentMap(), place.col(), place.row());
         WorldObject where = outOfReach ? dying : flying;

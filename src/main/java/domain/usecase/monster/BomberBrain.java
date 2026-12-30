@@ -21,13 +21,13 @@ public class BomberBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        Optional<Entity> enemy = monster.nearestEnemyOfThePlayer(SIGHT_TILES);
+        Optional<Entity> enemy = monster.senses().nearestEnemyOfThePlayer(SIGHT_TILES);
         if (enemy.isEmpty()) {
             monster.holdStill();
-        } else if (monster.tilesTo(enemy.get()) <= TOUCH_TILES) {
+        } else if (monster.senses().tilesTo(enemy.get()) <= TOUCH_TILES) {
             goOff.run();
         } else {
-            monster.chase(enemy.get());
+            monster.steps().chase(enemy.get());
         }
     }
 }

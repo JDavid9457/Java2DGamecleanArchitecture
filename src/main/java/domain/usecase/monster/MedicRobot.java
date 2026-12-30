@@ -72,7 +72,7 @@ public class MedicRobot extends Robot {
     private void healThePlayer() {
         framesToHeal = Math.max(0, framesToHeal - 1);
         boolean needed = game.player().life().current() < game.player().life().max();
-        if (framesToHeal == 0 && needed && tilesToPlayer() <= CARE_TILES) {
+        if (framesToHeal == 0 && needed && senses().tilesToPlayer() <= CARE_TILES) {
             framesToHeal = HEAL_EVERY;
             game.player().life().restore(1);
             events().playSound(SoundId.POWER_UP);
@@ -84,8 +84,8 @@ public class MedicRobot extends Robot {
     // The nearest damaged robot of its side
     private Optional<Robot> patient(double tiles) {
         return Stream.of(game.world().monstersHere())
-                .filter(other -> other != this && other instanceof Robot && tilesTo(other) <= tiles)
-                .map(Robot.class::cast).filter(this::canMend).min(Comparator.comparingDouble(this::tilesTo));
+                .filter(other -> other != this && other instanceof Robot && senses().tilesTo(other) <= tiles)
+                .map(Robot.class::cast).filter(this::canMend).min(Comparator.comparingDouble(senses()::tilesTo));
     }
 
     private boolean canMend(Robot other) {
@@ -95,8 +95,8 @@ public class MedicRobot extends Robot {
     @Override
     public void wander() {
         Optional<Robot> patient = patient(LOOK_TILES);
-        if (patient.isPresent() && tilesTo(patient.get()) > CARE_TILES - 1) {
-            walkTo(tileOf(patient.get()));
+        if (patient.isPresent() && senses().tilesTo(patient.get()) > CARE_TILES - 1) {
+            steps().walkTo(senses().tileOf(patient.get()));
         } else {
             super.wander();
         }
@@ -105,7 +105,7 @@ public class MedicRobot extends Robot {
     // It does not go after anybody: it runs
     @Override
     public void chasePrey() {
-        fleeFromPlayer();
+        steps().fleeFromPlayer();
     }
 
     @Override

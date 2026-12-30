@@ -42,10 +42,10 @@ public class HunterBrain implements MonsterBrain {
 
     @Override
     public void think(Monster monster) {
-        double distance = monster.tilesToPrey();
-        if (isBadlyHurt(monster) && monster.tilesToPlayer() <= senses.giveUpTiles()) {
+        double distance = monster.senses().tilesToPrey();
+        if (isBadlyHurt(monster) && monster.senses().tilesToPlayer() <= senses.giveUpTiles()) {
             chasing = false;
-            monster.fleeFromPlayer();
+            monster.steps().fleeFromPlayer();
             return;
         }
         if (distance <= eyes.reach(monster, senses.sightTiles()) && eyes.notice(monster)) {
@@ -68,7 +68,7 @@ public class HunterBrain implements MonsterBrain {
 
     // A projectile flies straight, so it is only worth throwing at a player lined up with it
     private void aim(Monster monster, double distance) {
-        if (distance <= senses.shootTiles() && monster.canShoot() && monster.preyInClearLine()) {
+        if (distance <= senses.shootTiles() && monster.canShoot() && monster.senses().preyInClearLine()) {
             Direction way = monster.direction();
             monster.facePrey();
             monster.shoot();

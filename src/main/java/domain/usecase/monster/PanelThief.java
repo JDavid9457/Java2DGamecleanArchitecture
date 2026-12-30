@@ -68,7 +68,7 @@ public class PanelThief extends Monster {
 
     @Override
     public void setAction() {
-        if (!loaded && tilesToPlayer() <= ARM_TILES && !game.player().isDriving()) {
+        if (!loaded && senses().tilesToPlayer() <= ARM_TILES && !game.player().isDriving()) {
             snatch(game.player());
         } else if (loaded && hideouts.isOutOfBreath() && defaultSpeed != TIRED) {
             run(TIRED);

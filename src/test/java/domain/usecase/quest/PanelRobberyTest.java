@@ -143,7 +143,7 @@ class PanelRobberyTest {
         new Story(game).update();
 
         PanelThief thief = thief().orElseThrow();
-        assertTrue(thief.tilesToPlayer() >= 11, "it is at " + thief.tilesToPlayer());
+        assertTrue(thief.senses().tilesToPlayer() >= 11, "it is at " + thief.senses().tilesToPlayer());
         assertFalse(thief.isHostile());
         assertTrue(thief.canBeShot());
     }
@@ -179,7 +179,7 @@ class PanelRobberyTest {
         play(600);
 
         assertTrue(hasPanel());
-        thief().ifPresent(thief -> assertFalse(Refuge.TOWN.shelters(WORLD, thief.ownTile())));
+        thief().ifPresent(thief -> assertFalse(Refuge.TOWN.shelters(WORLD, thief.senses().ownTile())));
     }
 
     @Test
@@ -187,7 +187,7 @@ class PanelRobberyTest {
         PanelThief thief = robbed();
         play(1200);
 
-        assertTrue(PanelRobbery.HIDEOUTS.contains(thief.ownTile()), "he is at " + thief.ownTile());
+        assertTrue(PanelRobbery.HIDEOUTS.contains(thief.senses().ownTile()), "he is at " + thief.senses().ownTile());
         assertEquals(PanelThief.TIRED, thief.speed());
         assertTrue(PanelThief.TIRED < player.speed());
     }
@@ -196,13 +196,13 @@ class PanelRobberyTest {
     void foundInHisHideoutHeLeavesForAnother() {
         PanelThief thief = robbed();
         play(1200);
-        GridPoint hideout = thief.ownTile();
+        GridPoint hideout = thief.senses().ownTile();
 
         player.moveTo((hideout.col() - 3) * TILE, hideout.row() * TILE);
         play(1500);
 
-        assertFalse(hideout.equals(thief.ownTile()));
-        assertTrue(PanelRobbery.HIDEOUTS.contains(thief.ownTile()), "he is at " + thief.ownTile());
+        assertFalse(hideout.equals(thief.senses().ownTile()));
+        assertTrue(PanelRobbery.HIDEOUTS.contains(thief.senses().ownTile()), "he is at " + thief.senses().ownTile());
     }
 
     @Test
@@ -255,7 +255,7 @@ class PanelRobberyTest {
         new Story(game).update();
 
         assertTrue(thief().orElseThrow().carriesLoot());
-        assertTrue(thief().orElseThrow().tilesToPlayer() >= 11);
+        assertTrue(thief().orElseThrow().senses().tilesToPlayer() >= 11);
         assertEquals(1, Stream.of(game.world().monsters[WORLD]).filter(PanelThief.class::isInstance).count());
         assertTrue(game.guide().target().isPresent());
     }

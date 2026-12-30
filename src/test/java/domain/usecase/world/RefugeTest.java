@@ -175,11 +175,11 @@ class RefugeTest {
         playerAt(new GridPoint(50, 66));
         Zombie zombie = put(new Zombie(game), new GridPoint(50, 71));
 
-        for (int i = 0; i < 600 && zombie.tilesToPlayer() > 1.5; i++) {
+        for (int i = 0; i < 600 && zombie.senses().tilesToPlayer() > 1.5; i++) {
             zombie.update();
         }
 
-        assertTrue(zombie.tilesToPlayer() <= 1.5);
+        assertTrue(zombie.senses().tilesToPlayer() <= 1.5);
     }
 
     @Test

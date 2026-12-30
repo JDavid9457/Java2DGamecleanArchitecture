@@ -251,7 +251,7 @@ public class Robot extends Monster implements Hackable {
         switch (order) {
             case PROTECT -> follow(new GuardBrain(), GameText.ROBOT_PROTECTS.text());
             case ATTACK -> follow(new AttackBrain(), GameText.ROBOT_ATTACKS.text());
-            case GO_TO -> goTo(ownTile());
+            case GO_TO -> goTo(senses().ownTile());
             case EXPLORE -> follow(new ExploreBrain(() -> comeBack(GameText.ROBOT_EXPLORED.text()),
                     () -> comeBack(GameText.ROBOT_TIRED.text())), GameText.ROBOT_EXPLORES.text());
             case REPAIR -> follow(new RepairBrain(this::finishRepair), GameText.ROBOT_REPAIRING.text());
@@ -264,7 +264,7 @@ public class Robot extends Monster implements Hackable {
     @Override
     public void setAction() {
         if (followsPlayer()) {
-            walkAt(tilesToPlayer() > LEFT_BEHIND_TILES ? CATCH_UP_SPEED : kind.friend().speed());
+            walkAt(senses().tilesToPlayer() > LEFT_BEHIND_TILES ? CATCH_UP_SPEED : kind.friend().speed());
         }
         super.setAction();
     }
@@ -382,7 +382,7 @@ public class Robot extends Monster implements Hackable {
     }
 
     private void runAndBlowUp() {
-        boolean someoneToRunAt = nearestEnemyOfThePlayer(BomberBrain.SIGHT_TILES).isPresent();
+        boolean someoneToRunAt = senses().nearestEnemyOfThePlayer(BomberBrain.SIGHT_TILES).isPresent();
         overloadFrames = someoneToRunAt ? RUN_FRAMES : OVERLOAD_FRAMES;
         follow(new BomberBrain(this::goOff), someoneToRunAt ? GameText.ROBOT_BOMB.text() : GameText.ROBOT_OVERLOAD.text());
     }

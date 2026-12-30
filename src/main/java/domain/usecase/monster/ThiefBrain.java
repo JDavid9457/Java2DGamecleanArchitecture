@@ -37,8 +37,8 @@ public class ThiefBrain implements MonsterBrain {
             throw new IllegalArgumentException("safeTiles must be > 0 but was " + safeTiles);
         }
         return monster -> {
-            if (monster.tilesToPlayer() < safeTiles) {
-                monster.fleeFromPlayer();
+            if (monster.senses().tilesToPlayer() < safeTiles) {
+                monster.steps().fleeFromPlayer();
             } else {
                 monster.wander();
             }

@@ -50,12 +50,12 @@ class HunterBrainTest {
     @Test
     void aPlayerCloseByIsChased() {
         GreenSlime slime = slimeTilesAway(-3, 3);
-        double before = slime.tilesToPlayer();
+        double before = slime.senses().tilesToPlayer();
 
         frames(slime, 60);
 
         assertTrue(brain.isChasing());
-        assertTrue(slime.tilesToPlayer() < before - 0.5, "it should get closer");
+        assertTrue(slime.senses().tilesToPlayer() < before - 0.5, "it should get closer");
     }
 
     // A wall between them: it walks around it instead of pushing against it
@@ -73,7 +73,7 @@ class HunterBrainTest {
 
         frames(slime, 900);
 
-        assertTrue(slime.tilesToPlayer() < 1.6, "it should reach the player, but is " + slime.tilesToPlayer());
+        assertTrue(slime.senses().tilesToPlayer() < 1.6, "it should reach the player, but is " + slime.senses().tilesToPlayer());
     }
 
     @Test
@@ -153,12 +153,12 @@ class HunterBrainTest {
     void withItsLastLifePointItRunsAway() {
         GreenSlime slime = slimeTilesAway(-2, 1);
         slime.life().drain(slime.life().max() - 1);
-        double before = slime.tilesToPlayer();
+        double before = slime.senses().tilesToPlayer();
 
         frames(slime, 60);
 
         assertFalse(brain.isChasing());
-        assertTrue(slime.tilesToPlayer() > before + 0.5, "it should get away");
+        assertTrue(slime.senses().tilesToPlayer() > before + 0.5, "it should get away");
     }
 
     @Test
@@ -171,11 +171,11 @@ class HunterBrainTest {
         game.tileMap().setSolid(1, true);
         GreenSlime slime = slimeTilesAway(2, 0);
         slime.life().drain(slime.life().max() - 1);
-        double before = slime.tilesToPlayer();
+        double before = slime.senses().tilesToPlayer();
 
         frames(slime, 90);
 
-        assertTrue(slime.tilesToPlayer() > before + 0.5, "it should slip past the wall, but is at " + slime.tilesToPlayer());
+        assertTrue(slime.senses().tilesToPlayer() > before + 0.5, "it should slip past the wall, but is at " + slime.senses().tilesToPlayer());
     }
 
     @Test

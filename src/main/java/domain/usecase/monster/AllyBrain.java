@@ -24,12 +24,12 @@ public abstract class AllyBrain implements MonsterBrain {
      * @return false if there is nobody to fight that close, or it has nothing to fight with
      */
     protected static boolean fight(Monster ally, double tiles) {
-        Optional<Entity> enemy = ally.isArmed() ? ally.nearestEnemyOfThePlayer(tiles) : Optional.empty();
+        Optional<Entity> enemy = ally.isArmed() ? ally.senses().nearestEnemyOfThePlayer(tiles) : Optional.empty();
         if (enemy.isEmpty()) {
             return false;
         }
         if (!shootIfInLine(ally, enemy.get())) {
-            ally.chase(enemy.get());
+            ally.steps().chase(enemy.get());
         }
         return true;
     }
@@ -40,8 +40,8 @@ public abstract class AllyBrain implements MonsterBrain {
      * @return true if it was in line and in range (or almost touching), so it stopped to shoot
      */
     protected static boolean shootIfInLine(Monster ally, Entity enemy) {
-        double tiles = ally.tilesTo(enemy);
-        if (tiles > POINT_BLANK_TILES && (tiles > ally.reachTiles() || !ally.inClearLine(enemy))) {
+        double tiles = ally.senses().tilesTo(enemy);
+        if (tiles > POINT_BLANK_TILES && (tiles > ally.reachTiles() || !ally.senses().inClearLine(enemy))) {
             return false;
         }
         ally.faceTowards(enemy);
@@ -52,13 +52,13 @@ public abstract class AllyBrain implements MonsterBrain {
 
     /** Stays close to the player, or comes back to them from wherever it is. */
     protected void follow(Monster ally) {
-        GridPoint player = ally.tileOf(ally.surroundings().player());
-        if (ally.tilesToPlayer() <= FAR_TILES) {
+        GridPoint player = ally.senses().tileOf(ally.surroundings().player());
+        if (ally.senses().tilesToPlayer() <= FAR_TILES) {
             // The next time it is far, the player will be somewhere else: that way is forgotten
             wayBack = new LongWalk();
-            ally.accompanyPlayer(NEAR_TILES);
+            ally.steps().accompanyPlayer(NEAR_TILES);
         } else if (!wayBack.advance(ally, player::equals)) {
-            ally.accompanyPlayer(NEAR_TILES);
+            ally.steps().accompanyPlayer(NEAR_TILES);
         }
     }
 }
