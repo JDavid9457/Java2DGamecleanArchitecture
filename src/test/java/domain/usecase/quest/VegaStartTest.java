@@ -166,9 +166,8 @@ class VegaStartTest {
 
         assertEquals(StoryText.VEGA_WAKES.text(), said(vega()));
 
-        assertEquals(QuestStep.COMPLETE, step());
+        assertEquals(QuestStep.INSTALL_TRANSLATOR, step());
         assertEquals("lab/ai_core_awake_1", pictureOf(vega()));
-        assertEquals(StoryText.VEGA_CHAT.text(), said(vega()));
         assertEquals(StoryText.TOMAS_VEGA_AWAKE.text(),
                 said(thing(INSIDE, npc -> npc.name().equals(Neighbour.TOMAS.displayName().text()))));
         assertEquals(Optional.of(StoryText.ROGELIO_VEGA_AWAKE.text()), new RogelioErrand(game).talk());

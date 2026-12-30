@@ -7,3 +7,6 @@ NPC     IRENE          4  6
 NPC     TOMAS         17  9
 NPC     AI_CORE       18  3
 NPC     COFFEE_MACHINE 13 1
+
+# Animals with a collar of VEGA (see Collar: the guide leads to these places)
+NPC     BIT           12 3

@@ -146,7 +146,6 @@ NPC     SAMUEL        44 70
 NPC     LUCIA         34 71
 NPC     SARA          38 69
 NPC     DOG           41 69
-NPC     CAT           42 64
 NPC     PANEL_RACK    42 62
 NPC     COW           36 74
 NPC     COW           43 75
@@ -160,3 +159,12 @@ NPC     PLANE_WRECK   57  30
 # By the mouth of the mine: gold for whoever is not ready to go in
 TILE    GOLD_VEIN     59  39
 TILE    GOLD_VEIN     61  39
+
+# Animals with a collar of VEGA (see Collar: the guide leads to these places)
+NPC     SIESTA        42 64
+NPC     BIGOTES       60 54
+NPC     SARDINA       59 31
+NPC     DUNA          74 48
+NPC     PEPITA        60 40
+NPC     TUERCA        63 61
+NPC     COLMILLO      18 78

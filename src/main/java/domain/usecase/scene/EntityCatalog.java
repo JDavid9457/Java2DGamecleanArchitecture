@@ -29,6 +29,8 @@ import domain.usecase.monster.Robot;
 import domain.usecase.monster.Soldier;
 import domain.usecase.monster.Zombie;
 import domain.usecase.object.WorldObject;
+import domain.usecase.quest.Collar;
+import domain.usecase.quest.CollaredPet;
 import domain.usecase.quest.LabEscape;
 import domain.usecase.quest.PanelErrand;
 import domain.usecase.quest.RogelioErrand;
@@ -87,7 +89,15 @@ public class EntityCatalog {
             entry("TOMAS", game -> new Villager(game, Neighbour.TOMAS,
                     new VegaStart(game).remark(StoryText.TOMAS_VEGA_AWAKE))),
             entry("DOG", game -> new Pet(game, PetKind.DOG)),
-            entry("CAT", game -> new Pet(game, PetKind.CAT)),
+            entry("SIESTA", game -> new CollaredPet(game, Collar.SIESTA)),
+            entry("BIT", game -> new CollaredPet(game, Collar.BIT)),
+            entry("MIGA", game -> new CollaredPet(game, Collar.MIGA)),
+            entry("BIGOTES", game -> new CollaredPet(game, Collar.BIGOTES)),
+            entry("SARDINA", game -> new CollaredPet(game, Collar.SARDINA)),
+            entry("DUNA", game -> new CollaredPet(game, Collar.DUNA)),
+            entry("PEPITA", game -> new CollaredPet(game, Collar.PEPITA)),
+            entry("TUERCA", game -> new CollaredPet(game, Collar.TUERCA)),
+            entry("COLMILLO", game -> new CollaredPet(game, Collar.COLMILLO)),
             entry("COW", game -> new Pet(game, PetKind.COW)),
             entry("SHEEP", game -> new Pet(game, PetKind.SHEEP)));
     private static final Map<String, Function<Surroundings, Entity>> MONSTERS = Map.of(

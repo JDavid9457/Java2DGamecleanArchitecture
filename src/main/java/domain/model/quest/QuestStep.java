@@ -45,6 +45,12 @@ public enum QuestStep {
     UNPLUG_COFFEE,
     /** Now there is enough for the intelligence. */
     WAKE_VEGA,
+    /** She hears the animals: she has something for the player's phone. */
+    INSTALL_TRANSLATOR,
+    /** Nine animals with a collar, and what each of them wants. */
+    MEET_ANIMALS,
+    /** Back to her with what they said. */
+    REPORT_VEGA,
     /** This part of the story is over. */
     COMPLETE;
 

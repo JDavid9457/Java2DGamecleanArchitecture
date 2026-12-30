@@ -4,12 +4,14 @@ import domain.model.game.SoundId;
 import domain.model.text.Phrase;
 import domain.usecase.text.GameText;
 
-/** The animals that live with the people of the town: their name, their pictures and the noise they make. */
+/** The animals that live with people, or at least talk to them: their name, their pictures and the noise they make. */
 public enum PetKind {
     DOG(GameText.DOG, "animal/dog", GameText.DOG_NOISE, SoundId.WOOF),
     CAT(GameText.CAT, "animal/cat", GameText.CAT_NOISE, SoundId.MEOW),
     COW(GameText.COW, "animal/cow", GameText.COW_NOISE, SoundId.MOO),
-    SHEEP(GameText.SHEEP, "animal/sheep", GameText.SHEEP_NOISE, SoundId.BAA);
+    SHEEP(GameText.SHEEP, "animal/sheep", GameText.SHEEP_NOISE, SoundId.BAA),
+    /** Only the one with a collar: the others hunt (see {@link Wolf}). */
+    WOLF(GameText.WOLF, "animal/wolf", GameText.WOLF_NOISE, SoundId.HOWL);
 
     private final Phrase displayName;
     private final String sprites;

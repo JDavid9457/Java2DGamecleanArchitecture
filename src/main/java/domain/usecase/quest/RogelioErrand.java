@@ -12,7 +12,6 @@ import domain.usecase.entity.Surroundings;
 import domain.usecase.item.Axe;
 import domain.usecase.item.Flashlight;
 import domain.usecase.item.Item;
-import domain.usecase.item.ItemBag;
 import domain.usecase.item.Medkit;
 import domain.usecase.item.NormalSword;
 import domain.usecase.item.Phone;
@@ -51,7 +50,8 @@ public class RogelioErrand implements Errand {
             case TAKE_GUN -> StoryText.GUN_REMINDER.text();
             case TAKE_PANEL -> lookAtPanel();
             case CARRY_PANEL, REACH_VEGA, UNLOCK_LAB, LEAVE_LAB, CONNECT_PANEL -> StoryText.CARRY_REMINDER.text();
-            case CHECK_VEGA, UNPLUG_COFFEE, WAKE_VEGA -> StoryText.VEGA_REMINDER.text();
+            case CHECK_VEGA, UNPLUG_COFFEE, WAKE_VEGA, INSTALL_TRANSLATOR, MEET_ANIMALS, REPORT_VEGA ->
+                    StoryText.VEGA_REMINDER.text();
             case CATCH_THIEF -> StoryText.THIEF_REMINDER.text();
         };
     }
@@ -107,14 +107,7 @@ public class RogelioErrand implements Errand {
         };
     }
 
-    // With a full bag, it is left at the player's feet
     private void give(Item item) {
-        Player player = game.player();
-        if (ItemBag.hasRoomFor(player.inventory(), item)) {
-            ItemBag.store(player.inventory(), item);
-        } else {
-            item.moveTo(player.worldX(), player.worldY());
-            game.world().addObject(game.world().currentMap(), item);
-        }
+        new Gifts(game).give(item);
     }
 }

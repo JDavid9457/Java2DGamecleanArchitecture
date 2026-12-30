@@ -109,6 +109,47 @@ public enum StoryText implements Wording {
     SARA_VEGA_AWAKE,
 
     // ------------------------------------------------------------------
+    // The animals with a collar
+    // ------------------------------------------------------------------
+    VEGA_TRANSLATOR,
+    VEGA_COLLARS,
+    VEGA_FAREWELL,
+    COLLARS_PROGRESS,
+    SIESTA,
+    SIESTA_ASKS,
+    SIESTA_HINT,
+    BIT,
+    BIT_ASKS,
+    BIT_THANKS,
+    BIT_HINT,
+    MIGA,
+    MIGA_ASKS,
+    MIGA_THANKS,
+    MIGA_HINT,
+    BIGOTES,
+    BIGOTES_ASKS,
+    BIGOTES_HINT,
+    SARDINA,
+    SARDINA_ASKS,
+    SARDINA_THANKS,
+    SARDINA_HINT,
+    DUNA,
+    DUNA_ASKS,
+    DUNA_HINT,
+    PEPITA,
+    PEPITA_ASKS,
+    PEPITA_THANKS,
+    PEPITA_HINT,
+    TUERCA,
+    TUERCA_ASKS,
+    TUERCA_THANKS,
+    TUERCA_HINT,
+    COLMILLO,
+    COLMILLO_ASKS,
+    COLMILLO_THANKS,
+    COLMILLO_HINT,
+
+    // ------------------------------------------------------------------
     // The data center
     // ------------------------------------------------------------------
     ASSESSMENT,
@@ -155,7 +196,10 @@ public enum StoryText implements Wording {
     OBJECTIVE_CONNECT_PANEL,
     OBJECTIVE_CHECK_VEGA,
     OBJECTIVE_UNPLUG_COFFEE,
-    OBJECTIVE_WAKE_VEGA;
+    OBJECTIVE_WAKE_VEGA,
+    OBJECTIVE_INSTALL_TRANSLATOR,
+    OBJECTIVE_MEET_ANIMALS,
+    OBJECTIVE_REPORT_VEGA;
 
     /**
      * @param step not null
@@ -183,6 +227,9 @@ public enum StoryText implements Wording {
             case CHECK_VEGA -> OBJECTIVE_CHECK_VEGA.text();
             case UNPLUG_COFFEE -> OBJECTIVE_UNPLUG_COFFEE.text();
             case WAKE_VEGA -> OBJECTIVE_WAKE_VEGA.text();
+            case INSTALL_TRANSLATOR -> OBJECTIVE_INSTALL_TRANSLATOR.text();
+            case MEET_ANIMALS -> OBJECTIVE_MEET_ANIMALS.text();
+            case REPORT_VEGA -> OBJECTIVE_REPORT_VEGA.text();
             case COMPLETE -> "";
         };
     }
