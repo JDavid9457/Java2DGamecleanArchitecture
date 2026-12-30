@@ -18,18 +18,18 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.Impact;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.PlayerCombat;
-import domain.usecase.entity.SeveredPart;
-import domain.usecase.item.Axe;
-import domain.usecase.item.Chainsaw;
-import domain.usecase.item.NormalSword;
-import domain.usecase.item.Pickaxe;
-import domain.usecase.object.WorldObject;
-import domain.usecase.projectile.Bullet;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.ImpactUseCase;
+import domain.usecase.entity.PlayerCombatUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.entity.SeveredPartUseCase;
+import domain.usecase.item.AxeUseCase;
+import domain.usecase.item.ChainsawUseCase;
+import domain.usecase.item.NormalSwordUseCase;
+import domain.usecase.item.PickaxeUseCase;
+import domain.usecase.object.WorldObjectUseCase;
+import domain.usecase.projectile.BulletUseCase;
 
 /** Bullets and blades tear parts off the zombie, and each part it loses changes what it can do. */
 class DismemberTest {
@@ -40,42 +40,42 @@ class DismemberTest {
     private static final int LOW = 20;
     private static final int ENOUGH = 100;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final Zombie zombie = new Zombie(game);
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final ZombieUseCase zombieUseCase = new ZombieUseCase(game);
 
     DismemberTest() {
-        zombie.moveTo(player.worldX() + 3 * TILE, player.worldY());
-        zombie.face(Direction.DOWN);
+        zombieUseCase.moveTo(playerUseCase.worldX() + 3 * TILE, playerUseCase.worldY());
+        zombieUseCase.face(Direction.DOWN);
     }
 
     // A hit that comes from the left, that many pixels lower than the zombie
-    private Impact fromTheLeft(int lower, Edge edge) {
-        return new Impact(Direction.RIGHT, zombie.worldX() - TILE, zombie.worldY() + lower, edge);
+    private ImpactUseCase fromTheLeft(int lower, Edge edge) {
+        return new ImpactUseCase(Direction.RIGHT, zombieUseCase.worldX() - TILE, zombieUseCase.worldY() + lower, edge);
     }
 
     private void tearOff(int lower) {
-        zombie.struck(fromTheLeft(lower, Edge.CUTTING), ENOUGH);
+        zombieUseCase.struck(fromTheLeft(lower, Edge.CUTTING), ENOUGH);
     }
 
     private int biteNow() {
-        zombie.setAction();
-        return zombie.attack();
+        zombieUseCase.setAction();
+        return zombieUseCase.attack();
     }
 
     private int pixelsWalkedIn(int frames) {
-        int from = zombie.worldX();
+        int from = zombieUseCase.worldX();
         for (int i = 0; i < frames; i++) {
-            zombie.update();
+            zombieUseCase.update();
         }
-        return Math.abs(zombie.worldX() - from);
+        return Math.abs(zombieUseCase.worldX() - from);
     }
 
     private void dieFully() {
-        zombie.startDying();
-        for (int i = 0; i < 1000 && zombie.isDying(); i++) {
-            zombie.updateDying();
-            if (!zombie.isAlive()) {
+        zombieUseCase.startDying();
+        for (int i = 0; i < 1000 && zombieUseCase.isDying(); i++) {
+            zombieUseCase.updateDying();
+            if (!zombieUseCase.isAlive()) {
                 return;
             }
         }
@@ -86,15 +86,15 @@ class DismemberTest {
         int whole = biteNow();
 
         tearOff(LEVEL);
-        zombie.face(Direction.DOWN);
+        zombieUseCase.face(Direction.DOWN);
         int oneArm = biteNow();
-        zombie.face(Direction.DOWN);
+        zombieUseCase.face(Direction.DOWN);
         tearOff(LEVEL);
 
         assertTrue(oneArm < whole);
         assertEquals(1, biteNow());
-        assertFalse(zombie.has(BodyPart.LEFT_ARM));
-        assertFalse(zombie.has(BodyPart.RIGHT_ARM));
+        assertFalse(zombieUseCase.has(BodyPart.LEFT_ARM));
+        assertFalse(zombieUseCase.has(BodyPart.RIGHT_ARM));
     }
 
     @Test
@@ -103,7 +103,7 @@ class DismemberTest {
 
         tearOff(LOW);
 
-        assertTrue(zombie.isCrawling());
+        assertTrue(zombieUseCase.isCrawling());
         assertEquals(walking / 2, pixelsWalkedIn(20));
     }
 
@@ -111,10 +111,10 @@ class DismemberTest {
     void withoutItsHeadItDiesAndDoesNotGetUp() {
         tearOff(HIGH);
 
-        assertTrue(zombie.life().isEmpty());
+        assertTrue(zombieUseCase.life().isEmpty());
         dieFully();
-        assertFalse(zombie.isAlive());
-        assertFalse(zombie.hasGotUp());
+        assertFalse(zombieUseCase.isAlive());
+        assertFalse(zombieUseCase.hasGotUp());
     }
 
     @Test
@@ -123,54 +123,56 @@ class DismemberTest {
 
         dieFully();
 
-        assertTrue(zombie.hasGotUp());
-        assertTrue(zombie.isCrawling());
+        assertTrue(zombieUseCase.hasGotUp());
+        assertTrue(zombieUseCase.isCrawling());
     }
 
     @Test
     void aHitThatDoesNotCutOnlyHurts() {
-        zombie.struck(fromTheLeft(HIGH, Edge.BLUNT), ENOUGH);
+        zombieUseCase.struck(fromTheLeft(HIGH, Edge.BLUNT), ENOUGH);
 
-        assertTrue(zombie.has(BodyPart.HEAD));
-        assertFalse(zombie.life().isEmpty());
+        assertTrue(zombieUseCase.has(BodyPart.HEAD));
+        assertFalse(zombieUseCase.life().isEmpty());
     }
 
     @Test
     void aHeadshotInCombatKillsItOnceAndGivesItsExperience() {
-        game.world().monstersHere()[0] = zombie;
-        int before = player.growth().progress().experience().exp();
+        game.world().monstersHere()[0] = zombieUseCase;
+        int before = playerUseCase.growth().progress().experience().exp();
 
-        player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 2, fromTheLeft(HIGH, Edge.CUTTING)));
+        playerUseCase.combat().damageMonster(0, new PlayerCombatUseCase.Hit(ENOUGH, 2, fromTheLeft(HIGH,
+                Edge.CUTTING)));
 
-        assertTrue(zombie.isDying());
-        assertEquals(before + zombie.exp(), player.growth().progress().experience().exp());
+        assertTrue(zombieUseCase.isDying());
+        assertEquals(before + zombieUseCase.exp(), playerUseCase.growth().progress().experience().exp());
     }
 
     @Test
     void aBulletThatFliesLowTakesItsLegs() {
-        game.world().monstersHere()[0] = zombie;
-        player.face(Direction.RIGHT);
-        player.moveTo(zombie.worldX() - 2 * TILE, zombie.worldY() + LOW);
-        Bullet bullet = new Bullet(game, ENOUGH, 1);
+        game.world().monstersHere()[0] = zombieUseCase;
+        playerUseCase.face(Direction.RIGHT);
+        playerUseCase.moveTo(zombieUseCase.worldX() - 2 * TILE, zombieUseCase.worldY() + LOW);
+        BulletUseCase bulletUseCase = new BulletUseCase(game, ENOUGH, 1);
 
-        bullet.launchFrom(player);
-        for (int i = 0; i < 30 && bullet.isAlive(); i++) {
-            bullet.update();
+        bulletUseCase.launchFrom(playerUseCase);
+        for (int i = 0; i < 30 && bulletUseCase.isAlive(); i++) {
+            bulletUseCase.update();
         }
 
-        assertFalse(zombie.has(BodyPart.LEGS));
-        assertTrue(zombie.has(BodyPart.HEAD));
+        assertFalse(zombieUseCase.has(BodyPart.LEGS));
+        assertTrue(zombieUseCase.has(BodyPart.HEAD));
     }
 
     @Test
     void theLostPartFliesTheWayOfTheHitAndDisappearsAfterAWhile() {
         tearOff(LOW);
-        Entity legs = game.world().particles.stream().filter(SeveredPart.class::isInstance).findFirst().orElseThrow();
+        EntityUseCase legs = game.world().particles.stream().filter(SeveredPartUseCase.class::isInstance).findFirst()
+                .orElseThrow();
 
         for (int i = 0; i < 60; i++) {
             legs.update();
         }
-        assertTrue(legs.worldX() > zombie.worldX());
+        assertTrue(legs.worldX() > zombieUseCase.worldX());
         assertTrue(legs.isAlive());
 
         for (int i = 0; i < 600; i++) {
@@ -182,7 +184,8 @@ class DismemberTest {
     @Test
     void theLostPartStaysBehindWhenThePlayerLeavesTheMap() {
         tearOff(LOW);
-        Entity legs = game.world().particles.stream().filter(SeveredPart.class::isInstance).findFirst().orElseThrow();
+        EntityUseCase legs = game.world().particles.stream().filter(SeveredPartUseCase.class::isInstance).findFirst()
+                .orElseThrow();
 
         game.world().goToMap(1);
         legs.update();
@@ -192,14 +195,14 @@ class DismemberTest {
 
     @Test
     void theLostPartIsDrawnUnderWhoeverStandsOnIt() {
-        game.world().monstersHere()[0] = zombie;
+        game.world().monstersHere()[0] = zombieUseCase;
         tearOff(LOW);
 
-        List<WorldObject> drawn = game.world().entitiesToDraw(player);
-        int legs = IntStream.range(0, drawn.size()).filter(i -> drawn.get(i) instanceof SeveredPart).findFirst()
+        List<WorldObjectUseCase> drawn = game.world().entitiesToDraw(playerUseCase);
+        int legs = IntStream.range(0, drawn.size()).filter(i -> drawn.get(i) instanceof SeveredPartUseCase).findFirst()
                 .orElseThrow();
 
-        assertTrue(legs < drawn.indexOf(zombie));
+        assertTrue(legs < drawn.indexOf(zombieUseCase));
     }
 
     // At the first level the pistol hits with 3 and the machine gun with 2
@@ -207,8 +210,8 @@ class DismemberTest {
     @CsvSource({ "3, -20, 3", "3, 0, 2", "3, 20, 2", "2, -20, 4", "2, 0, 3", "2, 20, 3" })
     void thePistolNeedsFewerShotsThanTheMachineGun(int attack, int lower, int shots) {
         int fired = 0;
-        while (Stream.of(BodyPart.values()).allMatch(zombie::has)) {
-            zombie.struck(fromTheLeft(lower, Edge.CUTTING), attack);
+        while (Stream.of(BodyPart.values()).allMatch(zombieUseCase::has)) {
+            zombieUseCase.struck(fromTheLeft(lower, Edge.CUTTING), attack);
             fired++;
         }
 
@@ -220,8 +223,8 @@ class DismemberTest {
     @CsvSource({ "SWORD, -20, 4", "SWORD, 0, 3", "SWORD, 20, 5", "SPIKE, -20, 3", "SPIKE, 0, 5", "SPIKE, 20, 5" })
     void theSwordIsBestForArmsAndThePickaxeForHeads(Edge edge, int lower, int hits) {
         int given = 0;
-        while (Stream.of(BodyPart.values()).allMatch(zombie::has)) {
-            zombie.struck(fromTheLeft(lower, edge), 1);
+        while (Stream.of(BodyPart.values()).allMatch(zombieUseCase::has)) {
+            zombieUseCase.struck(fromTheLeft(lower, edge), 1);
             given++;
         }
 
@@ -232,26 +235,26 @@ class DismemberTest {
     @ParameterizedTest(name = "{0} pixels lower, it loses {1}")
     @CsvSource({ "-20, HEAD", "0, RIGHT_ARM", "20, LEGS" })
     void aSwingOfTheSwordReachesThePartInItsLine(int lower, BodyPart expected) {
-        game.world().monstersHere()[0] = zombie;
-        for (int swing = 0; swing < 10 && zombie.has(expected); swing++) {
-            zombie.moveTo(player.worldX() + TILE - 8, player.worldY() - lower);
-            zombie.face(Direction.DOWN);
-            zombie.endInvincibility();
-            player.face(Direction.RIGHT);
-            player.pressEnter();
+        game.world().monstersHere()[0] = zombieUseCase;
+        for (int swing = 0; swing < 10 && zombieUseCase.has(expected); swing++) {
+            zombieUseCase.moveTo(playerUseCase.worldX() + TILE - 8, playerUseCase.worldY() - lower);
+            zombieUseCase.face(Direction.DOWN);
+            zombieUseCase.endInvincibility();
+            playerUseCase.face(Direction.RIGHT);
+            playerUseCase.pressEnter();
             for (int frame = 0; frame < 60; frame++) {
-                player.update();
+                playerUseCase.update();
             }
         }
 
-        assertFalse(zombie.has(expected));
+        assertFalse(zombieUseCase.has(expected));
     }
 
     @Test
     void everyWeaponHasItsEdge() {
-        assertEquals(Edge.CUTTING, new Axe(game.events()).edge());
-        assertEquals(Edge.CUTTING, new Chainsaw(game.events()).edge());
-        assertEquals(Edge.SWORD, new NormalSword(game.events()).edge());
-        assertEquals(Edge.SPIKE, new Pickaxe(game.events()).edge());
+        assertEquals(Edge.CUTTING, new AxeUseCase(game.events()).edge());
+        assertEquals(Edge.CUTTING, new ChainsawUseCase(game.events()).edge());
+        assertEquals(Edge.SWORD, new NormalSwordUseCase(game.events()).edge());
+        assertEquals(Edge.SPIKE, new PickaxeUseCase(game.events()).edge());
     }
 }

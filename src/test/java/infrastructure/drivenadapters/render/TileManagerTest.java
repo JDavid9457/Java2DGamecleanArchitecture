@@ -19,8 +19,8 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.map.TileMap;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.map.TileMapUseCase;
 
 /** Loads real tile images and draws a real game, kept in memory, on an image instead of a window. */
 class TileManagerTest {
@@ -38,7 +38,7 @@ class TileManagerTest {
             new TileDefinition(WALL, "wall", true));
 
     private final ImageLoader images = new ImageLoader();
-    private GameContext game;
+    private GameContextUseCase game;
     private int playerCol;
     private int playerRow;
 
@@ -60,7 +60,7 @@ class TileManagerTest {
 
     @Test
     void aTileNumberThatDoesNotFitInTheTileMapIsRejected() {
-        List<TileDefinition> tooBig = List.of(new TileDefinition(TileMap.TILE_KINDS, "wall", true));
+        List<TileDefinition> tooBig = List.of(new TileDefinition(TileMapUseCase.TILE_KINDS, "wall", true));
 
         assertThrows(IllegalArgumentException.class, () -> new TileManager(game, tooBig));
     }

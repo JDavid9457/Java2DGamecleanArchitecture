@@ -9,7 +9,7 @@ import domain.model.geometry.Box;
  * pixels). Immutable. Created with {@link #option}, {@link #slider} or
  * {@link #step}.
  *
- * @param option the menu row it belongs to (the same number as UiState.selectedOption)
+ * @param option the menu row it belongs to (the same number as UiStateUseCase.selectedOption)
  * @param box    where it is, not null
  * @param kind   what the mouse does with it, not null
  * @param steps  for {@link Kind#STEP}: how much one click changes the value; 0 otherwise

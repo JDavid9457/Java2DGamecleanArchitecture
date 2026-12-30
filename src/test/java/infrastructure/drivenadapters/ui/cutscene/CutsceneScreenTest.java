@@ -15,20 +15,20 @@ import domain.model.cutscene.ShotId;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.cutscene.PlaneCrash;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.cutscene.PlaneCrashUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Every shot of the opening scene is drawn from beginning to end with pictures that exist. */
 class CutsceneScreenTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final CutsceneScreen screen = new CutsceneScreen(game, new SpriteRepository(48));
 
     @ParameterizedTest
     @EnumSource(ShotId.class)
     void itIsDrawnAtEveryMoment(ShotId id) {
-        Shot shot = PlaneCrash.SHOTS.stream().filter(one -> one.id() == id).findFirst().orElseThrow();
+        Shot shot = PlaneCrashUseCase.SHOTS.stream().filter(one -> one.id() == id).findFirst().orElseThrow();
         game.cutscene().play(List.of(shot), () -> { });
         BufferedImage picture = new BufferedImage(960, 576, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = picture.createGraphics();

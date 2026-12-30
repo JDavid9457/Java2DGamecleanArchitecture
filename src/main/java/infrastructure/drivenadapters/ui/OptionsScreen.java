@@ -5,9 +5,9 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
-import domain.usecase.input.OptionsInput;
-import domain.model.text.GameText;
 import domain.contracts.ScreenView;
+import domain.model.text.GameText;
+import domain.usecase.input.OptionsInputUseCase;
 
 /** Options window and its sub-pages (controls, end game). Graphics and Sound have their own screens. */
 public class OptionsScreen implements Screen {
@@ -49,9 +49,9 @@ public class OptionsScreen implements Screen {
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
 
         switch (game.ui().subState) {
-            case OptionsInput.TOP_MENU -> drawTopMenu(g2, frame);
-            case OptionsInput.CONTROLS -> drawControls(g2, frame);
-            case OptionsInput.END_GAME_CONFIRMATION -> drawEndGameConfirmation(g2, frame);
+            case OptionsInputUseCase.TOP_MENU -> drawTopMenu(g2, frame);
+            case OptionsInputUseCase.CONTROLS -> drawControls(g2, frame);
+            case OptionsInputUseCase.END_GAME_CONFIRMATION -> drawEndGameConfirmation(g2, frame);
             default -> {
                 // No other pages
             }
@@ -64,21 +64,23 @@ public class OptionsScreen implements Screen {
 
         int x = frame.x + tile;
         int y = frame.y + tile * FIRST_OPTION_ROW;
-        option(g2, GameText.GRAPHICS.text(), new Point(x, y), OptionsInput.GRAPHICS_ROW);
-        option(g2, GameText.SOUND.text(), new Point(x, y + tile * OptionsInput.SOUND_ROW), OptionsInput.SOUND_ROW);
-        drawLanguage(g2, new Point(x, y + tile * OptionsInput.LANGUAGE_ROW));
-        option(g2, GameText.CONTROL.text(), new Point(x, y + tile * OptionsInput.CONTROLS_ROW), OptionsInput.CONTROLS_ROW);
-        drawEndGameOption(g2, new Point(x, y + tile * OptionsInput.END_GAME_ROW));
+        option(g2, GameText.GRAPHICS.text(), new Point(x, y), OptionsInputUseCase.GRAPHICS_ROW);
+        option(g2, GameText.SOUND.text(), new Point(x, y + tile * OptionsInputUseCase.SOUND_ROW),
+                OptionsInputUseCase.SOUND_ROW);
+        drawLanguage(g2, new Point(x, y + tile * OptionsInputUseCase.LANGUAGE_ROW));
+        option(g2, GameText.CONTROL.text(), new Point(x, y + tile * OptionsInputUseCase.CONTROLS_ROW),
+                OptionsInputUseCase.CONTROLS_ROW);
+        drawEndGameOption(g2, new Point(x, y + tile * OptionsInputUseCase.END_GAME_ROW));
         // "Back" at the bottom, in the same place as on the other pages
-        option(g2, GameText.BACK.text(), new Point(x, frame.y + tile * BOTTOM_BACK_ROW), OptionsInput.BACK_ROW);
+        option(g2, GameText.BACK.text(), new Point(x, frame.y + tile * BOTTOM_BACK_ROW), OptionsInputUseCase.BACK_ROW);
     }
 
     // Each language is called by its own name
     private void drawLanguage(Graphics2D g2, Point at) {
-        option(g2, GameText.LANGUAGE.text(), at, OptionsInput.LANGUAGE_ROW);
+        option(g2, GameText.LANGUAGE.text(), at, OptionsInputUseCase.LANGUAGE_ROW);
         String value = GameText.LANGUAGE_VALUE.formatted(game.settings().language().displayName());
         Point valueAt = new Point(at.x + game.dimensions().tileSize() * LANGUAGE_COL, at.y);
-        new StepArrows(value, OptionsInput.LANGUAGE_ROW).draw(g2, valueAt, game.ui());
+        new StepArrows(value, OptionsInputUseCase.LANGUAGE_ROW).draw(g2, valueAt, game.ui());
     }
 
     // On the title screen there is no game to end: shown in gray, the cursor skips it
@@ -88,7 +90,7 @@ public class OptionsScreen implements Screen {
             g2.drawString(GameText.END_GAME.text(), at.x, at.y);
             g2.setColor(Color.white);
         } else {
-            option(g2, GameText.END_GAME.text(), at, OptionsInput.END_GAME_ROW);
+            option(g2, GameText.END_GAME.text(), at, OptionsInputUseCase.END_GAME_ROW);
         }
     }
 
@@ -115,9 +117,9 @@ public class OptionsScreen implements Screen {
                 new Point(frame.x + tile, frame.y + tile * FIRST_OPTION_ROW), LINE_HEIGHT);
 
         y += tile * CONFIRMATION_GAP;
-        drawCenteredOption(g2, GameText.YES.text(), y, OptionsInput.YES);
+        drawCenteredOption(g2, GameText.YES.text(), y, OptionsInputUseCase.YES);
         y += tile;
-        drawCenteredOption(g2, GameText.NO.text(), y, OptionsInput.NO);
+        drawCenteredOption(g2, GameText.NO.text(), y, OptionsInputUseCase.NO);
     }
 
     private void drawCenteredOption(Graphics2D g2, String text, int y, int optionIndex) {
@@ -125,7 +127,8 @@ public class OptionsScreen implements Screen {
     }
 
     private void drawTitle(Graphics2D g2, String title, Point frame) {
-        g2.drawString(title, UiDraw.centeredX(g2, title, game.dimensions().screenWidth()), frame.y + game.dimensions().tileSize());
+        g2.drawString(title, UiDraw.centeredX(g2, title, game.dimensions().screenWidth()), frame.y + game.dimensions()
+                .tileSize());
     }
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)

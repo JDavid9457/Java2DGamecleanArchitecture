@@ -15,12 +15,12 @@ import domain.model.game.Placement;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
-import domain.usecase.item.Cash;
-import domain.usecase.item.Item;
-import domain.usecase.projectile.Laser;
-import domain.usecase.scene.EntityCatalog;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.CashUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.projectile.LaserUseCase;
+import domain.usecase.scene.EntityCatalogUseCase;
 import org.junit.jupiter.api.Test;
 
 /** The zombie gets up once, the robot shoots lasers and does not get dizzy, the bandit steals and runs. */
@@ -28,27 +28,29 @@ class NewEnemiesTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
 
-    private void killFully(Monster monster) {
-        monster.startDying();
-        for (int i = 0; i < 1000 && monster.isDying(); i++) {
-            monster.updateDying();
+    private void killFully(MonsterUseCase monsterUseCase) {
+        monsterUseCase.startDying();
+        for (int i = 0; i < 1000 && monsterUseCase.isDying(); i++) {
+            monsterUseCase.updateDying();
         }
     }
 
-    private void standNextToPlayer(Monster monster, int tiles) {
-        monster.moveTo(player.worldX() + tiles * TILE, player.worldY());
+    private void standNextToPlayer(MonsterUseCase monsterUseCase, int tiles) {
+        monsterUseCase.moveTo(playerUseCase.worldX() + tiles * TILE, playerUseCase.worldY());
     }
 
     private long dropped(ItemId id) {
-        return Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).map(Item::id).filter(id::equals).count();
+        return Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).map(ItemUseCase::id)
+                .filter(id::equals).count();
     }
 
     private int droppedMoney() {
-        return Arrays.stream(game.world().objectsHere()).filter(Cash.class::isInstance).map(Cash.class::cast)
-                .mapToInt(Cash::value).sum();
+        return Arrays.stream(game.world().objectsHere()).filter(CashUseCase.class::isInstance)
+                .map(CashUseCase.class::cast)
+                .mapToInt(CashUseCase::value).sum();
     }
 
     private void clearTheFloor() {
@@ -57,108 +59,108 @@ class NewEnemiesTest {
 
     @Test
     void theZombieGetsUpOnceWithHalfItsLife() {
-        Zombie zombie = new Zombie(game);
-        zombie.life().drain(zombie.life().max());
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        zombieUseCase.life().drain(zombieUseCase.life().max());
 
-        killFully(zombie);
+        killFully(zombieUseCase);
 
-        assertTrue(zombie.isAlive());
-        assertTrue(zombie.hasGotUp());
-        assertEquals(zombie.life().max() / 2, zombie.life().current());
+        assertTrue(zombieUseCase.isAlive());
+        assertTrue(zombieUseCase.hasGotUp());
+        assertEquals(zombieUseCase.life().max() / 2, zombieUseCase.life().current());
     }
 
     @Test
     void theSecondFallIsTheLast() {
-        Zombie zombie = new Zombie(game);
-        killFully(zombie);
-        zombie.life().drain(zombie.life().max());
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        killFully(zombieUseCase);
+        zombieUseCase.life().drain(zombieUseCase.life().max());
 
-        killFully(zombie);
+        killFully(zombieUseCase);
 
-        assertFalse(zombie.isAlive());
+        assertFalse(zombieUseCase.isAlive());
     }
 
     @Test
     void aZombieBiteMakesThePlayerBleed() {
-        Zombie zombie = new Zombie(game);
-        standNextToPlayer(zombie, 1);
-        int life = player.life().current();
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        standNextToPlayer(zombieUseCase, 1);
+        int life = playerUseCase.life().current();
 
-        player.combat().takeHit(zombie);
+        playerUseCase.combat().takeHit(zombieUseCase);
 
-        assertTrue(player.life().current() < life);
+        assertTrue(playerUseCase.life().current() < life);
         assertTrue(((FakePorts.Events) game.events()).sounds.contains(SoundId.BITE));
         assertEquals(8, game.world().particles.size(), "big and small drops of blood");
     }
 
     @Test
     void theRobotShootsLasersAndABottleDoesNotMakeItDizzy() {
-        Robot robot = new Robot(game);
+        RobotUseCase robotUseCase = new RobotUseCase(game);
 
-        robot.makeDizzy(240);
+        robotUseCase.makeDizzy(240);
 
-        assertInstanceOf(Laser.class, robot.projectile());
-        assertFalse(robot.isDazed());
+        assertInstanceOf(LaserUseCase.class, robotUseCase.projectile());
+        assertFalse(robotUseCase.isDazed());
     }
 
     @Test
     void aStoneStillKnocksTheRobotOut() {
-        Robot robot = new Robot(game);
+        RobotUseCase robotUseCase = new RobotUseCase(game);
 
-        robot.stun(300);
+        robotUseCase.stun(300);
 
-        assertTrue(robot.isStunned());
+        assertTrue(robotUseCase.isStunned());
     }
 
     @Test
     void theBanditStealsUpToFiftyDollarsOnce() {
-        player.setCoins(123);
-        Bandit bandit = new Bandit(game);
-        standNextToPlayer(bandit, 1);
+        playerUseCase.setCoins(123);
+        BanditUseCase banditUseCase = new BanditUseCase(game);
+        standNextToPlayer(banditUseCase, 1);
 
-        player.combat().takeHit(bandit);
-        player.endInvincibility();
-        player.combat().takeHit(bandit);
+        playerUseCase.combat().takeHit(banditUseCase);
+        playerUseCase.endInvincibility();
+        playerUseCase.combat().takeHit(banditUseCase);
 
-        assertEquals(Bandit.MOST_STOLEN, bandit.stolen());
-        assertEquals(123 - Bandit.MOST_STOLEN, player.wallet().coins());
-        assertTrue(bandit.carriesLoot());
+        assertEquals(BanditUseCase.MOST_STOLEN, banditUseCase.stolen());
+        assertEquals(123 - BanditUseCase.MOST_STOLEN, playerUseCase.wallet().coins());
+        assertTrue(banditUseCase.carriesLoot());
     }
 
     @Test
     void aPoorPlayerLosesNothing() {
-        player.setCoins(4);
-        Bandit bandit = new Bandit(game);
-        standNextToPlayer(bandit, 1);
+        playerUseCase.setCoins(4);
+        BanditUseCase banditUseCase = new BanditUseCase(game);
+        standNextToPlayer(banditUseCase, 1);
 
-        player.combat().takeHit(bandit);
+        playerUseCase.combat().takeHit(banditUseCase);
 
-        assertEquals(4, player.wallet().coins());
-        assertFalse(bandit.carriesLoot());
+        assertEquals(4, playerUseCase.wallet().coins());
+        assertFalse(banditUseCase.carriesLoot());
     }
 
     @Test
     void withTheMoneyTheBanditRunsAway() {
-        player.setCoins(100);
-        Bandit bandit = new Bandit(game);
-        standNextToPlayer(bandit, 1);
-        player.combat().takeHit(bandit);
-        standNextToPlayer(bandit, 3);
+        playerUseCase.setCoins(100);
+        BanditUseCase banditUseCase = new BanditUseCase(game);
+        standNextToPlayer(banditUseCase, 1);
+        playerUseCase.combat().takeHit(banditUseCase);
+        standNextToPlayer(banditUseCase, 3);
 
-        bandit.setAction();
+        banditUseCase.setAction();
 
-        assertEquals(Direction.RIGHT, bandit.direction());
+        assertEquals(Direction.RIGHT, banditUseCase.direction());
     }
 
     @Test
     void beatenItDropsWhatItStoleInBillsAndCoins() {
-        player.setCoins(45);
-        Bandit bandit = new Bandit(game);
-        standNextToPlayer(bandit, 1);
-        player.combat().takeHit(bandit);
+        playerUseCase.setCoins(45);
+        BanditUseCase banditUseCase = new BanditUseCase(game);
+        standNextToPlayer(banditUseCase, 1);
+        playerUseCase.combat().takeHit(banditUseCase);
         clearTheFloor();
 
-        bandit.dropLoot();
+        banditUseCase.dropLoot();
 
         // Two $20 bills and a $5 coin for what it stole, then what it carried
         assertTrue(droppedMoney() >= 45, "dropped $" + droppedMoney());
@@ -167,12 +169,14 @@ class NewEnemiesTest {
     }
 
     // One or two things at random, and the jackpot now and then (the battery of a robot is always there)
-    private java.util.Set<ItemId> lootOf(java.util.function.Supplier<Monster> enemy, java.util.Set<Integer> money) {
+    private java.util.Set<ItemId> lootOf(java.util.function.Supplier<MonsterUseCase> enemy,
+            java.util.Set<Integer> money) {
         java.util.Set<ItemId> seen = java.util.EnumSet.noneOf(ItemId.class);
         for (int i = 0; i < 400; i++) {
             clearTheFloor();
             enemy.get().dropLoot();
-            long things = Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).count() - dropped(ItemId.BATTERY);
+            long things = Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull)
+                    .count() - dropped(ItemId.BATTERY);
             assertTrue(things >= 1 && things <= 3, things + " things");
             Arrays.stream(game.world().objectsHere()).filter(Objects::nonNull).forEach(item -> seen.add(item.id()));
             money.add(droppedMoney());
@@ -185,8 +189,8 @@ class NewEnemiesTest {
         java.util.Set<Integer> money = new java.util.HashSet<>();
 
         // With no bullets at all it also leaves some for its gun
-        player.pouch().add(domain.model.game.Ammo.BULLET, 1);
-        java.util.Set<ItemId> seen = lootOf(() -> new Soldier(game), money);
+        playerUseCase.pouch().add(domain.model.game.Ammo.BULLET, 1);
+        java.util.Set<ItemId> seen = lootOf(() -> new SoldierUseCase(game), money);
 
         assertTrue(seen.containsAll(java.util.Set.of(ItemId.AMMO_BOX, ItemId.MEDKIT, ItemId.RED_POTION,
                 ItemId.BANKNOTE, ItemId.CASH_BUNDLE)), seen.toString());
@@ -198,7 +202,7 @@ class NewEnemiesTest {
     void aRobotCarriesCardsAndPotions() {
         java.util.Set<Integer> money = new java.util.HashSet<>();
 
-        java.util.Set<ItemId> seen = lootOf(() -> new Robot(game), money);
+        java.util.Set<ItemId> seen = lootOf(() -> new RobotUseCase(game), money);
 
         assertTrue(seen.containsAll(java.util.Set.of(ItemId.MONEY_CARD, ItemId.RED_POTION, ItemId.BLUE_POTION)),
                 seen.toString());
@@ -210,7 +214,7 @@ class NewEnemiesTest {
     void aZombieCarriesLessThanASoldier() {
         for (int i = 0; i < 50; i++) {
             clearTheFloor();
-            new Zombie(game).dropLoot();
+            new ZombieUseCase(game).dropLoot();
 
             assertTrue(droppedMoney() <= 60, "zombie with $" + droppedMoney());
         }
@@ -218,10 +222,10 @@ class NewEnemiesTest {
 
     @Test
     void theMapsCanNameTheNewEnemies() {
-        EntityCatalog catalog = new EntityCatalog(game);
+        EntityCatalogUseCase catalog = new EntityCatalogUseCase(game);
 
-        assertInstanceOf(Zombie.class, catalog.create(new Placement(Placement.Kind.MONSTER, "ZOMBIE", 5, 5)));
-        assertInstanceOf(Robot.class, catalog.create(new Placement(Placement.Kind.MONSTER, "ROBOT", 5, 5)));
-        assertInstanceOf(Bandit.class, catalog.create(new Placement(Placement.Kind.MONSTER, "BANDIT", 5, 5)));
+        assertInstanceOf(ZombieUseCase.class, catalog.create(new Placement(Placement.Kind.MONSTER, "ZOMBIE", 5, 5)));
+        assertInstanceOf(RobotUseCase.class, catalog.create(new Placement(Placement.Kind.MONSTER, "ROBOT", 5, 5)));
+        assertInstanceOf(BanditUseCase.class, catalog.create(new Placement(Placement.Kind.MONSTER, "BANDIT", 5, 5)));
     }
 }

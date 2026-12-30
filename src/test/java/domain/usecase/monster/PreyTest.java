@@ -14,29 +14,29 @@ import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
-import domain.usecase.projectile.Bullet;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.projectile.BulletUseCase;
 
 /** The enemies also go for a robot on the player's side, and can break it. */
 class PreyTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final Robot ally = new Robot(game);
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final RobotUseCase ally = new RobotUseCase(game);
 
     @BeforeEach
     void anAllyGuardingAPlaceFiveTilesAway() {
-        ally.moveTo(player.worldX() + 5 * TILE, player.worldY());
+        ally.moveTo(playerUseCase.worldX() + 5 * TILE, playerUseCase.worldY());
         game.world().monstersHere()[0] = ally;
         ally.takeOver();
-        ally.goTo(new GridPoint(player.worldX() / TILE + 5, player.worldY() / TILE));
+        ally.goTo(new GridPoint(playerUseCase.worldX() / TILE + 5, playerUseCase.worldY() / TILE));
     }
 
-    private <T extends Monster> T enemyTilesRight(T enemy, int tiles) {
-        enemy.moveTo(player.worldX() + tiles * TILE, player.worldY());
+    private <T extends MonsterUseCase> T enemyTilesRight(T enemy, int tiles) {
+        enemy.moveTo(playerUseCase.worldX() + tiles * TILE, playerUseCase.worldY());
         enemy.face(Direction.LEFT);
         game.world().monstersHere()[1] = enemy;
         return enemy;
@@ -50,21 +50,21 @@ class PreyTest {
 
     @Test
     void thePreyIsWhoeverIsCloser() {
-        assertSame(ally, enemyTilesRight(new Bandit(game), 8).senses().prey());
-        assertSame(player, enemyTilesRight(new Bandit(game), 1).senses().prey());
+        assertSame(ally, enemyTilesRight(new BanditUseCase(game), 8).senses().prey());
+        assertSame(playerUseCase, enemyTilesRight(new BanditUseCase(game), 1).senses().prey());
     }
 
     @Test
     void withoutAlliesThePreyIsThePlayer() {
-        game.world().monstersHere()[0] = new Robot(game);
+        game.world().monstersHere()[0] = new RobotUseCase(game);
 
-        assertSame(player, enemyTilesRight(new Zombie(game), 8).senses().prey());
+        assertSame(playerUseCase, enemyTilesRight(new ZombieUseCase(game), 8).senses().prey());
     }
 
     @Test
     void aZombieOnlyWantsTheLiving() {
-        Zombie zombie = enemyTilesRight(new Zombie(game), 7);
-        assertSame(player, zombie.senses().prey());
+        ZombieUseCase zombieUseCase = enemyTilesRight(new ZombieUseCase(game), 7);
+        assertSame(playerUseCase, zombieUseCase.senses().prey());
 
         frames(150);
 
@@ -73,7 +73,7 @@ class PreyTest {
 
     @Test
     void aSoldierShootsTheRobot() {
-        enemyTilesRight(new Soldier(game), 10);
+        enemyTilesRight(new SoldierUseCase(game), 10);
 
         frames(30);
 
@@ -83,8 +83,8 @@ class PreyTest {
     @Test
     void ifTheyBreakItItShutsDownAndNobodyGainsExperience() {
         ally.life().drain(ally.life().max() - 1);
-        int exp = player.growth().progress().experience().exp();
-        enemyTilesRight(new Soldier(game), 10);
+        int exp = playerUseCase.growth().progress().experience().exp();
+        enemyTilesRight(new SoldierUseCase(game), 10);
 
         frames(30);
         assertTrue(ally.isDying());
@@ -92,24 +92,24 @@ class PreyTest {
         frames(150);
 
         assertFalse(ally.isAlive());
-        assertEquals(exp, player.growth().progress().experience().exp());
+        assertEquals(exp, playerUseCase.growth().progress().experience().exp());
         assertFalse(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
     }
 
     @Test
     void thePlayersBulletsFlyPastTheirRobot() {
-        Zombie zombie = enemyTilesRight(new Zombie(game), 7);
-        zombie.stun(1000);
+        ZombieUseCase zombieUseCase = enemyTilesRight(new ZombieUseCase(game), 7);
+        zombieUseCase.stun(1000);
         ally.stun(1000);
-        Bullet bullet = new Bullet(game, 5, 0);
-        player.face(Direction.RIGHT);
-        bullet.launchFrom(player);
+        BulletUseCase bulletUseCase = new BulletUseCase(game, 5, 0);
+        playerUseCase.face(Direction.RIGHT);
+        bulletUseCase.launchFrom(playerUseCase);
 
         for (int i = 0; i < 28; i++) {
-            bullet.update();
+            bulletUseCase.update();
         }
 
         assertEquals(ally.life().max(), ally.life().current());
-        assertTrue(zombie.life().current() < zombie.life().max());
+        assertTrue(zombieUseCase.life().current() < zombieUseCase.life().max());
     }
 }

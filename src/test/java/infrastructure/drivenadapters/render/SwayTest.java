@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
+import domain.usecase.GameContextUseCase;
 
 /** The top of a tree moves with the wind, its foot does not. */
 class SwayTest {
@@ -18,7 +18,7 @@ class SwayTest {
     private static final int SIDE = 48;
     private static final int RED = 0xffff0000;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(SIDE, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(SIDE, new GridSize(20, 12)));
     private final Sway sway = new Sway(game);
     private final BufferedImage post = post();
 

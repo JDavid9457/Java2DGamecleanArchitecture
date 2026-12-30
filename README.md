@@ -115,7 +115,8 @@ The code follows a clean architecture with the package layout of the Bancolombia
 applications/app                  Main, the window and the composition root (builds and connects everything)
 infrastructure/entrypoints        what drives the game: keyboard (KeyHandler) and the game loop
 infrastructure/drivenadapters     what the game drives: audio, settings file, map files, rendering, screens
-domain/usecase                    the game logic: GameContext, world, entities, items, input per screen, trade
+domain/usecase                    the game logic, every class ending in UseCase: world, entities, items, input per screen, trade
+domain/contracts                  the interfaces the use cases ask of each other (only interfaces)
 domain/model                      values and rules with no dependencies: character, geometry, game, rules
   gateways                        the ports (interfaces) the adapters implement
   exceptions                      BusinessException (B001...) and TechnicalException (T001...)

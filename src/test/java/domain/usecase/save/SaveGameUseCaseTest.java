@@ -145,11 +145,12 @@ class SaveGameUseCaseTest {
 
     @Test
     void theSummariesSayWhatEachSlotHas() {
-        SaveSection player = new SaveSection().putInt(PlayerSave.LEVEL, 4);
-        SaveSection world = new SaveSection().putInt(WorldSave.MAP, 1);
-        SaveSection time = new SaveSection().putInt(PlayTime.SECONDS, 3909);
+        SaveSection player = new SaveSection().putInt(PlayerSaveUseCase.LEVEL, 4);
+        SaveSection world = new SaveSection().putInt(WorldSaveUseCase.MAP, 1);
+        SaveSection time = new SaveSection().putInt(PlayTimeUseCase.SECONDS, 3909);
         SaveSection meta = new SaveSection().putString(SaveGameUseCase.SAVED_AT, "2026-12-12T18:30");
-        repository.save(1, new SaveGame(1, Map.of(PlayerSave.KEY, player, WorldSave.KEY, world, PlayTime.KEY, time,
+        repository.save(1, new SaveGame(1, Map.of(PlayerSaveUseCase.KEY, player, WorldSaveUseCase.KEY, world,
+                PlayTimeUseCase.KEY, time,
                 SaveGameUseCase.META, meta)));
         repository.save(3, new SaveGame(SaveGameUseCase.CURRENT_VERSION + 1, Map.of()));
 

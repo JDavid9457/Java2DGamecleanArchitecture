@@ -8,8 +8,8 @@ import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.Rectangle;
 
-import domain.usecase.entity.Entity;
 import domain.contracts.WorldView;
+import domain.usecase.entity.EntityUseCase;
 
 /**
  * Draws what the characters say in a comic bubble over their heads, with a
@@ -40,13 +40,13 @@ public class SpeechBubbleRenderer {
     public void draw(Graphics2D g2) {
         Font before = g2.getFont();
         g2.setFont(before.deriveFont(Font.BOLD, FONT_SIZE));
-        for (Entity entity : game.world().speakers(game.player())) {
-            entity.speech().line().ifPresent(line -> drawBubble(g2, entity, line));
+        for (EntityUseCase entityUseCase : game.world().speakers(game.player())) {
+            entityUseCase.speech().line().ifPresent(line -> drawBubble(g2, entityUseCase, line));
         }
         g2.setFont(before);
     }
 
-    private void drawBubble(Graphics2D g2, Entity speaker, String line) {
+    private void drawBubble(Graphics2D g2, EntityUseCase speaker, String line) {
         int tile = game.dimensions().tileSize();
         int headX = camera.toScreenX(speaker.worldX()) + tile / 2;
         int headY = camera.toScreenY(speaker.worldY())
@@ -54,7 +54,8 @@ public class SpeechBubbleRenderer {
         FontMetrics metrics = g2.getFontMetrics();
         int width = metrics.stringWidth(line) + 2 * PADDING;
         int height = metrics.getAscent() + 2 * PADDING;
-        int x = Math.clamp(headX - width / 2L, MARGIN, Math.max(MARGIN, game.dimensions().screenWidth() - width - MARGIN));
+        int x = Math.clamp(headX - width / 2L, MARGIN, Math.max(MARGIN, game.dimensions()
+                .screenWidth() - width - MARGIN));
         int y = Math.max(MARGIN, headY - height - TAIL);
         Rectangle box = new Rectangle(x, y, width, height);
 

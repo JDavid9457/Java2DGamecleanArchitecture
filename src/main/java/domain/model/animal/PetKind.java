@@ -3,7 +3,7 @@ package domain.model.animal;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
 import domain.model.text.Phrase;
-import domain.usecase.animal.Wolf;
+import domain.usecase.animal.WolfUseCase;
 
 /** The animals that live with people, or at least talk to them: their name, their pictures and the noise they make. */
 public enum PetKind {
@@ -11,7 +11,7 @@ public enum PetKind {
     CAT(GameText.CAT, "animal/cat", GameText.CAT_NOISE, SoundId.MEOW),
     COW(GameText.COW, "animal/cow", GameText.COW_NOISE, SoundId.MOO),
     SHEEP(GameText.SHEEP, "animal/sheep", GameText.SHEEP_NOISE, SoundId.BAA),
-    /** Only the one with a collar: the others hunt (see {@link Wolf}). */
+    /** Only the one with a collar: the others hunt (see {@link WolfUseCase}). */
     WOLF(GameText.WOLF, "animal/wolf", GameText.WOLF_NOISE, SoundId.HOWL);
 
     private final Phrase displayName;

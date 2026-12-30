@@ -3,8 +3,8 @@ package domain.contracts;
 import domain.model.gateways.InputPort;
 import domain.model.rules.CombatRules;
 import domain.model.rules.LevelingRules;
-import domain.usecase.item.Item;
-import domain.usecase.map.TileBreaker;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.map.TileBreakerUseCase;
 
 /**
  * What only the player needs, besides what every character sees: keys, rules,
@@ -22,7 +22,7 @@ public interface PlayerSurroundings extends Surroundings {
     LevelingRules levelingRules();
 
     /** @return the trees and rocks that tools break */
-    TileBreaker tileBreaker();
+    TileBreakerUseCase tileBreaker();
 
     /** @return true if it is raining where the player is (indoors it never rains) */
     boolean isRainingHere();
@@ -41,7 +41,7 @@ public interface PlayerSurroundings extends Surroundings {
      *
      * @param first the weapon to begin with; not null, anything else is ignored
      */
-    void openWorkshop(Item first);
+    void openWorkshop(ItemUseCase first);
 
     /** Opens the list of slots to save the game. */
     void openSaveSlots();

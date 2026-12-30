@@ -11,14 +11,14 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.item.Flashlight;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.item.FlashlightUseCase;
 import org.junit.jupiter.api.Test;
 
 /** Draws the light of the hour over a white screen and looks at the pixels. */
 class LightingRendererTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final LightingRenderer lighting = new LightingRenderer(game);
 
     private BufferedImage whiteScreenWithLight() {
@@ -60,7 +60,7 @@ class LightingRendererTest {
     // With a flashlight the player's surroundings are lit
     @Test
     void atNightTheFlashlightLightsAroundThePlayer() {
-        game.player().inventory().add(new Flashlight(game.events()));
+        game.player().inventory().add(new FlashlightUseCase(game.events()));
         game.clock().advance(15 * 60);
 
         BufferedImage screen = whiteScreenWithLight();

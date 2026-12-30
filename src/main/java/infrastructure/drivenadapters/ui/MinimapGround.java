@@ -5,7 +5,7 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 
 import domain.contracts.ScreenView;
-import domain.usecase.tile.InteractiveTile;
+import domain.usecase.tile.InteractiveTileUseCase;
 
 import infrastructure.drivenadapters.render.SpriteRepository;
 
@@ -65,7 +65,7 @@ class MinimapGround {
             }
         }
         int tile = game.dimensions().tileSize();
-        for (InteractiveTile tree : game.world().interactiveTilesHere()) {
+        for (InteractiveTileUseCase tree : game.world().interactiveTilesHere()) {
             if (tree != null && tree.isDestructible()) {
                 paintTree(tree.worldX() / tile, tree.worldY() / tile);
             }

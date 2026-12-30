@@ -23,25 +23,25 @@ import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.model.geometry.Direction;
+import domain.model.item.WeaponStat;
 import domain.model.pathfinding.GridPoint;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
 import domain.model.vehicle.CarPart;
 import domain.model.vehicle.TruckState;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.Player;
-import domain.usecase.item.Boots;
-import domain.usecase.item.BulletproofVest;
-import domain.usecase.item.CashBundle;
-import domain.usecase.item.Item;
-import domain.usecase.item.ItemCatalog;
-import domain.usecase.item.Shield;
-import domain.usecase.item.Weapon;
-import domain.model.item.WeaponStat;
-import domain.usecase.monster.Robot;
-import domain.usecase.monster.RobotKind;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.BootsUseCase;
+import domain.usecase.item.BulletproofVestUseCase;
+import domain.usecase.item.CashBundleUseCase;
+import domain.usecase.item.ItemCatalogUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.item.ShieldUseCase;
+import domain.usecase.item.WeaponUseCase;
+import domain.usecase.monster.RobotKindUseCase;
+import domain.usecase.monster.RobotUseCase;
 
 /** A real game saved, changed and loaded back: what the player sees must be the same. */
 class SaveRoundTripTest {
@@ -53,14 +53,15 @@ class SaveRoundTripTest {
     // The village computer in world.content.txt
     private static final int COMPUTER_COL = 52;
     private static final int COMPUTER_ROW = 52;
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final ItemCatalog catalog = new ItemCatalog(game.events());
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final ItemCatalogUseCase catalog = new ItemCatalogUseCase(game.events());
     private final MemorySaveGames repository = new MemorySaveGames();
     private final SaveGameUseCase saves = new SaveGameUseCase(repository, slot -> { },
-            List.of(new WorldSave(game, catalog), new AllySave(game, kind -> kind.build(game)),
-                    new PlayerSave(game, catalog), new ExplorationSave(game.explored()),
-                    new ErrandSave(game.errands()), new TruckSave(game.truck())), Clock.systemDefaultZone());
-    private Player player;
+            List.of(new WorldSaveUseCase(game, catalog), new AllySaveUseCase(game, kind -> kind.build(game)),
+                    new PlayerSaveUseCase(game, catalog), new ExplorationSaveUseCase(game.explored()),
+                    new ErrandSaveUseCase(game.errands()), new TruckSaveUseCase(game.truck())), Clock
+                    .systemDefaultZone());
+    private PlayerUseCase player;
 
     @BeforeEach
     void playABit() {
@@ -72,14 +73,15 @@ class SaveRoundTripTest {
         player.setCoins(77);
         player.life().drain(2);
         player.mana().drain(1);
-        // Took the axe (second object of the world, after the computer), equipped it and the blue shield, bought a potion
-        Item axe = game.world().objects[0][AXE_SLOT];
+        // Took the axe (second object of the world, after the computer), equipped it and the blue shield, bought a
+        // potion
+        ItemUseCase axe = game.world().objects[0][AXE_SLOT];
         game.world().objects[0][AXE_SLOT] = null;
         player.inventory().add(axe);
         player.inventory().add(catalog.create(ItemId.BLUE_SHIELD));
         player.inventory().add(catalog.create(ItemId.RED_POTION));
-        player.equip((Weapon) axe);
-        player.equip((Shield) player.inventory().get(4));
+        player.equip((WeaponUseCase) axe);
+        player.equip((ShieldUseCase) player.inventory().get(4));
         // Cut the first dry tree
         game.world().interactiveTiles[0][0] = game.world().interactiveTiles[0][0].getDestroyedForm();
     }
@@ -120,14 +122,14 @@ class SaveRoundTripTest {
 
     @Test
     void moneyOnTheFloorKeepsItsValue() {
-        CashBundle pay = new CashBundle(game.events());
+        CashBundleUseCase pay = new CashBundleUseCase(game.events());
         pay.setAmount(6);
         game.world().objects[0][AXE_SLOT] = pay;
 
         saveAndStartAgain();
 
-        int money = java.util.Arrays.stream(game.world().objects[0]).filter(CashBundle.class::isInstance)
-                .map(CashBundle.class::cast).mapToInt(CashBundle::value).max().orElse(0);
+        int money = java.util.Arrays.stream(game.world().objects[0]).filter(CashBundleUseCase.class::isInstance)
+                .map(CashBundleUseCase.class::cast).mapToInt(CashBundleUseCase::value).max().orElse(0);
         assertEquals(600, money);
     }
 
@@ -160,7 +162,7 @@ class SaveRoundTripTest {
     void theInventoryAndWhatIsHeldComeBack() {
         saveAndStartAgain();
 
-        List<ItemId> ids = player.inventory().items().stream().map(Item::id).toList();
+        List<ItemId> ids = player.inventory().items().stream().map(ItemUseCase::id).toList();
         assertEquals(List.of(ItemId.NORMAL_SWORD, ItemId.WOOD_SHIELD, ItemId.KEY, ItemId.AXE, ItemId.BLUE_SHIELD,
                 ItemId.RED_POTION), ids);
         assertSame(player.inventory().get(3), player.equipment().weapon());
@@ -208,15 +210,16 @@ class SaveRoundTripTest {
     // Older saves gave each weapon a slot: now they share one, and what was held is still held
     @Test
     void repeatedWeaponsOfAnOlderSaveComeTogether() {
-        List<SaveSection> items = List.of("PISTOL", "AXE", "PISTOL", "AXE", "WOOD_SHIELD", "PISTOL", "BLUE_SHIELD").stream()
+        List<SaveSection> items = List.of("PISTOL", "AXE", "PISTOL", "AXE", "WOOD_SHIELD", "PISTOL", "BLUE_SHIELD")
+                .stream()
                 .map(id -> new SaveSection().putString("id", id)).toList();
         repository.save(1, new SaveGame(1, Map.of("player", new SaveSection().putSections("inventory", items)
                 .putInt("weaponSlot", 3).putInt("shieldSlot", 6))));
 
         saves.load(1);
 
-        Player loaded = game.player();
-        assertEquals(List.of(3, 2, 1, 1), loaded.inventory().items().stream().map(Item::amount).toList());
+        PlayerUseCase loaded = game.player();
+        assertEquals(List.of(3, 2, 1, 1), loaded.inventory().items().stream().map(ItemUseCase::amount).toList());
         assertEquals(ItemId.AXE, loaded.equipment().weapon().id());
         assertEquals(ItemId.BLUE_SHIELD, loaded.equipment().shield().id());
         assertSame(loaded.inventory().get(1), loaded.equipment().weapon());
@@ -224,21 +227,21 @@ class SaveRoundTripTest {
 
     @Test
     void theVestComesBackWornAndAsDamagedAsItWas() {
-        BulletproofVest vest = (BulletproofVest) catalog.create(ItemId.VEST);
+        BulletproofVestUseCase vest = (BulletproofVestUseCase) catalog.create(ItemId.VEST);
         player.inventory().add(vest);
         player.wear(vest);
         vest.stopShot();
 
         saveAndStartAgain();
 
-        assertEquals(BulletproofVest.SHOTS - 1, player.equipment().vest().orElseThrow().shotsLeft());
+        assertEquals(BulletproofVestUseCase.SHOTS - 1, player.equipment().vest().orElseThrow().shotsLeft());
     }
 
     @Test
     void theBootsComeBackWorn() {
-        Boots boots = (Boots) catalog.create(ItemId.BOOTS);
-        player.inventory().add(boots);
-        player.wear(boots);
+        BootsUseCase bootsUseCase = (BootsUseCase) catalog.create(ItemId.BOOTS);
+        player.inventory().add(bootsUseCase);
+        player.wear(bootsUseCase);
 
         saveAndStartAgain();
 
@@ -248,15 +251,15 @@ class SaveRoundTripTest {
 
     @Test
     void theHackedRobotComesBackWhereItWasAndAsDamagedAsItWas() {
-        Robot robot = new Robot(game);
-        robot.takeOver();
-        robot.moveTo(11 * TILE + 5, 12 * TILE);
-        robot.life().drain(7);
-        game.world().addMonster(0, robot);
+        RobotUseCase robotUseCase = new RobotUseCase(game);
+        robotUseCase.takeOver();
+        robotUseCase.moveTo(11 * TILE + 5, 12 * TILE);
+        robotUseCase.life().drain(7);
+        game.world().addMonster(0, robotUseCase);
 
         saveAndStartAgain();
 
-        List<Entity> allies = Arrays.stream(game.world().monsters[0])
+        List<EntityUseCase> allies = Arrays.stream(game.world().monsters[0])
                 .filter(monster -> monster != null && monster.isOnPlayersSide()).toList();
         assertEquals(1, allies.size());
         assertEquals(11 * TILE + 5, allies.getFirst().worldX());
@@ -265,27 +268,27 @@ class SaveRoundTripTest {
 
     @Test
     void aHackedRobotIsStillOfItsModel() {
-        Robot robot = RobotKind.WAR.build(game);
-        robot.takeOver();
-        robot.moveTo(11 * TILE, 12 * TILE);
-        game.world().addMonster(0, robot);
+        RobotUseCase robotUseCase = RobotKindUseCase.WAR.build(game);
+        robotUseCase.takeOver();
+        robotUseCase.moveTo(11 * TILE, 12 * TILE);
+        game.world().addMonster(0, robotUseCase);
 
         saveAndStartAgain();
 
-        assertTrue(Arrays.stream(game.world().monsters[0]).anyMatch(monster -> monster instanceof Robot back
-                && back.isOnPlayersSide() && back.kind() == RobotKind.WAR));
+        assertTrue(Arrays.stream(game.world().monsters[0]).anyMatch(monster -> monster instanceof RobotUseCase back
+                && back.isOnPlayersSide() && back.kind() == RobotKindUseCase.WAR));
     }
 
     @Test
     void everythingDoneInTheWorkshopComesBackInTheBagAndOnTheFloor() {
-        Weapon pistol = (Weapon) catalog.create(ItemId.PISTOL);
+        WeaponUseCase pistol = (WeaponUseCase) catalog.create(ItemId.PISTOL);
         pistol.tuning().setLevel(WeaponStat.RATE, 3);
         pistol.tuning().setLevel(WeaponStat.RANGE, 1);
         pistol.tuning().setSilenced(true);
         player.inventory().add(catalog.create(ItemId.PISTOL));
         player.inventory().add(pistol);
         player.equip(pistol);
-        Item left = catalog.anotherLike(pistol);
+        ItemUseCase left = catalog.anotherLike(pistol);
         left.moveTo(10 * TILE, 12 * TILE);
         game.world().addObject(0, left);
 
@@ -322,8 +325,8 @@ class SaveRoundTripTest {
 
     @Test
     void aGameSavedBeforeTheVillageStillFindsItsComputers() {
-        repository.save(1, new SaveGame(1, Map.of(WorldSave.KEY, new SaveSection()
-                .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putInt(WorldSave.MAP, 0)
+        repository.save(1, new SaveGame(1, Map.of(WorldSaveUseCase.KEY, new SaveSection()
+                .putInt(WorldSaveUseCase.LAYOUT, WorldSaveUseCase.CURRENT_LAYOUT).putInt(WorldSaveUseCase.MAP, 0)
                 .putSections("objects", List.of()))));
 
         saves.load(1);
@@ -335,7 +338,7 @@ class SaveRoundTripTest {
     @Test
     void aDamagedExplorationDoesNotStopTheGameFromLoading() {
         repository.save(1, new SaveGame(1, Map.of("explored", new SaveSection()
-                .putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT).putString("map0", "not base 64!"))));
+                .putInt(WorldSaveUseCase.LAYOUT, WorldSaveUseCase.CURRENT_LAYOUT).putString("map0", "not base 64!"))));
 
         saves.load(1);
 
@@ -350,19 +353,19 @@ class SaveRoundTripTest {
 
         saves.load(1);
 
-        assertEquals(List.of(ItemId.KEY), game.player().inventory().items().stream().map(Item::id).toList());
+        assertEquals(List.of(ItemId.KEY), game.player().inventory().items().stream().map(ItemUseCase::id).toList());
     }
 
     // The first saves kept only the tile: facing the computer, that tile is the computer's
     @Test
     void aSaveInsideTheComputerMovesThePlayerOut() {
-        SaveSection inside = new SaveSection().putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT)
+        SaveSection inside = new SaveSection().putInt(WorldSaveUseCase.LAYOUT, WorldSaveUseCase.CURRENT_LAYOUT)
                 .putInt("col", COMPUTER_COL).putInt("row", COMPUTER_ROW).putString("direction", "UP");
         repository.save(1, new SaveGame(1, Map.of("player", inside)));
 
         saves.load(1);
 
-        Player loaded = game.player();
+        PlayerUseCase loaded = game.player();
         assertEquals(COMPUTER_COL * TILE, loaded.worldX());
         assertEquals((COMPUTER_ROW + 1) * TILE, loaded.worldY());
         boolean stillInside = Arrays.stream(game.world().objects[0])
@@ -380,7 +383,7 @@ class SaveRoundTripTest {
 
         saves.load(1);
 
-        GameContext fresh = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+        GameContextUseCase fresh = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
         assertEquals(fresh.player().worldX(), game.player().worldX());
         assertEquals(fresh.player().worldY(), game.player().worldY());
         assertEquals(ItemId.AXE, game.world().objects[0][AXE_SLOT].id());
@@ -394,7 +397,7 @@ class SaveRoundTripTest {
         layout[5][5] = 1;
         game.tileMap().setLayout(0, layout);
         game.tileMap().setSolid(1, true);
-        SaveSection player = new SaveSection().putInt(WorldSave.LAYOUT, WorldSave.CURRENT_LAYOUT)
+        SaveSection player = new SaveSection().putInt(WorldSaveUseCase.LAYOUT, WorldSaveUseCase.CURRENT_LAYOUT)
                 .putInt("x", 5 * TILE).putInt("y", 5 * TILE);
         repository.save(1, new SaveGame(1, Map.of("player", player)));
 

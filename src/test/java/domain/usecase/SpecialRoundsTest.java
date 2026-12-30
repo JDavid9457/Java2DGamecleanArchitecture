@@ -15,93 +15,94 @@ import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.Explosion;
-import domain.usecase.entity.Flames;
-import domain.usecase.entity.Player;
-import domain.usecase.item.LaserGun;
-import domain.usecase.item.Pistol;
-import domain.usecase.item.Shotgun;
-import domain.usecase.item.Weapon;
-import domain.usecase.monster.Zombie;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.ExplosionUseCase;
+import domain.usecase.entity.FlamesUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.item.LaserGunUseCase;
+import domain.usecase.item.PistolUseCase;
+import domain.usecase.item.ShotgunUseCase;
+import domain.usecase.item.WeaponUseCase;
+import domain.usecase.monster.ZombieUseCase;
 
 /** The shotgun, and the special bullets any gun takes once they are chosen with X. */
 class SpecialRoundsTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
 
     @BeforeEach
     void nobodyAround() {
         Arrays.fill(game.world().monstersHere(), null);
         Arrays.fill(game.world().npcsHere(), null);
-        player.face(Direction.RIGHT);
+        playerUseCase.face(Direction.RIGHT);
     }
 
-    private List<Entity> flying() {
-        return Arrays.stream(game.world().projectilesHere()).filter(Objects::nonNull).filter(Entity::isAlive).toList();
+    private List<EntityUseCase> flying() {
+        return Arrays.stream(game.world().projectilesHere()).filter(Objects::nonNull).filter(EntityUseCase::isAlive)
+                .toList();
     }
 
-    private void shootWith(Weapon gun) {
-        player.equip(gun);
-        player.pressEnter();
-        player.update();
+    private void shootWith(WeaponUseCase gun) {
+        playerUseCase.equip(gun);
+        playerUseCase.pressEnter();
+        playerUseCase.update();
     }
 
-    private Zombie zombieAt(int tilesRight, int pixelsDown) {
-        Zombie zombie = new Zombie(game);
-        zombie.moveTo(player.worldX() + tilesRight * TILE, player.worldY() + pixelsDown);
-        Entity[] monsters = game.world().monstersHere();
-        monsters[Arrays.asList(monsters).indexOf(null)] = zombie;
-        return zombie;
+    private ZombieUseCase zombieAt(int tilesRight, int pixelsDown) {
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        zombieUseCase.moveTo(playerUseCase.worldX() + tilesRight * TILE, playerUseCase.worldY() + pixelsDown);
+        EntityUseCase[] monsters = game.world().monstersHere();
+        monsters[Arrays.asList(monsters).indexOf(null)] = zombieUseCase;
+        return zombieUseCase;
     }
 
     private void letThemFly() {
         for (int frame = 0; frame < 30; frame++) {
-            flying().forEach(Entity::update);
+            flying().forEach(EntityUseCase::update);
         }
     }
 
-    private Zombie hitWith(Ammo round) {
-        player.pouch().add(round, 1);
-        player.equip(new Pistol(game.events()));
-        player.belongings().changeRounds();
-        Zombie zombie = zombieAt(3, 0);
-        shootWith(player.weapon());
+    private ZombieUseCase hitWith(Ammo round) {
+        playerUseCase.pouch().add(round, 1);
+        playerUseCase.equip(new PistolUseCase(game.events()));
+        playerUseCase.belongings().changeRounds();
+        ZombieUseCase zombieUseCase = zombieAt(3, 0);
+        shootWith(playerUseCase.weapon());
         letThemFly();
-        return zombie;
+        return zombieUseCase;
     }
 
     @Test
     void theShotgunFiresFivePelletsWithOneShell() {
-        player.pouch().add(Ammo.SHELL, 2);
+        playerUseCase.pouch().add(Ammo.SHELL, 2);
 
-        shootWith(new Shotgun(game.events()));
+        shootWith(new ShotgunUseCase(game.events()));
 
-        assertEquals(1, player.pouch().count(Ammo.SHELL));
+        assertEquals(1, playerUseCase.pouch().count(Ammo.SHELL));
         assertEquals(5, flying().size());
     }
 
     @Test
     void thePelletsOpenLikeAFan() {
-        player.pouch().add(Ammo.SHELL, 1);
-        shootWith(new Shotgun(game.events()));
+        playerUseCase.pouch().add(Ammo.SHELL, 1);
+        shootWith(new ShotgunUseCase(game.events()));
 
         for (int frame = 0; frame < 10; frame++) {
-            flying().forEach(Entity::update);
+            flying().forEach(EntityUseCase::update);
         }
 
-        assertEquals(5, flying().stream().map(Entity::worldY).distinct().count());
+        assertEquals(5, flying().stream().map(EntityUseCase::worldY).distinct().count());
     }
 
     @Test
     void theShotgunDoesNotReachFar() {
-        player.pouch().add(Ammo.SHELL, 1);
-        Zombie far = zombieAt(7, 0);
+        playerUseCase.pouch().add(Ammo.SHELL, 1);
+        ZombieUseCase far = zombieAt(7, 0);
 
-        shootWith(new Shotgun(game.events()));
+        shootWith(new ShotgunUseCase(game.events()));
         letThemFly();
 
         assertEquals(far.life().max(), far.life().current());
@@ -110,69 +111,69 @@ class SpecialRoundsTest {
 
     @Test
     void withoutShellsTheShotgunDoesNotFireBullets() {
-        player.pouch().add(Ammo.BULLET, 50);
+        playerUseCase.pouch().add(Ammo.BULLET, 50);
 
-        shootWith(new Shotgun(game.events()));
+        shootWith(new ShotgunUseCase(game.events()));
 
-        assertEquals(50, player.pouch().count(Ammo.BULLET));
+        assertEquals(50, playerUseCase.pouch().count(Ammo.BULLET));
         assertTrue(flying().isEmpty());
     }
 
     @Test
     void theKeyGoesThroughTheRoundsCarriedAndBackToTheCommonOnes() {
-        Pistol pistol = new Pistol(game.events());
-        player.equip(pistol);
-        player.pouch().add(Ammo.INCENDIARY, 1);
-        player.pouch().add(Ammo.SHOCK, 1);
+        PistolUseCase pistolUseCase = new PistolUseCase(game.events());
+        playerUseCase.equip(pistolUseCase);
+        playerUseCase.pouch().add(Ammo.INCENDIARY, 1);
+        playerUseCase.pouch().add(Ammo.SHOCK, 1);
 
-        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
-        player.belongings().changeRounds();
-        assertEquals(Ammo.INCENDIARY, player.belongings().loadedRound(pistol));
-        player.belongings().changeRounds();
-        assertEquals(Ammo.SHOCK, player.belongings().loadedRound(pistol));
-        player.belongings().changeRounds();
-        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
+        assertEquals(Ammo.BULLET, playerUseCase.belongings().loadedRound(pistolUseCase));
+        playerUseCase.belongings().changeRounds();
+        assertEquals(Ammo.INCENDIARY, playerUseCase.belongings().loadedRound(pistolUseCase));
+        playerUseCase.belongings().changeRounds();
+        assertEquals(Ammo.SHOCK, playerUseCase.belongings().loadedRound(pistolUseCase));
+        playerUseCase.belongings().changeRounds();
+        assertEquals(Ammo.BULLET, playerUseCase.belongings().loadedRound(pistolUseCase));
     }
 
     @Test
     void whenTheSpecialOnesRunOutTheGunGoesOnWithTheCommonOnes() {
-        player.pouch().add(Ammo.HOLLOW_POINT, 1);
-        player.pouch().add(Ammo.BULLET, 5);
-        Pistol pistol = new Pistol(game.events());
-        player.equip(pistol);
-        player.belongings().changeRounds();
+        playerUseCase.pouch().add(Ammo.HOLLOW_POINT, 1);
+        playerUseCase.pouch().add(Ammo.BULLET, 5);
+        PistolUseCase pistolUseCase = new PistolUseCase(game.events());
+        playerUseCase.equip(pistolUseCase);
+        playerUseCase.belongings().changeRounds();
 
-        shootWith(pistol);
+        shootWith(pistolUseCase);
 
-        assertEquals(0, player.pouch().count(Ammo.HOLLOW_POINT));
-        assertEquals(Ammo.BULLET, player.belongings().loadedRound(pistol));
+        assertEquals(0, playerUseCase.pouch().count(Ammo.HOLLOW_POINT));
+        assertEquals(Ammo.BULLET, playerUseCase.belongings().loadedRound(pistolUseCase));
     }
 
     @Test
     void theLaserGunOnlyTakesBatteries() {
-        LaserGun laser = new LaserGun(game.events());
-        player.pouch().add(Ammo.EXPLOSIVE, 5);
-        player.equip(laser);
+        LaserGunUseCase laser = new LaserGunUseCase(game.events());
+        playerUseCase.pouch().add(Ammo.EXPLOSIVE, 5);
+        playerUseCase.equip(laser);
 
-        player.belongings().changeRounds();
+        playerUseCase.belongings().changeRounds();
 
-        assertEquals(Ammo.BATTERY, player.belongings().loadedRound(laser));
+        assertEquals(Ammo.BATTERY, playerUseCase.belongings().loadedRound(laser));
     }
 
     @Test
     void hollowPointsHurtTwiceAsMuch() {
-        player.equip(new Pistol(game.events()));
-        player.pouch().add(Ammo.BULLET, 1);
-        Zombie first = zombieAt(3, 0);
-        shootWith(player.weapon());
+        playerUseCase.equip(new PistolUseCase(game.events()));
+        playerUseCase.pouch().add(Ammo.BULLET, 1);
+        ZombieUseCase first = zombieAt(3, 0);
+        shootWith(playerUseCase.weapon());
         letThemFly();
         int common = first.life().max() - first.life().current();
         nobodyAround();
         for (int frame = 0; frame < 60; frame++) {
-            player.update();
+            playerUseCase.update();
         }
 
-        Zombie second = hitWith(Ammo.HOLLOW_POINT);
+        ZombieUseCase second = hitWith(Ammo.HOLLOW_POINT);
 
         assertTrue(second.life().max() - second.life().current() > common);
     }
@@ -181,25 +182,25 @@ class SpecialRoundsTest {
     void incendiaryBulletsLeaveFire() {
         hitWith(Ammo.INCENDIARY);
 
-        assertEquals(1, game.world().particles.stream().filter(Flames.class::isInstance).count());
+        assertEquals(1, game.world().particles.stream().filter(FlamesUseCase.class::isInstance).count());
     }
 
     @Test
     void explosiveBulletsHurtEveryoneAround() {
-        Zombie beside = zombieAt(3, TILE);
+        ZombieUseCase beside = zombieAt(3, TILE);
 
-        Zombie hit = hitWith(Ammo.EXPLOSIVE);
+        ZombieUseCase hit = hitWith(Ammo.EXPLOSIVE);
 
-        assertEquals(1, game.world().particles.stream().filter(Explosion.class::isInstance).count());
+        assertEquals(1, game.world().particles.stream().filter(ExplosionUseCase.class::isInstance).count());
         assertTrue(hit.life().current() < hit.life().max());
         assertTrue(beside.life().current() < beside.life().max());
     }
 
     @Test
     void shockBulletsStunWhoTheyHit() {
-        Zombie zombie = hitWith(Ammo.SHOCK);
+        ZombieUseCase zombieUseCase = hitWith(Ammo.SHOCK);
 
-        assertTrue(zombie.isDazed());
-        assertFalse(zombie.life().current() == zombie.life().max());
+        assertTrue(zombieUseCase.isDazed());
+        assertFalse(zombieUseCase.life().current() == zombieUseCase.life().max());
     }
 }

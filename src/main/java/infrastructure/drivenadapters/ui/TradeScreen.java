@@ -5,12 +5,12 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-import domain.model.game.Sprite;
-import domain.usecase.entity.Entity;
-import domain.usecase.input.TradeInput;
-import domain.usecase.input.UiState;
-import domain.model.text.GameText;
 import domain.contracts.ScreenView;
+import domain.model.game.Sprite;
+import domain.model.text.GameText;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.input.TradeInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Merchant screens: choose Buy/Sell/Leave, then the buy or sell grids. */
@@ -63,9 +63,9 @@ public class TradeScreen implements Screen {
     @Override
     public void draw(Graphics2D g2) {
         switch (game.ui().subState) {
-            case TradeInput.SELECT -> drawSelect(g2);
-            case TradeInput.BUY -> drawBuy(g2);
-            case TradeInput.SELL -> drawSell(g2);
+            case TradeInputUseCase.SELECT -> drawSelect(g2);
+            case TradeInputUseCase.BUY -> drawBuy(g2);
+            case TradeInputUseCase.SELL -> drawSell(g2);
             default -> {
                 // No other pages
             }
@@ -82,13 +82,13 @@ public class TradeScreen implements Screen {
 
         x += tile;
         y += tile;
-        option(g2, GameText.BUY.text(), new Point(x, y), TradeInput.BUY_OPTION);
+        option(g2, GameText.BUY.text(), new Point(x, y), TradeInputUseCase.BUY_OPTION);
         y += tile;
-        option(g2, GameText.SELL.text(), new Point(x, y), TradeInput.SELL_OPTION);
+        option(g2, GameText.SELL.text(), new Point(x, y), TradeInputUseCase.SELL_OPTION);
         y += tile;
-        option(g2, GameText.SELL_BOTTLE.text(), new Point(x, y), TradeInput.BOTTLES_OPTION);
+        option(g2, GameText.SELL_BOTTLE.text(), new Point(x, y), TradeInputUseCase.BOTTLES_OPTION);
         y += tile;
-        option(g2, GameText.LEAVE.text(), new Point(x, y), TradeInput.LEAVE_OPTION);
+        option(g2, GameText.LEAVE.text(), new Point(x, y), TradeInputUseCase.LEAVE_OPTION);
     }
 
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
@@ -97,12 +97,12 @@ public class TradeScreen implements Screen {
 
     private void drawBuy(Graphics2D g2) {
         inventory.draw(g2, game.player(), false);
-        Entity merchant = game.ui().merchant;
+        EntityUseCase merchant = game.ui().merchant;
         inventory.draw(g2, merchant, true);
         drawHintAndCoins(g2);
 
         // Price of the selected item, next to the merchant's grid
-        int itemIndex = UiState.itemIndexOnSlot(game.ui().merchantSlotCol, game.ui().merchantSlotRow);
+        int itemIndex = UiStateUseCase.itemIndexOnSlot(game.ui().merchantSlotCol, game.ui().merchantSlotRow);
         if (itemIndex < merchant.inventory().size()) {
             drawPrice(g2, merchant.inventory().get(itemIndex).price(), BUY_PRICE_COL, BUY_PRICE_TAIL_COL);
         }
@@ -113,7 +113,7 @@ public class TradeScreen implements Screen {
         drawHintAndCoins(g2);
 
         // Sell price (half the buy price), next to the player's grid
-        int itemIndex = UiState.itemIndexOnSlot(game.ui().playerSlotCol, game.ui().playerSlotRow);
+        int itemIndex = UiStateUseCase.itemIndexOnSlot(game.ui().playerSlotCol, game.ui().playerSlotRow);
         if (itemIndex < game.player().inventory().size()) {
             int price = game.tradeRules().sellPrice(game.player().inventory().get(itemIndex).price());
             drawPrice(g2, price, SELL_PRICE_COL, SELL_PRICE_TAIL_COL);
@@ -129,7 +129,8 @@ public class TradeScreen implements Screen {
         Rectangle coins = new Rectangle(hint);
         coins.x = tile * COINS_COL;
         UiDraw.subWindow(g2, coins);
-        g2.drawString(GameText.YOUR_COIN.formatted(game.player().wallet().coins()), coins.x + TEXT_LEFT, coins.y + TEXT_BASELINE);
+        g2.drawString(GameText.YOUR_COIN.formatted(game.player().wallet().coins()), coins.x + TEXT_LEFT, coins.y
+                + TEXT_BASELINE);
     }
 
     // windowCol and tailCol are in tiles: where the window starts and where the price text ends

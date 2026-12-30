@@ -7,10 +7,10 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.Objects;
 
-import domain.model.game.Ammo;
-import domain.usecase.item.Gun;
-import domain.usecase.item.Weapon;
 import domain.contracts.ScreenView;
+import domain.model.game.Ammo;
+import domain.usecase.item.GunUseCase;
+import domain.usecase.item.WeaponUseCase;
 import infrastructure.drivenadapters.render.Flame;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
@@ -64,20 +64,20 @@ public class WeaponHud {
         g2.drawRoundRect(box.x, box.y, box.width, box.height, CORNER, CORNER);
         g2.setStroke(new BasicStroke());
 
-        Weapon weapon = game.player().equipment().weapon();
+        WeaponUseCase weaponUseCase = game.player().equipment().weapon();
         int tile = game.dimensions().tileSize();
         int left = box.x + (box.width - tile) / 2;
-        if (weapon instanceof Gun gun) {
+        if (weaponUseCase instanceof GunUseCase gunUseCase) {
             // Higher, to leave room for the rounds
-            g2.drawImage(sprites.image(weapon.image()), left, box.y, tile, tile, null);
-            drawMark(g2, box, weapon.mark(), box.y + MARK_FONT_HEIGHT);
-            drawRounds(g2, box, game.player().belongings().loadedRound(gun));
+            g2.drawImage(sprites.image(weaponUseCase.image()), left, box.y, tile, tile, null);
+            drawMark(g2, box, weaponUseCase.mark(), box.y + MARK_FONT_HEIGHT);
+            drawRounds(g2, box, game.player().belongings().loadedRound(gunUseCase));
         } else {
-            g2.drawImage(sprites.image(weapon.image()), left, box.y + (box.height - tile) / 2, tile, tile, null);
-            drawMark(g2, box, weapon.mark(), box.y + box.height - MARK_MARGIN);
+            g2.drawImage(sprites.image(weaponUseCase.image()), left, box.y + (box.height - tile) / 2, tile, tile, null);
+            drawMark(g2, box, weaponUseCase.mark(), box.y + box.height - MARK_MARGIN);
         }
         frames++;
-        weapon.overheat().filter(heat -> heat.isHot()).ifPresent(heat -> drawHeat(g2, box, heat.heatLeft()));
+        weaponUseCase.overheat().filter(heat -> heat.isHot()).ifPresent(heat -> drawHeat(g2, box, heat.heatLeft()));
     }
 
     // "+2" by the right edge of an improved weapon

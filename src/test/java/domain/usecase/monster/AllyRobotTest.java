@@ -14,31 +14,31 @@ import domain.model.game.SoundId;
 import domain.model.hack.HackOrder;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Player;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.PlayerUseCase;
 
 /** A hacked robot told to fight for the player: it shoots monsters, not them. */
 class AllyRobotTest {
 
     private static final int TILE = 48;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
-    private final Robot robot = new Robot(game);
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
+    private final RobotUseCase robotUseCase = new RobotUseCase(game);
 
     @BeforeEach
     void anAlly() {
-        robot.moveTo(player.worldX() + 2 * TILE, player.worldY());
-        game.world().monstersHere()[0] = robot;
-        robot.connect();
-        robot.takeOver();
+        robotUseCase.moveTo(playerUseCase.worldX() + 2 * TILE, playerUseCase.worldY());
+        game.world().monstersHere()[0] = robotUseCase;
+        robotUseCase.connect();
+        robotUseCase.takeOver();
     }
 
-    private Zombie zombieTilesRight(int tiles) {
-        Zombie zombie = new Zombie(game);
-        zombie.moveTo(player.worldX() + tiles * TILE, player.worldY());
-        game.world().monstersHere()[1] = zombie;
-        return zombie;
+    private ZombieUseCase zombieTilesRight(int tiles) {
+        ZombieUseCase zombieUseCase = new ZombieUseCase(game);
+        zombieUseCase.moveTo(playerUseCase.worldX() + tiles * TILE, playerUseCase.worldY());
+        game.world().monstersHere()[1] = zombieUseCase;
+        return zombieUseCase;
     }
 
     private void frames(int count) {
@@ -49,172 +49,172 @@ class AllyRobotTest {
 
     @Test
     void itShootsTheMonstersWithoutHurtingItselfOrThePlayer() {
-        Zombie zombie = zombieTilesRight(6);
-        int life = player.life().current();
+        ZombieUseCase zombieUseCase = zombieTilesRight(6);
+        int life = playerUseCase.life().current();
 
         // The laser gets ready (30) and flies there
         frames(80);
 
-        assertTrue(zombie.life().current() < zombie.life().max());
-        assertEquals(robot.life().max(), robot.life().current());
-        assertEquals(life, player.life().current());
+        assertTrue(zombieUseCase.life().current() < zombieUseCase.life().max());
+        assertEquals(robotUseCase.life().max(), robotUseCase.life().current());
+        assertEquals(life, playerUseCase.life().current());
     }
 
     @Test
     void itCanDefeatAMonsterAndThePlayerGetsTheExperience() {
-        GreenSlime slime = new GreenSlime(game);
-        slime.moveTo(player.worldX() + 5 * TILE, player.worldY());
+        GreenSlimeUseCase slime = new GreenSlimeUseCase(game);
+        slime.moveTo(playerUseCase.worldX() + 5 * TILE, playerUseCase.worldY());
         game.world().monstersHere()[1] = slime;
-        int before = player.growth().progress().experience().exp();
+        int before = playerUseCase.growth().progress().experience().exp();
 
         for (int i = 0; i < 600 && slime.isAlive(); i++) {
             game.world().update();
         }
 
         assertFalse(slime.isAlive());
-        assertEquals(before + slime.exp(), player.growth().progress().experience().exp());
+        assertEquals(before + slime.exp(), playerUseCase.growth().progress().experience().exp());
     }
 
     @Test
     void itDoesNotStandInThePlayersWay() {
-        robot.stun(10_000);
-        int start = player.worldX();
+        robotUseCase.stun(10_000);
+        int start = playerUseCase.worldX();
         FakePorts.Input input = (FakePorts.Input) game.input();
         input.held.add(GameAction.RIGHT);
 
         for (int i = 0; i < 90; i++) {
-            player.update();
+            playerUseCase.update();
         }
 
-        assertTrue(player.worldX() > start + 4 * TILE, "walked " + (player.worldX() - start));
-        assertEquals(robot.life().max(), robot.life().current());
+        assertTrue(playerUseCase.worldX() > start + 4 * TILE, "walked " + (playerUseCase.worldX() - start));
+        assertEquals(robotUseCase.life().max(), robotUseCase.life().current());
     }
 
     @Test
     void onTopOfThePlayerItCanWalkAway() {
-        robot.moveTo(player.worldX(), player.worldY());
+        robotUseCase.moveTo(playerUseCase.worldX(), playerUseCase.worldY());
 
-        robot.goTo(new GridPoint(player.worldX() / TILE + 4, player.worldY() / TILE));
+        robotUseCase.goTo(new GridPoint(playerUseCase.worldX() / TILE + 4, playerUseCase.worldY() / TILE));
         frames(200);
 
-        assertTrue(robot.senses().tilesToPlayer() > 3, "at " + robot.senses().tilesToPlayer());
+        assertTrue(robotUseCase.senses().tilesToPlayer() > 3, "at " + robotUseCase.senses().tilesToPlayer());
     }
 
     // Out of its sight if it only protects the player
     @Test
     void toldToAttackItGoesAfterAFarEnemy() {
-        Zombie zombie = zombieTilesRight(14);
-        zombie.stun(5000);
+        ZombieUseCase zombieUseCase = zombieTilesRight(14);
+        zombieUseCase.stun(5000);
         frames(120);
-        assertTrue(robot.senses().tilesToPlayer() < 3, "protecting, it stays");
+        assertTrue(robotUseCase.senses().tilesToPlayer() < 3, "protecting, it stays");
 
-        robot.obey(HackOrder.ATTACK);
+        robotUseCase.obey(HackOrder.ATTACK);
         frames(300);
 
-        assertTrue(zombie.life().current() < zombie.life().max());
+        assertTrue(zombieUseCase.life().current() < zombieUseCase.life().max());
     }
 
     @Test
     void guardingAPlaceItShootsButDoesNotLeave() {
-        robot.goTo(new GridPoint(player.worldX() / TILE + 3, player.worldY() / TILE));
+        robotUseCase.goTo(new GridPoint(playerUseCase.worldX() / TILE + 3, playerUseCase.worldY() / TILE));
         frames(120);
-        double post = robot.senses().tilesToPlayer();
-        Zombie zombie = zombieTilesRight(8);
-        zombie.stun(5000);
+        double post = robotUseCase.senses().tilesToPlayer();
+        ZombieUseCase zombieUseCase = zombieTilesRight(8);
+        zombieUseCase.stun(5000);
 
         frames(120);
 
-        assertEquals(post, robot.senses().tilesToPlayer());
-        assertTrue(zombie.life().current() < zombie.life().max());
+        assertEquals(post, robotUseCase.senses().tilesToPlayer());
+        assertTrue(zombieUseCase.life().current() < zombieUseCase.life().max());
     }
 
     @Test
     void toldToBlowUpItRunsAtTheNearestEnemy() {
-        Zombie zombie = zombieTilesRight(8);
-        zombie.stun(5000);
+        ZombieUseCase zombieUseCase = zombieTilesRight(8);
+        zombieUseCase.stun(5000);
 
-        int life = player.life().current();
-        robot.obey(HackOrder.BLOW_UP);
+        int life = playerUseCase.life().current();
+        robotUseCase.obey(HackOrder.BLOW_UP);
         frames(300);
 
         assertTrue(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
-        assertTrue(zombie.life().current() <= zombie.life().max() / 2);
-        assertEquals(life, player.life().current());
+        assertTrue(zombieUseCase.life().current() <= zombieUseCase.life().max() / 2);
+        assertEquals(life, playerUseCase.life().current());
     }
 
     @Test
     void anotherOrderStopsTheCountdown() {
-        robot.obey(HackOrder.BLOW_UP);
+        robotUseCase.obey(HackOrder.BLOW_UP);
         frames(60);
 
-        robot.obey(HackOrder.PROTECT);
+        robotUseCase.obey(HackOrder.PROTECT);
         frames(600);
 
-        assertTrue(robot.isUnderControl());
+        assertTrue(robotUseCase.isUnderControl());
         assertFalse(((FakePorts.Events) game.events()).sounds.contains(SoundId.EXPLOSION));
     }
 
     @Test
     void withNobodyToFightItComesToThePlayer() {
-        robot.moveTo(player.worldX() + 6 * TILE, player.worldY());
+        robotUseCase.moveTo(playerUseCase.worldX() + 6 * TILE, playerUseCase.worldY());
 
         frames(120);
 
-        assertTrue(robot.senses().tilesToPlayer() < 3, "at " + robot.senses().tilesToPlayer() + " tiles");
+        assertTrue(robotUseCase.senses().tilesToPlayer() < 3, "at " + robotUseCase.senses().tilesToPlayer() + " tiles");
     }
 
     @Test
     void itHoldsOutFourTimesLongerThanAnEnemy() {
-        assertEquals(4 * new Robot(game).life().max(), robot.life().current());
+        assertEquals(4 * new RobotUseCase(game).life().max(), robotUseCase.life().current());
     }
 
     @Test
     void itDoesNotGoHomeAtNight() {
-        assertTrue(robot.comesOutAtNight());
-        assertFalse(new Robot(game).comesOutAtNight());
+        assertTrue(robotUseCase.comesOutAtNight());
+        assertFalse(new RobotUseCase(game).comesOutAtNight());
     }
 
     @Test
     void itStaysOnThePlayersSideForGood() {
         frames(5 * 60 * 60);
 
-        assertTrue(robot.isUnderControl());
-        assertFalse(robot.isHostile());
-        assertFalse(robot.canBeHacked());
+        assertTrue(robotUseCase.isUnderControl());
+        assertFalse(robotUseCase.isHostile());
+        assertFalse(robotUseCase.canBeHacked());
     }
 
     @Test
     void aZombieCannotHurtIt() {
-        Zombie zombie = zombieTilesRight(3);
-        zombie.stun(0);
-        robot.stun(1000);
+        ZombieUseCase zombieUseCase = zombieTilesRight(3);
+        zombieUseCase.stun(0);
+        robotUseCase.stun(1000);
 
         frames(400);
 
-        assertEquals(robot.life().max(), robot.life().current());
+        assertEquals(robotUseCase.life().max(), robotUseCase.life().current());
     }
 
     // Blocking each other in a diagonal, neither in its row nor in its column
     @Test
     void itAlsoShootsAnEnemyStuckToItDiagonally() {
-        Zombie zombie = zombieTilesRight(2);
-        zombie.moveTo(robot.worldX() + 27, robot.worldY() + 29);
-        zombie.stun(1000);
+        ZombieUseCase zombieUseCase = zombieTilesRight(2);
+        zombieUseCase.moveTo(robotUseCase.worldX() + 27, robotUseCase.worldY() + 29);
+        zombieUseCase.stun(1000);
 
         frames(60);
 
-        assertTrue(zombie.life().current() < zombie.life().max());
+        assertTrue(zombieUseCase.life().current() < zombieUseCase.life().max());
     }
 
     @Test
     void itFinishesOffASoldierThatShootsAtThem() {
-        Soldier soldier = new Soldier(game);
-        soldier.moveTo(player.worldX() + 6 * TILE, player.worldY());
-        game.world().monstersHere()[1] = soldier;
+        SoldierUseCase soldierUseCase = new SoldierUseCase(game);
+        soldierUseCase.moveTo(playerUseCase.worldX() + 6 * TILE, playerUseCase.worldY());
+        game.world().monstersHere()[1] = soldierUseCase;
 
         frames(300);
 
-        assertTrue(soldier.isDying() || !soldier.isAlive());
-        assertTrue(robot.isUnderControl());
+        assertTrue(soldierUseCase.isDying() || !soldierUseCase.isAlive());
+        assertTrue(robotUseCase.isUnderControl());
     }
 }

@@ -1,9 +1,9 @@
 package domain.contracts;
 
 import domain.model.game.GameDimensions;
-import domain.usecase.entity.Player;
-import domain.usecase.map.TileMap;
-import domain.usecase.world.World;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.map.TileMapUseCase;
+import domain.usecase.world.WorldUseCase;
 
 /**
  * The parts of the game that are written to a saved game and put back when it is loaded.
@@ -14,13 +14,13 @@ public interface WorldToSave {
     GameDimensions dimensions();
 
     /** @return everything that lives on the maps */
-    World world();
+    WorldUseCase world();
 
     /** @return the ground, to check that nobody comes back inside a wall */
-    TileMap tileMap();
+    TileMapUseCase tileMap();
 
     /** @return the player */
-    Player player();
+    PlayerUseCase player();
 
     /** Puts every item, NPC, monster and tree where a new game has them. */
     void placeAllEntities();

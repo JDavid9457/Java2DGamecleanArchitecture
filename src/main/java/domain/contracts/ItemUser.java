@@ -6,11 +6,11 @@ import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.character.Pouch;
 import domain.model.character.Wallet;
-import domain.usecase.item.Boots;
-import domain.usecase.item.BulletproofVest;
-import domain.usecase.item.Item;
-import domain.usecase.item.Shield;
-import domain.usecase.item.Weapon;
+import domain.usecase.item.BootsUseCase;
+import domain.usecase.item.BulletproofVestUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.item.ShieldUseCase;
+import domain.usecase.item.WeaponUseCase;
 
 /**
  * Whoever picks up and uses items, as the items see it: what they can fill,
@@ -25,7 +25,7 @@ public interface ItemUser {
     Gauge mana();
 
     /** @return the items carried */
-    Inventory<Item> inventory();
+    Inventory<ItemUseCase> inventory();
 
     /** @return the stones, bottles and bullets carried */
     Pouch pouch();
@@ -51,9 +51,9 @@ public interface ItemUser {
     /**
      * Takes this weapon in hand.
      *
-     * @param weapon not null
+     * @param weaponUseCase not null
      */
-    void equip(Weapon weapon);
+    void equip(WeaponUseCase weaponUseCase);
 
     /** @return true if it is past the hour of a meal and they have not eaten */
     boolean isHungry();
@@ -71,28 +71,28 @@ public interface ItemUser {
     void hallucinate();
 
     /** @return the weapon in hand, never null */
-    Weapon weapon();
+    WeaponUseCase weapon();
 
     /**
      * Takes this shield in hand.
      *
-     * @param shield not null
+     * @param shieldUseCase not null
      */
-    void equip(Shield shield);
+    void equip(ShieldUseCase shieldUseCase);
 
     /**
      * Puts this vest on, or takes it off if it was on.
      *
      * @param vest not null
      */
-    void wear(BulletproofVest vest);
+    void wear(BulletproofVestUseCase vest);
 
     /**
      * Puts these boots on, or takes them off if they were on.
      *
-     * @param boots not null
+     * @param bootsUseCase not null
      */
-    void wear(Boots boots);
+    void wear(BootsUseCase bootsUseCase);
 
     /** Opens the workshop on the weapon in hand, to improve it. */
     void openWorkshop();

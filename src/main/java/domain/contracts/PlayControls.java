@@ -1,9 +1,9 @@
 package domain.contracts;
 
-import domain.usecase.entity.Player;
-import domain.usecase.hack.Hacking;
-import domain.usecase.time.GameClock;
-import domain.usecase.time.Weather;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.hack.HackingUseCase;
+import domain.usecase.time.GameClockUseCase;
+import domain.usecase.time.WeatherUseCase;
 
 /**
  * What the keys change while playing.
@@ -11,16 +11,16 @@ import domain.usecase.time.Weather;
 public interface PlayControls {
 
     /** @return the player */
-    Player player();
+    PlayerUseCase player();
 
     /** @return the time of day */
-    GameClock clock();
+    GameClockUseCase clock();
 
     /** @return the weather: clear or raining */
-    Weather weather();
+    WeatherUseCase weather();
 
     /** @return getting into robots with the phone */
-    Hacking hacking();
+    HackingUseCase hacking();
 
     /** Reads the tiles of the current map again. */
     void reloadMap();

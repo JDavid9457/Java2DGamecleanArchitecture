@@ -100,7 +100,7 @@ public class SaveGameUseCase {
                 return SlotSummary.free(slot);
             }
             return saved.get().version() > CURRENT_VERSION ? SlotSummary.damaged(slot)
-                    : SlotSummaries.of(slot, saved.get());
+                    : SlotSummariesUseCase.of(slot, saved.get());
         } catch (TechnicalException e) {
             return SlotSummary.damaged(slot);
         }

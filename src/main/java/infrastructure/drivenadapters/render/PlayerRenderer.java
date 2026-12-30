@@ -8,11 +8,11 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import domain.contracts.WorldView;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.Player;
-import domain.contracts.WorldView;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.PlayerUseCase;
 
 /**
  * The player is always drawn at the center of the screen. With the shield up
@@ -22,7 +22,7 @@ import domain.contracts.WorldView;
  * With a speed tonic, see-through copies of them trail behind as they run.
  * In the water only their head and shoulders are seen.
  */
-public class PlayerRenderer implements EntityRenderer<Player> {
+public class PlayerRenderer implements EntityRenderer<PlayerUseCase> {
 
     // Size of the raised shield, and how far down the body it is held, as parts of a tile
     private static final float SHIELD_SIZE = 0.6f;
@@ -67,7 +67,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     }
 
     @Override
-    public void draw(Graphics2D g2, Player entity) {
+    public void draw(Graphics2D g2, PlayerUseCase entity) {
         if (entity.isDriving()) {
             return; // Inside the vehicle, which is drawn on its own
         }
@@ -83,7 +83,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
 
     /** Neither at the wheel nor in the water. */
     @Override
-    public void drawShadow(Graphics2D g2, Player entity, ShadowPainter shadows) {
+    public void drawShadow(Graphics2D g2, PlayerUseCase entity, ShadowPainter shadows) {
         if (!entity.isDriving() && !entity.isSwimming()) {
             Sprite sprite = entity.walkFrame();
             shadows.drawFor(g2, figure.image(sprite),
@@ -91,7 +91,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
         }
     }
 
-    private void drawOnLand(Graphics2D g2, Entity entity) {
+    private void drawOnLand(Graphics2D g2, EntityUseCase entity) {
         boolean shieldUp = game.player().guard().isUp() && !entity.isAttacking();
         Sprite sprite = shieldUp ? entity.standingFrame() : entity.walkFrame();
         if (entity.isAttacking()) {
@@ -113,7 +113,7 @@ public class PlayerRenderer implements EntityRenderer<Player> {
     }
 
     // Front crawl, or treading water
-    private void drawSwimming(Graphics2D g2, Player entity, Point at) {
+    private void drawSwimming(Graphics2D g2, PlayerUseCase entity, Point at) {
         frames++;
         Sprites.setOpacity(g2, entity.isInvincible() ? CharacterRenderer.HIT_OPACITY : 1f);
         Point place = new Point(entity.worldX(), entity.worldY());
@@ -123,12 +123,12 @@ public class PlayerRenderer implements EntityRenderer<Player> {
 
     // See-through copies where the player was a few frames ago (only while the tonic works)
     private void drawSpeedTrail(Graphics2D g2, Sprite sprite, Point screen) {
-        Player player = game.player();
-        trail.addFirst(new Point(player.worldX(), player.worldY()));
+        PlayerUseCase playerUseCase = game.player();
+        trail.addFirst(new Point(playerUseCase.worldX(), playerUseCase.worldY()));
         while (trail.size() > TRAIL_LENGTH) {
             trail.removeLast();
         }
-        if (!player.haste().isActive()) {
+        if (!playerUseCase.haste().isActive()) {
             return;
         }
         Point[] past = trail.toArray(new Point[0]);
@@ -136,37 +136,38 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             if (GHOSTS[ghost] < past.length) {
                 Point then = past[GHOSTS[ghost]];
                 Sprites.setOpacity(g2, GHOST_OPACITY[ghost]);
-                g2.drawImage(figure.image(sprite), screen.x + then.x - player.worldX(),
-                        screen.y + then.y - player.worldY(), null);
+                g2.drawImage(figure.image(sprite), screen.x + then.x - playerUseCase.worldX(),
+                        screen.y + then.y - playerUseCase.worldY(), null);
             }
         }
         Sprites.setOpacity(g2, 1f);
     }
 
     // The wrench goes up and down in front of the player, under a bar of how much is done
-    private void drawWork(Graphics2D g2, Player player) {
-        if (!player.work().isActive()) {
+    private void drawWork(Graphics2D g2, PlayerUseCase playerUseCase) {
+        if (!playerUseCase.work().isActive()) {
             return;
         }
         int tile = game.dimensions().tileSize();
-        int centerX = player.screenX + tile / 2 + player.direction().dx() * tile / 2;
-        int centerY = player.screenY + tile / 2 + player.direction().dy() * tile / 2;
+        int centerX = playerUseCase.screenX + tile / 2 + playerUseCase.direction().dx() * tile / 2;
+        int centerY = playerUseCase.screenY + tile / 2 + playerUseCase.direction().dy() * tile / 2;
         double swing = Math.toRadians(WRENCH_SWING) * Math.sin(frames * WRENCH_SPEED);
         AffineTransform before = g2.getTransform();
         g2.rotate(swing, centerX, centerY);
         g2.drawImage(sprites.image(WRENCH), centerX - tile / 2, centerY - tile / 2, null);
         g2.setTransform(before);
         g2.setColor(Color.black);
-        g2.fillRect(player.screenX - 1, player.screenY - WORK_BAR_RAISE - 1, tile + 2, WORK_BAR_HEIGHT + 2);
+        g2.fillRect(playerUseCase.screenX - 1, playerUseCase.screenY - WORK_BAR_RAISE - 1, tile + 2, WORK_BAR_HEIGHT
+                + 2);
         g2.setColor(WORK_BAR);
-        g2.fillRect(player.screenX, player.screenY - WORK_BAR_RAISE,
-                (int) Math.round(tile * player.work().progress()), WORK_BAR_HEIGHT);
+        g2.fillRect(playerUseCase.screenX, playerUseCase.screenY - WORK_BAR_RAISE,
+                (int) Math.round(tile * playerUseCase.work().progress()), WORK_BAR_HEIGHT);
     }
 
     // In the mouth, with the ember alight; it is not seen from behind
-    private void drawCigarette(Graphics2D g2, Player player) {
-        Direction facing = player.direction();
-        if (!player.intoxication().isSmoking() || facing == Direction.UP) {
+    private void drawCigarette(Graphics2D g2, PlayerUseCase playerUseCase) {
+        Direction facing = playerUseCase.direction();
+        if (!playerUseCase.intoxication().isSmoking() || facing == Direction.UP) {
             return;
         }
         int pixel = game.dimensions().tileSize() / PIXELS_IN_A_TILE;
@@ -176,8 +177,8 @@ public class PlayerRenderer implements EntityRenderer<Player> {
             case RIGHT -> MOUTH_RIGHT;
             default -> MOUTH_FRONT;
         };
-        int x = player.screenX + mouth * pixel;
-        int y = player.screenY + MOUTH_HEIGHT * pixel;
+        int x = playerUseCase.screenX + mouth * pixel;
+        int y = playerUseCase.screenY + MOUTH_HEIGHT * pixel;
         g2.setColor(Color.white);
         g2.fillRect(x, y, length, pixel);
         g2.setColor(EMBER);

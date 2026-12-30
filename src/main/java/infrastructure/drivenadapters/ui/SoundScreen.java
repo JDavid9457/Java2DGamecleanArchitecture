@@ -5,11 +5,11 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 
+import domain.contracts.ScreenView;
 import domain.model.game.Volume;
 import domain.model.menu.MenuArea;
-import domain.usecase.input.SoundInput;
 import domain.model.text.GameText;
-import domain.contracts.ScreenView;
+import domain.usecase.input.SoundInputUseCase;
 
 /**
  * Sound page: a volume bar for the music and one for the sound effects.
@@ -47,13 +47,16 @@ public class SoundScreen implements Screen {
 
         Point frame = new Point(tile * FRAME_COL, tile);
         UiDraw.subWindow(g2, new Rectangle(frame.x, frame.y, tile * FRAME_WIDTH, tile * FRAME_HEIGHT));
-        g2.drawString(GameText.SOUND.text(), UiDraw.centeredX(g2, GameText.SOUND.text(), game.dimensions().screenWidth()),
+        g2.drawString(GameText.SOUND.text(), UiDraw.centeredX(g2, GameText.SOUND.text(), game.dimensions()
+                .screenWidth()),
                 frame.y + tile);
 
         int y = frame.y + tile * FIRST_OPTION_ROW;
-        drawVolumeRow(g2, new Point(frame.x, y), SoundInput.MUSIC_ROW, GameText.MUSIC.text());
-        drawVolumeRow(g2, new Point(frame.x, y + tile), SoundInput.SOUND_EFFECT_ROW, GameText.SOUND_EFFECTS.text());
-        option(g2, GameText.BACK.text(), new Point(frame.x + tile, frame.y + tile * BACK_ROW), SoundInput.BACK_ROW);
+        drawVolumeRow(g2, new Point(frame.x, y), SoundInputUseCase.MUSIC_ROW, GameText.MUSIC.text());
+        drawVolumeRow(g2, new Point(frame.x, y + tile), SoundInputUseCase.SOUND_EFFECT_ROW, GameText.SOUND_EFFECTS
+                .text());
+        option(g2, GameText.BACK.text(), new Point(frame.x + tile, frame.y + tile * BACK_ROW),
+                SoundInputUseCase.BACK_ROW);
     }
 
     // Name on the left, bar on the right resting on the same baseline; the bar works with the mouse
@@ -67,7 +70,7 @@ public class SoundScreen implements Screen {
     }
 
     private Volume volumeOf(int row) {
-        return row == SoundInput.MUSIC_ROW ? game.settings().musicVolume() : game.settings().soundEffectVolume();
+        return row == SoundInputUseCase.MUSIC_ROW ? game.settings().musicVolume() : game.settings().soundEffectVolume();
     }
 
     // Also remembers where the option is, so the mouse can point at it (cursor included)

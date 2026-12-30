@@ -10,12 +10,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
-import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.input.UiState;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.ports.StoragePorts;
+import domain.usecase.FakePorts;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.input.UiStateUseCase;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
@@ -25,11 +25,13 @@ class DoorsTest {
 
     private static final int TILE = 48;
 
-    private final UiState ui = new UiState();
-    private final GameContext game = GameContext.create(new GameDimensions(TILE, new GridSize(20, 12)),
+    private final UiStateUseCase ui = new UiStateUseCase();
+    private final GameContextUseCase game = GameContextUseCase.create(new GameDimensions(TILE, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(),
-                    new StoragePorts(new ResourceMapLoader(), FakePorts.storage().saves(), FakePorts.storage().thumbnails()),
-                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
+                    new StoragePorts(new ResourceMapLoader(), FakePorts.storage().saves(), FakePorts.storage()
+                    .thumbnails()),
+                    new FakePorts.Input(), new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(),
+                    new ResourceTextRepository())),
             ui, new FakePorts.Events());
 
     private void stepOn(int col, int row) {
@@ -42,7 +44,8 @@ class DoorsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "54, 28, 9", "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4", "57, 38, 5", "39, 63, 6", "35, 67, 7", "43, 67, 8" })
+    @CsvSource({ "54, 28, 9", "43, 48, 1", "54, 45, 2", "59, 45, 3", "64, 45, 4", "57, 38, 5", "39, 63, 6",
+            "35, 67, 7", "43, 67, 8" })
     void inAndOut(int col, int row, int house) {
         TileCatalog.definitions().forEach(tile -> game.tileMap().setSolid(tile.number(), tile.solid()));
         assertFalse(game.tileMap().isSolid(0, col, row));

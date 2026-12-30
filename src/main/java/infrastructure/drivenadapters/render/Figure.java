@@ -5,7 +5,7 @@ import java.awt.image.BufferedImage;
 
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
-import domain.usecase.entity.Entity;
+import domain.usecase.entity.EntityUseCase;
 
 /**
  * The pictures of people, robots and zombies: a third bigger than a tile, so
@@ -40,7 +40,7 @@ public final class Figure {
      * @param tile pixels of a tile on screen
      * @return how many pixels their head stands out above their tile: none if they fit in it
      */
-    public static int above(Entity who, int tile) {
+    public static int above(EntityUseCase who, int tile) {
         return who.isTall() ? tallerThanATile(tile) : 0;
     }
 

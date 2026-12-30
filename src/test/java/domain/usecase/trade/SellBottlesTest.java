@@ -9,13 +9,13 @@ import domain.model.character.Pouch;
 import domain.model.character.Wallet;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
-import domain.usecase.item.EmptyBottle;
-import domain.usecase.rules.StandardTradeRules;
+import domain.usecase.item.EmptyBottleUseCase;
+import domain.usecase.rules.StandardTradeRulesUseCase;
 
 /** Empty bottles are sold one by one, for half of what a new one costs. */
 class SellBottlesTest {
 
-    private final TradeUseCase trade = new TradeUseCase(new StandardTradeRules());
+    private final TradeUseCase trade = new TradeUseCase(new StandardTradeRulesUseCase());
     private final Wallet wallet = new Wallet(10);
     private final Pouch pouch = new Pouch();
 
@@ -23,9 +23,9 @@ class SellBottlesTest {
     void aBottleIsPaidAtHalfItsPrice() {
         pouch.add(Ammo.BOTTLE, 3);
 
-        int paid = trade.sellSupplies(wallet, pouch, Ammo.BOTTLE, EmptyBottle.PRICE);
+        int paid = trade.sellSupplies(wallet, pouch, Ammo.BOTTLE, EmptyBottleUseCase.PRICE);
 
-        assertEquals(EmptyBottle.PRICE, 2 * paid);
+        assertEquals(EmptyBottleUseCase.PRICE, 2 * paid);
         assertEquals(10 + paid, wallet.coins());
         assertEquals(2, pouch.count(Ammo.BOTTLE));
     }
@@ -33,7 +33,7 @@ class SellBottlesTest {
     @Test
     void withoutBottlesThereIsNothingToSell() {
         assertThrows(BusinessException.class,
-                () -> trade.sellSupplies(wallet, pouch, Ammo.BOTTLE, EmptyBottle.PRICE));
+                () -> trade.sellSupplies(wallet, pouch, Ammo.BOTTLE, EmptyBottleUseCase.PRICE));
         assertEquals(10, wallet.coins());
     }
 }

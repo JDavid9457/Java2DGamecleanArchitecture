@@ -13,19 +13,19 @@ import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.PointerEvent;
 import domain.model.geometry.Box;
-import domain.model.text.Language;
-import domain.model.text.Phrasebook;
-import domain.usecase.input.InputDispatcher;
 import domain.model.menu.MenuArea;
-import domain.usecase.input.OptionsInput;
-import domain.usecase.input.UiState;
-import domain.usecase.item.Item;
-import domain.usecase.item.Pistol;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.text.GameText;
+import domain.model.text.Language;
+import domain.model.text.Phrasebook;
 import domain.model.villager.Neighbour;
-import domain.usecase.villager.Villager;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.OptionsInputUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.item.PistolUseCase;
+import domain.usecase.villager.VillagerUseCase;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
 /** The language is changed in Options, at once and for the next time. */
@@ -35,16 +35,16 @@ class LanguageMenuTest {
     private final FakePorts.Display display = new FakePorts.Display();
     private final FakePorts.Input keys = new FakePorts.Input();
     private final FakePorts.Events events = new FakePorts.Events();
-    private final GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
+    private final GameContextUseCase game = GameContextUseCase.create(new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), keys,
                     new SettingsPorts(saved, display, new ResourceTextRepository())),
-            new UiState(), events);
-    private final InputDispatcher dispatcher = new InputDispatcher(game);
+            new UiStateUseCase(), events);
+    private final InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
     @BeforeEach
     void inTheOptions() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
-        game.ui().selectedOption = OptionsInput.LANGUAGE_ROW;
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
+        game.ui().selectedOption = OptionsInputUseCase.LANGUAGE_ROW;
     }
 
     @AfterEach
@@ -69,12 +69,12 @@ class LanguageMenuTest {
         assertEquals("Options", GameText.OPTIONS.text());
         press(GameAction.CONFIRM);
         assertEquals("Opciones", GameText.OPTIONS.text());
-        assertEquals(OptionsInput.LANGUAGE_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.LANGUAGE_ROW, game.ui().selectedOption);
     }
 
     @Test
     void theMouseChangesItToo() {
-        game.ui().addMenuArea(MenuArea.step(OptionsInput.LANGUAGE_ROW, new Box(100, 100, 20, 20), 1));
+        game.ui().addMenuArea(MenuArea.step(OptionsInputUseCase.LANGUAGE_ROW, new Box(100, 100, 20, 20), 1));
         keys.pointer.add(new PointerEvent(PointerEvent.Type.CLICK, 110, 110));
         dispatcher.processPendingInput();
         assertEquals(Language.SPANISH, game.settings().language());
@@ -83,8 +83,8 @@ class LanguageMenuTest {
     // What was already in the game when it changed: nothing keeps its old name
     @Test
     void whatAlreadyExistsChangesItsWords() {
-        Item pistol = new Pistol(events);
-        Villager nico = new Villager(game, Neighbour.NICO);
+        ItemUseCase pistol = new PistolUseCase(events);
+        VillagerUseCase nico = new VillagerUseCase(game, Neighbour.NICO);
         assertEquals("Pistol", pistol.name());
 
         press(GameAction.RIGHT);

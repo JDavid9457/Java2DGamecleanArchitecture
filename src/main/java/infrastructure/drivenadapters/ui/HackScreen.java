@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import domain.contracts.ScreenView;
 import domain.model.hack.CircuitPuzzle;
 import domain.model.hack.CommandPuzzle;
 import domain.model.hack.ExploitPuzzle;
@@ -17,9 +18,8 @@ import domain.model.hack.HackOrder;
 import domain.model.hack.HackPhase;
 import domain.model.hack.HackTechnique;
 import domain.model.hack.SignalPuzzle;
-import domain.usecase.entity.Entity;
 import domain.model.text.GameText;
-import domain.contracts.ScreenView;
+import domain.usecase.entity.EntityUseCase;
 
 /**
  * The phone over the game, which goes on behind it: hack or not, the signal
@@ -110,7 +110,7 @@ public class HackScreen implements Screen {
             return;
         }
         // Each model says its name and which way in is the easiest
-        String name = game.hacking().robot().map(Entity::name).orElse("").toUpperCase(Locale.ROOT);
+        String name = game.hacking().robot().map(EntityUseCase::name).orElse("").toUpperCase(Locale.ROOT);
         Point corner = drawMenu(g2, name, options, WEAK_SPOT_HEIGHT);
         drawHelpLine(g2, corner.y + OPTIONS_BASELINE + options.size() * OPTION_HEIGHT,
                 GameText.HACK_WEAK_SPOT.formatted(GameText.techniqueName(weakSpot.get()).text()));
@@ -169,7 +169,8 @@ public class HackScreen implements Screen {
         int helpY = GRID_HEIGHT - 24;
         miniGames.drawCircuits(g2, puzzle, new Rectangle(corner.x, corner.y + LINES_TOP, WIDTH, helpY - LINES_TOP));
         drawHelpLine(g2, corner.y + helpY,
-                GameText.HACK_CIRCUITS_HELP.text() + "   " + GameText.HACK_CIRCUITS_MOVES.formatted(puzzle.movesLeft()));
+                GameText.HACK_CIRCUITS_HELP.text() + "   " + GameText.HACK_CIRCUITS_MOVES.formatted(puzzle
+                .movesLeft()));
     }
 
     private void drawExploit(Graphics2D g2, ExploitPuzzle puzzle) {

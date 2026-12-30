@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 import domain.model.game.Sprite;
-import domain.usecase.map.TileMap;
+import domain.usecase.map.TileMapUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.render.TileDefinition;
@@ -33,7 +33,7 @@ final class MapColors {
 
     /** Average colour of each tile picture, indexed by tile number. */
     static int[] tileColors(SpriteRepository sprites) {
-        int[] colors = new int[TileMap.TILE_KINDS];
+        int[] colors = new int[TileMapUseCase.TILE_KINDS];
         for (TileDefinition tile : TileCatalog.definitions()) {
             colors[tile.number()] = averageOf(sprites.image(Sprite.tile(TILE_FOLDER + tile.image())));
         }

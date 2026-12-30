@@ -1,8 +1,8 @@
 package domain.contracts;
 
 import domain.model.game.GameDimensions;
-import domain.usecase.entity.Player;
-import domain.usecase.time.GameClock;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.time.GameClockUseCase;
 
 /**
  * What everything that is drawn needs to know. The presentation reads it; it
@@ -14,8 +14,8 @@ public interface GameView {
     GameDimensions dimensions();
 
     /** @return the player */
-    Player player();
+    PlayerUseCase player();
 
     /** @return the time of day */
-    GameClock clock();
+    GameClockUseCase clock();
 }

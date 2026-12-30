@@ -11,12 +11,12 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.game.Volume;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.OptionsInput;
-import domain.usecase.input.SoundInput;
-import domain.usecase.input.UiState;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.OptionsInputUseCase;
+import domain.usecase.input.SoundInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -25,12 +25,12 @@ class SoundMenuTest {
 
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Settings saved = new FakePorts.Settings();
-    private final GameContext game = GameContext.create(
+    private final GameContextUseCase game = GameContextUseCase.create(
             new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input,
                     new SettingsPorts(saved, new FakePorts.Display(), new ResourceTextRepository())),
-            new UiState(), new FakePorts.Events());
-    private final InputDispatcher dispatcher = new InputDispatcher(game);
+            new UiStateUseCase(), new FakePorts.Events());
+    private final InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
     private void press(GameAction... actions) {
         for (GameAction action : actions) {
@@ -41,21 +41,21 @@ class SoundMenuTest {
 
     @Test
     void theOptionsOpenTheSoundPageAndEscReturnsToTheSoundRow() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
 
         press(GameAction.DOWN, GameAction.CONFIRM);
         assertEquals(GameState.SOUND, game.ui().state());
-        assertEquals(SoundInput.MUSIC_ROW, game.ui().selectedOption);
+        assertEquals(SoundInputUseCase.MUSIC_ROW, game.ui().selectedOption);
 
         press(GameAction.MENU);
         assertEquals(GameState.OPTIONS, game.ui().state());
-        assertEquals(OptionsInput.SOUND_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.SOUND_ROW, game.ui().selectedOption);
     }
 
     @Test
     void leftAndRightChangeTheVolumeOfTheRowAndSaveIt() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
-        SoundInput.open(game.ui());
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
+        SoundInputUseCase.open(game.ui());
 
         press(GameAction.RIGHT);
         assertEquals(new Volume(7), saved.saved.volumes().music());
@@ -67,17 +67,17 @@ class SoundMenuTest {
 
     @Test
     void leftAndRightOnBackDoNothing() {
-        SoundInput.open(game.ui());
+        SoundInputUseCase.open(game.ui());
 
         press(GameAction.UP, GameAction.RIGHT);
 
-        assertEquals(SoundInput.BACK_ROW, game.ui().selectedOption);
+        assertEquals(SoundInputUseCase.BACK_ROW, game.ui().selectedOption);
         assertEquals(Volume.DEFAULT, game.settings().musicVolume());
     }
 
     @Test
     void enterOnBackReturnsToTheOptions() {
-        SoundInput.open(game.ui());
+        SoundInputUseCase.open(game.ui());
 
         press(GameAction.UP, GameAction.CONFIRM);
 
@@ -86,8 +86,8 @@ class SoundMenuTest {
 
     @Test
     void fromTheTitleTheWorldStaysHidden() {
-        OptionsInput.open(game.ui(), GameState.TITLE);
-        SoundInput.open(game.ui());
+        OptionsInputUseCase.open(game.ui(), GameState.TITLE);
+        SoundInputUseCase.open(game.ui());
 
         assertTrue(game.ui().optionsOverTitle());
         assertFalse(game.ui().showsWorld());

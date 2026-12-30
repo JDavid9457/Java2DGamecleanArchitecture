@@ -6,10 +6,10 @@ import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.Objects;
 
-import domain.model.time.SunShadow;
-import domain.usecase.map.BreakableTiles;
-import domain.usecase.map.TileMap;
 import domain.contracts.WorldView;
+import domain.model.time.SunShadow;
+import domain.usecase.map.BreakableTilesUseCase;
+import domain.usecase.map.TileMapUseCase;
 
 /**
  * The trees of the map, over the ground: the wind bends them and they cast a
@@ -98,8 +98,8 @@ public class TreeRenderer {
     }
 
     private boolean isTree(int col, int row) {
-        TileMap map = game.tileMap();
+        TileMapUseCase map = game.tileMap();
         int here = game.world().currentMap();
-        return map.contains(here, col, row) && map.tileAt(here, col, row) == BreakableTiles.TREE;
+        return map.contains(here, col, row) && map.tileAt(here, col, row) == BreakableTilesUseCase.TREE;
     }
 }

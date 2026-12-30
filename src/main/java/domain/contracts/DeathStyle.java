@@ -1,6 +1,6 @@
 package domain.contracts;
 
-import domain.usecase.monster.Monster;
+import domain.usecase.monster.MonsterUseCase;
 
 /**
  * How a monster dies: what is seen and heard from the moment it has no life
@@ -15,7 +15,7 @@ public interface DeathStyle {
      * @param frame frames since it began to die: 1 the first time
      * @return true when it is over and it can be taken off the map
      */
-    boolean advance(Monster dying, int frame);
+    boolean advance(MonsterUseCase dying, int frame);
 
     /**
      * @param frame frames since it began to die, &gt;= 1

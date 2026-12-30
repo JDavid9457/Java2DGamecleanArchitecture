@@ -1,7 +1,7 @@
 package infrastructure.drivenadapters.render;
 
-import domain.usecase.object.WorldObject;
 import domain.contracts.WorldView;
+import domain.usecase.object.WorldObjectUseCase;
 
 /**
  * The camera follows the player, who is always drawn in the middle of the
@@ -26,7 +26,7 @@ public class Camera {
     }
 
     /** @return true if the entity is at least partly inside the screen (one tile of margin) */
-    public boolean isVisible(WorldObject entity) {
+    public boolean isVisible(WorldObjectUseCase entity) {
         // The biggest pictures start this far up and left of what is seen of them
         int margin = BIGGEST_TILES * game.dimensions().tileSize();
         return isVisible(entity.worldX(), entity.worldY())

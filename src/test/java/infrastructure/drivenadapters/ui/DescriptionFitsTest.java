@@ -12,9 +12,9 @@ import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.item.Item;
-import domain.usecase.item.ItemCatalog;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.item.ItemCatalogUseCase;
+import domain.usecase.item.ItemUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 /** Every item's description fits in its box (in the shop and the character screen), with the game's font. */
 class DescriptionFitsTest {
 
-    private final GameContext game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(48, new GridSize(20, 12)));
     private final InventoryPanel panel = new InventoryPanel(game, new SpriteRepository(48));
     private Graphics2D g2;
 
@@ -36,11 +36,11 @@ class DescriptionFitsTest {
 
     @Test
     void everyItemsDescriptionFits() {
-        ItemCatalog catalog = new ItemCatalog(game.events());
+        ItemCatalogUseCase catalog = new ItemCatalogUseCase(game.events());
         for (ItemId id : ItemId.values()) {
-            Item item = catalog.create(id);
-            if (item.description() != null && !item.description().isEmpty()) {
-                assertTrue(panel.descriptionFits(g2, item.description()), id + ": " + item.description());
+            ItemUseCase itemUseCase = catalog.create(id);
+            if (itemUseCase.description() != null && !itemUseCase.description().isEmpty()) {
+                assertTrue(panel.descriptionFits(g2, itemUseCase.description()), id + ": " + itemUseCase.description());
             }
         }
     }

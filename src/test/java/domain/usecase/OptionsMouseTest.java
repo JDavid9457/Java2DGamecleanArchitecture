@@ -12,14 +12,14 @@ import domain.model.game.PointerEvent;
 import domain.model.game.Volume;
 import domain.model.game.WindowSize;
 import domain.model.geometry.Box;
-import domain.usecase.input.GraphicsInput;
-import domain.usecase.input.InputDispatcher;
 import domain.model.menu.MenuArea;
-import domain.usecase.input.OptionsInput;
-import domain.usecase.input.SoundInput;
-import domain.usecase.input.UiState;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
+import domain.usecase.input.GraphicsInputUseCase;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.OptionsInputUseCase;
+import domain.usecase.input.SoundInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -33,26 +33,27 @@ class OptionsMouseTest {
     private final FakePorts.Input input = new FakePorts.Input();
     private final FakePorts.Display display = new FakePorts.Display();
     private final FakePorts.Settings saved = new FakePorts.Settings();
-    private final GameContext game = GameContext.create(
+    private final GameContextUseCase game = GameContextUseCase.create(
             new GameDimensions(48, new GridSize(20, 12)),
-            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display, new ResourceTextRepository())),
-            new UiState(), new FakePorts.Events());
-    private final InputDispatcher dispatcher = new InputDispatcher(game);
+            new GamePorts(new FakePorts.Audio(), FakePorts.storage(), input, new SettingsPorts(saved, display,
+            new ResourceTextRepository())),
+            new UiStateUseCase(), new FakePorts.Events());
+    private final InputDispatcherUseCase dispatcher = new InputDispatcherUseCase(game);
 
     private void openOptions() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
-        game.ui().addOptionArea(OptionsInput.GRAPHICS_ROW, new Box(250, 150, 100, 40));
-        game.ui().addOptionArea(OptionsInput.SOUND_ROW, new Box(250, 200, 100, 40));
-        game.ui().addOptionArea(OptionsInput.BACK_ROW, new Box(250, 450, 100, 40));
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
+        game.ui().addOptionArea(OptionsInputUseCase.GRAPHICS_ROW, new Box(250, 150, 100, 40));
+        game.ui().addOptionArea(OptionsInputUseCase.SOUND_ROW, new Box(250, 200, 100, 40));
+        game.ui().addOptionArea(OptionsInputUseCase.BACK_ROW, new Box(250, 450, 100, 40));
     }
 
     private void openSound() {
-        OptionsInput.open(game.ui(), GameState.PLAY);
-        SoundInput.open(game.ui());
-        game.ui().addOptionArea(SoundInput.MUSIC_ROW, new Box(250, 200, 100, 40));
-        game.ui().addMenuArea(MenuArea.slider(SoundInput.MUSIC_ROW, MUSIC_BAR));
-        game.ui().addMenuArea(MenuArea.slider(SoundInput.SOUND_EFFECT_ROW, SE_BAR));
-        game.ui().addOptionArea(SoundInput.BACK_ROW, new Box(250, 450, 100, 40));
+        OptionsInputUseCase.open(game.ui(), GameState.PLAY);
+        SoundInputUseCase.open(game.ui());
+        game.ui().addOptionArea(SoundInputUseCase.MUSIC_ROW, new Box(250, 200, 100, 40));
+        game.ui().addMenuArea(MenuArea.slider(SoundInputUseCase.MUSIC_ROW, MUSIC_BAR));
+        game.ui().addMenuArea(MenuArea.slider(SoundInputUseCase.SOUND_EFFECT_ROW, SE_BAR));
+        game.ui().addOptionArea(SoundInputUseCase.BACK_ROW, new Box(250, 450, 100, 40));
     }
 
     private void mouse(PointerEvent.Type type, int x, int y) {
@@ -68,7 +69,7 @@ class OptionsMouseTest {
 
         assertEquals(new Volume(4), game.settings().musicVolume());
         assertEquals(new Volume(4), saved.saved.volumes().music());
-        assertEquals(SoundInput.MUSIC_ROW, game.ui().selectedOption);
+        assertEquals(SoundInputUseCase.MUSIC_ROW, game.ui().selectedOption);
     }
 
     @Test
@@ -110,11 +111,11 @@ class OptionsMouseTest {
         assertEquals(GameState.SOUND, game.ui().state());
 
         game.ui().clearMenuAreas();
-        game.ui().addOptionArea(SoundInput.BACK_ROW, new Box(250, 450, 100, 40));
+        game.ui().addOptionArea(SoundInputUseCase.BACK_ROW, new Box(250, 450, 100, 40));
         mouse(PointerEvent.Type.CLICK, 260, 460);
 
         assertEquals(GameState.OPTIONS, game.ui().state());
-        assertEquals(OptionsInput.SOUND_ROW, game.ui().selectedOption);
+        assertEquals(OptionsInputUseCase.SOUND_ROW, game.ui().selectedOption);
     }
 
     @Test
@@ -128,13 +129,13 @@ class OptionsMouseTest {
 
     @Test
     void theWindowSizeArrowsMakeItSmallerAndBigger() {
-        GraphicsInput.open(game.ui());
-        game.ui().addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, new Box(300, 250, 20, 40), -1));
-        game.ui().addMenuArea(MenuArea.step(GraphicsInput.WINDOW_SIZE_ROW, new Box(500, 250, 20, 40), 1));
+        GraphicsInputUseCase.open(game.ui());
+        game.ui().addMenuArea(MenuArea.step(GraphicsInputUseCase.WINDOW_SIZE_ROW, new Box(300, 250, 20, 40), -1));
+        game.ui().addMenuArea(MenuArea.step(GraphicsInputUseCase.WINDOW_SIZE_ROW, new Box(500, 250, 20, 40), 1));
 
         mouse(PointerEvent.Type.CLICK, 305, 260);
         assertEquals(WindowSize.SMALL, display.windowSize);
-        assertEquals(GraphicsInput.WINDOW_SIZE_ROW, game.ui().selectedOption);
+        assertEquals(GraphicsInputUseCase.WINDOW_SIZE_ROW, game.ui().selectedOption);
 
         mouse(PointerEvent.Type.CLICK, 505, 260);
         assertEquals(WindowSize.NORMAL, display.windowSize);
@@ -142,8 +143,8 @@ class OptionsMouseTest {
 
     @Test
     void clickingFullScreenSwitchesIt() {
-        GraphicsInput.open(game.ui());
-        game.ui().addOptionArea(GraphicsInput.FULL_SCREEN_ROW, new Box(450, 150, 24, 24));
+        GraphicsInputUseCase.open(game.ui());
+        game.ui().addOptionArea(GraphicsInputUseCase.FULL_SCREEN_ROW, new Box(450, 150, 24, 24));
 
         mouse(PointerEvent.Type.CLICK, 460, 160);
 

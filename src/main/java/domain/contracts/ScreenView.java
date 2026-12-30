@@ -3,16 +3,16 @@ package domain.contracts;
 import domain.model.exploration.ExploredMap;
 import domain.model.quest.QuestLog;
 import domain.model.rules.TradeRules;
-import domain.usecase.cutscene.CutscenePlayer;
-import domain.usecase.hack.Hacking;
-import domain.usecase.input.UiState;
-import domain.usecase.map.TileMap;
-import domain.usecase.quest.StoryGuide;
+import domain.usecase.cutscene.CutscenePlayerUseCase;
+import domain.usecase.hack.HackingUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.map.TileMapUseCase;
+import domain.usecase.quest.StoryGuideUseCase;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.settings.SettingsUseCase;
-import domain.usecase.time.Weather;
-import domain.usecase.workshop.Workshop;
-import domain.usecase.world.World;
+import domain.usecase.time.WeatherUseCase;
+import domain.usecase.workshop.WorkshopUseCase;
+import domain.usecase.world.WorldUseCase;
 
 /**
  * What the menus and the panels on the screen show.
@@ -20,16 +20,16 @@ import domain.usecase.world.World;
 public interface ScreenView extends GameView {
 
     /** @return current screen, menus and cursors */
-    UiState ui();
+    UiStateUseCase ui();
 
     /** @return everything that lives on the maps */
-    World world();
+    WorldUseCase world();
 
     /** @return the ground */
-    TileMap tileMap();
+    TileMapUseCase tileMap();
 
     /** @return the weather: clear or raining */
-    Weather weather();
+    WeatherUseCase weather();
 
     /** @return what has been seen of the maps */
     ExploredMap explored();
@@ -41,19 +41,19 @@ public interface ScreenView extends GameView {
     SaveGameUseCase saves();
 
     /** @return the phone: the code being entered */
-    Hacking hacking();
+    HackingUseCase hacking();
 
     /** @return how far the story has gone */
     QuestLog quests();
 
     /** @return what the player has to do now, and where */
-    StoryGuide guide();
+    StoryGuideUseCase guide();
 
     /** @return where weapons are improved */
-    Workshop workshop();
+    WorkshopUseCase workshop();
 
     /** @return the scene being played, if there is one */
-    CutscenePlayer cutscene();
+    CutscenePlayerUseCase cutscene();
 
     /** @return the prices */
     TradeRules tradeRules();

@@ -4,11 +4,11 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
+import domain.contracts.ScreenView;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
-import domain.usecase.entity.Player;
 import domain.model.text.GameText;
-import domain.contracts.ScreenView;
+import domain.usecase.entity.PlayerUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /** Player stats on the left, inventory (with cursor) on the right. */
@@ -55,7 +55,7 @@ public class CharacterScreen implements Screen {
 
     // Name on the left, value aligned to the right. Returns the y after the last row.
     private int drawStats(Graphics2D g2, Rectangle frame) {
-        Player p = game.player();
+        PlayerUseCase p = game.player();
         Experience experience = p.growth().progress().experience();
         CoreStats stats = p.growth().progress().stats();
         String[][] rows = {
@@ -82,10 +82,11 @@ public class CharacterScreen implements Screen {
 
     // Label on the left, item image on the right
     private void drawEquipment(Graphics2D g2, Rectangle frame, int y) {
-        Player p = game.player();
+        PlayerUseCase p = game.player();
         int imageX = tailX(frame) - game.dimensions().tileSize();
         g2.drawImage(sprites.image(p.equipment().weapon().image()), imageX, y - IMAGE_RAISE, null);
-        g2.drawImage(sprites.image(p.equipment().shield().image()), imageX, y + game.dimensions().tileSize() - IMAGE_RAISE, null);
+        g2.drawImage(sprites.image(p.equipment().shield().image()), imageX, y + game.dimensions()
+                .tileSize() - IMAGE_RAISE, null);
 
         int weaponY = y + WEAPON_GAP;
         g2.drawString(GameText.WEAPON.text(), labelX(frame), weaponY);

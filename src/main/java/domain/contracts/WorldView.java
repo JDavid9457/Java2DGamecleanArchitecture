@@ -3,11 +3,11 @@ package domain.contracts;
 import java.util.Optional;
 
 import domain.model.pathfinding.GridPoint;
-import domain.usecase.entity.Entity;
-import domain.usecase.map.TileMap;
-import domain.usecase.time.Weather;
-import domain.usecase.world.PathFinder;
-import domain.usecase.world.World;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.map.TileMapUseCase;
+import domain.usecase.time.WeatherUseCase;
+import domain.usecase.world.PathFinderUseCase;
+import domain.usecase.world.WorldUseCase;
 
 /**
  * What the renderers of the world draw.
@@ -15,19 +15,19 @@ import domain.usecase.world.World;
 public interface WorldView extends GameView {
 
     /** @return everything that lives on the maps */
-    World world();
+    WorldUseCase world();
 
     /** @return the ground */
-    TileMap tileMap();
+    TileMapUseCase tileMap();
 
     /** @return the weather: clear or raining */
-    Weather weather();
+    WeatherUseCase weather();
 
     /** @return the last path found, drawn as a debug aid */
-    PathFinder pathFinder();
+    PathFinderUseCase pathFinder();
 
     /** @return the robot the player could hack now with the phone, if there is one */
-    Optional<Entity> robotToHack();
+    Optional<EntityUseCase> robotToHack();
 
     /** @return the tile the player is pointing at to send a robot there, if they are */
     Optional<GridPoint> markedPlace();

@@ -2,8 +2,8 @@ package applications.app;
 
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -21,9 +21,9 @@ import domain.model.gateways.AudioPort;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.ports.StoragePorts;
-import domain.usecase.GameContext;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.UiState;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.UiStateUseCase;
 
 import infrastructure.drivenadapters.audio.JavaSoundAudio;
 import infrastructure.drivenadapters.config.FileConfigRepository;
@@ -49,7 +49,7 @@ import infrastructure.entrypoints.mouse.MouseHandler;
  * the game are created and connected (composition root). It only owns the
  * window side: the frame buffer and the game loop (full screen and the
  * window size are applied by SwingDisplay). The game
- * itself is the {@link GameContext}.
+ * itself is the {@link GameContextUseCase}.
  */
 public class GamePanel extends JPanel implements GameLoop.Frame {
 
@@ -67,10 +67,10 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     // Saved games, one file per slot, in a folder next to the settings
     private static final String SAVES_FOLDER = "saves";
 
-    private final transient GameContext game;
+    private final transient GameContextUseCase game;
     private final transient KeyHandler keyHandler = new KeyHandler();
     private final transient MouseHandler mouseHandler = new MouseHandler(this::toGamePoint);
-    private final transient InputDispatcher inputDispatcher;
+    private final transient InputDispatcherUseCase inputDispatcherUseCase;
     private final transient WorldRenderer worldRenderer;
     private final transient UiRenderer uiRenderer;
     private final transient GameLoop gameLoop = new GameLoop(this, FPS);
@@ -88,18 +88,19 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
      */
     public GamePanel(JFrame window) {
         AudioPort audio = new JavaSoundAudio();
-        UiState ui = new UiState();
+        UiStateUseCase ui = new UiStateUseCase();
         ThumbnailFiles thumbnails = new ThumbnailFiles(Path.of(SAVES_FOLDER), this::worldPicture);
-        StoragePorts storage = new StoragePorts(new ResourceMapLoader(), new FileSaveGameRepository(Path.of(SAVES_FOLDER)),
+        StoragePorts storage = new StoragePorts(new ResourceMapLoader(), new FileSaveGameRepository(Path
+                .of(SAVES_FOLDER)),
                 thumbnails);
         GamePorts ports = new GamePorts(audio, storage, new PlayerInput(keyHandler, mouseHandler),
                 new SettingsPorts(new FileConfigRepository(Path.of(CONFIG_FILE)), new SwingDisplay(window, this),
                         new ResourceTextRepository()));
-        game = GameContext.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
+        game = GameContextUseCase.create(DIMENSIONS, ports, ui, new ScreenGameEvents(ui, audio));
 
         var sprites = new SpriteRepository(DIMENSIONS.tileSize());
         TileManager tileManager = new TileManager(game, TileCatalog.definitions());
-        inputDispatcher = new InputDispatcher(game);
+        inputDispatcherUseCase = new InputDispatcherUseCase(game);
         worldRenderer = new WorldRenderer(game, tileManager, sprites);
         uiRenderer = new UiRenderer(game, sprites, thumbnails);
 
@@ -128,9 +129,11 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
         worldRenderer.preload();
         game.ui().changeState(GameState.TITLE);
 
-        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
+        frameBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(),
+                BufferedImage.TYPE_INT_RGB);
         g2 = (Graphics2D) frameBuffer.getGraphics();
-        worldBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(), BufferedImage.TYPE_INT_RGB);
+        worldBuffer = new BufferedImage(DIMENSIONS.screenWidth(), DIMENSIONS.screenHeight(),
+                BufferedImage.TYPE_INT_RGB);
         worldG2 = (Graphics2D) worldBuffer.getGraphics();
         lastRenderedState = null;
     }
@@ -161,7 +164,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     @Override
     public void update() {
         // Apply the keys pressed since the last frame (on this thread, not Swing's)
-        inputDispatcher.processPendingInput();
+        inputDispatcherUseCase.processPendingInput();
 
         if (game.ui().state() == GameState.TRANSITION) {
             game.eventHandler().updateTransition();

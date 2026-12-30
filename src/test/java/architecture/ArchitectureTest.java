@@ -101,6 +101,11 @@ class ArchitectureTest {
             .because("interfaces live in domain.contracts, or in the model if they only need it");
 
     @ArchTest
+    static final ArchRule useCasesSayWhatTheyAre = classes()
+            .that().resideInAPackage("domain.usecase..").and().areTopLevelClasses()
+            .should().haveSimpleNameEndingWith("UseCase");
+
+    @ArchTest
     static final ArchRule exceptionsLiveInTheModel = classes()
             .that().areAssignableTo(RuntimeException.class)
             .and().resideInAnyPackage("domain..", "infrastructure..", "applications..")

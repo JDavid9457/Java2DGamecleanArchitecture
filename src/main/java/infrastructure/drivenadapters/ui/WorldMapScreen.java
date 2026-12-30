@@ -14,17 +14,17 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
+import domain.contracts.ScreenView;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
+import domain.model.text.GameText;
 import domain.model.time.DayPeriod;
 import domain.model.time.TimeOfDay;
-import domain.usecase.animal.Pet;
-import domain.usecase.entity.Entity;
-import domain.usecase.item.Item;
-import domain.usecase.object.WorldObject;
-import domain.model.text.GameText;
-import domain.usecase.tile.InteractiveTile;
-import domain.contracts.ScreenView;
+import domain.usecase.animal.PetUseCase;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.object.WorldObjectUseCase;
+import domain.usecase.tile.InteractiveTileUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -173,17 +173,17 @@ public class WorldMapScreen implements Screen {
 
     private int entitySignature(int map) {
         int hash = 1;
-        for (Item item : game.world().objectsHere()) {
-            if (item != null && isSeen(map, item)) {
-                hash = hash * 31 + item.worldX() * 17 + item.worldY() + (item.isSolid() ? 1 : 0);
+        for (ItemUseCase itemUseCase : game.world().objectsHere()) {
+            if (itemUseCase != null && isSeen(map, itemUseCase)) {
+                hash = hash * 31 + itemUseCase.worldX() * 17 + itemUseCase.worldY() + (itemUseCase.isSolid() ? 1 : 0);
             }
         }
-        for (Entity person : game.world().npcsHere()) {
+        for (EntityUseCase person : game.world().npcsHere()) {
             if (person != null && isSeen(map, person)) {
                 hash = hash * 31 + person.worldX() * 17 + person.worldY();
             }
         }
-        for (Entity monster : game.world().monstersHere()) {
+        for (EntityUseCase monster : game.world().monstersHere()) {
             if (monster != null && (monster.isOnPlayersSide() || isSeen(map, monster))) {
                 hash = hash * 31 + monster.worldX() * 17 + monster.worldY()
                         + (monster.isOnPlayersSide() ? 3 : 0);
@@ -311,7 +311,7 @@ public class WorldMapScreen implements Screen {
             }
         }
         int tile = game.dimensions().tileSize();
-        for (InteractiveTile tree : game.world().interactiveTilesHere()) {
+        for (InteractiveTileUseCase tree : game.world().interactiveTilesHere()) {
             if (tree != null && tree.isDestructible()) {
                 int col = tree.worldX() / tile;
                 int row = tree.worldY() / tile;
@@ -324,23 +324,23 @@ public class WorldMapScreen implements Screen {
     }
 
     private void drawDots(Graphics2D g2, int map, GridSize size, Rectangle area) {
-        for (Item item : game.world().objectsHere()) {
-            if (item != null && isSeen(map, item)) {
-                Point at = toScreen(size, area, item.worldX(), item.worldY());
-                if (item.isSolid()) {
+        for (ItemUseCase itemUseCase : game.world().objectsHere()) {
+            if (itemUseCase != null && isSeen(map, itemUseCase)) {
+                Point at = toScreen(size, area, itemUseCase.worldX(), itemUseCase.worldY());
+                if (itemUseCase.isSolid()) {
                     MapIcons.drawComputerMarker(g2, at);
                 } else {
                     drawDot(g2, at, MapColors.THING);
                 }
             }
         }
-        for (Entity person : game.world().npcsHere()) {
+        for (EntityUseCase person : game.world().npcsHere()) {
             if (person != null && isSeen(map, person)) {
                 drawDot(g2, toScreen(size, area, person.worldX(), person.worldY()),
-                        person instanceof Pet ? MapColors.ANIMAL : MapColors.PERSON);
+                        person instanceof PetUseCase ? MapColors.ANIMAL : MapColors.PERSON);
             }
         }
-        for (Entity monster : game.world().monstersHere()) {
+        for (EntityUseCase monster : game.world().monstersHere()) {
             if (monster != null && monster.isOnPlayersSide()) {
                 drawDot(g2, toScreen(size, area, monster.worldX(), monster.worldY()), MapColors.ALLY);
             } else if (monster != null && isSeen(map, monster)) {
@@ -450,7 +450,8 @@ public class WorldMapScreen implements Screen {
                 new LegendEntry(GameText.MAP_LEGEND_YOU, NOT_COUNTED, (g, x, y) -> MapIcons.drawPlayerArrow(g,
                         new Point(x + ICON / 2, y + ICON / 2), Direction.UP, LEGEND_ARROW)),
                 new LegendEntry(GameText.MAP_LEGEND_GOAL, NOT_COUNTED, (g, x, y) -> MapIcons.drawGoal(g, x, y, ICON)),
-                new LegendEntry(GameText.MAP_LEGEND_ALLY, counts.allies(), (g, x, y) -> MapIcons.drawAlly(g, x, y, ICON)),
+                new LegendEntry(GameText.MAP_LEGEND_ALLY, counts.allies(), (g, x, y) -> MapIcons.drawAlly(g, x, y,
+                ICON)),
                 new LegendEntry(GameText.MAP_LEGEND_ENEMY, counts.enemies(),
                         (g, x, y) -> MapIcons.drawEnemy(g, x, y, ICON)));
     }
@@ -461,7 +462,8 @@ public class WorldMapScreen implements Screen {
                         (g, x, y) -> MapIcons.drawPerson(g, x, y, ICON)),
                 new LegendEntry(GameText.MAP_LEGEND_ANIMAL, counts.animals(),
                         (g, x, y) -> MapIcons.drawAnimal(g, x, y, ICON)),
-                new LegendEntry(GameText.MAP_LEGEND_ITEM, counts.items(), (g, x, y) -> MapIcons.drawItem(g, x, y, ICON)),
+                new LegendEntry(GameText.MAP_LEGEND_ITEM, counts.items(), (g, x, y) -> MapIcons.drawItem(g, x, y,
+                ICON)),
                 new LegendEntry(GameText.MAP_LEGEND_COMPUTER, counts.computers(),
                         (g, x, y) -> MapIcons.drawComputer(g, x, y, ICON)));
     }
@@ -496,20 +498,20 @@ public class WorldMapScreen implements Screen {
 
     // Allies are known wherever they are; the rest, only where the player has been
     private MapCounts countEntities(int map) {
-        List<Item> things = seen(map, game.world().objectsHere());
-        List<Entity> people = seen(map, game.world().npcsHere());
-        List<Entity> monsters = seen(map, game.world().monstersHere()).stream()
+        List<ItemUseCase> things = seen(map, game.world().objectsHere());
+        List<EntityUseCase> people = seen(map, game.world().npcsHere());
+        List<EntityUseCase> monsters = seen(map, game.world().monstersHere()).stream()
                 .filter(monster -> !monster.isOnPlayersSide()).toList();
         int allies = count(Arrays.asList(game.world().monstersHere()),
                 monster -> monster != null && monster.isOnPlayersSide());
-        int computers = count(things, Item::isSolid);
-        int pets = count(people, Pet.class::isInstance);
-        int enemies = count(monsters, Entity::isHostile);
+        int computers = count(things, ItemUseCase::isSolid);
+        int pets = count(people, PetUseCase.class::isInstance);
+        int enemies = count(monsters, EntityUseCase::isHostile);
         return new MapCounts(allies, enemies, people.size() - pets, pets + monsters.size() - enemies,
                 things.size() - computers, computers);
     }
 
-    private <T extends WorldObject> List<T> seen(int map, T[] places) {
+    private <T extends WorldObjectUseCase> List<T> seen(int map, T[] places) {
         return Arrays.stream(places).filter(thing -> thing != null && isSeen(map, thing)).toList();
     }
 
@@ -517,7 +519,7 @@ public class WorldMapScreen implements Screen {
         return (int) things.stream().filter(which).count();
     }
 
-    private boolean isSeen(int map, WorldObject thing) {
+    private boolean isSeen(int map, WorldObjectUseCase thing) {
         int tile = game.dimensions().tileSize();
         int col = (thing.worldX() + tile / 2) / tile;
         int row = (thing.worldY() + tile / 2) / tile;

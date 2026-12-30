@@ -2,6 +2,7 @@ package domain.usecase.trade;
 
 import java.util.Objects;
 
+import domain.contracts.ItemUser;
 import domain.model.character.Inventory;
 import domain.model.character.Pouch;
 import domain.model.character.Wallet;
@@ -11,10 +12,9 @@ import domain.model.game.Ammo;
 import domain.model.rules.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
-import domain.usecase.item.Item;
-import domain.usecase.item.ItemBag;
-import domain.contracts.ItemUser;
-import domain.usecase.item.Pickup;
+import domain.usecase.item.ItemBagUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.item.PickupUseCase;
 
 /**
  * Buying from and selling to a merchant. Checks the trade rules first, so
@@ -36,24 +36,24 @@ public class TradeUseCase {
     /**
      * The buyer pays the item's price and the item goes to the buyer's inventory.
      *
-     * @param wallet    the buyer's coins, not null
-     * @param inventory the buyer's inventory, not null
-     * @param item      what the merchant sells, not null
+     * @param wallet      the buyer's coins, not null
+     * @param inventory   the buyer's inventory, not null
+     * @param itemUseCase what the merchant sells, not null
      * @throws NullPointerException if an argument is null
      * @throws BusinessException    NOT_ENOUGH_COINS or INVENTORY_FULL; nothing changes then
      */
-    public void buy(Wallet wallet, Inventory<Item> inventory, Item item) {
-        Objects.requireNonNull(item, "item");
-        int room = ItemBag.hasRoomFor(inventory, item) ? Math.max(1, inventory.freeSlots()) : 0;
-        PurchaseResult result = rules.checkPurchase(item.price(), wallet.coins(), room);
+    public void buy(Wallet wallet, Inventory<ItemUseCase> inventory, ItemUseCase itemUseCase) {
+        Objects.requireNonNull(itemUseCase, "item");
+        int room = ItemBagUseCase.hasRoomFor(inventory, itemUseCase) ? Math.max(1, inventory.freeSlots()) : 0;
+        PurchaseResult result = rules.checkPurchase(itemUseCase.price(), wallet.coins(), room);
         if (result == PurchaseResult.NOT_ENOUGH_COINS) {
             throw new BusinessException(BusinessErrorMessage.NOT_ENOUGH_COINS);
         }
         if (result == PurchaseResult.INVENTORY_FULL) {
             throw new BusinessException(BusinessErrorMessage.INVENTORY_FULL);
         }
-        wallet.spend(item.price());
-        ItemBag.store(inventory, item);
+        wallet.spend(itemUseCase.price());
+        ItemBagUseCase.store(inventory, itemUseCase);
     }
 
     /**
@@ -66,7 +66,7 @@ public class TradeUseCase {
      * @throws NullPointerException if an argument is null
      * @throws BusinessException    NOT_ENOUGH_COINS; nothing changes then
      */
-    public void buyAndUse(Wallet wallet, Pickup supplies, ItemUser buyer) {
+    public void buyAndUse(Wallet wallet, PickupUseCase supplies, ItemUser buyer) {
         Objects.requireNonNull(buyer, "buyer");
         if (rules.checkPurchase(supplies.price(), wallet.coins(), 1) == PurchaseResult.NOT_ENOUGH_COINS) {
             throw new BusinessException(BusinessErrorMessage.NOT_ENOUGH_COINS);
@@ -107,15 +107,15 @@ public class TradeUseCase {
      * @throws IndexOutOfBoundsException if there is no item at itemIndex
      * @throws BusinessException         ITEM_EQUIPPED; nothing changes then
      */
-    public void sell(Wallet wallet, Inventory<Item> inventory, int itemIndex, boolean equipped) {
+    public void sell(Wallet wallet, Inventory<ItemUseCase> inventory, int itemIndex, boolean equipped) {
         Objects.requireNonNull(wallet, "wallet");
-        Item item = inventory.get(itemIndex);
+        ItemUseCase itemUseCase = inventory.get(itemIndex);
         // Of several alike, only the last one is in use: the spare ones can be sold
-        boolean inUse = equipped && item.amount() == 1;
+        boolean inUse = equipped && itemUseCase.amount() == 1;
         if (rules.checkSale(inUse) == SaleResult.ITEM_EQUIPPED) {
             throw new BusinessException(BusinessErrorMessage.ITEM_EQUIPPED);
         }
-        ItemBag.takeOne(inventory, item);
-        wallet.earn(rules.sellPrice(item.price()));
+        ItemBagUseCase.takeOne(inventory, itemUseCase);
+        wallet.earn(rules.sellPrice(itemUseCase.price()));
     }
 }

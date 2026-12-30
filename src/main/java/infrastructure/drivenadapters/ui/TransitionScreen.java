@@ -7,7 +7,7 @@ import domain.contracts.ScreenView;
 
 /**
  * Fade to black when teleporting between maps. Only draws: the fade
- * progress and the map change are handled by EventHandler.updateTransition().
+ * progress and the map change are handled by EventHandlerUseCase.updateTransition().
  */
 public class TransitionScreen implements Screen {
 

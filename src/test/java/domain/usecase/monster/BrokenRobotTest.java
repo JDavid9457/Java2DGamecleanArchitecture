@@ -17,12 +17,12 @@ import domain.model.game.GridSize;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
 import domain.usecase.FakePorts;
-import domain.usecase.GameContext;
-import domain.usecase.entity.Impact;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.PlayerCombat;
-import domain.usecase.entity.SeveredPart;
-import domain.usecase.entity.Smoke;
+import domain.usecase.GameContextUseCase;
+import domain.usecase.entity.ImpactUseCase;
+import domain.usecase.entity.PlayerCombatUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.entity.SeveredPartUseCase;
+import domain.usecase.entity.SmokeUseCase;
 
 /** A robot never loses parts: damaged it smokes, broken it collapses, and only energy or a blast makes it blow up. */
 class BrokenRobotTest {
@@ -30,81 +30,83 @@ class BrokenRobotTest {
     private static final int TILE = 48;
     private static final int ENOUGH = 100;
 
-    private final GameContext game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
-    private final Player player = game.player();
+    private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
+    private final PlayerUseCase playerUseCase = game.player();
     private final List<SoundId> sounds = ((FakePorts.Events) game.events()).sounds;
-    private final Robot robot = new Robot(game);
+    private final RobotUseCase robotUseCase = new RobotUseCase(game);
 
     @BeforeEach
     void aRobotOnTheMap() {
-        robot.moveTo(player.worldX() + 4 * TILE, player.worldY());
-        game.world().monstersHere()[0] = robot;
+        robotUseCase.moveTo(playerUseCase.worldX() + 4 * TILE, playerUseCase.worldY());
+        game.world().monstersHere()[0] = robotUseCase;
     }
 
     private void finishOff(Edge edge) {
-        Impact impact = new Impact(Direction.RIGHT, robot.worldX() - TILE, robot.worldY(), edge);
-        player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 0, impact));
+        ImpactUseCase impactUseCase = new ImpactUseCase(Direction.RIGHT, robotUseCase.worldX() - TILE, robotUseCase
+                .worldY(), edge);
+        playerUseCase.combat().damageMonster(0, new PlayerCombatUseCase.Hit(ENOUGH, 0, impactUseCase));
         for (int i = 0; i < 180; i++) {
             game.world().update();
         }
     }
 
     private void hitForHalfOfItsLife() {
-        robot.life().drain(robot.life().max() / 2);
+        robotUseCase.life().drain(robotUseCase.life().max() / 2);
     }
 
     private long puffs() {
-        return game.world().particles.stream().filter(Smoke.class::isInstance).count();
+        return game.world().particles.stream().filter(SmokeUseCase.class::isInstance).count();
     }
 
     @ParameterizedTest
     @EnumSource(Edge.class)
     void noHitTearsAnythingOffIt(Edge edge) {
-        robot.struck(new Impact(Direction.RIGHT, robot.worldX() - TILE, robot.worldY(), edge), ENOUGH);
+        robotUseCase.struck(new ImpactUseCase(Direction.RIGHT, robotUseCase.worldX() - TILE, robotUseCase.worldY(),
+                edge), ENOUGH);
 
-        assertTrue(game.world().particles.stream().noneMatch(SeveredPart.class::isInstance));
-        assertEquals("monster/robot_down_1", robot.walkFrame().name());
+        assertTrue(game.world().particles.stream().noneMatch(SeveredPartUseCase.class::isInstance));
+        assertEquals("monster/robot_down_1", robotUseCase.walkFrame().name());
     }
 
     @Test
     void itSmokesOnlyWhenBadlyDamaged() {
-        robot.update();
+        robotUseCase.update();
         assertEquals(0, puffs());
 
         hitForHalfOfItsLife();
-        robot.update();
-        robot.update();
+        robotUseCase.update();
+        robotUseCase.update();
 
         assertEquals(1, puffs());
     }
 
     @Test
     void theSmokeGoesUpUntilItIsGone() {
-        Smoke smoke = new Smoke(game, robot);
-        int y = smoke.worldY();
-        while (smoke.isAlive()) {
-            smoke.update();
-            assertTrue(smoke.worldY() < y);
-            y = smoke.worldY();
+        SmokeUseCase smokeUseCase = new SmokeUseCase(game, robotUseCase);
+        int y = smokeUseCase.worldY();
+        while (smokeUseCase.isAlive()) {
+            smokeUseCase.update();
+            assertTrue(smokeUseCase.worldY() < y);
+            y = smokeUseCase.worldY();
         }
     }
 
     @Test
     void shutDownItCollapses() {
-        robot.startDying();
-        robot.updateDying();
+        robotUseCase.startDying();
+        robotUseCase.updateDying();
 
-        assertEquals("monster/robot_fallen", robot.walkFrame().name());
-        assertFalse(robot.isUnseen());
+        assertEquals("monster/robot_fallen", robotUseCase.walkFrame().name());
+        assertFalse(robotUseCase.isUnseen());
     }
 
     @Test
     void anAllyCollapsesInItsOwnColor() {
-        robot.takeOver();
-        robot.startDying();
-        robot.updateDying();
+        robotUseCase.takeOver();
+        robotUseCase.startDying();
+        robotUseCase.updateDying();
 
-        assertEquals("monster/robot_ally_fallen", robot.walkFrame().name());
+        assertEquals("monster/robot_ally_fallen", robotUseCase.walkFrame().name());
     }
 
     @ParameterizedTest
@@ -112,17 +114,18 @@ class BrokenRobotTest {
     void onlyEnergyAndBlastsMakeItBlowUp(Edge edge) {
         finishOff(edge);
 
-        assertFalse(robot.isAlive());
+        assertFalse(robotUseCase.isAlive());
         assertEquals(edge == Edge.ENERGY || edge == Edge.BLAST, sounds.contains(SoundId.EXPLOSION));
     }
 
     @Test
     void aRobotThatIsShuttingDownCannotBeDefeatedAgain() {
-        player.combat().defeat(robot);
-        int exp = player.growth().progress().experience().exp();
+        playerUseCase.combat().defeat(robotUseCase);
+        int exp = playerUseCase.growth().progress().experience().exp();
 
-        player.combat().damageMonster(0, new PlayerCombat.Hit(ENOUGH, 0, Impact.of(player, Edge.CUTTING)));
+        playerUseCase.combat().damageMonster(0, new PlayerCombatUseCase.Hit(ENOUGH, 0, ImpactUseCase.of(playerUseCase,
+                Edge.CUTTING)));
 
-        assertEquals(exp, player.growth().progress().experience().exp());
+        assertEquals(exp, playerUseCase.growth().progress().experience().exp());
     }
 }

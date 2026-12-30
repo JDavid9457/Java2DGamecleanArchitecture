@@ -8,16 +8,16 @@ import org.junit.jupiter.api.Test;
 
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
-import domain.usecase.entity.Entity;
-import domain.usecase.entity.Explosion;
-import domain.usecase.entity.Player;
-import domain.usecase.input.UiState;
-import domain.usecase.item.RedPotion;
-import domain.usecase.monster.Zombie;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
-import domain.usecase.projectile.Bottle;
-import domain.usecase.projectile.Bullet;
+import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.ExplosionUseCase;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.RedPotionUseCase;
+import domain.usecase.monster.ZombieUseCase;
+import domain.usecase.projectile.BottleUseCase;
+import domain.usecase.projectile.BulletUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -27,58 +27,58 @@ class HighLevelDamageTest {
     private static final int SIX_HEARTS = 12;
 
     private final FakePorts.Events events = new FakePorts.Events();
-    private final GameContext game = GameContext.create(new GameDimensions(48, new GridSize(20, 12)),
+    private final GameContextUseCase game = GameContextUseCase.create(new GameDimensions(48, new GridSize(20, 12)),
             new GamePorts(new FakePorts.Audio(), FakePorts.storage(), new FakePorts.Input(),
                     new SettingsPorts(new FakePorts.Settings(), new FakePorts.Display(), new ResourceTextRepository())),
-            new UiState(), events);
-    private final Player player = game.player();
+            new UiStateUseCase(), events);
+    private final PlayerUseCase playerUseCase = game.player();
 
     @BeforeEach
     void aPlayerWithSixHearts() {
-        player.growth().gainExp(200);
+        playerUseCase.growth().gainExp(200);
         for (int i = 0; i < 5; i++) {
-            player.growth().checkLevelUp();
+            playerUseCase.growth().checkLevelUp();
         }
-        player.restoreLifeAndMana();
-        assertEquals(SIX_HEARTS, player.life().current());
-        assertTrue(player.defense() > 5, "stronger than any enemy");
+        playerUseCase.restoreLifeAndMana();
+        assertEquals(SIX_HEARTS, playerUseCase.life().current());
+        assertTrue(playerUseCase.defense() > 5, "stronger than any enemy");
     }
 
-    private int lifeLostTo(Entity attacker) {
-        int before = player.life().current();
-        player.combat().takeHit(attacker);
-        return before - player.life().current();
+    private int lifeLostTo(EntityUseCase attacker) {
+        int before = playerUseCase.life().current();
+        playerUseCase.combat().takeHit(attacker);
+        return before - playerUseCase.life().current();
     }
 
     @Test
     void aBulletStillHurts() {
-        assertEquals(1, lifeLostTo(new Bullet(game, 2, 0)));
+        assertEquals(1, lifeLostTo(new BulletUseCase(game, 2, 0)));
     }
 
     @Test
     void aZombieHurtsMoreThanABullet() {
-        assertEquals(2, lifeLostTo(new Zombie(game)));
+        assertEquals(2, lifeLostTo(new ZombieUseCase(game)));
     }
 
     @Test
     void itAlsoHurtsAfterDrinkingAPotion() {
-        lifeLostTo(new Zombie(game));
-        new RedPotion(events).useFromInventory(player);
-        assertEquals(SIX_HEARTS, player.life().current());
-        player.restoreLifeAndMana();
-        assertEquals(1, lifeLostTo(new Bullet(game, 2, 0)));
+        lifeLostTo(new ZombieUseCase(game));
+        new RedPotionUseCase(events).useFromInventory(playerUseCase);
+        assertEquals(SIX_HEARTS, playerUseCase.life().current());
+        playerUseCase.restoreLifeAndMana();
+        assertEquals(1, lifeLostTo(new BulletUseCase(game, 2, 0)));
     }
 
     @Test
     void anExplosionStillHurts() {
-        Zombie origin = new Zombie(game);
-        origin.moveTo(player.worldX(), player.worldY());
-        Explosion.at(game, origin);
-        assertEquals(SIX_HEARTS - 2, player.life().current());
+        ZombieUseCase origin = new ZombieUseCase(game);
+        origin.moveTo(playerUseCase.worldX(), playerUseCase.worldY());
+        ExplosionUseCase.at(game, origin);
+        assertEquals(SIX_HEARTS - 2, playerUseCase.life().current());
     }
 
     @Test
     void whatDoesNoHarmStillDoesNone() {
-        assertEquals(0, lifeLostTo(new Bottle(game)));
+        assertEquals(0, lifeLostTo(new BottleUseCase(game)));
     }
 }

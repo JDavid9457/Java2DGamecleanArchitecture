@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import domain.model.game.GameMap;
-import domain.usecase.map.TileMap;
+import domain.usecase.map.TileMapUseCase;
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 
 class TileCatalogTest {
@@ -34,7 +34,7 @@ class TileCatalogTest {
 
     @Test
     void everyNumberFitsInTheTileMap() {
-        assertTrue(TILES.stream().allMatch(tile -> tile.number() < TileMap.TILE_KINDS));
+        assertTrue(TILES.stream().allMatch(tile -> tile.number() < TileMapUseCase.TILE_KINDS));
     }
 
     @Test

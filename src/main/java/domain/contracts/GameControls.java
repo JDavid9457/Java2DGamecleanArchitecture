@@ -4,21 +4,21 @@ import domain.model.gateways.AudioPort;
 import domain.model.gateways.GameEvents;
 import domain.model.gateways.InputPort;
 import domain.model.rules.TradeRules;
-import domain.usecase.cutscene.CutscenePlayer;
-import domain.usecase.input.InputDispatcher;
-import domain.usecase.input.StateInput;
-import domain.usecase.input.UiState;
+import domain.usecase.cutscene.CutscenePlayerUseCase;
+import domain.usecase.input.InputDispatcherUseCase;
+import domain.usecase.input.StateInputUseCase;
+import domain.usecase.input.UiStateUseCase;
 import domain.usecase.settings.SettingsUseCase;
-import domain.usecase.workshop.Workshop;
+import domain.usecase.workshop.WorkshopUseCase;
 
 /**
- * Everything the keys and the mouse can reach. Only the {@link InputDispatcher}
- * sees it whole: it gives each screen's {@link StateInput} the parts it needs.
+ * Everything the keys and the mouse can reach. Only the {@link InputDispatcherUseCase}
+ * sees it whole: it gives each screen's {@link StateInputUseCase} the parts it needs.
  */
 public interface GameControls extends GameSession, PlayControls {
 
     /** @return what the screen shows: current screen, menus and cursors */
-    UiState ui();
+    UiStateUseCase ui();
 
     /** @return music and sound effects */
     AudioPort audio();
@@ -33,10 +33,10 @@ public interface GameControls extends GameSession, PlayControls {
     SettingsUseCase settings();
 
     /** @return where weapons are improved */
-    Workshop workshop();
+    WorkshopUseCase workshop();
 
     /** @return the scene being played, if there is one */
-    CutscenePlayer cutscene();
+    CutscenePlayerUseCase cutscene();
 
     /** @return prices and what can be bought or sold */
     TradeRules tradeRules();

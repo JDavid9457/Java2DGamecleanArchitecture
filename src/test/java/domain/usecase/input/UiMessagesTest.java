@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 /** The messages on screen: the same one never piles up and there are never too many. */
 class UiMessagesTest {
 
-    private final UiState ui = new UiState();
+    private final UiStateUseCase ui = new UiStateUseCase();
 
     @Test
     void theSameMessageShowsOnlyOnce() {

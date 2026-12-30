@@ -8,12 +8,12 @@ import domain.model.game.TileLocation;
 import domain.model.gateways.GameEvents;
 import domain.model.quest.QuestLog;
 import domain.model.vehicle.TruckState;
-import domain.usecase.entity.Player;
-import domain.usecase.entity.Trader;
-import domain.usecase.map.TileMap;
-import domain.usecase.world.CollisionChecker;
-import domain.usecase.world.PathFinder;
-import domain.usecase.world.World;
+import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.entity.TraderUseCase;
+import domain.usecase.map.TileMapUseCase;
+import domain.usecase.world.CollisionCheckerUseCase;
+import domain.usecase.world.PathFinderUseCase;
+import domain.usecase.world.WorldUseCase;
 
 /**
  * What a character, projectile or tile can see of the game: the place it
@@ -25,16 +25,16 @@ public interface Surroundings {
     GameDimensions dimensions();
 
     /** @return everything that lives on the maps */
-    World world();
+    WorldUseCase world();
 
     /** @return the ground: which tiles are solid or water */
-    TileMap tileMap();
+    TileMapUseCase tileMap();
 
     /** @return what blocks the way or is touched */
-    CollisionChecker collisionChecker();
+    CollisionCheckerUseCase collisionChecker();
 
     /** @return the shortest ways through the current map */
-    PathFinder pathFinder();
+    PathFinderUseCase pathFinder();
 
     /** @return what has been seen of the maps */
     ExploredMap explored();
@@ -49,7 +49,7 @@ public interface Surroundings {
     GameEvents events();
 
     /** @return the player */
-    Player player();
+    PlayerUseCase player();
 
     /** @return how the old truck is, never null */
     TruckState truck();
@@ -73,5 +73,5 @@ public interface Surroundings {
      *
      * @param merchant who sells, not null
      */
-    void openTradeWith(Trader merchant);
+    void openTradeWith(TraderUseCase merchant);
 }

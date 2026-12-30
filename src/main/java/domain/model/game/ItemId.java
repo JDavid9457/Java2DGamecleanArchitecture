@@ -5,7 +5,7 @@ package domain.model.game;
  *
  * The name of each constant is written in the save files: <b>never rename
  * or remove one</b>, or old saves will not load. To add an item, add a
- * constant at the end and register it in the ItemCatalog.
+ * constant at the end and register it in the ItemCatalogUseCase.
  */
 public enum ItemId {
     AXE,

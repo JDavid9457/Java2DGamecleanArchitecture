@@ -5,10 +5,10 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.model.geometry.Direction;
-import domain.usecase.input.TitleInput;
-import domain.model.text.GameText;
 import domain.contracts.ScreenView;
+import domain.model.geometry.Direction;
+import domain.model.text.GameText;
+import domain.usecase.input.TitleInputUseCase;
 import infrastructure.drivenadapters.render.Figure;
 
 /** Title screen: game name, the hero and the main menu. */
@@ -47,17 +47,18 @@ public class TitleScreen implements Screen {
         y += tile * HERO_GAP;
         // The feet stay in their place: the head goes up
         g2.drawImage(hero.image(game.player().walkSprites().frame(Direction.DOWN, true)),
-                (game.dimensions().screenWidth() - heroSize) / 2, y + tile * HERO_SCALE - heroSize, heroSize, heroSize, null);
+                (game.dimensions().screenWidth() - heroSize) / 2, y + tile * HERO_SCALE - heroSize, heroSize, heroSize,
+                null);
 
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, MENU_FONT_SIZE));
         y += (int) (tile * MENU_GAP);
-        drawCenteredOption(g2, GameText.NEW_GAME.text(), y, TitleInput.NEW_GAME);
+        drawCenteredOption(g2, GameText.NEW_GAME.text(), y, TitleInputUseCase.NEW_GAME);
         y += tile;
         drawLoadOption(g2, y);
         y += tile;
-        drawCenteredOption(g2, GameText.TITLE_OPTIONS.text(), y, TitleInput.OPTIONS);
+        drawCenteredOption(g2, GameText.TITLE_OPTIONS.text(), y, TitleInputUseCase.OPTIONS);
         y += tile;
-        drawCenteredOption(g2, GameText.TITLE_QUIT.text(), y, TitleInput.QUIT);
+        drawCenteredOption(g2, GameText.TITLE_QUIT.text(), y, TitleInputUseCase.QUIT);
     }
 
     // Game name in white over a gray shadow
@@ -73,10 +74,11 @@ public class TitleScreen implements Screen {
     // Without saved games there is nothing to load: shown in gray, the cursor skips it
     private void drawLoadOption(Graphics2D g2, int y) {
         if (game.saves().anySaved()) {
-            drawCenteredOption(g2, GameText.LOAD_GAME.text(), y, TitleInput.LOAD_GAME);
+            drawCenteredOption(g2, GameText.LOAD_GAME.text(), y, TitleInputUseCase.LOAD_GAME);
         } else {
             g2.setColor(Color.gray);
-            g2.drawString(GameText.LOAD_GAME.text(), UiDraw.centeredX(g2, GameText.LOAD_GAME.text(), game.dimensions().screenWidth()), y);
+            g2.drawString(GameText.LOAD_GAME.text(), UiDraw.centeredX(g2, GameText.LOAD_GAME.text(), game.dimensions()
+                    .screenWidth()), y);
             g2.setColor(Color.white);
         }
     }

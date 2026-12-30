@@ -5,12 +5,14 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
-import domain.model.pathfinding.GridPoint;
-import domain.usecase.entity.Entity;
-import domain.model.text.GameText;
 import domain.contracts.WorldView;
+import domain.model.pathfinding.GridPoint;
+import domain.model.text.GameText;
+import domain.usecase.entity.EntityUseCase;
 
-/** What the phone adds to the world: the key to press, over the robot that can be hacked, and the place to send it to. */
+/**
+ * What the phone adds to the world: the key to press, over the robot that can be hacked, and the place to send it to.
+ */
 public class PhoneMarksRenderer {
 
     private static final int KEY_SIZE = 28;
@@ -55,7 +57,7 @@ public class PhoneMarksRenderer {
         g2.drawRect(x + 1, y + 1, tile - 2, tile - 2);
     }
 
-    private void drawKey(Graphics2D g2, Entity robot) {
+    private void drawKey(Graphics2D g2, EntityUseCase robot) {
         int x = camera.toScreenX(robot.worldX()) + (game.dimensions().tileSize() - KEY_SIZE) / 2;
         int y = camera.toScreenY(robot.worldY()) - KEY_SIZE - GAP
                 - Figure.above(robot, game.dimensions().tileSize());

@@ -7,18 +7,18 @@ import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Locale;
 
+import domain.contracts.ScreenView;
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
-import domain.model.menu.MenuArea;
-import domain.usecase.item.Gun;
-import domain.usecase.item.Tuning;
-import domain.usecase.item.Weapon;
 import domain.model.item.WeaponStat;
+import domain.model.menu.MenuArea;
 import domain.model.text.GameText;
-import domain.contracts.ScreenView;
 import domain.model.workshop.WorkshopRow;
+import domain.usecase.item.GunUseCase;
+import domain.usecase.item.TuningUseCase;
+import domain.usecase.item.WeaponUseCase;
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -83,10 +83,10 @@ public class WorkshopScreen implements Screen {
         g2.setColor(GOLD);
         g2.setFont(g2.getFont().deriveFont(TITLE_FONT));
         drawCentered(g2, GameText.WORKSHOP_TITLE.text(), WINDOW, TITLE_BASELINE);
-        game.workshop().weapon().ifPresent(weapon -> {
-            drawBench(g2, weapon);
+        game.workshop().weapon().ifPresent(weaponUseCase -> {
+            drawBench(g2, weaponUseCase);
             drawStock(g2);
-            drawRows(g2, weapon);
+            drawRows(g2, weaponUseCase);
         });
         g2.setColor(GOLD);
         g2.setFont(g2.getFont().deriveFont(FONT));
@@ -101,14 +101,14 @@ public class WorkshopScreen implements Screen {
     }
 
     // The weapon, big, between two arrows
-    private void drawBench(Graphics2D g2, Weapon weapon) {
+    private void drawBench(Graphics2D g2, WeaponUseCase weaponUseCase) {
         g2.setColor(BENCH);
         g2.fillRoundRect(STAND.x, STAND.y, STAND.width, STAND.height, ARROW, ARROW);
         g2.setColor(BENCH_EDGE);
         g2.drawRoundRect(STAND.x, STAND.y, STAND.width, STAND.height, ARROW, ARROW);
         Object before = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g2.drawImage(sprites.image(weapon.image()), STAND.x + (STAND.width - WEAPON_SIZE) / 2,
+        g2.drawImage(sprites.image(weaponUseCase.image()), STAND.x + (STAND.width - WEAPON_SIZE) / 2,
                 STAND.y + (STAND.height - WEAPON_SIZE) / 2, WEAPON_SIZE, WEAPON_SIZE, null);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 before == null ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR : before);
@@ -116,7 +116,7 @@ public class WorkshopScreen implements Screen {
         drawArrow(g2, STAND.x + STAND.width - ARROW_MARGIN - ARROW, 1);
         g2.setColor(Color.white);
         g2.setFont(g2.getFont().deriveFont(FONT));
-        drawCentered(g2, (weapon.name() + " " + weapon.mark()).strip(), STAND, NAME_BASELINE);
+        drawCentered(g2, (weaponUseCase.name() + " " + weaponUseCase.mark()).strip(), STAND, NAME_BASELINE);
     }
 
     private void drawArrow(Graphics2D g2, int left, int side) {
@@ -147,7 +147,7 @@ public class WorkshopScreen implements Screen {
         g2.drawString(amount, UiDraw.rightAlignedX(g2, amount, STAND.x + STAND.width), top + ICON - TEXT_LEFT);
     }
 
-    private void drawRows(Graphics2D g2, Weapon weapon) {
+    private void drawRows(Graphics2D g2, WeaponUseCase weaponUseCase) {
         List<WorkshopRow> rows = game.workshop().rows();
         for (int i = 0; i < rows.size(); i++) {
             Rectangle row = new Rectangle(ROWS_LEFT, ROWS_TOP + i * ROW_HEIGHT, ROW_WIDTH, ROW_HEIGHT);
@@ -159,7 +159,7 @@ public class WorkshopScreen implements Screen {
             g2.setFont(g2.getFont().deriveFont(FONT));
             g2.setColor(i == game.ui().selectedOption ? GOLD : Color.white);
             g2.drawString(titleOf(rows.get(i)), row.x + TEXT_LEFT, row.y + ROW_BASELINE);
-            drawRow(g2, weapon, rows.get(i), row);
+            drawRow(g2, weaponUseCase, rows.get(i), row);
         }
     }
 
@@ -171,17 +171,17 @@ public class WorkshopScreen implements Screen {
         };
     }
 
-    private void drawRow(Graphics2D g2, Weapon weapon, WorkshopRow row, Rectangle at) {
+    private void drawRow(Graphics2D g2, WeaponUseCase weaponUseCase, WorkshopRow row, Rectangle at) {
         switch (row) {
-            case ROUNDS -> drawRounds(g2, (Gun) weapon, at);
-            case SILENCER -> drawSilencer(g2, weapon.tuning().isSilenced(), at);
-            default -> row.stat().ifPresent(stat -> drawStat(g2, stat, weapon.tuning().level(stat), at));
+            case ROUNDS -> drawRounds(g2, (GunUseCase) weaponUseCase, at);
+            case SILENCER -> drawSilencer(g2, weaponUseCase.tuning().isSilenced(), at);
+            default -> row.stat().ifPresent(stat -> drawStat(g2, stat, weaponUseCase.tuning().level(stat), at));
         }
     }
 
     // Its level in blocks, what it is worth, and in green what it would be worth
     private void drawStat(Graphics2D g2, WeaponStat stat, int level, Rectangle at) {
-        for (int i = 0; i < Tuning.MOST; i++) {
+        for (int i = 0; i < TuningUseCase.MOST; i++) {
             g2.setColor(i < level ? GOLD : UNLIT);
             g2.fillRect(at.x + LEVELS_LEFT + i * LEVEL_STEP, at.y + LEVEL_TOP, LEVEL_WIDTH, LEVEL_HEIGHT);
         }
@@ -189,12 +189,12 @@ public class WorkshopScreen implements Screen {
         int baseline = at.y + ROW_BASELINE;
         g2.setColor(Color.white);
         g2.drawString(now, at.x + VALUE_LEFT, baseline);
-        String next = level < Tuning.MOST ? valueOf(stat, level + 1) : GameText.AT_ITS_BEST.text();
-        g2.setColor(level < Tuning.MOST ? BETTER : GOLD);
+        String next = level < TuningUseCase.MOST ? valueOf(stat, level + 1) : GameText.AT_ITS_BEST.text();
+        g2.setColor(level < TuningUseCase.MOST ? BETTER : GOLD);
         int right = at.x + at.width - TEXT_LEFT;
         int left = UiDraw.rightAlignedX(g2, next, right);
         g2.drawString(next, left, baseline);
-        if (level < Tuning.MOST) {
+        if (level < TuningUseCase.MOST) {
             int x = left - 2 * ARROW;
             int y = baseline - ARROW;
             g2.fillPolygon(new int[] { x + ARROW, x, x }, new int[] { y, y - ARROW / 2, y + ARROW / 2 }, 3);
@@ -210,9 +210,10 @@ public class WorkshopScreen implements Screen {
         };
     }
 
-    private void drawRounds(Graphics2D g2, Gun gun, Rectangle at) {
-        Ammo round = game.player().belongings().loadedRound(gun);
-        g2.drawImage(sprites.image(AmmoPictures.of(round)), at.x + LEVELS_LEFT, at.y + (at.height - ICON) / 2, ICON, ICON, null);
+    private void drawRounds(Graphics2D g2, GunUseCase gunUseCase, Rectangle at) {
+        Ammo round = game.player().belongings().loadedRound(gunUseCase);
+        g2.drawImage(sprites.image(AmmoPictures.of(round)), at.x + LEVELS_LEFT, at.y + (at.height - ICON) / 2, ICON,
+                ICON, null);
         g2.setColor(Color.white);
         g2.drawString(GameText.roundsName(round).text(), at.x + LEVELS_LEFT + ICON + TEXT_LEFT, at.y + ROW_BASELINE);
         String count = "x" + game.player().pouch().count(round);
