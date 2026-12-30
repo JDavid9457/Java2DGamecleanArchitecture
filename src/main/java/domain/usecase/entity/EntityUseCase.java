@@ -338,6 +338,15 @@ public class EntityUseCase extends WorldObjectUseCase {
         return isHostile();
     }
 
+    /**
+     * @param here where it is, not null
+     * @param next where its next step would take it, not null
+     * @return true if it never goes there because it is out of the place where it lives; by default, it goes anywhere
+     */
+    public boolean leavesItsGround(GridPoint here, GridPoint next) {
+        return false;
+    }
+
     /** @return true if it is an animal: the robots of the player leave them alone */
     public boolean isAnimal() {
         return false;

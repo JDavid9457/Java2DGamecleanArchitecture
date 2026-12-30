@@ -230,6 +230,8 @@ final class MapIcons {
 
     /** Small pickup drawn right on the maps: red if it runs, rusty if it still needs parts. */
     static void drawTruckMarker(Graphics2D g2, Point at, boolean fixed) {
+        g2.setColor(Color.white);
+        g2.fillRoundRect(at.x - 9, at.y - 8, 18, 16, 5, 5);
         g2.setColor(Color.black);
         g2.fillRect(at.x - 7, at.y - 2, 14, 6);
         g2.fillRect(at.x - 2, at.y - 6, 7, 5);

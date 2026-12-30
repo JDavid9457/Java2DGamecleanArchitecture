@@ -6,11 +6,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
-import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
-import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.monster.ZombieUseCase;
 import domain.usecase.time.GameClockUseCase;
 import domain.usecase.world.RefugeUseCase;
@@ -28,10 +27,6 @@ public class NightShiftUseCase {
     /** A zombie rises every this many frames while there are fewer than {@link #MOST_RISEN}. */
     public static final int RISE_EVERY_FRAMES = 4 * 60;
     private static final int WORLD = GameMap.WORLD.ordinal();
-    // They rise 11 or 12 tiles from the player: out of sight, but close enough to notice them
-    private static final int NEAREST_RISE_TILES = 11;
-    private static final int MORE_RISE_TILES = 2;
-    private static final int RISE_TRIES = 20;
 
     // Someone gone home, and the place it left
     private record Away(EntityUseCase[] slots, int index, EntityUseCase who, int x, int y) {
@@ -39,7 +34,7 @@ public class NightShiftUseCase {
 
     private final Surroundings game;
     private final GameClockUseCase clock;
-    private final RandomGenerator random;
+    private final HiddenPlacesUseCase hidden;
     private final List<Away> away = new ArrayList<>();
     private final List<ZombieUseCase> risen = new ArrayList<>();
     private int framesToRise = RISE_EVERY_FRAMES;
@@ -51,7 +46,7 @@ public class NightShiftUseCase {
     public NightShiftUseCase(Surroundings game, GameClockUseCase clock, RandomGenerator random) {
         this.game = Objects.requireNonNull(game, "game");
         this.clock = Objects.requireNonNull(clock, "clock");
-        this.random = Objects.requireNonNull(random, "random");
+        this.hidden = new HiddenPlacesUseCase(game, random);
     }
 
     /** One frame: at night sends people home and raises zombies; by day brings everything back. */
@@ -87,7 +82,7 @@ public class NightShiftUseCase {
     private void sendHome(EntityUseCase[] slots) {
         for (int i = 0; i < slots.length; i++) {
             EntityUseCase who = slots[i];
-            if (who != null && !who.comesOutAtNight() && !who.isDying() && !onScreen(who)) {
+            if (who != null && !who.comesOutAtNight() && !who.isDying() && !hidden.onScreen(who)) {
                 away.add(new Away(slots, i, who, who.worldX(), who.worldY()));
                 slots[i] = null;
                 who.home().ifPresent(home -> goIn(who, home));
@@ -97,7 +92,7 @@ public class NightShiftUseCase {
 
     private void goIn(EntityUseCase who, TileLocation home) {
         EntityUseCase[] inside = game.world().npcs[home.map()];
-        int place = freeSlot(inside);
+        int place = HiddenPlacesUseCase.freeSlot(inside);
         if (place >= 0) {
             inside[place] = who;
             who.moveTo(home.col() * game.dimensions().tileSize(), home.row() * game.dimensions().tileSize());
@@ -125,9 +120,10 @@ public class NightShiftUseCase {
     private void bringBack() {
         for (Iterator<Away> it = away.iterator(); it.hasNext();) {
             Away gone = it.next();
-            if (!onScreen(gone.x(), gone.y()) && !isWithThePlayer(gone.who())) {
+            if (!hidden.onScreen(gone.x(), gone.y()) && !isWithThePlayer(gone.who())) {
                 comeOut(gone);
-                int index = gone.slots()[gone.index()] == null ? gone.index() : freeSlot(gone.slots());
+                int index = gone.slots()[gone.index()] == null ? gone.index()
+                        : HiddenPlacesUseCase.freeSlot(gone.slots());
                 if (index >= 0) {
                     gone.slots()[index] = gone.who();
                 }
@@ -139,7 +135,7 @@ public class NightShiftUseCase {
     private void putRisenToRest() {
         EntityUseCase[] monsters = game.world().monsters[WORLD];
         risen.removeIf(zombie -> {
-            if (onScreen(zombie)) {
+            if (hidden.onScreen(zombie)) {
                 return false;
             }
             for (int i = 0; i < monsters.length; i++) {
@@ -157,71 +153,14 @@ public class NightShiftUseCase {
         }
         framesToRise = RISE_EVERY_FRAMES;
         EntityUseCase[] monsters = game.world().monsters[WORLD];
-        int slot = freeSlot(monsters);
+        int slot = HiddenPlacesUseCase.freeSlot(monsters);
         if (risen.size() >= MOST_RISEN || slot < 0) {
             return;
         }
         ZombieUseCase zombie = new ZombieUseCase(game);
-        if (placeOutOfSight(zombie)) {
+        if (hidden.place(zombie, tile -> !RefugeUseCase.ANY.keepsAway(WORLD, tile))) {
             monsters[slot] = zombie;
             risen.add(zombie);
         }
-    }
-
-    // A free tile around the player, just off the screen
-    private boolean placeOutOfSight(EntityUseCase zombie) {
-        int tile = game.dimensions().tileSize();
-        int playerCol = game.player().worldX() / tile;
-        int playerRow = game.player().worldY() / tile;
-        for (int i = 0; i < RISE_TRIES; i++) {
-            double angle = random.nextDouble() * 2 * Math.PI;
-            int tiles = NEAREST_RISE_TILES + random.nextInt(MORE_RISE_TILES);
-            int col = playerCol + (int) Math.round(Math.cos(angle) * tiles);
-            int row = playerRow + (int) Math.round(Math.sin(angle) * tiles);
-            zombie.moveTo(col * tile, row * tile);
-            if (isFree(col, row) && !onScreen(zombie)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isFree(int col, int row) {
-        if (!game.tileMap().contains(WORLD, col, row) || game.tileMap().isSolid(WORLD, col, row)
-                || RefugeUseCase.ANY.keepsAway(WORLD, new GridPoint(col, row))) {
-            return false;
-        }
-        int tile = game.dimensions().tileSize();
-        for (EntityUseCase breakable : game.world().interactiveTiles[WORLD]) {
-            if (breakable != null && breakable.worldX() / tile == col && breakable.worldY() / tile == row) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // On the world map and within the screen, with a tile to spare
-    private boolean onScreen(EntityUseCase who) {
-        return onScreen(who.worldX(), who.worldY());
-    }
-
-    private boolean onScreen(int x, int y) {
-        if (game.world().currentMap() != WORLD) {
-            return false;
-        }
-        int tile = game.dimensions().tileSize();
-        int halfWidth = (game.dimensions().screen().columns() / 2 + 1) * tile;
-        int halfHeight = (game.dimensions().screen().rows() / 2 + 1) * tile;
-        return Math.abs(x - game.player().worldX()) <= halfWidth
-                && Math.abs(y - game.player().worldY()) <= halfHeight;
-    }
-
-    private static int freeSlot(EntityUseCase[] slots) {
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == null) {
-                return i;
-            }
-        }
-        return -1;
     }
 }

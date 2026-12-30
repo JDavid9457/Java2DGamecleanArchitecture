@@ -83,7 +83,8 @@ public class StoryUseCase {
     }
 
     private boolean isOfTheMeadow(EntityUseCase monster) {
-        return monster instanceof RobotUseCase && tilesToMeadow(monster) <= OUT_OF_SIGHT_TILES;
+        return monster instanceof RobotUseCase robot && !robot.isOnPatrol()
+                && tilesToMeadow(monster) <= OUT_OF_SIGHT_TILES;
     }
 
     private double tilesToMeadow(EntityUseCase entityUseCase) {

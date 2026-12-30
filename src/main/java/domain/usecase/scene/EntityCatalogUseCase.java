@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import domain.usecase.entity.gateway.Surroundings;
 import domain.model.animal.PetKind;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
@@ -22,6 +21,7 @@ import domain.usecase.animal.PetUseCase;
 import domain.usecase.animal.WolfUseCase;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.MerchantUseCase;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.ItemCatalogUseCase;
 import domain.usecase.machine.AiCoreUseCase;
 import domain.usecase.monster.BanditUseCase;
@@ -29,6 +29,7 @@ import domain.usecase.monster.CampGuardUseCase;
 import domain.usecase.monster.GreenSlimeUseCase;
 import domain.usecase.monster.RecruitUseCase;
 import domain.usecase.monster.RobotKindUseCase;
+import domain.usecase.monster.RobotUseCase;
 import domain.usecase.monster.SoldierUseCase;
 import domain.usecase.monster.ZombieUseCase;
 import domain.usecase.object.WorldObjectUseCase;
@@ -120,6 +121,11 @@ public class EntityCatalogUseCase {
             entry("FACTORY_ROBOT", RobotKindUseCase.FACTORY::build),
             entry("DRONE", RobotKindUseCase.DRONE::build),
             entry("MEDIC_ROBOT", RobotKindUseCase.MEDIC::build),
+            entry("PATROL_ROBOT", game -> onTheRoad(RobotKindUseCase.GUARD, game)),
+            entry("PATROL_WAR_ROBOT", game -> onTheRoad(RobotKindUseCase.WAR, game)),
+            entry("PATROL_ROCKET_ROBOT", game -> onTheRoad(RobotKindUseCase.ROCKET, game)),
+            entry("PATROL_FACTORY_ROBOT", game -> onTheRoad(RobotKindUseCase.FACTORY, game)),
+            entry("PATROL_DRONE", game -> onTheRoad(RobotKindUseCase.DRONE, game)),
             entry("BANDIT", BanditUseCase::new),
             entry("SOLDIER", SoldierUseCase::new),
             entry("RECRUIT", RecruitUseCase::new),
@@ -176,5 +182,11 @@ public class EntityCatalogUseCase {
     private static TechnicalException unknown(Placement placement) {
         return new TechnicalException(TechnicalErrorMessage.MAP_INVALID,
                 "No " + placement.kind() + " is called " + placement.name());
+    }
+
+    private static RobotUseCase onTheRoad(RobotKindUseCase kind, Surroundings game) {
+        RobotUseCase robot = kind.build(game);
+        robot.patrolTheRoads();
+        return robot;
     }
 }

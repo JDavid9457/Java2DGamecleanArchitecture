@@ -1,11 +1,14 @@
 package domain.usecase.pathfinding;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import domain.model.pathfinding.GridPoint;
+import domain.model.pathfinding.Ground;
 import domain.model.pathfinding.gateway.PathSearch;
 
 /**
@@ -29,40 +32,38 @@ public final class AStarPathSearchUseCase implements PathSearch {
     }
 
     @Override
-    public List<GridPoint> findPath(boolean[][] solid, GridPoint start, GridPoint goal) {
-        Objects.requireNonNull(solid, "solid");
-        requireInside(solid, Objects.requireNonNull(start, "start"));
-        requireInside(solid, Objects.requireNonNull(goal, "goal"));
-        return new Search(solid, start, goal).run(maxSteps);
+    public List<GridPoint> findPath(Ground ground, GridPoint start, GridPoint goal) {
+        Objects.requireNonNull(ground, "ground");
+        requireInside(ground, Objects.requireNonNull(start, "start"));
+        requireInside(ground, Objects.requireNonNull(goal, "goal"));
+        return new Search(ground, start, goal).run(maxSteps);
     }
 
-    private static void requireInside(boolean[][] solid, GridPoint point) {
-        if (point.col() >= solid.length || point.row() >= solid[0].length) {
-            throw new IllegalArgumentException(point + " is outside the " + solid.length + "x" + solid[0].length
+    private static void requireInside(Ground ground, GridPoint point) {
+        if (!ground.contains(point.col(), point.row())) {
+            throw new IllegalArgumentException(point + " is outside the " + ground.columns() + "x" + ground.rows()
                     + " grid");
         }
     }
 
     /** State of one search. */
     private static final class Search {
-        private final boolean[][] solid;
+        private final Ground ground;
         private final GridPoint start;
         private final GridPoint goal;
-        private final Cell[][] cells;
+        private final Map<GridPoint, Cell> cells = new HashMap<>();
         private final List<Cell> open = new ArrayList<>();
         private Cell current;
 
-        Search(boolean[][] solid, GridPoint start, GridPoint goal) {
-            this.solid = solid;
+        Search(Ground ground, GridPoint start, GridPoint goal) {
+            this.ground = ground;
             this.start = start;
             this.goal = goal;
-            this.cells = new Cell[solid.length][solid[0].length];
-            current = cellAt(start.col(), start.row());
+            current = open(start);
         }
 
         List<GridPoint> run(int maxSteps) {
             for (int step = 0; step < maxSteps; step++) {
-                current.checked = true;
                 open.remove(current);
                 openNeighbours();
                 if (open.isEmpty()) {
@@ -86,12 +87,12 @@ public final class AStarPathSearchUseCase implements PathSearch {
         }
 
         private void tryOpen(int col, int row) {
-            if (col < 0 || row < 0 || col >= cells.length || row >= cells[0].length || solid[col][row]) {
+            if (!ground.contains(col, row)) {
                 return;
             }
-            Cell cell = cellAt(col, row);
-            if (!cell.open && !cell.checked) {
-                cell.open = true;
+            GridPoint point = new GridPoint(col, row);
+            if (!cells.containsKey(point) && ground.isFree(col, row)) {
+                Cell cell = open(point);
                 cell.parent = current;
                 open.add(cell);
             }
@@ -108,12 +109,11 @@ public final class AStarPathSearchUseCase implements PathSearch {
             return best;
         }
 
-        private Cell cellAt(int col, int row) {
-            if (cells[col][row] == null) {
-                GridPoint point = new GridPoint(col, row);
-                cells[col][row] = new Cell(point, point.manhattanDistance(start), point.manhattanDistance(goal));
-            }
-            return cells[col][row];
+        // Each one is opened only once: from then on it is waiting or already looked at
+        private Cell open(GridPoint point) {
+            Cell cell = new Cell(point, point.manhattanDistance(start), point.manhattanDistance(goal));
+            cells.put(point, cell);
+            return cell;
         }
 
         private List<GridPoint> pathTo(Cell end) {
@@ -130,8 +130,6 @@ public final class AStarPathSearchUseCase implements PathSearch {
         final int gCost;
         final int hCost;
         Cell parent;
-        boolean open;
-        boolean checked;
 
         Cell(GridPoint point, int gCost, int hCost) {
             this.point = point;

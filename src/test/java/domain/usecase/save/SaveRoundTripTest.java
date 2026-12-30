@@ -176,7 +176,7 @@ class SaveRoundTripTest {
 
         long axesOnTheMap = Arrays.stream(game.world().objects[0])
                 .filter(item -> item != null && item.id() == ItemId.AXE).count();
-        assertEquals(0, axesOnTheMap);
+        assertEquals(1, axesOnTheMap, "only the one of the southern fields is left");
         assertNotNull(game.world().objects[0][0]);
         assertFalse(game.world().interactiveTiles[0][0].isDestructible());
         assertNotNull(game.world().monsters[0][0]);
@@ -331,7 +331,9 @@ class SaveRoundTripTest {
 
         saves.load(1);
 
-        assertTrue(Arrays.stream(game.world().objects[0]).allMatch(Objects::isNull));
+        assertTrue(Arrays.stream(game.world().objects[0]).filter(Objects::nonNull)
+                .allMatch(thing -> thing.worldX() >= 100 * TILE || thing.worldY() >= 100 * TILE));
+        assertTrue(Arrays.stream(game.world().objects[0]).anyMatch(Objects::nonNull), "the new land is not bare");
         assertEquals(ItemId.LAPTOP, game.world().objects[GameMap.HOUSE_WORKSHOP.ordinal()][0].id());
     }
 

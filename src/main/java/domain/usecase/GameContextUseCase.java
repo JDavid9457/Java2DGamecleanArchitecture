@@ -65,6 +65,7 @@ import domain.usecase.scene.AssetSetterUseCase;
 import domain.usecase.scene.CompanionsUseCase;
 import domain.usecase.scene.EventHandlerUseCase;
 import domain.usecase.scene.NightShiftUseCase;
+import domain.usecase.scene.WorldLifeUseCase;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.time.AppetiteUseCase;
 import domain.usecase.time.GameClockUseCase;
@@ -130,6 +131,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     private final WeatherUseCase weatherUseCase = new WeatherUseCase(new Random());
     private final RainSoundsUseCase rainSoundsUseCase;
     private final NightShiftUseCase nightShiftUseCase = new NightShiftUseCase(this, clock, new Random());
+    private final WorldLifeUseCase worldLifeUseCase = new WorldLifeUseCase(this, clock, new Random());
     private final AppetiteUseCase appetiteUseCase = new AppetiteUseCase(this, clock);
     private final HackingUseCase hackingUseCase = new HackingUseCase(this, new Random());
     private final WorkshopUseCase workshopUseCase = new WorkshopUseCase(this);
@@ -527,6 +529,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
         clock.tick();
         rainSoundsUseCase.update();
         nightShiftUseCase.update();
+        worldLifeUseCase.update();
         appetiteUseCase.update();
         ui.update();
         worldUseCase.update();

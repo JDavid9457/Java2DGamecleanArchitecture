@@ -39,7 +39,7 @@ class ContactUseCase {
         if (who.type == EntityType.MONSTER && contactPlayer) {
             game.player().combat().takeHit(who);
         }
-        if (isEnteringRefuge()) {
+        if (tilesItAvoids().test(tileAfter(who.speed))) {
             who.block();
         }
         if (who.type == EntityType.MONSTER && touched != CollisionCheckerUseCase.NO_HIT) {
@@ -51,11 +51,8 @@ class ContactUseCase {
     Predicate<GridPoint> tilesItAvoids() {
         int map = game.world().currentMap();
         GridPoint here = tileAfter(0);
-        return tile -> who.staysOutOfRefuges() && RefugeUseCase.ANY.isFurtherIn(map, here, tile);
-    }
-
-    private boolean isEnteringRefuge() {
-        return who.staysOutOfRefuges() && tilesItAvoids().test(tileAfter(who.speed));
+        return tile -> who.staysOutOfRefuges() && RefugeUseCase.ANY.isFurtherIn(map, here, tile)
+                || who.leavesItsGround(here, tile);
     }
 
     // The tile its middle would be on after so many pixels ahead

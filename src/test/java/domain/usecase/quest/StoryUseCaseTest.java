@@ -224,7 +224,7 @@ class StoryUseCaseTest {
         new StoryUseCase(game).update();
         new StoryUseCase(game).update();
         RobotUseCase[] robots = Stream.of(game.world().monsters[WORLD]).filter(RobotUseCase.class::isInstance)
-                .map(RobotUseCase.class::cast).filter(robot -> robot.worldY() / TILE < 40).toArray(RobotUseCase[]::new);
+                .map(RobotUseCase.class::cast).filter(robot -> !robot.isOnPatrol() && robot.worldY() / TILE < 40).toArray(RobotUseCase[]::new);
         assertEquals(1, robots.length, "only one, however long it takes");
 
         game.world().goToMap(WORLD);

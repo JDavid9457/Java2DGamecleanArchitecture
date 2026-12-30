@@ -103,7 +103,7 @@ public final class FakePorts {
     public static final class Maps implements MapLoader {
         private static final ResourceMapLoader REAL = new ResourceMapLoader();
         // Big enough for everything the content files place
-        private static final int SIZE = 120;
+        private static final int SIZE = 160;
 
         @Override
         public int[][] load(GameMap map) {

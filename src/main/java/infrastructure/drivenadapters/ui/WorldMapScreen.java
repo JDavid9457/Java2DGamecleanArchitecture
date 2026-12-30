@@ -12,10 +12,14 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 
+import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
+import domain.model.map.Region;
+import domain.model.pathfinding.GridPoint;
 import domain.model.text.GameText;
 import domain.model.time.DayPeriod;
 import domain.model.time.TimeOfDay;
@@ -254,7 +258,7 @@ public class WorldMapScreen implements Screen {
         MapIcons.drawPin(g2, frame.x + PADDING, baselineY - 15, ICON);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, TITLE_FONT));
         g2.setColor(Color.white);
-        g2.drawString(GameText.mapName(map), frame.x + PADDING + ICON + 8, baselineY);
+        g2.drawString(placeName(map), frame.x + PADDING + ICON + 8, baselineY);
 
         String explored = GameText.MAP_EXPLORED.formatted(percent);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, INFO_FONT));
@@ -265,6 +269,14 @@ public class WorldMapScreen implements Screen {
         g2.setStroke(new BasicStroke(1));
         g2.drawLine(frame.x + PADDING, frame.y + MAP_HEADER_HEIGHT - 8,
                 frame.x + frame.width - PADDING, frame.y + MAP_HEADER_HEIGHT - 8);
+    }
+
+    // Out in the world, the part of it the player is in
+    private String placeName(int map) {
+        int tile = game.dimensions().tileSize();
+        return Optional.of(new GridPoint((game.player().worldX() + tile / 2) / tile,
+                (game.player().worldY() + tile / 2) / tile)).filter(here -> map == GameMap.WORLD.ordinal())
+                .flatMap(Region::at).map(Region::title).map(GameText::text).orElseGet(() -> GameText.mapName(map));
     }
 
     private void drawProgressBar(Graphics2D g2, Rectangle frame, int percent) {

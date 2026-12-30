@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
-import domain.model.pathfinding.GridPoint;
-import domain.model.pathfinding.gateway.PathSearch;
 import org.junit.jupiter.api.Test;
+
+import domain.model.pathfinding.GridPoint;
+import domain.model.pathfinding.Ground;
+import domain.model.pathfinding.gateway.PathSearch;
 
 class AStarPathSearchUseCaseTest {
 
@@ -32,7 +34,7 @@ class AStarPathSearchUseCaseTest {
 
     @Test
     void straightLineWhenNothingIsInTheWay() {
-        List<GridPoint> path = search.findPath(grid("....."), p(0, 0), p(4, 0));
+        List<GridPoint> path = search.findPath(Ground.of(grid(".....")), p(0, 0), p(4, 0));
 
         assertEquals(List.of(p(1, 0), p(2, 0), p(3, 0), p(4, 0)), path);
     }
@@ -44,7 +46,7 @@ class AStarPathSearchUseCaseTest {
                 ".#.",
                 "...");
 
-        List<GridPoint> path = search.findPath(solid, p(0, 0), p(2, 0));
+        List<GridPoint> path = search.findPath(Ground.of(solid), p(0, 0), p(2, 0));
 
         assertEquals(6, path.size());
         assertEquals(p(2, 0), path.get(path.size() - 1));
@@ -53,12 +55,12 @@ class AStarPathSearchUseCaseTest {
 
     @Test
     void everyStepIsNextToThePreviousOne() {
-        List<GridPoint> path = search.findPath(grid(
+        List<GridPoint> path = search.findPath(Ground.of(grid(
                 "....#....",
                 ".##.#.##.",
                 ".#..#..#.",
                 ".#.###.#.",
-                "........."), p(0, 0), p(8, 0));
+                ".........")), p(0, 0), p(8, 0));
 
         GridPoint previous = p(0, 0);
         for (GridPoint point : path) {
@@ -69,28 +71,28 @@ class AStarPathSearchUseCaseTest {
 
     @Test
     void emptyWhenTheGoalCannotBeReached() {
-        assertTrue(search.findPath(grid(".#."), p(0, 0), p(2, 0)).isEmpty());
+        assertTrue(search.findPath(Ground.of(grid(".#.")), p(0, 0), p(2, 0)).isEmpty());
     }
 
     @Test
     void emptyWhenTheSearchTakesTooManySteps() {
         PathSearch impatient = new AStarPathSearchUseCase(2);
-        assertTrue(impatient.findPath(grid("......"), p(0, 0), p(5, 0)).isEmpty());
+        assertTrue(impatient.findPath(Ground.of(grid("......")), p(0, 0), p(5, 0)).isEmpty());
     }
 
     @Test
     void contractRejectsInvalidArguments() {
         boolean[][] solid = grid("...");
         assertThrows(NullPointerException.class, () -> search.findPath(null, p(0, 0), p(1, 0)));
-        assertThrows(NullPointerException.class, () -> search.findPath(solid, null, p(1, 0)));
-        assertThrows(IllegalArgumentException.class, () -> search.findPath(solid, p(0, 0), p(3, 0)));
+        assertThrows(NullPointerException.class, () -> search.findPath(Ground.of(solid), null, p(1, 0)));
+        assertThrows(IllegalArgumentException.class, () -> search.findPath(Ground.of(solid), p(0, 0), p(3, 0)));
         assertThrows(IllegalArgumentException.class, () -> new AStarPathSearchUseCase(0));
         assertThrows(IllegalArgumentException.class, () -> p(-1, 0));
     }
 
     @Test
     void resultCannotBeModified() {
-        List<GridPoint> path = search.findPath(grid(".."), p(0, 0), p(1, 0));
+        List<GridPoint> path = search.findPath(Ground.of(grid("..")), p(0, 0), p(1, 0));
         assertFalse(path.isEmpty());
         assertThrows(UnsupportedOperationException.class, () -> path.add(p(0, 0)));
     }

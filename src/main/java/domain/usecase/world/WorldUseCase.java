@@ -20,9 +20,9 @@ public class WorldUseCase {
 
     public static final int MAX_MAPS = 13;
     // How many of each thing fit on one map
-    public static final int MAX_OBJECTS = 150;
+    public static final int MAX_OBJECTS = 200;
     public static final int MAX_NPCS = 40;
-    public static final int MAX_MONSTERS = 80;
+    public static final int MAX_MONSTERS = 120;
     public static final int MAX_INTERACTIVE_TILES = 50;
     public static final int MAX_PROJECTILES = 40;
 

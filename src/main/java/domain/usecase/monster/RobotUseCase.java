@@ -80,7 +80,8 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     private static final int SHORT_FUSE = 24;
 
     private final RobotKindUseCase kind;
-    private final HunterBrainUseCase ownBrain;
+    private HunterBrainUseCase ownBrain;
+    private boolean onPatrol;
     private boolean overloaded;
     private int framesToSmoke;
     private boolean controlled;
@@ -112,6 +113,18 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
         solidArea = SOLID_AREA;
         fitWith(kind.foe());
         look().useFigureSprites(kind.sprites(), STEPS);
+    }
+
+    /** From now on, while it sees nobody, it goes up and down the roads of the world. */
+    public final void patrolTheRoads() {
+        ownBrain = new HunterBrainUseCase(kind.senses(), new RoadPatrolBrainUseCase(RANDOM), EyesUseCase.FORWARD);
+        useBrain(ownBrain);
+        onPatrol = true;
+    }
+
+    /** @return true if it goes up and down the roads: today it is here, tomorrow anywhere */
+    public final boolean isOnPatrol() {
+        return onPatrol;
     }
 
     private void fitWith(RobotBuild build) {
