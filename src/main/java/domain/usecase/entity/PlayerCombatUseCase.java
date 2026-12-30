@@ -88,10 +88,27 @@ public class PlayerCombatUseCase {
             return true;
         }
         playerUseCase.events().playSound(SoundId.RECEIVE_DAMAGE);
-        playerUseCase.life().drain(game.combatRules().damageToPlayer(attacker.attack(), playerUseCase.defense()));
+        playerUseCase.life().drain(game.combatRules().damageToPlayer(strengthOf(attacker), playerUseCase
+                .defense()));
         playerUseCase.becomeInvincible();
         attacker.landedHitOn(playerUseCase);
         return false;
+    }
+
+    // Enemies keep up with the player's level; what the player themself threw does not
+    private int strengthOf(EntityUseCase attacker) {
+        return attacker.isOnPlayersSide() ? attacker.attack()
+                : game.difficultyRules().attackAt(attacker.attack(), playerUseCase.growth().level());
+    }
+
+    /**
+     * How hard something hits that does not depend on the player's strength: it grows as the enemies do.
+     *
+     * @param force at level 1, &gt;= 0
+     * @return at the player's level
+     */
+    public int forceNow(int force) {
+        return game.difficultyRules().forceAt(force, playerUseCase.growth().level());
     }
 
     /**
@@ -330,9 +347,10 @@ public class PlayerCombatUseCase {
      */
     public void defeat(EntityUseCase monster) {
         monster.startDying();
+        int exp = game.difficultyRules().expAt(monster.exp(), playerUseCase.growth().level());
         playerUseCase.events().showMessage(GameText.KILLED.formatted(monster.name()));
-        playerUseCase.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp()));
-        playerUseCase.growth().gainExp(monster.exp());
+        playerUseCase.events().showMessage(GameText.EXP_GAINED.formatted(exp));
+        playerUseCase.growth().gainExp(exp);
     }
 
     /**

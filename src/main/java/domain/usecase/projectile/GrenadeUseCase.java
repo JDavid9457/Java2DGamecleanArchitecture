@@ -59,7 +59,7 @@ public class GrenadeUseCase extends PouchProjectileUseCase {
         fuseLeft--;
         if (fuseLeft == 0) {
             alive = false;
-            ExplosionUseCase.at(game, this, STRENGTH);
+            ExplosionUseCase.at(game, this, game.player().combat().forceNow(STRENGTH));
         }
     }
 

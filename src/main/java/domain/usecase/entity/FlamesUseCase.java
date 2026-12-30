@@ -58,8 +58,9 @@ public class FlamesUseCase extends AreaEffectUseCase {
             return;
         }
         showPicture(frames / PICTURE_FRAMES % PICTURES + 1);
-        forEachMonsterWithin(REACH, i -> game.player().combat().damageMonster(i, new PlayerCombatUseCase.Hit(ATTACK, 0,
-                impactOn(game.world().monstersHere()[i], Edge.BLUNT))));
+        int strength = game.player().combat().forceNow(ATTACK);
+        forEachMonsterWithin(REACH, i -> game.player().combat().damageMonster(i, new PlayerCombatUseCase.Hit(strength,
+                0, impactOn(game.world().monstersHere()[i], Edge.BLUNT))));
         if (reaches(game.player(), REACH)) {
             game.player().combat().burn(PLAYER_DAMAGE);
         }

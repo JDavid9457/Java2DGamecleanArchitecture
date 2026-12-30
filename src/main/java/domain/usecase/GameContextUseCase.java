@@ -6,12 +6,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
-import domain.usecase.input.gateway.GameControls;
-import domain.usecase.entity.gateway.PlayerSurroundings;
-import domain.usecase.view.gateway.ScreenView;
-import domain.usecase.entity.gateway.Surroundings;
-import domain.usecase.save.gateway.WorldToSave;
-import domain.usecase.view.gateway.WorldView;
 import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
@@ -29,6 +23,7 @@ import domain.model.ports.GamePorts;
 import domain.model.ports.StoragePorts;
 import domain.model.quest.QuestLog;
 import domain.model.rules.gateway.CombatRules;
+import domain.model.rules.gateway.DifficultyRules;
 import domain.model.rules.gateway.LevelingRules;
 import domain.model.rules.gateway.TradeRules;
 import domain.model.text.GameText;
@@ -38,11 +33,14 @@ import domain.usecase.cutscene.PlaneCrashUseCase;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.PlayerUseCase;
 import domain.usecase.entity.TraderUseCase;
+import domain.usecase.entity.gateway.PlayerSurroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.hack.HackingUseCase;
 import domain.usecase.input.SlotsInputUseCase;
 import domain.usecase.input.TradeInputUseCase;
 import domain.usecase.input.UiStateUseCase;
 import domain.usecase.input.WorkshopInputUseCase;
+import domain.usecase.input.gateway.GameControls;
 import domain.usecase.item.ItemCatalogUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.map.TileBreakerUseCase;
@@ -50,6 +48,7 @@ import domain.usecase.map.TileMapUseCase;
 import domain.usecase.quest.StoryGuideUseCase;
 import domain.usecase.quest.StoryUseCase;
 import domain.usecase.rules.StandardCombatRulesUseCase;
+import domain.usecase.rules.StandardDifficultyRulesUseCase;
 import domain.usecase.rules.StandardLevelingRulesUseCase;
 import domain.usecase.rules.StandardTradeRulesUseCase;
 import domain.usecase.save.AllySaveUseCase;
@@ -61,6 +60,7 @@ import domain.usecase.save.QuestSaveUseCase;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.TruckSaveUseCase;
 import domain.usecase.save.WorldSaveUseCase;
+import domain.usecase.save.gateway.WorldToSave;
 import domain.usecase.scene.AssetSetterUseCase;
 import domain.usecase.scene.CompanionsUseCase;
 import domain.usecase.scene.EventHandlerUseCase;
@@ -70,6 +70,8 @@ import domain.usecase.time.AppetiteUseCase;
 import domain.usecase.time.GameClockUseCase;
 import domain.usecase.time.RainSoundsUseCase;
 import domain.usecase.time.WeatherUseCase;
+import domain.usecase.view.gateway.ScreenView;
+import domain.usecase.view.gateway.WorldView;
 import domain.usecase.workshop.WorkshopUseCase;
 import domain.usecase.world.CollisionCheckerUseCase;
 import domain.usecase.world.PathFinderUseCase;
@@ -98,6 +100,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     // GAME RULES (domain), typed by their contract
     private final CombatRules combatRules = new StandardCombatRulesUseCase();
     private final LevelingRules levelingRules = new StandardLevelingRulesUseCase();
+    private final DifficultyRules difficultyRules = new StandardDifficultyRulesUseCase();
     private final TradeRules tradeRules = new StandardTradeRulesUseCase();
 
     // PORTS
@@ -214,6 +217,11 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     @Override
     public LevelingRules levelingRules() {
         return levelingRules;
+    }
+
+    @Override
+    public DifficultyRules difficultyRules() {
+        return difficultyRules;
     }
 
     @Override

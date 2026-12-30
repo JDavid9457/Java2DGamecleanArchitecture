@@ -206,7 +206,7 @@ public class ZombieUseCase extends MonsterUseCase {
         alive = true;
         dying = false;
         dyingCounter = 0;
-        life().restore(MAX_LIFE / 2);
+        life().restore(life().max() / 2);
         brain().hurt(this);
         emitSound(SoundId.RECEIVE_DAMAGE);
         events().showMessage(GameText.ZOMBIE_GETS_UP.text());

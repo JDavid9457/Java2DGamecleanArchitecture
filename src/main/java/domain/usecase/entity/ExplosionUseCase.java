@@ -38,7 +38,7 @@ public class ExplosionUseCase extends AreaEffectUseCase {
      * @param origin what blows up; it is not hurt itself. Not null
      */
     public static void at(Surroundings game, EntityUseCase origin) {
-        at(game, origin, MONSTER_DAMAGE);
+        at(game, origin, game.player().combat().forceNow(MONSTER_DAMAGE));
     }
 
     /**

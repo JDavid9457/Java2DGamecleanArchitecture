@@ -2,6 +2,7 @@ package domain.usecase.entity.gateway;
 
 import domain.model.game.gateway.InputPort;
 import domain.model.rules.gateway.CombatRules;
+import domain.model.rules.gateway.DifficultyRules;
 import domain.model.rules.gateway.LevelingRules;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.map.TileBreakerUseCase;
@@ -20,6 +21,9 @@ public interface PlayerSurroundings extends Surroundings {
 
     /** @return when the player levels up and what they gain */
     LevelingRules levelingRules();
+
+    /** @return how the enemies keep up with the player */
+    DifficultyRules difficultyRules();
 
     /** @return the trees and rocks that tools break */
     TileBreakerUseCase tileBreaker();

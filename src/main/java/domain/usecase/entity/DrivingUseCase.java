@@ -139,7 +139,8 @@ class DrivingUseCase {
 
     private void runOver(int monster) {
         playerUseCase.combat().damageMonster(monster,
-                new PlayerCombatUseCase.Hit(CRASH_ATTACK, CRASH_PUSH, ImpactUseCase.of(playerUseCase, Edge.BLUNT)));
+                new PlayerCombatUseCase.Hit(playerUseCase.combat().forceNow(CRASH_ATTACK), CRASH_PUSH,
+                        ImpactUseCase.of(playerUseCase, Edge.BLUNT)));
     }
 
     private void getOut() {

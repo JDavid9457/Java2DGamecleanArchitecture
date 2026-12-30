@@ -109,8 +109,10 @@ public class ProjectileUseCase extends EntityUseCase {
      * current map). By default it hurts it.
      */
     protected void affectMonster(int monsterIndex) {
+        // The shots of the player already grow with their strength; those of their robots, here
+        int force = user == game.player() ? attack : game.player().combat().forceNow(attack);
         game.player().combat().damageMonster(monsterIndex,
-                new PlayerCombatUseCase.Hit(attack, knockBackPower, ImpactUseCase.of(this, edge())));
+                new PlayerCombatUseCase.Hit(force, knockBackPower, ImpactUseCase.of(this, edge())));
     }
 
     /** @return how well it tears off each part of a body; by default it does not */

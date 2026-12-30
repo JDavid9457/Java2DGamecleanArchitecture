@@ -117,6 +117,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     private void fitWith(RobotBuild build) {
         walkAt(build.speed());
         life().resetTo(build.life());
+        isAnotherNow();
         attack = build.attack();
         defense = build.armour();
     }
