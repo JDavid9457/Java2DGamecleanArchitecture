@@ -8,17 +8,18 @@ import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Gauge;
 import domain.model.character.Inventory;
 import domain.model.entity.EntityType;
 import domain.model.entity.ParticleStyle;
+import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.game.TileLocation;
 import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Direction;
 import domain.model.geometry.Velocity;
 import domain.model.pathfinding.GridPoint;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.object.WorldObjectUseCase;
 
@@ -163,6 +164,16 @@ public class EntityUseCase extends WorldObjectUseCase {
     /** Where to report what happens (messages, dialogues, sounds); see {@link GameEvents}. */
     protected GameEvents events() {
         return game.events();
+    }
+
+    /**
+     * Makes a sound where it stands: the farther the player is, the quieter they hear it.
+     *
+     * @param sound not null
+     */
+    public void emitSound(SoundId sound) {
+        double pixels = Math.hypot(game.player().worldX() - (double) worldX, game.player().worldY() - (double) worldY);
+        events().playSoundFrom(sound, pixels / game.dimensions().tileSize());
     }
 
     // ------------------------------------------------------------------
@@ -325,6 +336,11 @@ public class EntityUseCase extends WorldObjectUseCase {
     /** @return true if the player's shots hit it instead of flying past; by default, only its enemies */
     public boolean canBeShot() {
         return isHostile();
+    }
+
+    /** @return true if it is an animal: the robots of the player leave them alone */
+    public boolean isAnimal() {
+        return false;
     }
 
     /** @return true if it fights for the player: what it shoots hurts monsters, not them */

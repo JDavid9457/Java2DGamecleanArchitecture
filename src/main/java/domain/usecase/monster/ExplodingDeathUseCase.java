@@ -47,7 +47,7 @@ public class ExplodingDeathUseCase implements DeathStyle {
         }
         int frame = dyingFrame + alreadyBurnt;
         if (BEEPS.contains(frame)) {
-            dying.surroundings().events().playSound(SoundId.BEEP);
+            dying.emitSound(SoundId.BEEP);
             dying.lookLike(lit);
             dying.burst(SPARKS);
         } else if (BEEPS.contains(frame - LIT_FRAMES)) {

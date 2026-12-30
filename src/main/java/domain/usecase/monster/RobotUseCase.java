@@ -58,7 +58,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     private static final int SMOKE_EVERY = 18;
     private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
     // While on watch it fires now and then wherever it faces
-    private static final int LASER_ONE_IN = 240;
+    private static final int NEVER = Integer.MAX_VALUE;
     // What a robot may carry: money cards ($50 to $200), potions...; one in five a card of $200 to $1000
     private static final LootTableUseCase LOOT = new LootTableUseCase()
             .add(4, LootTableUseCase.money(MoneyCardUseCase::new, 4, 1, RANDOM))
@@ -98,7 +98,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
      * @param kind its model, not null
      */
     protected RobotUseCase(Surroundings game, RobotKindUseCase kind) {
-        this(game, kind, new HunterBrainUseCase(kind.senses(), new WanderBrainUseCase(RANDOM, LASER_ONE_IN),
+        this(game, kind, new HunterBrainUseCase(kind.senses(), new WanderBrainUseCase(RANDOM, NEVER),
                 EyesUseCase.FORWARD));
     }
 
@@ -316,7 +316,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
             if (floor[i] == part) {
                 floor[i] = null;
                 load = part;
-                events().playSound(SoundId.COIN);
+                emitSound(SoundId.COIN);
                 speech().say(GameText.ROBOT_FOUND.formatted(part.name()));
                 return;
             }
@@ -353,7 +353,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     void giveToPlayer() {
         if (ItemBagUseCase.hasRoomFor(game.player().inventory(), load)) {
             ItemBagUseCase.store(game.player().inventory(), load);
-            events().playSound(SoundId.COIN);
+            emitSound(SoundId.COIN);
             events().showMessage(GameText.ROBOT_GIVES.formatted(load.name()));
             load = null;
         } else {
@@ -370,7 +370,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     }
 
     private void finishRepair() {
-        events().playSound(SoundId.POWER_UP);
+        emitSound(SoundId.POWER_UP);
         follow(new GuardBrainUseCase(), GameText.ROBOT_REPAIRED.text());
     }
 

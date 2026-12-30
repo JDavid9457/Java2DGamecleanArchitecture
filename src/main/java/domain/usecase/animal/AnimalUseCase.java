@@ -48,6 +48,11 @@ public abstract class AnimalUseCase extends MonsterUseCase {
         makeNoise();
     }
 
+    @Override
+    public boolean isAnimal() {
+        return true;
+    }
+
     /** Harmless or not, it can be hunted. */
     @Override
     public boolean canBeShot() {

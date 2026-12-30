@@ -25,6 +25,8 @@ final class MapIcons {
     private static final Color WIND_CALM = new Color(130, 145, 165);
     private static final Color WIND_ACTIVE = new Color(185, 235, 255);
     private static final Color PIN = new Color(255, 100, 90);
+    private static final Color TRUCK = new Color(235, 60, 50);
+    private static final Color RUSTY_TRUCK = new Color(170, 105, 80);
     private static final float MOON_BITE = 0.35f;
 
     private MapIcons() {
@@ -224,6 +226,21 @@ final class MapIcons {
         g2.fillRect(at.x - 2, at.y + 3, 4, 2);
         g2.setColor(MapColors.COMPUTER);
         g2.fillRect(at.x - 3, at.y - 3, 6, 5);
+    }
+
+    /** Small pickup drawn right on the maps: red if it runs, rusty if it still needs parts. */
+    static void drawTruckMarker(Graphics2D g2, Point at, boolean fixed) {
+        g2.setColor(Color.black);
+        g2.fillRect(at.x - 7, at.y - 2, 14, 6);
+        g2.fillRect(at.x - 2, at.y - 6, 7, 5);
+        g2.setColor(fixed ? TRUCK : RUSTY_TRUCK);
+        g2.fillRect(at.x - 6, at.y - 1, 12, 4);
+        g2.fillRect(at.x - 1, at.y - 5, 5, 4);
+        g2.setColor(Color.white);
+        g2.fillRect(at.x + 1, at.y - 4, 2, 2);
+        g2.setColor(Color.black);
+        g2.fillOval(at.x - 5, at.y + 1, 4, 5);
+        g2.fillOval(at.x + 2, at.y + 1, 4, 5);
     }
 
     /** Small magenta diamond marker drawn right on the map canvas. */

@@ -48,7 +48,7 @@ public class BottleUseCase extends PouchProjectileUseCase {
 
     private void breakOn(EntityUseCase target) {
         target.makeDizzy(DIZZY_FRAMES);
-        events().playSound(SoundId.GLASS);
+        emitSound(SoundId.GLASS);
     }
 
     @Override

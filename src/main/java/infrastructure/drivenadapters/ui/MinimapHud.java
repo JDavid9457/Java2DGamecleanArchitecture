@@ -8,19 +8,21 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 
-import domain.usecase.view.gateway.ScreenView;
 import domain.model.geometry.Direction;
 import domain.usecase.animal.PetUseCase;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.object.WorldObjectUseCase;
+import domain.usecase.vehicle.TruckUseCase;
+import domain.usecase.view.gateway.ScreenView;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
  * A round map in the bottom right corner, with the player in the middle: the
  * ground that has been seen and, on it, enemies (red), people (white), things
  * to pick up (yellow), computers (light blue) and the player's robots (green),
- * which are also shown on its edge when they are farther away.
+ * which are also shown on its edge when they are farther away, and so is the truck.
  */
 public class MinimapHud {
 
@@ -51,6 +53,7 @@ public class MinimapHud {
         g2.clip(circle);
         ground.draw(g2, center);
         drawDots(g2, center);
+        drawTruck(g2, center);
         drawGoal(g2, center);
         g2.setClip(before);
         Object smooth = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
@@ -79,6 +82,13 @@ public class MinimapHud {
                         : MapColors.ANIMAL);
             }
         }
+    }
+
+    // Where it was left: on the edge of the map if it is far
+    private void drawTruck(Graphics2D g2, Point center) {
+        TruckUseCase.in(game.world()).filter(truck -> !game.player().isDriving())
+                .ifPresent(truck -> MapIcons.drawTruckMarker(g2, onTheEdgeIfFar(center, onMap(center, truck)),
+                        game.truck().isFixed()));
     }
 
     // Where the story goes on: on the edge of the map if it is far

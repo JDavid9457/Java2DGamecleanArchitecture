@@ -71,7 +71,7 @@ public abstract class AnnouncedRobotUseCase extends RobotUseCase {
         }
         frame = 0;
         aim = direction();
-        events().playSound(SoundId.BEEP);
+        emitSound(SoundId.BEEP);
         speech().say(warning.text());
         return true;
     }

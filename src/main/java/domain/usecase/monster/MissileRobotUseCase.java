@@ -50,7 +50,7 @@ public class MissileRobotUseCase extends AnnouncedRobotUseCase {
         holdStill();
         if (sinceItBegan % SECOND_FRAMES == 0) {
             fireProjectile(new MissileUseCase(game));
-            events().playSound(SoundId.MISSILE);
+            emitSound(SoundId.MISSILE);
         }
     }
 

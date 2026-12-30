@@ -54,7 +54,7 @@ public class FallingDeathUseCase implements DeathStyle {
             landGun(dying);
         }
         if (lastBurst && frame % SHOT_FRAMES == 0 && frame <= LAST_SHOTS * SHOT_FRAMES) {
-            dying.surroundings().events().playSound(SoundId.GUNSHOT);
+            dying.emitSound(SoundId.GUNSHOT);
             dying.burst(FLASHES);
         }
         return lying.advance(dying, frame);

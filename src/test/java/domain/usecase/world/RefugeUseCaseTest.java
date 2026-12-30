@@ -317,6 +317,7 @@ class RefugeUseCaseTest {
     void anAnimalAnswersWithItsNoiseAndNoWindow(PetKind kind) {
         int windows = events.dialogues.size();
         PetUseCase petUseCase = new PetUseCase(game, kind);
+        petUseCase.moveTo(game.player().worldX(), game.player().worldY());
 
         petUseCase.speak();
 

@@ -3,6 +3,7 @@ package domain.usecase.view.gateway;
 import domain.model.exploration.ExploredMap;
 import domain.model.quest.QuestLog;
 import domain.model.rules.gateway.TradeRules;
+import domain.model.vehicle.TruckState;
 import domain.usecase.cutscene.CutscenePlayerUseCase;
 import domain.usecase.hack.HackingUseCase;
 import domain.usecase.input.UiStateUseCase;
@@ -60,4 +61,7 @@ public interface ScreenView extends GameView {
 
     /** @return how black the screen is while going through a door, 0 (nothing) to 255 */
     int transitionAlpha();
+
+    /** @return what the truck has and where it was left, never null */
+    TruckState truck();
 }

@@ -72,7 +72,7 @@ class SettingsUseCaseTest {
         }
 
         @Override
-        public void playSoundEffect(SoundId effect) {
+        public void playSoundEffect(SoundId effect, Volume loudness) {
             // Not used
         }
 

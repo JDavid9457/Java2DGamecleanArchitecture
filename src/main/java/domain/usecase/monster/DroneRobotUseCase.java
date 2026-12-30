@@ -57,7 +57,7 @@ public class DroneRobotUseCase extends RobotUseCase {
     }
 
     private void callTheOthers() {
-        events().playSound(SoundId.ALARM);
+        emitSound(SoundId.ALARM);
         speech().say(GameText.DRONE_CALLS.text());
         Stream.of(game.world().monstersHere())
                 .filter(other -> other != this && other instanceof RobotUseCase

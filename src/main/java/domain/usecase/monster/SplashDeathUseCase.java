@@ -24,7 +24,7 @@ public class SplashDeathUseCase implements DeathStyle {
     @Override
     public boolean advance(MonsterUseCase dying, int frame) {
         if (frame == 1) {
-            dying.surroundings().events().playSound(SoundId.SPLASH);
+            dying.emitSound(SoundId.SPLASH);
             drops.forEach(dying::burst);
         }
         return frame >= FRAMES;

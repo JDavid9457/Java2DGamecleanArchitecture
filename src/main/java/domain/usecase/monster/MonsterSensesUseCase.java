@@ -158,7 +158,7 @@ public class MonsterSensesUseCase {
     public Optional<EntityUseCase> nearestEnemyOfThePlayer(double tiles) {
         return Arrays.stream(game.world().monstersHere())
                 .filter(other -> other != null && other != monsterUseCase && other.isHostile()
-                && !other.isDying()).filter(other -> tilesTo(other) <= tiles)
+                && !other.isAnimal() && !other.isDying()).filter(other -> tilesTo(other) <= tiles)
                 .min(Comparator.comparingDouble(this::tilesTo));
     }
 

@@ -30,7 +30,18 @@ public interface AudioPort {
      * @param effect the sound, not null
      * @throws NullPointerException if effect is null
      */
-    void playSoundEffect(SoundId effect);
+    default void playSoundEffect(SoundId effect) {
+        playSoundEffect(effect, new Volume(Volume.MAX));
+    }
+
+    /**
+     * Plays a short sound once, quieter than the others.
+     *
+     * @param effect   the sound, not null
+     * @param loudness part of the volume of the effects it plays at, not null; muted, nothing is played
+     * @throws NullPointerException if an argument is null
+     */
+    void playSoundEffect(SoundId effect, Volume loudness);
 
     /**
      * Sets how loud the music plays, also the song playing now.

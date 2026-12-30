@@ -39,7 +39,7 @@ public class PetUseCase extends StrollerUseCase {
     @Override
     public void speak() {
         speech().say(kind.noise().text());
-        events().playSound(kind.sound());
+        emitSound(kind.sound());
         direction = game.player().direction().opposite();
     }
 

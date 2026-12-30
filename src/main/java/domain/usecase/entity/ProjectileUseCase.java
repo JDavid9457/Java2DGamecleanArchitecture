@@ -76,13 +76,18 @@ public class ProjectileUseCase extends EntityUseCase {
             return;
         }
         int monsterIndex = game.collisionChecker().checkEntity(this, game.world().monsters,
-                EntityUseCase::canBeShot);
+                this::isTarget);
         if (monsterIndex == CollisionCheckerUseCase.NO_HIT) {
             return;
         }
         affectMonster(monsterIndex);
         generateParticle(this, game.world().monstersHere()[monsterIndex]);
         alive = false;
+    }
+
+    // The player may hunt; their robots shoot past the animals
+    private boolean isTarget(EntityUseCase monster) {
+        return monster.canBeShot() && (user == game.player() || !monster.isAnimal());
     }
 
     private void hitNpcIfItAffectsThem() {

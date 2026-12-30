@@ -45,7 +45,7 @@ public class WarRobotUseCase extends AnnouncedRobotUseCase {
         holdStill();
         if (sinceItBegan % SHOT_FRAMES == 0) {
             fireProjectile(new LaserUseCase(game, LASER, isOnPlayersSide() ? Edge.CUTTING : Edge.BLUNT));
-            events().playSound(SoundId.LASER);
+            emitSound(SoundId.LASER);
         }
     }
 

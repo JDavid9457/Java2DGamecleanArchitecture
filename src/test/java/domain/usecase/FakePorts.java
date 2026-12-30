@@ -83,7 +83,7 @@ public final class FakePorts {
         }
 
         @Override
-        public void playSoundEffect(SoundId effect) {
+        public void playSoundEffect(SoundId effect, Volume loudness) {
             played.add(effect);
         }
 
@@ -239,6 +239,13 @@ public final class FakePorts {
         @Override
         public void playSound(SoundId sound) {
             sounds.add(sound);
+        }
+
+        @Override
+        public void playSoundFrom(SoundId sound, double tiles) {
+            if (!Volume.heardFrom(tiles).isMuted()) {
+                sounds.add(sound);
+            }
         }
 
         @Override

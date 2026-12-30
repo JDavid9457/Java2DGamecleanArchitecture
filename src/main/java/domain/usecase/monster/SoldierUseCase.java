@@ -118,7 +118,7 @@ public class SoldierUseCase extends MonsterUseCase {
             return;
         }
         fireProjectile(new BulletUseCase(game, BULLET_ATTACK, 0));
-        events().playSound(SoundId.GUNSHOT);
+        emitSound(SoundId.GUNSHOT);
         shotsLeft--;
         framesToShot = shotsLeft > 0 ? SHOT_FRAMES : restFrames();
         if (shotsLeft == 0) {

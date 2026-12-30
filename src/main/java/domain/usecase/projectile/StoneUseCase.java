@@ -51,7 +51,7 @@ public class StoneUseCase extends ProjectileUseCase {
     @Override
     protected void affectMonster(int monsterIndex) {
         game.world().monstersHere()[monsterIndex].stun(KNOCK_OUT_FRAMES);
-        events().playSound(SoundId.BLOCK);
+        emitSound(SoundId.BLOCK);
     }
 
     @Override

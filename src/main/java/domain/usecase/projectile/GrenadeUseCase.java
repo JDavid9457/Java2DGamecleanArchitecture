@@ -86,7 +86,7 @@ public class GrenadeUseCase extends PouchProjectileUseCase {
     private void blink() {
         int moment = fuseLeft % BLINK_FRAMES;
         if (moment == 0) {
-            events().playSound(SoundId.BEEP);
+            emitSound(SoundId.BEEP);
         }
         Sprite now = moment < BLINK_FRAMES / 2 ? lit : off;
         look().useFramesForAllDirections(now, now);

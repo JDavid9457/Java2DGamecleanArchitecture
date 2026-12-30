@@ -89,13 +89,16 @@ public class JavaSoundAudio implements AudioPort {
     }
 
     @Override
-    public void playSoundEffect(SoundId effect) {
+    public void playSoundEffect(SoundId effect, Volume loudness) {
+        if (loudness.isMuted()) {
+            return;
+        }
         String path = pathOf(effect);
         effectsThread.runUnlessBusy(() -> {
             if (effects.isMuted()) {
                 return; // Nothing would be heard: do not even load the file
             }
-            effects.load(path);
+            effects.load(path, loudness);
             effects.play();
         });
     }

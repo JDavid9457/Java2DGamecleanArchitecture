@@ -61,7 +61,7 @@ public class FactoryRobotUseCase extends AnnouncedRobotUseCase {
     }
 
     private void crash() {
-        events().playSound(SoundId.CLANK);
+        emitSound(SoundId.CLANK);
         burst(DUST);
         holdStill();
         stun(CRASH_FRAMES);

@@ -102,7 +102,7 @@ public class PanelThiefUseCase extends MonsterUseCase {
         panel.ifPresent(item -> {
             ItemBagUseCase.takeOne(playerUseCase.inventory(), item);
             carryPanel();
-            events().playSound(SoundId.RECEIVE_DAMAGE);
+            emitSound(SoundId.RECEIVE_DAMAGE);
             speech().say(StoryText.THIEF_TAUNT.text());
         });
     }

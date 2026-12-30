@@ -165,6 +165,7 @@ public class GamePanel extends JPanel implements GameLoop.Frame {
     public void update() {
         // Apply the keys pressed since the last frame (on this thread, not Swing's)
         inputDispatcherUseCase.processPendingInput();
+        game.ui().countFrame();
 
         if (game.ui().state() == GameState.TRANSITION) {
             game.eventHandler().updateTransition();

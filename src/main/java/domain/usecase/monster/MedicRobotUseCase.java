@@ -75,7 +75,7 @@ public class MedicRobotUseCase extends RobotUseCase {
         if (framesToHeal == 0 && needed && senses().tilesToPlayer() <= CARE_TILES) {
             framesToHeal = HEAL_EVERY;
             game.player().life().restore(1);
-            events().playSound(SoundId.POWER_UP);
+            emitSound(SoundId.POWER_UP);
             speech().say(GameText.MEDIC_HEALS.text());
             burst(GLOW);
         }

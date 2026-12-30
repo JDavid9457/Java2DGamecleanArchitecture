@@ -156,7 +156,7 @@ public class ZombieUseCase extends MonsterUseCase {
 
     // It flies off the way the hit was going
     private void lose(BodyPart part, Direction way) {
-        events().playSound(SoundId.BITE);
+        emitSound(SoundId.BITE);
         bleed(this, BIG_BLOOD);
         bleed(this, SMALL_BLOOD);
         events().showMessage(GameText.zombieLost(part).text());
@@ -208,14 +208,14 @@ public class ZombieUseCase extends MonsterUseCase {
         dyingCounter = 0;
         life().restore(MAX_LIFE / 2);
         brain().hurt(this);
-        events().playSound(SoundId.RECEIVE_DAMAGE);
+        emitSound(SoundId.RECEIVE_DAMAGE);
         events().showMessage(GameText.ZOMBIE_GETS_UP.text());
     }
 
     // Each bite that gets through makes the player bleed
     @Override
     public void landedHitOn(PlayerUseCase playerUseCase) {
-        events().playSound(SoundId.BITE);
+        emitSound(SoundId.BITE);
         bleed(playerUseCase, BIG_BLOOD);
         bleed(playerUseCase, SMALL_BLOOD);
     }

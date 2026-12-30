@@ -36,6 +36,8 @@ class SoundChannel {
     private FloatControl gain;
     private BooleanControl mute;
     private Volume volume;
+    // Of the sound playing now: part of the volume
+    private Volume loudness = new Volume(Volume.MAX);
 
     SoundChannel(Volume volume) {
         this.volume = volume;
@@ -56,6 +58,12 @@ class SoundChannel {
      * If it cannot be loaded the channel stays silent and the game goes on.
      */
     void load(String resourcePath) {
+        load(resourcePath, new Volume(Volume.MAX));
+    }
+
+    /** The same, but it sounds only at that part of the volume of the channel. */
+    void load(String resourcePath, Volume loudness) {
+        this.loudness = loudness;
         clip = null;
         gain = null;
         mute = null;
@@ -129,16 +137,16 @@ class SoundChannel {
         if (mute != null) {
             mute.setValue(volume.isMuted());
         }
-        gain.setValue(decibels(volume, gain));
+        gain.setValue(decibels(volume.fraction() * loudness.fraction(), gain));
     }
 
     // Each sound card accepts its own range of decibels: stay inside it,
     // and use the quietest one for silent (in case the card has no mute)
-    private static float decibels(Volume volume, FloatControl gain) {
-        if (volume.isMuted()) {
+    private static float decibels(double fraction, FloatControl gain) {
+        if (fraction <= 0) {
             return gain.getMinimum();
         }
-        double wanted = DECIBELS_PER_DECADE * Math.log10(volume.fraction());
+        double wanted = DECIBELS_PER_DECADE * Math.log10(fraction);
         return (float) Math.clamp(wanted, gain.getMinimum(), gain.getMaximum());
     }
 }

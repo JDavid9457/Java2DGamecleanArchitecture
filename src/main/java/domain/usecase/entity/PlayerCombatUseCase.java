@@ -164,7 +164,7 @@ public class PlayerCombatUseCase {
         if (monster.isInvincible() || monster.isDying()) {
             return;
         }
-        playerUseCase.events().playSound(SoundId.HIT_MONSTER);
+        monster.emitSound(SoundId.HIT_MONSTER);
         // Before it is pushed: the push turns it round
         monster.struck(hit.impact(), hit.attack());
         if (hit.knockBackPower() > 0) {
@@ -189,7 +189,7 @@ public class PlayerCombatUseCase {
         if (ally.isInvincible() || ally.isDying()) {
             return;
         }
-        playerUseCase.events().playSound(SoundId.HIT_MONSTER);
+        ally.emitSound(SoundId.HIT_MONSTER);
         ally.struck(hit.impact(), hit.attack());
         ally.life().drain(Math.max(1, game.combatRules().damage(hit.attack(), ally.defense())));
         ally.becomeInvincible();

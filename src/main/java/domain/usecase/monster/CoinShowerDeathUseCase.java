@@ -22,7 +22,7 @@ public class CoinShowerDeathUseCase implements DeathStyle {
     @Override
     public boolean advance(MonsterUseCase dying, int frame) {
         if (dying.carriesLoot() && frame <= SHOWER_FRAMES && frame % SHOWER_EVERY == 1) {
-            dying.surroundings().events().playSound(SoundId.COIN);
+            dying.emitSound(SoundId.COIN);
             dying.burst(GOLD);
         }
         return lying.advance(dying, frame);

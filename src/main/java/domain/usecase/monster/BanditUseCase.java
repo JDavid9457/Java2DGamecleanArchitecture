@@ -112,7 +112,7 @@ public class BanditUseCase extends MonsterUseCase {
         }
         playerUseCase.wallet().spend(take);
         stolen = take;
-        events().playSound(SoundId.COIN);
+        emitSound(SoundId.COIN);
         events().showMessage(GameText.MONEY_STOLEN.formatted(take));
         speech().say(GameText.BANDIT_STOLE.text());
     }

@@ -44,6 +44,16 @@ public interface GameEvents {
      */
     void playSound(SoundId sound);
 
+    /**
+     * Plays a short sound that comes from some place of the world: quieter
+     * the farther it is, and not at all from {@link domain.model.game.Volume#SILENT_TILES} on.
+     *
+     * @param sound the sound, not null
+     * @param tiles how far from the player it is, &gt;= 0
+     * @throws NullPointerException if sound is null
+     */
+    void playSoundFrom(SoundId sound, double tiles);
+
     /** The player has no life left: the game is over. */
     void gameOver();
 

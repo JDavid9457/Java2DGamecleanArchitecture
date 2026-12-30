@@ -14,7 +14,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
-import domain.usecase.view.gateway.ScreenView;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.model.text.GameText;
@@ -25,6 +24,9 @@ import domain.usecase.entity.EntityUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.object.WorldObjectUseCase;
 import domain.usecase.tile.InteractiveTileUseCase;
+import domain.usecase.vehicle.TruckUseCase;
+import domain.usecase.view.gateway.ScreenView;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -142,6 +144,7 @@ public class WorldMapScreen implements Screen {
         drawMapHeader(g2, frame, map, percent);
         drawTerrain(g2, map, size, area);
         drawDots(g2, map, size, area);
+        drawTruck(g2, size, area);
         drawGoal(g2, map, size, area);
         drawPlayer(g2, size, area);
         drawProgressBar(g2, frame, percent);
@@ -183,6 +186,7 @@ public class WorldMapScreen implements Screen {
                 hash = hash * 31 + person.worldX() * 17 + person.worldY();
             }
         }
+        hash = hash * 31 + TruckUseCase.in(game.world()).map(truck -> truck.worldX() * 17 + truck.worldY()).orElse(0);
         for (EntityUseCase monster : game.world().monstersHere()) {
             if (monster != null && (monster.isOnPlayersSide() || isSeen(map, monster))) {
                 hash = hash * 31 + monster.worldX() * 17 + monster.worldY()
@@ -348,6 +352,14 @@ public class WorldMapScreen implements Screen {
                         monster.isHostile() ? MapColors.ENEMY : MapColors.ANIMAL);
             }
         }
+    }
+
+    // Nobody forgets where they left it: it is there even if the place has not been seen
+    private void drawTruck(Graphics2D g2, GridSize size, Rectangle area) {
+        TruckUseCase.in(game.world()).filter(truck -> !game.player().isDriving())
+                .ifPresent(truck -> MapIcons.drawTruckMarker(g2,
+                        toScreen(size, area, truck.worldX() + game.dimensions().tileSize() / 2, truck.worldY()),
+                        game.truck().isFixed()));
     }
 
     private void drawGoal(Graphics2D g2, int map, GridSize size, Rectangle area) {

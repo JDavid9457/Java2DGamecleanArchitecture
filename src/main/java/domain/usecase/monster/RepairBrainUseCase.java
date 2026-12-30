@@ -33,7 +33,7 @@ public class RepairBrainUseCase implements MonsterBrain {
             monsterUseCase.burst(GLOW);
         }
         if (frames % SOLDER_EVERY == 1) {
-            monsterUseCase.surroundings().events().playSound(SoundId.CLANK);
+            monsterUseCase.emitSound(SoundId.CLANK);
         }
         if (monsterUseCase.lifeAtOrBelow(99)) {
             return;
