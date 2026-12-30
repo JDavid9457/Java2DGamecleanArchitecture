@@ -27,8 +27,8 @@ class LightingRendererTest {
         Graphics2D g2 = screen.createGraphics();
         g2.setColor(Color.white);
         g2.fillRect(0, 0, screen.getWidth(), screen.getHeight());
-        lighting.draw(g2);
         g2.dispose();
+        lighting.draw(screen);
         return screen;
     }
 

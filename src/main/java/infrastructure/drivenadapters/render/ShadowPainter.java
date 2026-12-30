@@ -87,10 +87,12 @@ public class ShadowPainter {
         int feet = 0;
         int left = picture.getWidth();
         int right = 0;
+        int width = picture.getWidth();
+        int[] pixels = picture.getRGB(0, 0, width, picture.getHeight(), null, 0, width);
         for (int y = 0; y < picture.getHeight(); y++) {
-            for (int x = 0; x < picture.getWidth(); x++) {
-                int alpha = picture.getRGB(x, y) >>> 24;
-                black.setRGB(x, y, alpha << 24);
+            for (int x = 0; x < width; x++) {
+                int alpha = pixels[y * width + x] >>> 24;
+                pixels[y * width + x] = alpha << 24;
                 if (alpha == OPAQUE) {
                     feet = y + 1;
                     left = Math.min(left, x);
@@ -98,6 +100,7 @@ public class ShadowPainter {
                 }
             }
         }
+        black.setRGB(0, 0, width, picture.getHeight(), pixels, 0, width);
         return new Outline(black, feet, Math.max(0, right - left));
     }
 }

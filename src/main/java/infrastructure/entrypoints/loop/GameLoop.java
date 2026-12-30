@@ -5,7 +5,8 @@ import java.util.Objects;
 /**
  * Runs the game at a fixed number of frames per second on its own thread:
  * every frame it calls update() (game logic) and then render() (drawing).
- * If the computer falls behind, extra updates are run to catch up.
+ * If the computer falls behind, some frames are updated but not drawn: the
+ * picture jumps a little, but the game does not go in slow motion.
  */
 public class GameLoop implements Runnable {
 
@@ -21,10 +22,12 @@ public class GameLoop implements Runnable {
     private static final long NANOS_PER_MILLI = 1_000_000L;
     // If we are more than this many frames late, skip them instead of running them all
     private static final int MAX_FRAMES_BEHIND = 5;
+    // However slow the computer is, one frame of every few is drawn
+    private static final int MAX_NOT_DRAWN = 3;
 
     private final Frame frame;
     private final long frameNanos;
-    private volatile boolean running;
+    private volatile boolean running = true;
 
     /**
      * @param frame what to run each frame, not null
@@ -59,6 +62,7 @@ public class GameLoop implements Runnable {
     @Override
     public void run() {
         long nextFrame = System.nanoTime();
+        int notDrawn = 0;
 
         while (running) {
             long now = System.nanoTime();
@@ -68,8 +72,15 @@ public class GameLoop implements Runnable {
             }
 
             frame.update();
-            frame.render();
             nextFrame = scheduleNext(nextFrame, now);
+            // The next one should have begun already: drawing this one would only make it later
+            boolean late = System.nanoTime() >= nextFrame;
+            if (late && notDrawn < MAX_NOT_DRAWN) {
+                notDrawn++;
+            } else {
+                frame.render();
+                notDrawn = 0;
+            }
         }
     }
 

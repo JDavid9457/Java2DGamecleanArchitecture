@@ -1,8 +1,11 @@
 package infrastructure.drivenadapters.ui;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
+import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import domain.model.character.Gauge;
@@ -27,11 +30,13 @@ public class DamageVignette {
     // The middle of the screen stays clear
     private static final float CLEAR_PART = 0.45f;
     private static final Color CLEAR = new Color(200, 0, 0, 0);
+    private static final Color RED = new Color(200, 0, 0);
 
     private final ScreenView game;
     private int lastLife = -1;
     private int flashLeft;
     private long frame;
+    private BufferedImage edges;
 
     /** @throws NullPointerException if game is null */
     public DamageVignette(ScreenView game) {
@@ -78,13 +83,26 @@ public class DamageVignette {
         lastLife = life;
     }
 
+    // Painted once as red as it can be; each beat only changes how much of it is seen
     private void paintEdges(Graphics2D g2, int alpha) {
+        if (edges == null) {
+            edges = redEdges();
+        }
+        Composite before = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha / 255f));
+        g2.drawImage(edges, 0, 0, null);
+        g2.setComposite(before);
+    }
+
+    private BufferedImage redEdges() {
         int width = game.dimensions().screenWidth();
         int height = game.dimensions().screenHeight();
-        float radius = (float) Math.hypot(width, height) / 2;
-        Color red = new Color(200, 0, 0, alpha);
-        g2.setPaint(new RadialGradientPaint(width / 2f, height / 2f, radius,
-                new float[] { 0f, CLEAR_PART, 1f }, new Color[] { CLEAR, CLEAR, red }));
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        g2.setPaint(new RadialGradientPaint(width / 2f, height / 2f, (float) Math.hypot(width, height) / 2,
+                new float[] { 0f, CLEAR_PART, 1f }, new Color[] { CLEAR, CLEAR, RED }));
         g2.fillRect(0, 0, width, height);
+        g2.dispose();
+        return image;
     }
 }

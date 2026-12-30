@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.Sprite;
+
 import org.junit.jupiter.api.Test;
 
 class SpriteRepositoryTest {
@@ -35,6 +37,13 @@ class SpriteRepositoryTest {
     @Test
     void readsEachImageOnlyOnce() {
         assertSame(sprites.image(Sprite.tile("objects/key")), sprites.image(Sprite.tile("objects/key")));
+    }
+
+    // One that is missing does not stop the others
+    @Test
+    void readsImagesInAdvance() throws InterruptedException {
+        sprites.preload(List.of(Sprite.tile("objects/does_not_exist"), Sprite.tile("objects/key"))).join();
+        assertEquals(1, sprites.imagesRead());
     }
 
     @Test
