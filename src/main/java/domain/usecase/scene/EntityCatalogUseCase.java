@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import domain.model.animal.PetKind;
+import domain.model.craft.Bench;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.ItemId;
@@ -42,8 +43,8 @@ import domain.usecase.quest.VegaStartUseCase;
 import domain.usecase.tile.DryTreeUseCase;
 import domain.usecase.tile.OreVeinUseCase;
 import domain.usecase.vehicle.TruckUseCase;
-import domain.usecase.villager.BottlesErrandUseCase;
 import domain.usecase.villager.CookUseCase;
+import domain.usecase.villager.CrafterUseCase;
 import domain.usecase.villager.GunsmithUseCase;
 import domain.usecase.villager.OldManUseCase;
 import domain.usecase.villager.VillagerUseCase;
@@ -89,7 +90,8 @@ public class EntityCatalogUseCase {
             entry("NICO", game -> new VillagerUseCase(game, Neighbour.NICO)),
             entry("RAMON", game -> new VillagerUseCase(game, Neighbour.RAMON)),
             entry("ANA", game -> new VillagerUseCase(game, Neighbour.ANA)),
-            entry("BRUNO", game -> new VillagerUseCase(game, Neighbour.BRUNO, new BottlesErrandUseCase(game))),
+            entry("BRUNO", game -> new CrafterUseCase(game, Neighbour.BRUNO, Bench.GADGETS)),
+            entry("EFRAIN", game -> new CrafterUseCase(game, Neighbour.EFRAIN, Bench.ROBOTS)),
             entry("SAMUEL", game -> new VillagerUseCase(game, Neighbour.SAMUEL)),
             entry("LUCIA", game -> new VillagerUseCase(game, Neighbour.LUCIA)),
             entry("SARA", game -> new VillagerUseCase(game, Neighbour.SARA,

@@ -20,6 +20,7 @@ public class EmptyBottleUseCase extends PickupUseCase {
         super(events);
         name = GameText.BOTTLE;
         image = Sprite.tile(BOTTLE_IMAGE);
+        description = GameText.itemDescription(name, GameText.BOTTLE_DESCRIPTION);
         price = PRICE;
     }
 

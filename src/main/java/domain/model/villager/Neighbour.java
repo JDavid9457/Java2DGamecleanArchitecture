@@ -24,9 +24,12 @@ public enum Neighbour {
     /** The mother of Elena and Nico, always at home. */
     ANA(GameText.ANA, "npc/ana", GameText.ANA_DIALOGUES,
             new TileLocation(GameMap.HOUSE_FAMILY.ordinal(), 2, 4)),
-    /** He mends and makes things in the workshop. */
+    /** He makes gadgets in the workshop, out of what he is brought. */
     BRUNO(GameText.BRUNO, "npc/bruno", GameText.BRUNO_DIALOGUES,
             new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 3, 3)),
+    /** The mechanic who shares the workshop with Bruno: he knows about robots. */
+    EFRAIN(GameText.EFRAIN, "npc/efrain", GameText.EFRAIN_DIALOGUES,
+            new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 2, 5)),
     /** The guard of the gate of the fenced town. */
     SAMUEL(GameText.SAMUEL, "npc/samuel", GameText.SAMUEL_DIALOGUES,
             new TileLocation(GameMap.TOWN_COTTAGE.ordinal(), 3, 4)),

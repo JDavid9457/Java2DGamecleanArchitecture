@@ -315,12 +315,12 @@ class SaveRoundTripTest {
     @Test
     void whatWasAskedComesBack() {
         game.errands().set(ErrandId.LOST_BOOK, ErrandState.ASKED);
-        game.errands().set(ErrandId.EMPTY_BOTTLES, ErrandState.DONE);
+        game.errands().set(ErrandId.CAT_SIESTA, ErrandState.DONE);
 
         saveAndStartAgain();
 
         assertEquals(ErrandState.ASKED, game.errands().state(ErrandId.LOST_BOOK));
-        assertEquals(ErrandState.DONE, game.errands().state(ErrandId.EMPTY_BOTTLES));
+        assertEquals(ErrandState.DONE, game.errands().state(ErrandId.CAT_SIESTA));
     }
 
     @Test

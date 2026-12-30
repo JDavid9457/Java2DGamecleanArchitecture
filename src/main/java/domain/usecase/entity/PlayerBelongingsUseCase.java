@@ -1,5 +1,8 @@
 package domain.usecase.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import domain.model.character.Magazine;
 import domain.model.character.Pouch;
 import domain.model.game.Ammo;
@@ -8,6 +11,7 @@ import domain.model.text.GameText;
 import domain.usecase.item.BareHandsUseCase;
 import domain.usecase.item.BootsUseCase;
 import domain.usecase.item.BulletproofVestUseCase;
+import domain.usecase.item.EmptyBottleUseCase;
 import domain.usecase.item.GunUseCase;
 import domain.usecase.item.ItemBagUseCase;
 import domain.usecase.item.ItemCatalogUseCase;
@@ -36,6 +40,17 @@ public class PlayerBelongingsUseCase {
     /** @return the stones, bottles and bullets carried, never null */
     Pouch pouch() {
         return pouch;
+    }
+
+    /** @return what can be sold, in order: all that is in the bag and then the empty bottles, together */
+    public List<ItemUseCase> forSale() {
+        List<ItemUseCase> all = new ArrayList<>(playerUseCase.inventory().items());
+        if (pouch.count(Ammo.BOTTLE) > 0) {
+            EmptyBottleUseCase bottles = new EmptyBottleUseCase(playerUseCase.events());
+            bottles.setAmount(pouch.count(Ammo.BOTTLE));
+            all.add(bottles);
+        }
+        return all;
     }
 
     /** No stones, bottles or bullets left, and the usual rounds in the guns. */

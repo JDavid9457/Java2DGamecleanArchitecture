@@ -48,7 +48,8 @@ public final class TileCatalog {
     // 3x3 tiles the small ones, 5x3 the big ones
     private static final List<Building> BUILDINGS = List.of(Building.small(48, "house_red_"),
             Building.small(57, "house_blue_"), Building.small(66, "house_green_"), Building.big(122, "lab_"),
-            Building.small(150, "house_diner_"), Building.big(159, "hospital_"));
+            Building.small(150, "house_diner_"), Building.big(159, "hospital_"),
+            Building.small(199, "house_armory_"));
 
     private static final List<TileDefinition> SINGLE_TILES = List.of(
             new TileDefinition(11, "grass01", WALKABLE),
@@ -145,7 +146,12 @@ public final class TileCatalog {
             new TileDefinition(195, "base_rubble", SOLID),
             new TileDefinition(196, "base_crates", SOLID),
             new TileDefinition(197, "hospital_floor_dirty", WALKABLE),
-            new TileDefinition(198, "base_grate", WALKABLE));
+            new TileDefinition(198, "base_grate", WALKABLE),
+            new TileDefinition(208, "armory_wall", SOLID),
+            new TileDefinition(209, "armory_rack", SOLID),
+            new TileDefinition(210, "armory_pistols", SOLID),
+            new TileDefinition(211, "armory_counter", SOLID),
+            new TileDefinition(212, "armory_target", SOLID));
 
     private static final List<TileDefinition> DEFINITIONS = build();
 

@@ -165,6 +165,8 @@ public enum GameText implements WordingRepository {
     ANA_DIALOGUES,
     BRUNO,
     BRUNO_DIALOGUES,
+    EFRAIN,
+    EFRAIN_DIALOGUES,
     SAMUEL,
     SAMUEL_DIALOGUES,
     LUCIA,
@@ -178,12 +180,6 @@ public enum GameText implements WordingRepository {
     /** The artificial intelligence of the laboratory. */
     VEGA,
     VEGA_SCREEN,
-    /** %d how many. */
-    BOTTLES_ASKED,
-    /** %d how many he wants, %d how many the player has. */
-    BOTTLES_REMINDER,
-    /** %d how many. */
-    BOTTLES_THANKS,
     LAPTOP,
     MAGIC_BOOK,
     MAGIC_BOOK_DESCRIPTION,
@@ -305,6 +301,7 @@ public enum GameText implements WordingRepository {
     MAP_LEAK_LAB,
     MAP_RESTAURANT,
     MAP_HOSPITAL,
+    MAP_ARMORY,
     REGION_TOWN,
     REGION_HOSPITAL,
     REGION_VILLAGE,
@@ -345,8 +342,29 @@ public enum GameText implements WordingRepository {
     MUSHROOM,
     MUSHROOM_DESCRIPTION,
     THREW_UP,
-    SELL_BOTTLE,
-    BOTTLE_SOLD,
+    BOTTLE_DESCRIPTION,
+    /** What a merchant who also improves weapons does. */
+    IMPROVE,
+    ARMORY_TITLE,
+    YOUR_MONEY,
+    IT_COSTS,
+    /** The benches where things are made. */
+    CRAFT_GADGETS,
+    CRAFT_GADGETS_HELLO,
+    CRAFT_ROBOTS,
+    CRAFT_ROBOTS_HELLO,
+    CRAFT_NEEDS,
+    CRAFT_MISSING,
+    /** %s what. */
+    CRAFT_DONE,
+    CRAFT_REPAIR,
+    CRAFT_REPAIR_DESCRIPTION,
+    CRAFT_NO_DAMAGED_ROBOT,
+    /** %d how many. */
+    CRAFT_ROBOTS_MENDED,
+    CRAFT_HELP,
+    /** One shot of the laser gun. */
+    CHARGE,
     SHOTGUN,
     SHOTGUN_DESCRIPTION,
     SHELLS,
@@ -653,6 +671,9 @@ public enum GameText implements WordingRepository {
         if (map == GameMap.HOSPITAL.ordinal()) {
             return MAP_HOSPITAL.text();
         }
+        if (map == GameMap.ARMORY.ordinal()) {
+            return MAP_ARMORY.text();
+        }
         return (map == GameMap.WORLD.ordinal() ? MAP_WORLD : MAP_INTERIOR).text();
     }
 
@@ -674,6 +695,22 @@ public enum GameText implements WordingRepository {
             case POWER -> STAT_POWER;
             case RATE -> STAT_RATE;
             case RANGE -> STAT_RANGE;
+        };
+    }
+
+    /**
+     * @param supply something carried in the pouch, not null
+     * @return what one of them is called
+     */
+    public static GameText supplyName(Ammo supply) {
+        return switch (supply) {
+            case STONE -> STONE;
+            case BOTTLE -> BOTTLE;
+            case BULLET -> BULLET;
+            case BATTERY -> CHARGE;
+            case GRENADE -> GRENADE;
+            case MOLOTOV -> MOLOTOV;
+            default -> roundsName(supply);
         };
     }
 

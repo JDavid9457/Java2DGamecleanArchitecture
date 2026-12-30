@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
+import domain.model.craft.Bench;
 import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
@@ -28,6 +29,7 @@ import domain.model.rules.gateway.LevelingRules;
 import domain.model.rules.gateway.TradeRules;
 import domain.model.text.GameText;
 import domain.model.vehicle.TruckState;
+import domain.usecase.craft.CraftingUseCase;
 import domain.usecase.cutscene.CutscenePlayerUseCase;
 import domain.usecase.cutscene.PlaneCrashUseCase;
 import domain.usecase.entity.EntityUseCase;
@@ -36,6 +38,7 @@ import domain.usecase.entity.TraderUseCase;
 import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.hack.HackingUseCase;
+import domain.usecase.input.CraftingInputUseCase;
 import domain.usecase.input.SlotsInputUseCase;
 import domain.usecase.input.TradeInputUseCase;
 import domain.usecase.input.UiStateUseCase;
@@ -135,6 +138,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     private final AppetiteUseCase appetiteUseCase = new AppetiteUseCase(this, clock);
     private final HackingUseCase hackingUseCase = new HackingUseCase(this, new Random());
     private final WorkshopUseCase workshopUseCase = new WorkshopUseCase(this);
+    private final CraftingUseCase craftingUseCase;
     private final ItemCatalogUseCase items;
     private SaveGameUseCase saves;
 
@@ -149,6 +153,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
         this.mapLoader = ports.storage().maps();
         this.settings = new SettingsUseCase(ports.settings(), ports.audio());
         this.display = ports.settings().display();
+        this.craftingUseCase = new CraftingUseCase(this);
         this.tileMapUseCase = new TileMapUseCase(WorldUseCase.MAX_MAPS, TileMapUseCase.TILE_KINDS);
         this.collisionCheckerUseCase = new CollisionCheckerUseCase(dimensions, tileMapUseCase, worldUseCase,
                 this::player);
@@ -316,6 +321,17 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     @Override
     public WorkshopUseCase workshop() {
         return workshopUseCase;
+    }
+
+    @Override
+    public CraftingUseCase crafting() {
+        return craftingUseCase;
+    }
+
+    @Override
+    public void openCrafting(Bench bench) {
+        craftingUseCase.open(bench);
+        CraftingInputUseCase.open(ui);
     }
 
     @Override

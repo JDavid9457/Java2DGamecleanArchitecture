@@ -28,7 +28,9 @@ public enum GameMap {
     /** In the fenced town: something hot to eat. */
     RESTAURANT("restaurant"),
     /** In the meadow west of the north road: only the robots that took care of people are left. */
-    HOSPITAL("hospital");
+    HOSPITAL("hospital"),
+    /** Where weapons are sold and improved, in the village. */
+    ARMORY("armory");
 
     private final String fileName;
 

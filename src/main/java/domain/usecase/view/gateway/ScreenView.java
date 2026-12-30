@@ -4,6 +4,7 @@ import domain.model.exploration.ExploredMap;
 import domain.model.quest.QuestLog;
 import domain.model.rules.gateway.TradeRules;
 import domain.model.vehicle.TruckState;
+import domain.usecase.craft.CraftingUseCase;
 import domain.usecase.cutscene.CutscenePlayerUseCase;
 import domain.usecase.hack.HackingUseCase;
 import domain.usecase.input.UiStateUseCase;
@@ -52,6 +53,9 @@ public interface ScreenView extends GameView {
 
     /** @return where weapons are improved */
     WorkshopUseCase workshop();
+
+    /** @return where things are made */
+    CraftingUseCase crafting();
 
     /** @return the scene being played, if there is one */
     CutscenePlayerUseCase cutscene();

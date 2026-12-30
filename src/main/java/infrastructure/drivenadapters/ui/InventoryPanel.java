@@ -6,13 +6,16 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.List;
 
-import domain.usecase.view.gateway.ScreenView;
+import domain.model.character.Inventory;
 import domain.model.geometry.Box;
 import domain.model.text.GameText;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.input.UiStateUseCase;
 import domain.usecase.item.ItemUseCase;
+import domain.usecase.view.gateway.ScreenView;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -35,6 +38,7 @@ public class InventoryPanel {
     private static final int FRAME_WIDTH = 6;
     private static final int FRAME_HEIGHT = 5;
     private static final int DESCRIPTION_HEIGHT = 3;
+    private static final int SLOTS = 20;
     // The name and two lines of text fit in the description box
     private static final int DESCRIPTION_LINES = 3;
     // The count of a stack of alike items
@@ -59,25 +63,38 @@ public class InventoryPanel {
      * @param showCursor true to show the cursor and the selected item's description
      */
     public void draw(Graphics2D g2, EntityUseCase owner, boolean showCursor) {
+        draw(g2, owner, owner.inventory().items(), showCursor);
+    }
+
+    /**
+     * The player's grid with something more than the bag in it.
+     *
+     * @param items what is seen in it, in order, not null
+     */
+    void drawForSale(Graphics2D g2, List<ItemUseCase> items) {
+        draw(g2, game.player(), items, true);
+    }
+
+    private void draw(Graphics2D g2, EntityUseCase owner, List<ItemUseCase> items, boolean showCursor) {
         int tile = game.dimensions().tileSize();
         boolean isPlayer = owner == game.player();
         int frameX = tile * (isPlayer ? PLAYER_FRAME_COL : MERCHANT_FRAME_COL);
         Rectangle frame = new Rectangle(frameX, tile, tile * FRAME_WIDTH, tile * FRAME_HEIGHT);
 
         UiDraw.subWindow(g2, frame);
-        drawItems(g2, owner, frame);
+        drawItems(g2, owner, items, frame);
 
         if (showCursor) {
             int col = isPlayer ? game.ui().playerSlotCol : game.ui().merchantSlotCol;
             int row = isPlayer ? game.ui().playerSlotRow : game.ui().merchantSlotRow;
             drawCursor(g2, frame, new Point(col, row));
-            drawDescription(g2, owner, frame, UiStateUseCase.itemIndexOnSlot(col, row));
+            drawDescription(g2, items, frame, UiStateUseCase.itemIndexOnSlot(col, row));
         }
     }
 
-    private void drawItems(Graphics2D g2, EntityUseCase owner, Rectangle frame) {
-        for (int i = 0; i < owner.inventory().size(); i++) {
-            ItemUseCase itemUseCase = owner.inventory().get(i);
+    private void drawItems(Graphics2D g2, EntityUseCase owner, List<ItemUseCase> items, Rectangle frame) {
+        for (int i = 0; i < Math.min(items.size(), SLOTS); i++) {
+            ItemUseCase itemUseCase = items.get(i);
             Point slot = slotPosition(frame, new Point(i % UiStateUseCase.INVENTORY_COLUMNS,
                     i / UiStateUseCase.INVENTORY_COLUMNS));
 
@@ -129,14 +146,14 @@ public class InventoryPanel {
     }
 
     // Description box under the grid, only if the cursor is on an item
-    private void drawDescription(Graphics2D g2, EntityUseCase owner, Rectangle frame, int itemIndex) {
+    private void drawDescription(Graphics2D g2, List<ItemUseCase> items, Rectangle frame, int itemIndex) {
         g2.setFont(g2.getFont().deriveFont(DESCRIPTION_FONT_SIZE));
-        if (itemIndex >= owner.inventory().size()) {
+        if (itemIndex >= items.size()) {
             return;
         }
         int y = frame.y + frame.height;
         UiDraw.subWindow(g2, new Rectangle(frame.x, y, frame.width, game.dimensions().tileSize() * DESCRIPTION_HEIGHT));
-        UiDraw.lines(g2, owner.inventory().get(itemIndex).description(),
+        UiDraw.lines(g2, items.get(itemIndex).description(),
                 new Point(frame.x + PADDING, y + game.dimensions().tileSize()), DESCRIPTION_LINE_HEIGHT);
     }
 

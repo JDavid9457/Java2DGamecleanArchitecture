@@ -1,7 +1,5 @@
 package domain.usecase.input;
 
-import java.util.Objects;
-
 import domain.model.exceptions.BusinessException;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
@@ -11,13 +9,15 @@ import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.input.gateway.GameControls;
 import domain.usecase.item.EmptyBottleUseCase;
 import domain.usecase.item.ItemCatalogUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.item.PickupUseCase;
 import domain.usecase.trade.TradeUseCase;
+import domain.usecase.workshop.WorkshopUseCase;
 
-/** Trading with the merchant: choose Buy/Sell/Leave, then buy or sell items. */
+/** Trading with a merchant: choose what to do with them, then buy or sell items, or have weapons improved. */
 public class TradeInputUseCase extends StateInputUseCase {
 
     // Pages of the trade screen (ui.subState)
@@ -25,22 +25,25 @@ public class TradeInputUseCase extends StateInputUseCase {
     public static final int BUY = 1;
     public static final int SELL = 2;
 
-    // Options of the SELECT page (ui.selectedOption)
+    /** The first of the options of the SELECT page (ui.selectedOption), whoever trades. */
     public static final int BUY_OPTION = 0;
-    public static final int SELL_OPTION = 1;
-    public static final int BOTTLES_OPTION = 2;
-    public static final int LEAVE_OPTION = 3;
 
     private final PlayerUseCase playerUseCase;
     private final GameEvents events;
     private final TradeUseCase trade;
+    private final WorkshopUseCase workshopUseCase;
     private final ItemCatalogUseCase catalog;
 
-    public TradeInputUseCase(MenuDeskUseCase desk, PlayerUseCase playerUseCase, TradeUseCase trade, GameEvents events) {
+    /**
+     * @param desk menus and sounds, not null
+     * @param game what it changes, not null
+     */
+    public TradeInputUseCase(MenuDeskUseCase desk, GameControls game) {
         super(desk);
-        this.playerUseCase = Objects.requireNonNull(playerUseCase, "player");
-        this.trade = Objects.requireNonNull(trade, "trade");
-        this.events = Objects.requireNonNull(events, "events");
+        this.playerUseCase = game.player();
+        this.trade = new TradeUseCase(game.tradeRules());
+        this.events = game.events();
+        this.workshopUseCase = game.workshop();
         this.catalog = new ItemCatalogUseCase(events);
     }
 
@@ -48,7 +51,7 @@ public class TradeInputUseCase extends StateInputUseCase {
     public void handle(GameAction action) {
         switch (ui.subState) {
             case SELECT:
-                moveMenuCursor(action, LEAVE_OPTION, true);
+                moveMenuCursor(action, ui.merchant.options().size() - 1, true);
                 if (action == GameAction.CONFIRM) {
                     confirmSelect();
                 } else if (action == GameAction.MENU) {
@@ -73,19 +76,19 @@ public class TradeInputUseCase extends StateInputUseCase {
     }
 
     private void confirmSelect() {
-        switch (ui.selectedOption) {
-            case BUY_OPTION:
-                ui.subState = BUY;
-                break;
-            case SELL_OPTION:
-                ui.subState = SELL;
-                break;
-            case BOTTLES_OPTION:
-                sellBottle();
-                break;
-            case LEAVE_OPTION:
-                leave();
-                break;
+        switch (ui.merchant.options().get(ui.selectedOption)) {
+            case BUY -> ui.subState = BUY;
+            case SELL -> ui.subState = SELL;
+            case IMPROVE -> improveWeapons();
+            case LEAVE -> leave();
+        }
+    }
+
+    private void improveWeapons() {
+        if (workshopUseCase.openAtTheShop(playerUseCase.weapon())) {
+            WorkshopInputUseCase.open(ui);
+        } else {
+            ui.setDialogue(GameText.NO_WEAPON_TO_IMPROVE.text());
         }
     }
 
@@ -98,14 +101,8 @@ public class TradeInputUseCase extends StateInputUseCase {
 
     // One each time Enter is pressed, so some can be kept to throw
     private void sellBottle() {
-        try {
-            int paid = trade.sellSupplies(playerUseCase.wallet(), playerUseCase.pouch(), Ammo.BOTTLE,
-                    EmptyBottleUseCase.PRICE);
-            events.playSound(SoundId.COIN);
-            ui.setDialogue(GameText.BOTTLE_SOLD.formatted(paid, playerUseCase.pouch().count(Ammo.BOTTLE)));
-        } catch (BusinessException e) {
-            ui.setDialogue(GameText.problem(e.error()).text());
-        }
+        trade.sellSupplies(playerUseCase.wallet(), playerUseCase.pouch(), Ammo.BOTTLE, EmptyBottleUseCase.PRICE);
+        events.playSound(SoundId.COIN);
     }
 
     private void buySelectedItem() {
@@ -130,7 +127,11 @@ public class TradeInputUseCase extends StateInputUseCase {
     private void sellSelectedItem() {
         int itemIndex = UiStateUseCase.itemIndexOnSlot(ui.playerSlotCol, ui.playerSlotRow);
         if (!playerUseCase.inventory().hasItemAt(itemIndex)) {
-            return; // Empty slot
+            // After the bag come the empty bottles; any other slot is empty
+            if (itemIndex < playerUseCase.belongings().forSale().size()) {
+                sellBottle();
+            }
+            return;
         }
         try {
             boolean equipped = playerUseCase.isEquipped(playerUseCase.inventory().get(itemIndex));

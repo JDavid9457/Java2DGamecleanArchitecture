@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import domain.model.errand.ErrandId;
 import domain.model.errand.ErrandState;
-import domain.model.game.Ammo;
 import domain.model.game.GameDimensions;
 import domain.model.game.GameMap;
 import domain.model.game.GridSize;
@@ -36,8 +35,8 @@ class VillageTest {
 
     private final GameContextUseCase game = FakePorts.game(new GameDimensions(TILE, new GridSize(20, 12)));
     private final PlayerUseCase playerUseCase = game.player();
+    private final VillagerUseCase bruno = new VillagerUseCase(game, Neighbour.BRUNO);
     private final OldManUseCase oldManUseCase = new OldManUseCase(game);
-    private final VillagerUseCase bruno = new VillagerUseCase(game, Neighbour.BRUNO, new BottlesErrandUseCase(game));
 
     @BeforeEach
     void nothingOnTheMaps() {
@@ -86,20 +85,6 @@ class VillageTest {
         oldManUseCase.speak();
 
         assertEquals(1, booksInTheRuins());
-    }
-
-    @Test
-    void brunoTurnsBottlesIntoMolotovs() {
-        playerUseCase.pouch().add(Ammo.BOTTLE, BottlesErrandUseCase.BOTTLES - 1);
-        bruno.speak();
-        bruno.speak();
-        assertEquals(0, playerUseCase.pouch().count(Ammo.MOLOTOV));
-
-        playerUseCase.pouch().add(Ammo.BOTTLE, 3);
-        bruno.speak();
-
-        assertEquals(BottlesErrandUseCase.MOLOTOVS, playerUseCase.pouch().count(Ammo.MOLOTOV));
-        assertEquals(2, playerUseCase.pouch().count(Ammo.BOTTLE));
     }
 
     @Test

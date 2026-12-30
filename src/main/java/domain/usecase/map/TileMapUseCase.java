@@ -14,7 +14,7 @@ import domain.model.game.GridSize;
 public class TileMapUseCase {
 
     /** Tile numbers that exist; the tile table of the presentation says which ones are solid. */
-    public static final int TILE_KINDS = 200;
+    public static final int TILE_KINDS = 220;
 
     private static final int[][] EMPTY = new int[1][1];
 

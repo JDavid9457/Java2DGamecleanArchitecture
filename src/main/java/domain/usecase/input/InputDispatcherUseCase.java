@@ -3,11 +3,10 @@ package domain.usecase.input;
 import java.util.EnumMap;
 import java.util.Map;
 
-import domain.usecase.input.gateway.GameControls;
 import domain.model.game.GameAction;
 import domain.model.game.GameState;
 import domain.model.game.PointerEvent;
-import domain.usecase.trade.TradeUseCase;
+import domain.usecase.input.gateway.GameControls;
 
 /**
  * Runs on the game thread at the start of every frame: takes the key
@@ -33,12 +32,12 @@ public class InputDispatcherUseCase {
         handlers.put(GameState.GRAPHICS, new GraphicsInputUseCase(desk, game.settings()));
         handlers.put(GameState.SOUND, new SoundInputUseCase(desk, game.settings()));
         handlers.put(GameState.GAME_OVER, new GameOverInputUseCase(desk, game));
-        handlers.put(GameState.TRADE, new TradeInputUseCase(desk, game.player(), new TradeUseCase(game.tradeRules()),
-                game.events()));
+        handlers.put(GameState.TRADE, new TradeInputUseCase(desk, game));
         handlers.put(GameState.SAVE, new SaveInputUseCase(desk, game.saves(), game.events()));
         handlers.put(GameState.SLOTS, new SlotsInputUseCase(desk, game));
         handlers.put(GameState.HACKING, new HackInputUseCase(desk, game.hacking()));
         handlers.put(GameState.WORKSHOP, new WorkshopInputUseCase(desk, game.workshop()));
+        handlers.put(GameState.CRAFTING, new CraftingInputUseCase(desk, game.crafting()));
         handlers.put(GameState.CUTSCENE, new CutsceneInputUseCase(desk, game.cutscene()));
         // TRANSITION ignores input on purpose (the screen is fading)
     }

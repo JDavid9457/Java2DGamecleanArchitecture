@@ -30,6 +30,7 @@ public class WorkshopScreen implements Screen {
 
     private static final Color GOLD = new Color(255, 214, 92);
     private static final Color BETTER = new Color(124, 232, 140);
+    private static final Color TOO_MUCH = new Color(255, 120, 104);
     private static final Color UNLIT = new Color(255, 255, 255, 60);
     private static final Color SELECTED = new Color(255, 255, 255, 38);
     private static final Color BENCH = new Color(58, 66, 92);
@@ -82,7 +83,8 @@ public class WorkshopScreen implements Screen {
         UiDraw.subWindow(g2, WINDOW);
         g2.setColor(GOLD);
         g2.setFont(g2.getFont().deriveFont(TITLE_FONT));
-        drawCentered(g2, GameText.WORKSHOP_TITLE.text(), WINDOW, TITLE_BASELINE);
+        GameText title = game.workshop().isAtTheShop() ? GameText.ARMORY_TITLE : GameText.WORKSHOP_TITLE;
+        drawCentered(g2, title.text(), WINDOW, TITLE_BASELINE);
         game.workshop().weapon().ifPresent(weaponUseCase -> {
             drawBench(g2, weaponUseCase);
             drawStock(g2);
@@ -129,10 +131,36 @@ public class WorkshopScreen implements Screen {
                 ARROW + 2 * ARROW_MARGIN, 4 * ARROW), side));
     }
 
-    // What there is to improve it with
+    // What there is to improve it with: kits, or money and what the armory asks for the chosen row
     private void drawStock(Graphics2D g2) {
+        if (game.workshop().isAtTheShop()) {
+            drawPrices(g2);
+            return;
+        }
         drawStock(g2, STOCK_TOP, GameText.WEAPON_KIT, ItemId.WEAPON_KIT);
         drawStock(g2, STOCK_TOP + STOCK_STEP, GameText.SILENCER, ItemId.SILENCER);
+    }
+
+    private void drawPrices(Graphics2D g2) {
+        int money = game.player().wallet().coins();
+        g2.setColor(GOLD);
+        drawAmount(g2, STOCK_TOP, GameText.YOUR_MONEY, money);
+        List<WorkshopRow> rows = game.workshop().rows();
+        if (game.ui().selectedOption < rows.size()) {
+            game.workshop().price(rows.get(game.ui().selectedOption)).ifPresent(price -> {
+                g2.setColor(price > money ? TOO_MUCH : BETTER);
+                drawAmount(g2, STOCK_TOP + STOCK_STEP, GameText.IT_COSTS, price);
+            });
+        }
+    }
+
+    // The amount in the current color, and what it is in white
+    private static void drawAmount(Graphics2D g2, int top, GameText name, int coins) {
+        g2.setFont(g2.getFont().deriveFont(FONT));
+        String amount = "$" + coins;
+        g2.drawString(amount, UiDraw.rightAlignedX(g2, amount, STAND.x + STAND.width), top + ICON - TEXT_LEFT);
+        g2.setColor(Color.white);
+        g2.drawString(name.text(), STAND.x, top + ICON - TEXT_LEFT);
     }
 
     private void drawStock(Graphics2D g2, int top, GameText name, ItemId id) {

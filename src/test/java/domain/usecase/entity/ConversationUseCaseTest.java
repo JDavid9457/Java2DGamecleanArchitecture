@@ -19,6 +19,7 @@ import domain.model.geometry.Direction;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.text.GameText;
+import domain.model.trade.TradeOption;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContextUseCase;
 import domain.usecase.input.DialogueInputUseCase;
@@ -27,8 +28,6 @@ import domain.usecase.input.TradeInputUseCase;
 import domain.usecase.input.UiStateUseCase;
 import domain.usecase.item.MachineGunUseCase;
 import domain.usecase.item.PistolUseCase;
-import domain.usecase.rules.StandardTradeRulesUseCase;
-import domain.usecase.trade.TradeUseCase;
 
 import infrastructure.drivenadapters.text.ResourceTextRepository;
 
@@ -116,11 +115,9 @@ class ConversationUseCaseTest {
         for (GameAction key : new GameAction[] { GameAction.MENU, GameAction.CONFIRM }) {
             game.openTradeWith(merchantUseCase);
             ui.changeState(GameState.TRADE);
-            ui.selectedOption = TradeInputUseCase.LEAVE_OPTION;
+            ui.selectedOption = merchantUseCase.options().indexOf(TradeOption.LEAVE);
 
-            new TradeInputUseCase(new MenuDeskUseCase(ui, game.audio()), playerUseCase,
-                    new TradeUseCase(new StandardTradeRulesUseCase()), events)
-                    .handle(key);
+            new TradeInputUseCase(new MenuDeskUseCase(ui, game.audio()), game).handle(key);
 
             assertEquals(GameState.PLAY, ui.state());
             assertEquals(GameText.COME_AGAIN.text(), merchantUseCase.speech().line().orElseThrow());

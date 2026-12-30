@@ -1,9 +1,13 @@
 package domain.usecase.villager;
 
-import domain.usecase.entity.gateway.Surroundings;
+import java.util.List;
+
+import domain.model.geometry.Direction;
 import domain.model.item.Rounds;
 import domain.model.text.GameText;
+import domain.model.trade.TradeOption;
 import domain.usecase.entity.TraderUseCase;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.AmmoBoxUseCase;
 import domain.usecase.item.BatteryUseCase;
 import domain.usecase.item.LaserGunUseCase;
@@ -14,7 +18,7 @@ import domain.usecase.item.ShotgunUseCase;
 import domain.usecase.item.SilencerUseCase;
 import domain.usecase.item.WeaponKitUseCase;
 
-/** Vera, who shares the workshop with Bruno: guns, every kind of bullets, and the parts to improve weapons. */
+/** Vera, who runs the armory: guns, every kind of bullets, the parts to improve weapons, and she improves them too. */
 public class GunsmithUseCase extends TraderUseCase {
 
     private static final String SPRITES = "npc/vera";
@@ -33,5 +37,17 @@ public class GunsmithUseCase extends TraderUseCase {
             inventory().add(new RoundsBoxUseCase(events(), rounds));
         }
         inventory().add(new BatteryUseCase(events()));
+    }
+
+    /** She does not leave the counter. */
+    @Override
+    public void setAction() {
+        standStill = true;
+        face(Direction.DOWN);
+    }
+
+    @Override
+    public List<TradeOption> options() {
+        return List.of(TradeOption.BUY, TradeOption.SELL, TradeOption.IMPROVE, TradeOption.LEAVE);
     }
 }

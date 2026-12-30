@@ -89,7 +89,7 @@ class NewPlacesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "restaurant,43,75", "hospital,35,42", "base,80,79", "helicopter,80,88", "rockets,74,86",
+    @CsvSource({ "restaurant,43,75", "armory,62,53", "hospital,35,42", "base,80,79", "helicopter,80,88", "rockets,74,86",
             "west fence,72,88" })
     void theyCanBeReachedOnFoot(String place, int col, int row) {
         assertTrue(canWalkTo(new GridPoint(col, row)), place);
@@ -139,8 +139,8 @@ class NewPlacesTest {
 
     @Test
     void theCookDoesNotLeaveTheCounterAndEscapeLeavesTheTrade() {
-        EntityUseCase cook = Stream.of(game.world().npcs[GameMap.RESTAURANT.ordinal()])
-                .filter(CookUseCase.class::isInstance)
+        CookUseCase cook = Stream.of(game.world().npcs[GameMap.RESTAURANT.ordinal()])
+                .filter(CookUseCase.class::isInstance).map(CookUseCase.class::cast)
                 .findFirst().orElseThrow();
         GridPoint counter = tileOf(cook);
         for (int frame = 0; frame < 300; frame++) {

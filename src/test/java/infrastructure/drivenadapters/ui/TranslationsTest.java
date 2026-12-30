@@ -51,7 +51,7 @@ class TranslationsTest {
     private static final Set<WordingRepository> MORE_DIALOGUES = Set.of(GameText.VEGA_SCREEN, GameText.LEVEL_UP,
             GameText.HASTE_DRUNK, GameText.POTION_DRUNK, GameText.LIFE_ALREADY_FULL, GameText.FELL_INTO_PIT,
             GameText.HEALING_POOL, GameText.FOOD_EATEN, GameText.NOT_HUNGRY, GameText.TRUCK_FIXED,
-            GameText.BOTTLE_SOLD, GameText.COME_AGAIN,
+            GameText.COME_AGAIN,
             GameText.MEDKIT_USED, GameText.LIFE_ALREADY_FULL_MEDKIT, GameText.SAVE_FAILED, GameText.TRUCK_HINT,
             StoryText.WELCOME, StoryText.CANTEEN_FULL, StoryText.PANELS_PLAN, StoryText.PANEL_GUARDED,
             StoryText.PANEL_NO_ROOM, StoryText.PANEL_TAKEN, StoryText.ASSESSMENT,

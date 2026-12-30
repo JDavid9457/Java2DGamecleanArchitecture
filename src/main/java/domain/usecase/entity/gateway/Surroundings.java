@@ -1,5 +1,6 @@
 package domain.usecase.entity.gateway;
 
+import domain.model.craft.Bench;
 import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
@@ -74,4 +75,11 @@ public interface Surroundings {
      * @param merchant who sells, not null
      */
     void openTradeWith(TraderUseCase merchant);
+
+    /**
+     * Opens the screen where things are made.
+     *
+     * @param bench whose, not null
+     */
+    void openCrafting(Bench bench);
 }

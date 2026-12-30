@@ -18,7 +18,7 @@ import domain.usecase.tile.InteractiveTileUseCase;
  */
 public class WorldUseCase {
 
-    public static final int MAX_MAPS = 13;
+    public static final int MAX_MAPS = 14;
     // How many of each thing fit on one map
     public static final int MAX_OBJECTS = 200;
     public static final int MAX_NPCS = 40;

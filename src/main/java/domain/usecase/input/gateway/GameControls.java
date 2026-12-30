@@ -4,6 +4,7 @@ import domain.model.game.gateway.AudioPort;
 import domain.model.game.gateway.GameEvents;
 import domain.model.game.gateway.InputPort;
 import domain.model.rules.gateway.TradeRules;
+import domain.usecase.craft.CraftingUseCase;
 import domain.usecase.cutscene.CutscenePlayerUseCase;
 import domain.usecase.input.InputDispatcherUseCase;
 import domain.usecase.input.StateInputUseCase;
@@ -34,6 +35,9 @@ public interface GameControls extends GameSession, PlayControls {
 
     /** @return where weapons are improved */
     WorkshopUseCase workshop();
+
+    /** @return where things are made */
+    CraftingUseCase crafting();
 
     /** @return the scene being played, if there is one */
     CutscenePlayerUseCase cutscene();

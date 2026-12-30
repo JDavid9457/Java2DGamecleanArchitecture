@@ -13,7 +13,7 @@ import domain.model.menu.MenuArea;
 import domain.model.save.SlotSummary;
 import domain.model.text.StoryText;
 import domain.model.text.gateway.WordingRepository;
-import domain.usecase.entity.EntityUseCase;
+import domain.usecase.entity.TraderUseCase;
 
 /**
  * What the screen is showing: the current game state, the menus and the
@@ -37,7 +37,7 @@ public class UiStateUseCase {
     public int playerSlotRow = 0;
     public int merchantSlotCol = 0;
     public int merchantSlotRow = 0;
-    public EntityUseCase merchant;              // Merchant the player is trading with
+    public TraderUseCase merchant;              // Merchant the player is trading with
     // Where leaving the options window goes back to: the title screen or the game
     public GameState optionsReturnState = GameState.PLAY;
 

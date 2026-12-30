@@ -1,0 +1,4 @@
+# The armory of the village: Vera sells weapons, and improves those of whoever comes.
+# One thing per line: KIND NAME COL ROW (the tile, counted from 0).
+
+NPC     VERA           5  3

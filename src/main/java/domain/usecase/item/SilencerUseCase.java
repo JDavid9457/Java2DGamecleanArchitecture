@@ -9,7 +9,8 @@ import domain.model.text.GameText;
 /** Screwed on a pistol or a machine gun in the workshop, nobody hears its shots. It can be taken off again. */
 public class SilencerUseCase extends ItemUseCase {
 
-    private static final int PRICE = 300;
+    /** What it costs new. */
+    public static final int PRICE = 300;
 
     public SilencerUseCase(GameEvents events) {
         super(events);
