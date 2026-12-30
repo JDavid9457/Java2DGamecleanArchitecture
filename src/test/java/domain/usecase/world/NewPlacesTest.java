@@ -22,6 +22,7 @@ import domain.model.game.GameState;
 import domain.model.game.GridSize;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
+import domain.model.pathfinding.Ground;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.ports.StoragePorts;
@@ -36,6 +37,7 @@ import domain.usecase.monster.MedicRobotUseCase;
 import domain.usecase.monster.RobotKindUseCase;
 import domain.usecase.monster.RobotUseCase;
 import domain.usecase.villager.CookUseCase;
+
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
@@ -44,7 +46,7 @@ import infrastructure.drivenadapters.text.ResourceTextRepository;
 class NewPlacesTest {
 
     private static final int TILE = 48;
-    private static final int SIZE = 100;
+    private static final int SIZE = 140;
     private static final int WORLD = GameMap.WORLD.ordinal();
     private static final GridPoint ROAD = new GridPoint(50, 66);
 
@@ -77,7 +79,7 @@ class NewPlacesTest {
                 solid[col][row] = game.tileMap().isSolid(WORLD, col, row);
             }
         }
-        return !new FloodSearch(solid).wayToNearest(ROAD, to::equals).isEmpty();
+        return !new FloodSearch(Ground.of(solid)).wayToNearest(ROAD, to::equals).isEmpty();
     }
 
     private List<RobotUseCase> robots(GameMap map, Predicate<GridPoint> where) {
@@ -87,7 +89,7 @@ class NewPlacesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "restaurant,43,75", "hospital,35,42", "base,80,79", "helicopter,80,88", "rockets,74,86",
+    @CsvSource({ "restaurant,43,75", "armory,62,53", "hospital,35,42", "base,80,79", "helicopter,80,88", "rockets,74,86",
             "west fence,72,88" })
     void theyCanBeReachedOnFoot(String place, int col, int row) {
         assertTrue(canWalkTo(new GridPoint(col, row)), place);
@@ -137,8 +139,8 @@ class NewPlacesTest {
 
     @Test
     void theCookDoesNotLeaveTheCounterAndEscapeLeavesTheTrade() {
-        EntityUseCase cook = Stream.of(game.world().npcs[GameMap.RESTAURANT.ordinal()])
-                .filter(CookUseCase.class::isInstance)
+        CookUseCase cook = Stream.of(game.world().npcs[GameMap.RESTAURANT.ordinal()])
+                .filter(CookUseCase.class::isInstance).map(CookUseCase.class::cast)
                 .findFirst().orElseThrow();
         GridPoint counter = tileOf(cook);
         for (int frame = 0; frame < 300; frame++) {

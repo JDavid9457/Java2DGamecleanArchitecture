@@ -22,7 +22,7 @@ class FloodSearchTest {
     void itGoesAroundTheWall() {
         GridPoint goal = new GridPoint(5, 0);
 
-        List<GridPoint> way = new FloodSearch(wall()).wayToNearest(new GridPoint(1, 0), goal::equals);
+        List<GridPoint> way = new FloodSearch(Ground.of(wall())).wayToNearest(new GridPoint(1, 0), goal::equals);
 
         assertEquals(goal, way.getLast());
         assertEquals(4 + 18, way.size());
@@ -31,7 +31,7 @@ class FloodSearchTest {
 
     @Test
     void itChoosesTheNearestOne() {
-        List<GridPoint> way = new FloodSearch(new boolean[10][10]).wayToNearest(new GridPoint(4, 4),
+        List<GridPoint> way = new FloodSearch(Ground.of(new boolean[10][10])).wayToNearest(new GridPoint(4, 4),
                 place -> place.col() == 9 || place.row() == 2);
 
         assertEquals(List.of(new GridPoint(4, 3), new GridPoint(4, 2)), way);
@@ -42,13 +42,13 @@ class FloodSearchTest {
         boolean[][] blocked = wall();
         blocked[3][9] = true;
 
-        assertTrue(new FloodSearch(blocked).wayToNearest(new GridPoint(1, 0), new GridPoint(5, 0)::equals).isEmpty());
+        assertTrue(new FloodSearch(Ground.of(blocked)).wayToNearest(new GridPoint(1, 0), new GridPoint(5, 0)::equals).isEmpty());
     }
 
     @Test
     void alreadyThereThereIsNoWayToGo() {
         GridPoint here = new GridPoint(1, 1);
 
-        assertTrue(new FloodSearch(wall()).wayToNearest(here, here::equals).isEmpty());
+        assertTrue(new FloodSearch(Ground.of(wall())).wayToNearest(here, here::equals).isEmpty());
     }
 }

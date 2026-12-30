@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-import domain.contracts.MonsterBrain;
-import domain.contracts.Surroundings;
+import domain.usecase.monster.gateway.MonsterBrain;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.GameMap;
@@ -15,7 +15,7 @@ import domain.model.game.Sprite;
 import domain.model.geometry.Box;
 import domain.model.hack.HackOrder;
 import domain.model.hack.HackTechnique;
-import domain.model.hack.Hackable;
+import domain.model.hack.gateway.Hackable;
 import domain.model.monster.RobotBuild;
 import domain.model.pathfinding.GridPoint;
 import domain.model.text.GameText;
@@ -58,7 +58,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     private static final int SMOKE_EVERY = 18;
     private static final Box SOLID_AREA = new Box(10, 16, 28, 30);
     // While on watch it fires now and then wherever it faces
-    private static final int LASER_ONE_IN = 240;
+    private static final int NEVER = Integer.MAX_VALUE;
     // What a robot may carry: money cards ($50 to $200), potions...; one in five a card of $200 to $1000
     private static final LootTableUseCase LOOT = new LootTableUseCase()
             .add(4, LootTableUseCase.money(MoneyCardUseCase::new, 4, 1, RANDOM))
@@ -80,7 +80,8 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     private static final int SHORT_FUSE = 24;
 
     private final RobotKindUseCase kind;
-    private final HunterBrainUseCase ownBrain;
+    private HunterBrainUseCase ownBrain;
+    private boolean onPatrol;
     private boolean overloaded;
     private int framesToSmoke;
     private boolean controlled;
@@ -98,7 +99,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
      * @param kind its model, not null
      */
     protected RobotUseCase(Surroundings game, RobotKindUseCase kind) {
-        this(game, kind, new HunterBrainUseCase(kind.senses(), new WanderBrainUseCase(RANDOM, LASER_ONE_IN),
+        this(game, kind, new HunterBrainUseCase(kind.senses(), new WanderBrainUseCase(RANDOM, NEVER),
                 EyesUseCase.FORWARD));
     }
 
@@ -114,9 +115,22 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
         look().useFigureSprites(kind.sprites(), STEPS);
     }
 
+    /** From now on, while it sees nobody, it goes up and down the roads of the world. */
+    public final void patrolTheRoads() {
+        ownBrain = new HunterBrainUseCase(kind.senses(), new RoadPatrolBrainUseCase(RANDOM), EyesUseCase.FORWARD);
+        useBrain(ownBrain);
+        onPatrol = true;
+    }
+
+    /** @return true if it goes up and down the roads: today it is here, tomorrow anywhere */
+    public final boolean isOnPatrol() {
+        return onPatrol;
+    }
+
     private void fitWith(RobotBuild build) {
         walkAt(build.speed());
         life().resetTo(build.life());
+        isAnotherNow();
         attack = build.attack();
         defense = build.armour();
     }
@@ -316,7 +330,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
             if (floor[i] == part) {
                 floor[i] = null;
                 load = part;
-                events().playSound(SoundId.COIN);
+                emitSound(SoundId.COIN);
                 speech().say(GameText.ROBOT_FOUND.formatted(part.name()));
                 return;
             }
@@ -353,7 +367,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     void giveToPlayer() {
         if (ItemBagUseCase.hasRoomFor(game.player().inventory(), load)) {
             ItemBagUseCase.store(game.player().inventory(), load);
-            events().playSound(SoundId.COIN);
+            emitSound(SoundId.COIN);
             events().showMessage(GameText.ROBOT_GIVES.formatted(load.name()));
             load = null;
         } else {
@@ -370,7 +384,7 @@ public class RobotUseCase extends MonsterUseCase implements Hackable {
     }
 
     private void finishRepair() {
-        events().playSound(SoundId.POWER_UP);
+        emitSound(SoundId.POWER_UP);
         follow(new GuardBrainUseCase(), GameText.ROBOT_REPAIRED.text());
     }
 

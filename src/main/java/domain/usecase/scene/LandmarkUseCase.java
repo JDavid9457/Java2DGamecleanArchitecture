@@ -2,9 +2,9 @@ package domain.usecase.scene;
 
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.EntityType;
-import domain.model.errand.Errand;
+import domain.model.errand.gateway.Errand;
 import domain.model.scene.LandmarkKind;
 import domain.usecase.entity.EntityUseCase;
 

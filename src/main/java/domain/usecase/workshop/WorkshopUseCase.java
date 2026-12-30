@@ -1,11 +1,12 @@
 package domain.usecase.workshop;
 
+import java.util.OptionalInt;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.item.WeaponStat;
@@ -23,13 +24,19 @@ import domain.usecase.item.WeaponUseCase;
 /**
  * Where the weapons carried are improved, one at a time: each level of a
  * number takes a weapon kit; a silencer is put on and taken off; and the
- * bullets are chosen. It says what came of the last thing done.
+ * bullets are chosen. In the armory it is done for money, with no kits. It
+ * says what came of the last thing done.
  */
 public final class WorkshopUseCase {
+
+    // The first level is cheaper than a kit, which can be used anywhere; the last one is not
+    private static final int FIRST_LEVEL_PRICE = 180;
+    private static final int LEVEL_PRICE_STEP = 60;
 
     private final PlayerSurroundings game;
     private WeaponUseCase weaponUseCase;
     private String notice = "";
+    private boolean atTheShop;
 
     /** @param game the place, not null */
     public WorkshopUseCase(PlayerSurroundings game) {
@@ -43,6 +50,43 @@ public final class WorkshopUseCase {
      * @return false if no weapon is carried: there is nothing to do here
      */
     public boolean open(ItemUseCase first) {
+        atTheShop = false;
+        return putOnTheBench(first);
+    }
+
+    /**
+     * Puts a weapon on the bench of the armory, where it is improved for money.
+     *
+     * @param first the one to begin with, as in {@link #open}
+     * @return false if no weapon is carried
+     */
+    public boolean openAtTheShop(ItemUseCase first) {
+        atTheShop = true;
+        return putOnTheBench(first);
+    }
+
+    /** @return true in the armory, where money is paid instead of kits */
+    public boolean isAtTheShop() {
+        return atTheShop;
+    }
+
+    /**
+     * @param row one of {@link #rows()}, not null
+     * @return what the armory asks for it, in coins; empty if it is free, or it is not in the armory
+     */
+    public OptionalInt price(WorkshopRow row) {
+        if (!atTheShop || !applies(row)) {
+            return OptionalInt.empty();
+        }
+        if (row == WorkshopRow.SILENCER) {
+            boolean free = weaponUseCase.tuning().isSilenced() || count(ItemId.SILENCER) > 0;
+            return free ? OptionalInt.empty() : OptionalInt.of(SilencerUseCase.PRICE);
+        }
+        return row.stat().map(stat -> weaponUseCase.tuning().level(stat)).filter(level -> level < TuningUseCase.MOST)
+                .map(level -> OptionalInt.of(FIRST_LEVEL_PRICE + level * LEVEL_PRICE_STEP)).orElse(OptionalInt.empty());
+    }
+
+    private boolean putOnTheBench(ItemUseCase first) {
         List<WeaponUseCase> weapons = weapons();
         notice = "";
         weaponUseCase = weapons.stream().filter(carried -> carried == first).findFirst()
@@ -104,7 +148,7 @@ public final class WorkshopUseCase {
         switch (row) {
             case ROUNDS -> changeRounds();
             case SILENCER -> changeSilencer();
-            default -> row.stat().ifPresent(this::improve);
+            default -> row.stat().ifPresent(stat -> improve(row, stat));
         }
     }
 
@@ -128,14 +172,12 @@ public final class WorkshopUseCase {
                 .sum();
     }
 
-    private void improve(WeaponStat stat) {
+    private void improve(WorkshopRow row, WeaponStat stat) {
         int level = weaponUseCase.tuning().level(stat);
         if (level >= TuningUseCase.MOST) {
             refuse(GameText.STAT_AT_ITS_BEST.text());
-        } else if (count(ItemId.WEAPON_KIT) == 0) {
-            refuse(GameText.KIT_NEEDED.text());
-        } else if (takeOutOfItsStack()) {
-            takeOne(ItemId.WEAPON_KIT);
+        } else if (canPay(row, ItemId.WEAPON_KIT, GameText.KIT_NEEDED) && takeOutOfItsStack()) {
+            pay(row, ItemId.WEAPON_KIT);
             weaponUseCase.tuning().setLevel(stat, level + 1);
             done(SoundId.POWER_UP, GameText.STAT_IMPROVED.formatted(GameText.statName(stat).text(), level + 1));
         }
@@ -152,10 +194,8 @@ public final class WorkshopUseCase {
     private void changeSilencer() {
         if (weaponUseCase.tuning().isSilenced()) {
             takeSilencerOff();
-        } else if (count(ItemId.SILENCER) == 0) {
-            refuse(GameText.SILENCER_NEEDED.text());
-        } else if (takeOutOfItsStack()) {
-            takeOne(ItemId.SILENCER);
+        } else if (canPay(WorkshopRow.SILENCER, ItemId.SILENCER, GameText.SILENCER_NEEDED) && takeOutOfItsStack()) {
+            pay(WorkshopRow.SILENCER, ItemId.SILENCER);
             weaponUseCase.tuning().setSilenced(true);
             done(SoundId.BLOCK, GameText.SILENCER_ON.text());
         }
@@ -170,6 +210,24 @@ public final class WorkshopUseCase {
             weaponUseCase.tuning().setSilenced(false);
             done(SoundId.BLOCK, GameText.SILENCER_OFF.text());
         }
+    }
+
+    // With money where it has a price, else with the part it takes; if there is not enough, it says so
+    private boolean canPay(WorkshopRow row, ItemId part, GameText partNeeded) {
+        OptionalInt price = price(row);
+        if (price.isPresent() && player().wallet().coins() < price.getAsInt()) {
+            refuse(GameText.NOT_ENOUGH_COINS.text());
+            return false;
+        }
+        if (price.isEmpty() && count(part) == 0) {
+            refuse(partNeeded.text());
+            return false;
+        }
+        return true;
+    }
+
+    private void pay(WorkshopRow row, ItemId part) {
+        price(row).ifPresentOrElse(player().wallet()::spend, () -> takeOne(part));
     }
 
     // Only one of a stack is changed: the others go to a slot of their own. False if there is none

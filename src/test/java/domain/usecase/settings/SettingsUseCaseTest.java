@@ -9,9 +9,9 @@ import domain.model.game.SoundId;
 import domain.model.game.Volume;
 import domain.model.game.Volumes;
 import domain.model.game.WindowSize;
-import domain.model.gateways.AudioPort;
-import domain.model.gateways.ConfigRepository;
-import domain.model.gateways.DisplayPort;
+import domain.model.game.gateway.AudioPort;
+import domain.model.game.gateway.ConfigRepository;
+import domain.model.game.gateway.DisplayPort;
 import domain.model.text.Language;
 import domain.model.ports.SettingsPorts;
 import org.junit.jupiter.api.Test;
@@ -72,7 +72,7 @@ class SettingsUseCaseTest {
         }
 
         @Override
-        public void playSoundEffect(SoundId effect) {
+        public void playSoundEffect(SoundId effect, Volume loudness) {
             // Not used
         }
 

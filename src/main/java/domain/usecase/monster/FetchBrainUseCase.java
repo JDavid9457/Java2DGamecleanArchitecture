@@ -4,7 +4,7 @@ import java.util.Comparator;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.item.TruckPartUseCase;
 import domain.usecase.vehicle.SparePartsUseCase;

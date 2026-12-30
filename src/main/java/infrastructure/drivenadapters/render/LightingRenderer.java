@@ -8,7 +8,7 @@ import java.util.Objects;
 import domain.model.game.GameMap;
 import domain.model.geometry.Direction;
 import domain.model.time.Daylight;
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 
 /**
  * The light of the time of day over the world map: a colored veil that is

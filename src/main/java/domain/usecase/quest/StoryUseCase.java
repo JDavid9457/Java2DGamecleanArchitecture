@@ -3,13 +3,13 @@ package domain.usecase.quest;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
-import domain.model.hack.Hackable;
+import domain.model.hack.gateway.Hackable;
 import domain.model.quest.QuestStep;
 import domain.model.text.StoryText;
 import domain.usecase.entity.EntityUseCase;
@@ -83,7 +83,8 @@ public class StoryUseCase {
     }
 
     private boolean isOfTheMeadow(EntityUseCase monster) {
-        return monster instanceof RobotUseCase && tilesToMeadow(monster) <= OUT_OF_SIGHT_TILES;
+        return monster instanceof RobotUseCase robot && !robot.isOnPatrol()
+                && tilesToMeadow(monster) <= OUT_OF_SIGHT_TILES;
     }
 
     private double tilesToMeadow(EntityUseCase entityUseCase) {

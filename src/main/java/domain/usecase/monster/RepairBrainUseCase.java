@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
-import domain.contracts.MonsterBrain;
+import domain.usecase.monster.gateway.MonsterBrain;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 
@@ -33,7 +33,7 @@ public class RepairBrainUseCase implements MonsterBrain {
             monsterUseCase.burst(GLOW);
         }
         if (frames % SOLDER_EVERY == 1) {
-            monsterUseCase.surroundings().events().playSound(SoundId.CLANK);
+            monsterUseCase.emitSound(SoundId.CLANK);
         }
         if (monsterUseCase.lifeAtOrBelow(99)) {
             return;

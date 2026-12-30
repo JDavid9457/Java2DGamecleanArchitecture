@@ -6,12 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
-import domain.contracts.GameControls;
-import domain.contracts.PlayerSurroundings;
-import domain.contracts.ScreenView;
-import domain.contracts.Surroundings;
-import domain.contracts.WorldToSave;
-import domain.contracts.WorldView;
+import domain.model.craft.Bench;
 import domain.model.errand.ErrandLog;
 import domain.model.exploration.ExploredMap;
 import domain.model.game.GameDimensions;
@@ -19,30 +14,36 @@ import domain.model.game.GameMap;
 import domain.model.game.GameState;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
-import domain.model.gateways.AudioPort;
-import domain.model.gateways.DisplayPort;
-import domain.model.gateways.GameEvents;
-import domain.model.gateways.InputPort;
-import domain.model.gateways.MapLoader;
+import domain.model.game.gateway.AudioPort;
+import domain.model.game.gateway.DisplayPort;
+import domain.model.game.gateway.GameEvents;
+import domain.model.game.gateway.InputPort;
+import domain.model.map.gateway.MapLoader;
 import domain.model.pathfinding.GridPoint;
 import domain.model.ports.GamePorts;
 import domain.model.ports.StoragePorts;
 import domain.model.quest.QuestLog;
-import domain.model.rules.CombatRules;
-import domain.model.rules.LevelingRules;
-import domain.model.rules.TradeRules;
+import domain.model.rules.gateway.CombatRules;
+import domain.model.rules.gateway.DifficultyRules;
+import domain.model.rules.gateway.LevelingRules;
+import domain.model.rules.gateway.TradeRules;
 import domain.model.text.GameText;
 import domain.model.vehicle.TruckState;
+import domain.usecase.craft.CraftingUseCase;
 import domain.usecase.cutscene.CutscenePlayerUseCase;
 import domain.usecase.cutscene.PlaneCrashUseCase;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.PlayerUseCase;
 import domain.usecase.entity.TraderUseCase;
+import domain.usecase.entity.gateway.PlayerSurroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.hack.HackingUseCase;
+import domain.usecase.input.CraftingInputUseCase;
 import domain.usecase.input.SlotsInputUseCase;
 import domain.usecase.input.TradeInputUseCase;
 import domain.usecase.input.UiStateUseCase;
 import domain.usecase.input.WorkshopInputUseCase;
+import domain.usecase.input.gateway.GameControls;
 import domain.usecase.item.ItemCatalogUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.map.TileBreakerUseCase;
@@ -50,6 +51,7 @@ import domain.usecase.map.TileMapUseCase;
 import domain.usecase.quest.StoryGuideUseCase;
 import domain.usecase.quest.StoryUseCase;
 import domain.usecase.rules.StandardCombatRulesUseCase;
+import domain.usecase.rules.StandardDifficultyRulesUseCase;
 import domain.usecase.rules.StandardLevelingRulesUseCase;
 import domain.usecase.rules.StandardTradeRulesUseCase;
 import domain.usecase.save.AllySaveUseCase;
@@ -61,15 +63,19 @@ import domain.usecase.save.QuestSaveUseCase;
 import domain.usecase.save.SaveGameUseCase;
 import domain.usecase.save.TruckSaveUseCase;
 import domain.usecase.save.WorldSaveUseCase;
+import domain.usecase.save.gateway.WorldToSave;
 import domain.usecase.scene.AssetSetterUseCase;
 import domain.usecase.scene.CompanionsUseCase;
 import domain.usecase.scene.EventHandlerUseCase;
 import domain.usecase.scene.NightShiftUseCase;
+import domain.usecase.scene.WorldLifeUseCase;
 import domain.usecase.settings.SettingsUseCase;
 import domain.usecase.time.AppetiteUseCase;
 import domain.usecase.time.GameClockUseCase;
 import domain.usecase.time.RainSoundsUseCase;
 import domain.usecase.time.WeatherUseCase;
+import domain.usecase.view.gateway.ScreenView;
+import domain.usecase.view.gateway.WorldView;
 import domain.usecase.workshop.WorkshopUseCase;
 import domain.usecase.world.CollisionCheckerUseCase;
 import domain.usecase.world.PathFinderUseCase;
@@ -98,6 +104,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     // GAME RULES (domain), typed by their contract
     private final CombatRules combatRules = new StandardCombatRulesUseCase();
     private final LevelingRules levelingRules = new StandardLevelingRulesUseCase();
+    private final DifficultyRules difficultyRules = new StandardDifficultyRulesUseCase();
     private final TradeRules tradeRules = new StandardTradeRulesUseCase();
 
     // PORTS
@@ -127,9 +134,11 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     private final WeatherUseCase weatherUseCase = new WeatherUseCase(new Random());
     private final RainSoundsUseCase rainSoundsUseCase;
     private final NightShiftUseCase nightShiftUseCase = new NightShiftUseCase(this, clock, new Random());
+    private final WorldLifeUseCase worldLifeUseCase = new WorldLifeUseCase(this, clock, new Random());
     private final AppetiteUseCase appetiteUseCase = new AppetiteUseCase(this, clock);
     private final HackingUseCase hackingUseCase = new HackingUseCase(this, new Random());
     private final WorkshopUseCase workshopUseCase = new WorkshopUseCase(this);
+    private final CraftingUseCase craftingUseCase;
     private final ItemCatalogUseCase items;
     private SaveGameUseCase saves;
 
@@ -144,6 +153,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
         this.mapLoader = ports.storage().maps();
         this.settings = new SettingsUseCase(ports.settings(), ports.audio());
         this.display = ports.settings().display();
+        this.craftingUseCase = new CraftingUseCase(this);
         this.tileMapUseCase = new TileMapUseCase(WorldUseCase.MAX_MAPS, TileMapUseCase.TILE_KINDS);
         this.collisionCheckerUseCase = new CollisionCheckerUseCase(dimensions, tileMapUseCase, worldUseCase,
                 this::player);
@@ -214,6 +224,11 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     @Override
     public LevelingRules levelingRules() {
         return levelingRules;
+    }
+
+    @Override
+    public DifficultyRules difficultyRules() {
+        return difficultyRules;
     }
 
     @Override
@@ -306,6 +321,17 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
     @Override
     public WorkshopUseCase workshop() {
         return workshopUseCase;
+    }
+
+    @Override
+    public CraftingUseCase crafting() {
+        return craftingUseCase;
+    }
+
+    @Override
+    public void openCrafting(Bench bench) {
+        craftingUseCase.open(bench);
+        CraftingInputUseCase.open(ui);
     }
 
     @Override
@@ -519,6 +545,7 @@ public final class GameContextUseCase implements PlayerSurroundings, WorldToSave
         clock.tick();
         rainSoundsUseCase.update();
         nightShiftUseCase.update();
+        worldLifeUseCase.update();
         appetiteUseCase.update();
         ui.update();
         worldUseCase.update();

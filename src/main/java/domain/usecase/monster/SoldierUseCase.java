@@ -3,14 +3,15 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.function.Function;
 
-import domain.contracts.Surroundings;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Box;
+import domain.model.item.Muzzle;
 import domain.model.item.Rounds;
 import domain.model.text.GameText;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.AmmoBoxUseCase;
 import domain.usecase.item.BanknoteUseCase;
 import domain.usecase.item.CashBundleUseCase;
@@ -43,6 +44,7 @@ public class SoldierUseCase extends MonsterUseCase {
 
     private static final String SPRITES = "monster/soldier";
     private static final String AIM_SPRITES = "monster/soldier_aim";
+    private static final Muzzle MUZZLE = new Muzzle(37, 8, 49, 14);
     private static final Sprite FALLEN = Sprite.tile("monster/soldier_fallen");
     private static final int AIM_SPRITE_TILES = 2;
     private static final int SPEED = 2;
@@ -109,6 +111,11 @@ public class SoldierUseCase extends MonsterUseCase {
 
     /** Stands still with the gun raised, facing the player, and fires its bursts. */
     @Override
+    public Muzzle muzzle() {
+        return MUZZLE;
+    }
+
+    @Override
     public void aimAtPrey() {
         facePrey();
         holdStill();
@@ -118,7 +125,7 @@ public class SoldierUseCase extends MonsterUseCase {
             return;
         }
         fireProjectile(new BulletUseCase(game, BULLET_ATTACK, 0));
-        events().playSound(SoundId.GUNSHOT);
+        emitSound(SoundId.GUNSHOT);
         shotsLeft--;
         framesToShot = shotsLeft > 0 ? SHOT_FRAMES : restFrames();
         if (shotsLeft == 0) {

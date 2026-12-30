@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
@@ -48,7 +48,7 @@ public class BottleUseCase extends PouchProjectileUseCase {
 
     private void breakOn(EntityUseCase target) {
         target.makeDizzy(DIZZY_FRAMES);
-        events().playSound(SoundId.GLASS);
+        emitSound(SoundId.GLASS);
     }
 
     @Override

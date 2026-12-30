@@ -2,7 +2,6 @@ package domain.usecase.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -18,7 +17,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import domain.contracts.Surroundings;
 import domain.model.animal.PetKind;
 import domain.model.character.Edge;
 import domain.model.game.GameDimensions;
@@ -27,6 +25,7 @@ import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
+import domain.model.pathfinding.Ground;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.ports.StoragePorts;
@@ -41,6 +40,7 @@ import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.ImpactUseCase;
 import domain.usecase.entity.PlayerCombatUseCase;
 import domain.usecase.entity.PlayerUseCase;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.input.UiStateUseCase;
 import domain.usecase.machine.AiCoreUseCase;
 import domain.usecase.monster.BanditUseCase;
@@ -57,6 +57,7 @@ import domain.usecase.monster.ZombieUseCase;
 import domain.usecase.projectile.LaserUseCase;
 import domain.usecase.scene.CompanionsUseCase;
 import domain.usecase.villager.VillagerUseCase;
+
 import infrastructure.drivenadapters.map.ResourceMapLoader;
 import infrastructure.drivenadapters.render.TileCatalog;
 import infrastructure.drivenadapters.text.ResourceTextRepository;
@@ -127,7 +128,7 @@ class RefugeUseCaseTest {
                 solid[col][row] = game.tileMap().isSolid(WORLD, col, row) || shut.contains(new GridPoint(col, row));
             }
         }
-        return !new FloodSearch(solid).wayToNearest(from, to::equals).isEmpty();
+        return !new FloodSearch(Ground.of(solid)).wayToNearest(from, to::equals).isEmpty();
     }
 
     @Test
@@ -317,6 +318,7 @@ class RefugeUseCaseTest {
     void anAnimalAnswersWithItsNoiseAndNoWindow(PetKind kind) {
         int windows = events.dialogues.size();
         PetUseCase petUseCase = new PetUseCase(game, kind);
+        petUseCase.moveTo(game.player().worldX(), game.player().worldY());
 
         petUseCase.speak();
 

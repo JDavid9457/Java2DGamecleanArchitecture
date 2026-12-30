@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.GameState;
 import domain.model.game.SoundId;
 import domain.model.game.TileLocation;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.text.GameText;
@@ -62,6 +62,7 @@ public class EventHandlerUseCase {
             new Door(new TileLocation(WORLD, 43, 67), new TileLocation(GameMap.TOWN_COTTAGE.ordinal(), 4, 7)),
             new Door(new TileLocation(WORLD, 43, 74), new TileLocation(GameMap.RESTAURANT.ordinal(), 5, 7)),
             new Door(new TileLocation(WORLD, 35, 41), new TileLocation(GameMap.HOSPITAL.ordinal(), 7, 9)),
+            new Door(new TileLocation(WORLD, 62, 52), new TileLocation(GameMap.ARMORY.ordinal(), 5, 7)),
             new Door(new TileLocation(WORLD, 54, 28), new TileLocation(GameMap.ROGELIO_REFUGE.ordinal(), 4, 7)));
     // The merchant is spoken to from the other side of the counter
     private static final TileLocation MERCHANT_COUNTER = new TileLocation(INTERIOR, 12, 9);

@@ -3,8 +3,8 @@ package domain.usecase.villager;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.Surroundings;
-import domain.model.errand.Errand;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.model.errand.gateway.Errand;
 import domain.model.game.TileLocation;
 import domain.model.geometry.Box;
 import domain.model.villager.Neighbour;

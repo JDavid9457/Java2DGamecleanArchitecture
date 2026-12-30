@@ -2,15 +2,15 @@ package domain.usecase.item;
 
 import java.util.Objects;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.exceptions.BusinessErrorMessage;
 import domain.model.exceptions.BusinessException;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.usecase.object.WorldObjectUseCase;
 
 /**
@@ -23,7 +23,7 @@ public abstract class ItemUseCase extends WorldObjectUseCase {
     private final GameEvents events;
     protected Sprite image;
     protected int price;
-    protected Phrase description = () -> "";
+    protected PhraseRepository description = () -> "";
     private int amount = 1;
 
     protected ItemUseCase(GameEvents events) {

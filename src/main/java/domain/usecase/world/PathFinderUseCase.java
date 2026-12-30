@@ -1,7 +1,9 @@
 package domain.usecase.world;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -10,7 +12,8 @@ import domain.model.game.GridSize;
 import domain.model.geometry.Box;
 import domain.model.pathfinding.FloodSearch;
 import domain.model.pathfinding.GridPoint;
-import domain.model.pathfinding.PathSearch;
+import domain.model.pathfinding.Ground;
+import domain.model.pathfinding.gateway.PathSearch;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.map.TileMapUseCase;
 import domain.usecase.pathfinding.AStarPathSearchUseCase;
@@ -59,10 +62,9 @@ public class PathFinderUseCase {
         if (!isInside(start) || !isInside(goal) || avoided.test(goal)) {
             return List.of();
         }
-        boolean[][] blocked = blockedTiles(avoided);
+        Predicate<GridPoint> blocked = blockedTiles(avoided);
         // Who stands against a vehicle may share a tile with it: they are still looked for
-        blocked[goal.col()][goal.row()] = tileMapUseCase.isSolid(worldUseCase.currentMap(), goal.col(), goal.row());
-        lastPath = search.findPath(blocked, start, goal);
+        lastPath = search.findPath(ground(tile -> tile.equals(goal) ? isSolid(goal) : blocked.test(tile)), start, goal);
         return lastPath;
     }
 
@@ -85,55 +87,56 @@ public class PathFinderUseCase {
      *         or it is there already
      */
     public List<GridPoint> wayToNearest(GridPoint start, Predicate<GridPoint> goal, Predicate<GridPoint> avoided) {
-        return new FloodSearch(blockedTiles(avoided)).wayToNearest(start, goal);
+        return new FloodSearch(ground(blockedTiles(avoided))).wayToNearest(start, goal);
     }
 
-    private boolean[][] blockedTiles(Predicate<GridPoint> avoided) {
+    private Ground ground(Predicate<GridPoint> blocked) {
         GridSize size = tileMapUseCase.size(worldUseCase.currentMap());
-        int columns = size.columns();
-        int rows = size.rows();
-        boolean[][] solid = new boolean[columns][rows];
-        for (int col = 0; col < columns; col++) {
-            for (int row = 0; row < rows; row++) {
-                solid[col][row] = tileMapUseCase.isSolid(worldUseCase.currentMap(), col, row)
-                        || avoided.test(new GridPoint(col, row));
-            }
-        }
+        return new Ground(size.columns(), size.rows(), blocked);
+    }
+
+    private boolean isSolid(GridPoint tile) {
+        return tileMapUseCase.isSolid(worldUseCase.currentMap(), tile.col(), tile.row());
+    }
+
+    // What stands somewhere is noted down now; the rest is asked tile by tile, only where the search gets to
+    private Predicate<GridPoint> blockedTiles(Predicate<GridPoint> avoided) {
+        Set<GridPoint> taken = new HashSet<>();
         for (InteractiveTileUseCase tile : worldUseCase.interactiveTilesHere()) {
             if (tile != null && tile.isDestructible()) {
-                solid[tile.worldX() / dimensions.tileSize()][tile.worldY() / dimensions.tileSize()] = true;
+                taken.add(new GridPoint(tile.worldX() / dimensions.tileSize(),
+                        tile.worldY() / dimensions.tileSize()));
             }
         }
-        blockWhatStandsThere(solid);
-        return solid;
+        blockWhatStandsThere(taken);
+        return tile -> isSolid(tile) || taken.contains(tile) || avoided.test(tile);
     }
 
     // Things that cannot be walked through (a computer, a vehicle) and people, who are gone round
-    private void blockWhatStandsThere(boolean[][] solid) {
+    private void blockWhatStandsThere(Set<GridPoint> taken) {
         Stream.of(worldUseCase.objectsHere()).filter(item -> item != null
-                && item.isSolid()).forEach(item -> blockItsTile(solid, item.solidBoxInWorld()));
+                && item.isSolid()).forEach(item -> blockItsTile(taken, item.solidBoxInWorld()));
         for (EntityUseCase npc : worldUseCase.npcsHere()) {
             if (npc != null && npc.isObstacle()) {
-                block(solid, npc.solidBoxInWorld());
+                block(taken, npc.solidBoxInWorld());
             } else if (npc != null) {
-                blockItsTile(solid, npc.solidBoxInWorld());
+                blockItsTile(taken, npc.solidBoxInWorld());
             }
         }
     }
 
     // Only the tile its middle is on: it may be leaving the others
-    private void blockItsTile(boolean[][] solid, Box box) {
+    private void blockItsTile(Set<GridPoint> taken, Box box) {
         int middleX = box.x() + box.width() / 2;
         int middleY = box.y() + box.height() / 2;
-        block(solid, new Box(middleX, middleY, 1, 1));
+        block(taken, new Box(middleX, middleY, 1, 1));
     }
 
-    private void block(boolean[][] solid, Box box) {
+    private void block(Set<GridPoint> taken, Box box) {
         int tile = dimensions.tileSize();
-        for (int col = Math.max(0, box.x() / tile); col <= Math.min(solid.length - 1, box.right() / tile); col++) {
-            for (int row = Math.max(0, box.y() / tile); row <= Math.min(solid[0].length - 1, box
-                    .bottom() / tile); row++) {
-                solid[col][row] = true;
+        for (int col = Math.max(0, box.x() / tile); col <= box.right() / tile; col++) {
+            for (int row = Math.max(0, box.y() / tile); row <= box.bottom() / tile; row++) {
+                taken.add(new GridPoint(col, row));
             }
         }
     }

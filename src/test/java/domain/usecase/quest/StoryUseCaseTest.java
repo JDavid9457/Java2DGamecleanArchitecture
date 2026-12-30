@@ -29,7 +29,7 @@ import domain.model.ports.StoragePorts;
 import domain.model.quest.QuestStep;
 import domain.model.save.SaveSection;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.FakePorts;
 import domain.usecase.GameContextUseCase;
 import domain.usecase.entity.EntityUseCase;
@@ -224,7 +224,7 @@ class StoryUseCaseTest {
         new StoryUseCase(game).update();
         new StoryUseCase(game).update();
         RobotUseCase[] robots = Stream.of(game.world().monsters[WORLD]).filter(RobotUseCase.class::isInstance)
-                .map(RobotUseCase.class::cast).filter(robot -> robot.worldY() / TILE < 40).toArray(RobotUseCase[]::new);
+                .map(RobotUseCase.class::cast).filter(robot -> !robot.isOnPatrol() && robot.worldY() / TILE < 40).toArray(RobotUseCase[]::new);
         assertEquals(1, robots.length, "only one, however long it takes");
 
         game.world().goToMap(WORLD);
@@ -315,7 +315,7 @@ class StoryUseCaseTest {
                 StoryText.WOOD_THANKS.text(),
                 StoryText.MINE_REMINDER.text(), StoryText.MINE_THANKS.text(), StoryText.ROBOT_REMINDER.text(),
                 StoryText.DATA_CENTER_REMINDER.text(), StoryText.PANELS_PLAN.text(), StoryText.ASSESSMENT.text())
-                .flatMap(text -> Stream.of(text.split(Wording.PAGE))).forEach(page -> {
+                .flatMap(text -> Stream.of(text.split(WordingRepository.PAGE))).forEach(page -> {
                     assertTrue(page.lines().count() <= 4, page);
                     page.lines().forEach(line -> assertTrue(line.strip().length() <= 46, line));
                 });

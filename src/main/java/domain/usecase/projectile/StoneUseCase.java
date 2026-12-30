@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
@@ -51,7 +51,7 @@ public class StoneUseCase extends ProjectileUseCase {
     @Override
     protected void affectMonster(int monsterIndex) {
         game.world().monstersHere()[monsterIndex].stun(KNOCK_OUT_FRAMES);
-        events().playSound(SoundId.BLOCK);
+        emitSound(SoundId.BLOCK);
     }
 
     @Override

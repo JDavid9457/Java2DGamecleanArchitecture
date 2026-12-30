@@ -1,12 +1,13 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
+import domain.model.item.Muzzle;
 import domain.model.item.WeaponStat;
 import domain.model.item.WeaponStats;
 import domain.model.text.GameText;
+import domain.usecase.item.gateway.ItemUser;
 
 /**
  * A firearm: with it in hand Enter shoots instead of swinging (one bullet, or
@@ -105,6 +106,9 @@ public abstract class GunUseCase extends WeaponUseCase {
     public SoundId shotSound() {
         return SoundId.GUNSHOT;
     }
+
+    /** @return where its shots come out, in the hands of the player; never null */
+    public abstract Muzzle muzzle();
 
     /** True if holding Enter keeps it shooting (the machine gun). */
     public abstract boolean isAutomatic();

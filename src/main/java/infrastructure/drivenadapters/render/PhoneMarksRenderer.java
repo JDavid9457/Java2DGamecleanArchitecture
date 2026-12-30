@@ -5,7 +5,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.model.pathfinding.GridPoint;
 import domain.model.text.GameText;
 import domain.usecase.entity.EntityUseCase;

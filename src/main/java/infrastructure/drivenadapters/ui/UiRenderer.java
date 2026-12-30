@@ -9,7 +9,7 @@ import java.util.Map;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.game.GameState;
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import infrastructure.drivenadapters.render.SpriteRepository;
 import infrastructure.drivenadapters.resource.ClasspathResource;
 import infrastructure.drivenadapters.save.ThumbnailFiles;
@@ -53,6 +53,7 @@ public class UiRenderer {
         screens.put(GameState.DIALOGUE, dialogue);
         screens.put(GameState.CHARACTER, new CharacterScreen(game, inventory, sprites));
         screens.put(GameState.WORKSHOP, new WorkshopScreen(game, sprites));
+        screens.put(GameState.CRAFTING, new CraftingScreen(game, sprites));
         screens.put(GameState.MAP, new WorldMapScreen(game, sprites));
         screens.put(GameState.OPTIONS, new OptionsScreen(game));
         screens.put(GameState.GRAPHICS, new GraphicsScreen(game));
@@ -61,6 +62,10 @@ public class UiRenderer {
         screens.put(GameState.TRANSITION, new TransitionScreen(game));
         screens.put(GameState.CUTSCENE, new CutsceneScreen(game, sprites));
         screens.put(GameState.TRADE, new TradeScreen(game, dialogue, inventory, sprites));
+        addSlots(thumbnails);
+    }
+
+    private void addSlots(ThumbnailFiles thumbnails) {
         SlotsScreen slots = new SlotsScreen(game, thumbnails);
         screens.put(GameState.SLOTS, slots);
         screens.put(GameState.SAVE, new SaveScreen(game, slots));

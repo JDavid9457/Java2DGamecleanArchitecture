@@ -3,7 +3,7 @@ package infrastructure.drivenadapters.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /**
  * Fade to black when teleporting between maps. Only draws: the fade

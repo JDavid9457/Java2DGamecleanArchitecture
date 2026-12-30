@@ -4,8 +4,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
-import domain.model.errand.Errand;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.model.errand.gateway.Errand;
 import domain.model.game.SoundId;
 import domain.model.quest.QuestStep;
 import domain.model.text.StoryText;

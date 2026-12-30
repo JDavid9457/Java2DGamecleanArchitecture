@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.text.GameText;
 import domain.usecase.item.BatteryUseCase;
 import domain.usecase.item.GrenadePackUseCase;

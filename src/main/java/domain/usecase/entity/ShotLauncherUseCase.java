@@ -1,6 +1,6 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 
 /** Puts in the air what somebody throws or shoots, with a wait between shots. */
 class ShotLauncherUseCase {

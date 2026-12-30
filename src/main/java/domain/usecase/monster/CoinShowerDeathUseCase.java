@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.contracts.DeathStyle;
+import domain.usecase.monster.gateway.DeathStyle;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
@@ -22,7 +22,7 @@ public class CoinShowerDeathUseCase implements DeathStyle {
     @Override
     public boolean advance(MonsterUseCase dying, int frame) {
         if (dying.carriesLoot() && frame <= SHOWER_FRAMES && frame % SHOWER_EVERY == 1) {
-            dying.surroundings().events().playSound(SoundId.COIN);
+            dying.emitSound(SoundId.COIN);
             dying.burst(GOLD);
         }
         return lying.advance(dying, frame);

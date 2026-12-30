@@ -5,7 +5,7 @@ import java.util.Objects;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
-import domain.model.rules.LevelingRules;
+import domain.model.rules.gateway.LevelingRules;
 
 /**
  * Each level up: +1 level, the experience needed doubles, +2 max life

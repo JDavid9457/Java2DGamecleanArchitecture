@@ -4,7 +4,7 @@ import java.util.Objects;
 
 import domain.model.game.GameAction;
 import domain.model.game.PointerEvent;
-import domain.model.gateways.InputPort;
+import domain.model.game.gateway.InputPort;
 import infrastructure.entrypoints.keyboard.KeyHandler;
 import infrastructure.entrypoints.mouse.MouseHandler;
 

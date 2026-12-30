@@ -1,11 +1,11 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** Lying around: picked up on touch, one more bottle to throw (B). */
@@ -20,6 +20,7 @@ public class EmptyBottleUseCase extends PickupUseCase {
         super(events);
         name = GameText.BOTTLE;
         image = Sprite.tile(BOTTLE_IMAGE);
+        description = GameText.itemDescription(name, GameText.BOTTLE_DESCRIPTION);
         price = PRICE;
     }
 

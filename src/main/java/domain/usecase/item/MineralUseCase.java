@@ -6,7 +6,7 @@ import java.util.Objects;
 import domain.model.game.ItemId;
 import domain.model.game.Ore;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** Gold, silver or a ruby, out of the mine: it is good for selling. */

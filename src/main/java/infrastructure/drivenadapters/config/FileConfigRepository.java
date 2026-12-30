@@ -14,7 +14,7 @@ import domain.model.game.GameSettings;
 import domain.model.game.Volume;
 import domain.model.game.Volumes;
 import domain.model.game.WindowSize;
-import domain.model.gateways.ConfigRepository;
+import domain.model.game.gateway.ConfigRepository;
 import domain.model.text.Language;
 
 /**

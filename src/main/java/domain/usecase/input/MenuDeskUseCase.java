@@ -2,7 +2,7 @@ package domain.usecase.input;
 
 import java.util.Objects;
 
-import domain.model.gateways.AudioPort;
+import domain.model.game.gateway.AudioPort;
 
 /**
  * What the input of every screen works with.

@@ -1,11 +1,12 @@
 package domain.usecase.entity;
 
-import domain.contracts.PlayerSurroundings;
 import domain.model.character.CharacterProgress;
 import domain.model.character.CoreStats;
 import domain.model.character.Experience;
 import domain.model.game.SoundId;
+import domain.model.rules.gateway.DifficultyRules;
 import domain.model.text.GameText;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 
 /**
  * How strong the player is: experience, levels, and the attack and defense that come from them and from what is in
@@ -61,6 +62,16 @@ public class PlayerGrowthUseCase {
 
         playerUseCase.events().playSound(SoundId.LEVEL_UP);
         playerUseCase.events().showDialogue(GameText.LEVEL_UP.formatted(playerUseCase.level));
+    }
+
+    /** @return how the enemies keep up with that level, never null */
+    public DifficultyRules difficulty() {
+        return game.difficultyRules();
+    }
+
+    /** @return the player's level, &gt;= 1 */
+    public int level() {
+        return playerUseCase.level;
     }
 
     /** @return level, experience, maximum life, strength and dexterity, as they are now */

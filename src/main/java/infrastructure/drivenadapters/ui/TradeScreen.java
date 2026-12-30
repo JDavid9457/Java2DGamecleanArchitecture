@@ -4,24 +4,29 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-import domain.contracts.ScreenView;
 import domain.model.game.Sprite;
 import domain.model.text.GameText;
+import domain.model.trade.TradeOption;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.input.TradeInputUseCase;
 import domain.usecase.input.UiStateUseCase;
+import domain.usecase.item.ItemUseCase;
+import domain.usecase.view.gateway.ScreenView;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
-/** Merchant screens: choose Buy/Sell/Leave, then the buy or sell grids. */
+/** Merchant screens: choose what to do with them, then the buy or sell grids. */
 public class TradeScreen implements Screen {
 
     private static final MenuCursor CURSOR = new MenuCursor(24);
-    // Buy/Sell/Leave window, in tiles
+    // Window of the options, in tiles
     private static final int MENU_COL = 14;
     private static final int MENU_ROW = 4;
     private static final int MENU_WIDTH = 4;
-    private static final double MENU_HEIGHT = 4.5;
+    // Besides one more for each option
+    private static final double MENU_MARGIN = 0.5;
     // Hint and coins windows at the bottom, in tiles
     private static final int BOTTOM_ROW = 9;
     private static final int BOTTOM_WIDTH = 6;
@@ -78,17 +83,20 @@ public class TradeScreen implements Screen {
         int tile = game.dimensions().tileSize();
         int x = tile * MENU_COL;
         int y = tile * MENU_ROW;
-        UiDraw.subWindow(g2, new Rectangle(x, y, tile * MENU_WIDTH, (int) (tile * MENU_HEIGHT)));
+        List<TradeOption> options = game.ui().merchant.options();
+        UiDraw.subWindow(g2, new Rectangle(x, y, tile * MENU_WIDTH, (int) (tile * (options.size() + MENU_MARGIN))));
+        for (int i = 0; i < options.size(); i++) {
+            option(g2, titleOf(options.get(i)).text(), new Point(x + tile, y + tile * (i + 1)), i);
+        }
+    }
 
-        x += tile;
-        y += tile;
-        option(g2, GameText.BUY.text(), new Point(x, y), TradeInputUseCase.BUY_OPTION);
-        y += tile;
-        option(g2, GameText.SELL.text(), new Point(x, y), TradeInputUseCase.SELL_OPTION);
-        y += tile;
-        option(g2, GameText.SELL_BOTTLE.text(), new Point(x, y), TradeInputUseCase.BOTTLES_OPTION);
-        y += tile;
-        option(g2, GameText.LEAVE.text(), new Point(x, y), TradeInputUseCase.LEAVE_OPTION);
+    private static GameText titleOf(TradeOption option) {
+        return switch (option) {
+            case BUY -> GameText.BUY;
+            case SELL -> GameText.SELL;
+            case IMPROVE -> GameText.IMPROVE;
+            case LEAVE -> GameText.LEAVE;
+        };
     }
 
     private void option(Graphics2D g2, String text, Point at, int optionIndex) {
@@ -109,13 +117,14 @@ public class TradeScreen implements Screen {
     }
 
     private void drawSell(Graphics2D g2) {
-        inventory.draw(g2, game.player(), true);
+        List<ItemUseCase> forSale = game.player().belongings().forSale();
+        inventory.drawForSale(g2, forSale);
         drawHintAndCoins(g2);
 
         // Sell price (half the buy price), next to the player's grid
         int itemIndex = UiStateUseCase.itemIndexOnSlot(game.ui().playerSlotCol, game.ui().playerSlotRow);
-        if (itemIndex < game.player().inventory().size()) {
-            int price = game.tradeRules().sellPrice(game.player().inventory().get(itemIndex).price());
+        if (itemIndex < forSale.size()) {
+            int price = game.tradeRules().sellPrice(forSale.get(itemIndex).price());
             drawPrice(g2, price, SELL_PRICE_COL, SELL_PRICE_TAIL_COL);
         }
     }

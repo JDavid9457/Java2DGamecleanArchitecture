@@ -3,7 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
@@ -57,7 +57,7 @@ public class DroneRobotUseCase extends RobotUseCase {
     }
 
     private void callTheOthers() {
-        events().playSound(SoundId.ALARM);
+        emitSound(SoundId.ALARM);
         speech().say(GameText.DRONE_CALLS.text());
         Stream.of(game.world().monstersHere())
                 .filter(other -> other != this && other instanceof RobotUseCase

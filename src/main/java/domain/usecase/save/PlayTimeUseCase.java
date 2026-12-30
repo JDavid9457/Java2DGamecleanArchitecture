@@ -1,7 +1,7 @@
 package domain.usecase.save;
 
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 
 /**
  * How long the current game has been played, counted in frames of play

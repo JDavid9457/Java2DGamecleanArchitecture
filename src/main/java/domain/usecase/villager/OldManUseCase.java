@@ -1,6 +1,6 @@
 package domain.usecase.villager;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.errand.ErrandId;
 import domain.model.errand.ErrandState;
 import domain.model.villager.Neighbour;

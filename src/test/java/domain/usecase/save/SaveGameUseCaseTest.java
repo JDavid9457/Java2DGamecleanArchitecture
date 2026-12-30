@@ -21,7 +21,7 @@ import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.exceptions.TechnicalException;
 import domain.model.save.SaveGame;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.model.save.SlotSummary;
 
 class SaveGameUseCaseTest {

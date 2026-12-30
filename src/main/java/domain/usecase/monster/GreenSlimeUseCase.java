@@ -2,11 +2,14 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
 import domain.model.entity.ParticleStyle;
+import domain.model.game.GameMap;
 import domain.model.geometry.Box;
+import domain.model.map.Region;
 import domain.model.monster.HunterSenses;
+import domain.model.pathfinding.GridPoint;
 import domain.model.text.GameText;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.BanknoteUseCase;
 import domain.usecase.item.BronzeCoinUseCase;
 import domain.usecase.item.ManaCrystalUseCase;
@@ -57,6 +60,13 @@ public class GreenSlimeUseCase extends MonsterUseCase {
         solidArea = SOLID_AREA;
         look().useFrontSprites(GREEN_SLIME_SPRITES);
         useDeath(new SplashDeathUseCase(DROPS));
+    }
+
+    /** Those of the woods never come out of them, not even after the player. */
+    @Override
+    public boolean leavesItsGround(GridPoint here, GridPoint next) {
+        return game.world().currentMap() == GameMap.WORLD.ordinal() && Region.SLIME_WOODS.contains(here)
+                && !Region.SLIME_WOODS.contains(next);
     }
 
     @Override

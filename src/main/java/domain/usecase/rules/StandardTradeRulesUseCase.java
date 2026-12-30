@@ -2,7 +2,7 @@ package domain.usecase.rules;
 
 import static domain.model.validation.Preconditions.requireNonNegative;
 
-import domain.model.rules.TradeRules;
+import domain.model.rules.gateway.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
 

@@ -3,12 +3,12 @@ package domain.usecase.item;
 import java.util.Locale;
 import java.util.Objects;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.game.ItemId;
 import domain.model.game.Meal;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.text.GameText;
 
 /** Something to eat: it takes the hunger away and gives back some life. */

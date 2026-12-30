@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.model.vehicle.CarPart;
@@ -20,11 +20,12 @@ public final class SparePartsUseCase {
     }
 
     private static final int WORLD = GameMap.WORLD.ordinal();
+    // One in each corner of the world: the farmland, the quarry, the factory and the ruins
     private static final List<Place> PLACES = List.of(
-            new Place(CarPart.WHEEL, new TileLocation(WORLD, 34, 50)),
-            new Place(CarPart.WHEEL, new TileLocation(WORLD, 80, 58)),
-            new Place(CarPart.ENGINE, new TileLocation(WORLD, 19, 14)),
-            new Place(CarPart.FUEL, new TileLocation(WORLD, 47, 74)));
+            new Place(CarPart.WHEEL, new TileLocation(WORLD, 52, 111)),
+            new Place(CarPart.WHEEL, new TileLocation(WORLD, 140, 80)),
+            new Place(CarPart.ENGINE, new TileLocation(WORLD, 138, 113)),
+            new Place(CarPart.FUEL, new TileLocation(WORLD, 19, 14)));
 
     private final Surroundings game;
 

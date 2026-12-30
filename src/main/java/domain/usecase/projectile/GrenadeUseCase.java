@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
@@ -12,7 +12,7 @@ import domain.usecase.world.CollisionCheckerUseCase;
 /**
  * A grenade the player throws (E key): it rolls about four tiles, or until it
  * meets a wall or an enemy, lies there beeping and blows up, hurting whoever
- * is near, the player too, but not their robots.
+ * is near, the player too, but not their robots. The trees around fall.
  */
 public class GrenadeUseCase extends PouchProjectileUseCase {
 
@@ -59,7 +59,7 @@ public class GrenadeUseCase extends PouchProjectileUseCase {
         fuseLeft--;
         if (fuseLeft == 0) {
             alive = false;
-            ExplosionUseCase.at(game, this, STRENGTH);
+            ExplosionUseCase.fellingTrees(game, this, game.player().combat().forceNow(STRENGTH));
         }
     }
 
@@ -86,7 +86,7 @@ public class GrenadeUseCase extends PouchProjectileUseCase {
     private void blink() {
         int moment = fuseLeft % BLINK_FRAMES;
         if (moment == 0) {
-            events().playSound(SoundId.BEEP);
+            emitSound(SoundId.BEEP);
         }
         Sprite now = moment < BLINK_FRAMES / 2 ? lit : off;
         look().useFramesForAllDirections(now, now);

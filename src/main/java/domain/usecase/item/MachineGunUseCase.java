@@ -2,7 +2,8 @@ package domain.usecase.item;
 
 import domain.model.game.ItemId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
+import domain.model.item.Muzzle;
 import domain.model.item.SwingTiming;
 import domain.model.item.WeaponStats;
 import domain.model.text.GameText;
@@ -18,6 +19,7 @@ public class MachineGunUseCase extends GunUseCase {
     private static final WeaponStats STATS = new WeaponStats(2, 30, 1);
     private static final SwingTiming RECOIL = new SwingTiming(2, 6);
     private static final int SLOWDOWN = 1;
+    private static final Muzzle MUZZLE = new Muzzle(37, 8, 49, 14);
     private static final int PRICE = 900;
 
     public MachineGunUseCase(GameEvents events) {
@@ -31,6 +33,11 @@ public class MachineGunUseCase extends GunUseCase {
     @Override
     public boolean isAutomatic() {
         return true;
+    }
+
+    @Override
+    public Muzzle muzzle() {
+        return MUZZLE;
     }
 
     @Override

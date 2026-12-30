@@ -15,11 +15,11 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.animal.PetKind;
 import domain.model.character.BodyPart;
 import domain.model.character.Edge;
-import domain.model.errand.Errand;
+import domain.model.errand.gateway.Errand;
 import domain.model.game.GameDimensions;
 import domain.model.game.GridSize;
 import domain.model.game.ItemId;

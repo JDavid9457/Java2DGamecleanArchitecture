@@ -3,7 +3,7 @@ package domain.usecase.rules;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import domain.model.rules.TradeRules;
+import domain.model.rules.gateway.TradeRules;
 import domain.model.trade.PurchaseResult;
 import domain.model.trade.SaleResult;
 import org.junit.jupiter.api.Test;

@@ -2,7 +2,7 @@ package domain.usecase.animal;
 
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Meal;
 import domain.model.game.SoundId;
 import domain.model.geometry.Box;
@@ -61,7 +61,7 @@ public class WolfUseCase extends AnimalUseCase {
 
     private void howl() {
         makeNoise();
-        events().playSound(SoundId.HOWL);
+        emitSound(SoundId.HOWL);
         Stream.of(game.world().monstersHere())
                 .filter(WolfUseCase.class::isInstance).map(WolfUseCase.class::cast)
                 .filter(wolf -> wolf != this && !wolf.isDying()

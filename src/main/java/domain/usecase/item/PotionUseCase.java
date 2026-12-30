@@ -1,8 +1,8 @@
 package domain.usecase.item;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.game.Ammo;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 
 /**
  * A potion or tonic: drunk from the inventory, it gives its power and leaves

@@ -4,7 +4,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.usecase.tile.InteractiveTileUseCase;
 
 import infrastructure.drivenadapters.render.SpriteRepository;

@@ -2,13 +2,13 @@ package domain.usecase.entity;
 
 import java.util.Map;
 
-import domain.contracts.PlayerSurroundings;
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.Ammo;
 import domain.model.game.GameAction;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 import domain.usecase.item.GunUseCase;
 import domain.usecase.projectile.BeamUseCase;
 import domain.usecase.projectile.BottleUseCase;
@@ -33,7 +33,7 @@ class RangedAttacksUseCase {
             Ammo.SHELL, BulletUseCase::new, Ammo.HOLLOW_POINT, HollowPointBulletUseCase::new,
             Ammo.INCENDIARY, IncendiaryBulletUseCase::new, Ammo.EXPLOSIVE, ExplosiveBulletUseCase::new,
             Ammo.SHOCK, ShockBulletUseCase::new);
-    private static final Map<Ammo, Wording> COMPLAINTS = Map.of(
+    private static final Map<Ammo, WordingRepository> COMPLAINTS = Map.of(
             Ammo.BULLET, GameText.NO_BULLETS_LINES, Ammo.BATTERY, GameText.NO_CHARGE_LINES,
             Ammo.SHELL, GameText.NO_SHELLS_LINES);
     // A pellet opens this much more than the one before it

@@ -12,8 +12,8 @@ import domain.model.geometry.Box;
 import domain.model.menu.MenuArea;
 import domain.model.save.SlotSummary;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
-import domain.usecase.entity.EntityUseCase;
+import domain.model.text.gateway.WordingRepository;
+import domain.usecase.entity.TraderUseCase;
 
 /**
  * What the screen is showing: the current game state, the menus and the
@@ -29,6 +29,7 @@ public class UiStateUseCase {
     private static final int MESSAGE_DURATION_FRAMES = 180;
 
     private GameState gameState = GameState.TITLE;
+    private int framesOnThisScreen;
     private String currentDialogue = "";
     public int selectedOption = 0;       // Selected option in the current menu
     public int subState = 0;             // Page inside Options or Trade
@@ -36,7 +37,7 @@ public class UiStateUseCase {
     public int playerSlotRow = 0;
     public int merchantSlotCol = 0;
     public int merchantSlotRow = 0;
-    public EntityUseCase merchant;              // Merchant the player is trading with
+    public TraderUseCase merchant;              // Merchant the player is trading with
     // Where leaving the options window goes back to: the title screen or the game
     public GameState optionsReturnState = GameState.PLAY;
 
@@ -70,6 +71,17 @@ public class UiStateUseCase {
      */
     public void changeState(GameState state) {
         gameState = Objects.requireNonNull(state, "state");
+        framesOnThisScreen = 0;
+    }
+
+    /** One frame more on the same screen. */
+    public void countFrame() {
+        framesOnThisScreen++;
+    }
+
+    /** @return how many frames ago this screen came up, &gt;= 0 */
+    public int framesOnThisScreen() {
+        return framesOnThisScreen;
     }
 
     /** @return the text of the dialogue box (lines separated by \n); never null */
@@ -177,10 +189,10 @@ public class UiStateUseCase {
             throw new IllegalArgumentException("closeAfter must be >= 0 but was " + closeAfter);
         }
         nextPages.clear();
-        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(Wording.PAGE)));
+        nextPages.addAll(List.of(Objects.requireNonNull(text, "text").split(WordingRepository.PAGE)));
         currentDialogue = nextPages.poll();
         dialogueFramesLeft = closeAfter;
-        gameState = GameState.DIALOGUE;
+        changeState(GameState.DIALOGUE);
     }
 
     /** The page has been read: here comes the next one or, after the last, the box closes. */
@@ -200,7 +212,7 @@ public class UiStateUseCase {
     /** Closes the dialogue box and goes back to playing. */
     public void closeDialogue() {
         dialogueFramesLeft = 0;
-        gameState = GameState.PLAY;
+        changeState(GameState.PLAY);
     }
 
     /** Called once per frame while the dialogue box is open: a notice closes when its time is over. */

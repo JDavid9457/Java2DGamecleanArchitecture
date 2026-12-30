@@ -21,14 +21,14 @@ import domain.model.game.PointerEvent;
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
 import domain.model.game.WindowSize;
-import domain.model.gateways.AudioPort;
-import domain.model.gateways.ConfigRepository;
-import domain.model.gateways.DisplayPort;
-import domain.model.gateways.GameEvents;
-import domain.model.gateways.InputPort;
-import domain.model.gateways.MapLoader;
-import domain.model.gateways.SaveGameRepository;
-import domain.model.gateways.SaveThumbnails;
+import domain.model.game.gateway.AudioPort;
+import domain.model.game.gateway.ConfigRepository;
+import domain.model.game.gateway.DisplayPort;
+import domain.model.game.gateway.GameEvents;
+import domain.model.game.gateway.InputPort;
+import domain.model.map.gateway.MapLoader;
+import domain.model.save.gateway.SaveGameRepository;
+import domain.model.save.gateway.SaveThumbnails;
 import domain.model.ports.GamePorts;
 import domain.model.ports.SettingsPorts;
 import domain.model.ports.StoragePorts;
@@ -83,7 +83,7 @@ public final class FakePorts {
         }
 
         @Override
-        public void playSoundEffect(SoundId effect) {
+        public void playSoundEffect(SoundId effect, Volume loudness) {
             played.add(effect);
         }
 
@@ -103,7 +103,7 @@ public final class FakePorts {
     public static final class Maps implements MapLoader {
         private static final ResourceMapLoader REAL = new ResourceMapLoader();
         // Big enough for everything the content files place
-        private static final int SIZE = 120;
+        private static final int SIZE = 160;
 
         @Override
         public int[][] load(GameMap map) {
@@ -239,6 +239,13 @@ public final class FakePorts {
         @Override
         public void playSound(SoundId sound) {
             sounds.add(sound);
+        }
+
+        @Override
+        public void playSoundFrom(SoundId sound, double tiles) {
+            if (!Volume.heardFrom(tiles).isMuted()) {
+                sounds.add(sound);
+            }
         }
 
         @Override

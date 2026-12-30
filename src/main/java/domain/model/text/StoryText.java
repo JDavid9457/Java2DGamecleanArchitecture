@@ -1,13 +1,14 @@
 package domain.model.text;
 
 import domain.model.quest.QuestStep;
+import domain.model.text.gateway.WordingRepository;
 
 /**
  * The words of the story: the opening scene, Don Rogelio and what has to be
  * done. As in {@link GameText}, the words are in the file of each language.
  * Each page of a dialogue has at most four lines of some 40 letters.
  */
-public enum StoryText implements Wording {
+public enum StoryText implements WordingRepository {
 
     // ------------------------------------------------------------------
     // Opening scene

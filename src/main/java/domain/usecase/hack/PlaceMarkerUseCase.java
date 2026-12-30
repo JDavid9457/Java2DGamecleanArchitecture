@@ -1,6 +1,6 @@
 package domain.usecase.hack;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;
 import domain.usecase.entity.PlayerUseCase;

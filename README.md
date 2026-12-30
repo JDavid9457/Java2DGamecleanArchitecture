@@ -13,7 +13,7 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 **World**
 
 - A big outdoor map with a small village: the merchant's house and three more to go into, with neighbours who give advice, stroll by day and sleep at home at night.
-- Vera, the gunsmith of the workshop: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and weapon kits.
+- The armory of the village, where Vera sells weapons and improves them for money: a shotgun, hollow point, fire, blast and shock bullets (X changes them) and weapon kits.
 - Liquor (staggering, seeing double and, after too much, throwing up), cigarettes, and mushrooms that make the player see things. Empty bottles are kept to throw, or sold for half their price.
 - An old pickup truck to repair: its wheels, engine and fuel are scattered about the world, a robot can look for them and carry them, and it helps with the repair. Then it can be driven, running over enemies: it picks up speed, slows down on the bends and rolls on when the keys are let go.
 - A grown-up, detailed main character: eight-step walk, a standing pose and its own pictures with every weapon, from the four sides.
@@ -29,7 +29,9 @@ This Java 2D game project is aimed at helping me learn game development using Ja
 - An abandoned hospital west of the north road: only the medical robots are left, around it and inside.
 - An army base half destroyed in the southeast forest, guarded by the military robots.
 - A gold mine north of the village: always dark, with veins of gold, silver and rubies to break with the pickaxe and sell. An allied robot told to work digs there and brings what it finds.
-- Two errands: the old man wants the book he lost in the ruins, and Bruno turns empty bottles into molotov cocktails.
+- An errand: the old man wants the book he lost in the ruins.
+- Crafting in the workshop: Bruno makes molotovs, grenades, tools and clothes out of bottles, stones, wood, pelts and ore; Efraín, the mechanic, repairs your robots and makes batteries, shock rounds, weapon kits and even a laser gun.
+- Grenades and explosive rounds bring down the trees around.
 - A clock: a whole day lasts 24 real minutes, the nights are dark and it rains from time to time.
 - Trees and rocks break with the right tool, and the water can be swum (without weapons).
 - A round map in the corner: it is drawn as you walk, or as a robot explores for you. Red dots are enemies, green ones your robots, white ones people, yellow ones things to pick up and light blue ones computers.
@@ -116,9 +118,8 @@ applications/app                  Main, the window and the composition root (bui
 infrastructure/entrypoints        what drives the game: keyboard (KeyHandler) and the game loop
 infrastructure/drivenadapters     what the game drives: audio, settings file, map files, rendering, screens
 domain/usecase                    the game logic, every class ending in UseCase: world, entities, items, input per screen, trade
-domain/contracts                  the interfaces the use cases ask of each other (only interfaces)
 domain/model                      values and rules with no dependencies: character, geometry, game, rules
-  gateways                        the ports (interfaces) the adapters implement
+  <package>/gateway               the interfaces of each package: its ports (AudioPort, MapLoader...) and its contracts
   exceptions                      BusinessException (B001...) and TechnicalException (T001...)
 ```
 

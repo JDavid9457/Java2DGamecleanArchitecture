@@ -4,7 +4,8 @@ import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
+import domain.model.item.Muzzle;
 import domain.model.item.SwingTiming;
 import domain.model.item.WeaponStats;
 import domain.model.text.GameText;
@@ -21,6 +22,7 @@ public class LaserGunUseCase extends GunUseCase {
     private static final SwingTiming RECOIL = new SwingTiming(4, 28);
     // It hums, it does not bang
     private static final int HUM_TILES = 4;
+    private static final Muzzle MUZZLE = new Muzzle(31, 8, 44, 10);
     private static final int PRICE = 800;
 
     public LaserGunUseCase(GameEvents events) {
@@ -54,6 +56,11 @@ public class LaserGunUseCase extends GunUseCase {
     @Override
     public SoundId shotSound() {
         return SoundId.LASER;
+    }
+
+    @Override
+    public Muzzle muzzle() {
+        return MUZZLE;
     }
 
     @Override

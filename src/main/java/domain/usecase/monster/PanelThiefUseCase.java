@@ -3,7 +3,7 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.Optional;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.ItemId;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
@@ -102,7 +102,7 @@ public class PanelThiefUseCase extends MonsterUseCase {
         panel.ifPresent(item -> {
             ItemBagUseCase.takeOne(playerUseCase.inventory(), item);
             carryPanel();
-            events().playSound(SoundId.RECEIVE_DAMAGE);
+            emitSound(SoundId.RECEIVE_DAMAGE);
             speech().say(StoryText.THIEF_TAUNT.text());
         });
     }

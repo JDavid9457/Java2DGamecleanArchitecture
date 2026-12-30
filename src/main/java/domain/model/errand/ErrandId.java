@@ -4,8 +4,6 @@ package domain.model.errand;
 public enum ErrandId {
     /** The old man's book of spells, lost in the ruins. */
     LOST_BOOK,
-    /** Empty bottles for the workshop. */
-    EMPTY_BOTTLES,
     /** What each animal with a collar wants, or has to tell. */
     CAT_SIESTA,
     CAT_BIT,

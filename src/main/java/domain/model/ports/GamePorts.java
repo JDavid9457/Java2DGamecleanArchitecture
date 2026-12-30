@@ -2,8 +2,8 @@ package domain.model.ports;
 
 import java.util.Objects;
 
-import domain.model.gateways.AudioPort;
-import domain.model.gateways.InputPort;
+import domain.model.game.gateway.AudioPort;
+import domain.model.game.gateway.InputPort;
 
 /**
  * The outside world the game talks to, through its contracts.

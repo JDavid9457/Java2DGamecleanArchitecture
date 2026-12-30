@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 
 /** What the player has to do now, in a small box at the top of the screen, between the hearts and the clock. */
 public class QuestHud {

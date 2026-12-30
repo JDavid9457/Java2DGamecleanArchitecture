@@ -4,14 +4,24 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+import domain.model.game.gateway.AudioPort;
+import domain.model.game.gateway.ConfigRepository;
+import domain.model.game.gateway.DisplayPort;
+import domain.model.game.gateway.GameEvents;
+import domain.model.game.gateway.InputPort;
+import domain.model.map.gateway.MapLoader;
+import domain.model.save.gateway.SaveGameRepository;
+import domain.model.save.gateway.SaveThumbnails;
+import domain.model.text.gateway.TextRepository;
 
 /**
  * The dependency rule of the clean architecture (Bancolombia scaffold layout),
@@ -37,7 +47,7 @@ class ArchitectureTest {
     static final ArchRule layersOnlyDependInwards = layeredArchitecture()
             .consideringOnlyDependenciesInLayers()
             .layer(MODEL).definedBy("domain.model..")
-            .layer(USE_CASES).definedBy("domain.usecase..", "domain.contracts..")
+            .layer(USE_CASES).definedBy("domain.usecase..")
             .layer(DRIVEN_ADAPTERS).definedBy("infrastructure.drivenadapters..")
             .layer(ENTRY_POINTS).definedBy("infrastructure.entrypoints..")
             .layer(APPLICATION).definedBy("applications..")
@@ -62,19 +72,21 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule gatewaysAreInterfaces = classes()
-            .that().resideInAPackage("domain.model.gateways..")
+            .that().resideInAPackage("domain..gateway..").and().areTopLevelClasses()
             .should().beInterfaces()
-            .because("a gateway is a contract; its implementation is a driven adapter or an entry point");
+            .because("a gateway is a contract; its code is somewhere else");
 
     @ArchTest
-    static final ArchRule gatewaysAreImplementedInInfrastructure = classes()
-            .that().implement(com.tngtech.archunit.base.DescribedPredicate.describe("a gateway",
-                    (com.tngtech.archunit.core.domain.JavaClass type) -> type.getPackageName().startsWith("domain.model.gateways")))
+    static final ArchRule outsideWorldIsImplementedInInfrastructure = classes()
+            .that().implement(AudioPort.class).or().implement(ConfigRepository.class)
+            .or().implement(DisplayPort.class).or().implement(GameEvents.class).or().implement(InputPort.class)
+            .or().implement(MapLoader.class).or().implement(SaveGameRepository.class)
+            .or().implement(SaveThumbnails.class).or().implement(TextRepository.class)
             .should().resideInAPackage("infrastructure..");
 
     @ArchTest
     static final ArchRule contractsThatOnlyNeedTheModelLiveInIt = classes()
-            .that().resideInAPackage("domain.contracts..").and().areTopLevelClasses()
+            .that().resideInAPackage("domain.usecase..gateway..").and().areTopLevelClasses()
             .should(new ArchCondition<JavaClass>("need something of the use cases") {
                 @Override
                 public void check(JavaClass contract, ConditionEvents events) {
@@ -89,20 +101,16 @@ class ArchitectureTest {
             .because("a contract stays out of the model only if it talks about players, monsters, items...");
 
     @ArchTest
-    static final ArchRule contractsAreInterfaces = classes()
-            .that().resideInAPackage("domain.contracts..").and().areTopLevelClasses()
+    static final ArchRule interfacesLiveInTheGatewayOfTheirPackage = noClasses()
+            .that().resideInAPackage("domain..").and().resideOutsideOfPackage("domain..gateway..")
+            .and().areTopLevelClasses()
             .should().beInterfaces()
-            .because("what the use cases ask of each other is a contract, with no code of its own");
-
-    @ArchTest
-    static final ArchRule useCasesHoldNoInterfaces = noClasses()
-            .that().resideInAPackage("domain.usecase..").and().areTopLevelClasses()
-            .should().beInterfaces()
-            .because("interfaces live in domain.contracts, or in the model if they only need it");
+            .because("each package keeps its interfaces in its own gateway folder");
 
     @ArchTest
     static final ArchRule useCasesSayWhatTheyAre = classes()
-            .that().resideInAPackage("domain.usecase..").and().areTopLevelClasses()
+            .that().resideInAPackage("domain.usecase..").and().resideOutsideOfPackage("domain..gateway..")
+            .and().areTopLevelClasses()
             .should().haveSimpleNameEndingWith("UseCase");
 
     @ArchTest

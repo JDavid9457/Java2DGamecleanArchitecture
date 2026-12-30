@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
 import domain.model.item.Rounds;
@@ -45,7 +45,7 @@ public class WarRobotUseCase extends AnnouncedRobotUseCase {
         holdStill();
         if (sinceItBegan % SHOT_FRAMES == 0) {
             fireProjectile(new LaserUseCase(game, LASER, isOnPlayersSide() ? Edge.CUTTING : Edge.BLUNT));
-            events().playSound(SoundId.LASER);
+            emitSound(SoundId.LASER);
         }
     }
 

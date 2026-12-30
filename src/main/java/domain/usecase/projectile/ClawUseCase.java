@@ -1,9 +1,9 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.entity.ParticleStyle;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.usecase.entity.ProjectileUseCase;
 
 import java.util.Objects;
@@ -22,7 +22,7 @@ public class ClawUseCase extends ProjectileUseCase {
      * @param whose  what the robot is called, not null
      * @param attack how strong it is, &gt;= 0
      */
-    public ClawUseCase(Surroundings game, Phrase whose, int attack) {
+    public ClawUseCase(Surroundings game, PhraseRepository whose, int attack) {
         super(game);
         name = Objects.requireNonNull(whose, "whose");
         speed = SPEED;

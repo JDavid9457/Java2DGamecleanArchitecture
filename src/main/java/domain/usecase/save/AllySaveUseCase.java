@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
-import domain.contracts.WorldToSave;
+import domain.usecase.save.gateway.WorldToSave;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.monster.RobotKindUseCase;
 import domain.usecase.monster.RobotUseCase;

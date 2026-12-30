@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.usecase.entity.ExplosionUseCase;
 
@@ -29,7 +29,7 @@ public class ExplosiveBulletUseCase extends BulletUseCase {
     public void update() {
         super.update();
         if (!alive) {
-            ExplosionUseCase.at(game, this, attack + CHARGE);
+            ExplosionUseCase.fellingTrees(game, this, attack + CHARGE);
         }
     }
 

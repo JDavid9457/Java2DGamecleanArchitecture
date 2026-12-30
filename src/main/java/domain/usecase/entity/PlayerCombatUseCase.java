@@ -2,7 +2,7 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
-import domain.contracts.PlayerSurroundings;
+import domain.usecase.entity.gateway.PlayerSurroundings;
 import domain.model.entity.EntityType;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.Material;
@@ -40,11 +40,13 @@ public class PlayerCombatUseCase {
 
     private final PlayerSurroundings game;
     private final PlayerUseCase playerUseCase;
+    private final TreeBlastUseCase treeBlastUseCase;
 
     /** @throws NullPointerException if game or player is null */
     public PlayerCombatUseCase(PlayerSurroundings game, PlayerUseCase playerUseCase) {
         this.game = Objects.requireNonNull(game, "game");
         this.playerUseCase = Objects.requireNonNull(playerUseCase, "player");
+        this.treeBlastUseCase = new TreeBlastUseCase(game);
     }
 
     /**
@@ -88,10 +90,27 @@ public class PlayerCombatUseCase {
             return true;
         }
         playerUseCase.events().playSound(SoundId.RECEIVE_DAMAGE);
-        playerUseCase.life().drain(game.combatRules().damageToPlayer(attacker.attack(), playerUseCase.defense()));
+        playerUseCase.life().drain(game.combatRules().damageToPlayer(strengthOf(attacker), playerUseCase
+                .defense()));
         playerUseCase.becomeInvincible();
         attacker.landedHitOn(playerUseCase);
         return false;
+    }
+
+    // Enemies keep up with the player's level; what the player themself threw does not
+    private int strengthOf(EntityUseCase attacker) {
+        return attacker.isOnPlayersSide() ? attacker.attack()
+                : game.difficultyRules().attackAt(attacker.attack(), playerUseCase.growth().level());
+    }
+
+    /**
+     * How hard something hits that does not depend on the player's strength: it grows as the enemies do.
+     *
+     * @param force at level 1, &gt;= 0
+     * @return at the player's level
+     */
+    public int forceNow(int force) {
+        return game.difficultyRules().forceAt(force, playerUseCase.growth().level());
     }
 
     /**
@@ -164,7 +183,7 @@ public class PlayerCombatUseCase {
         if (monster.isInvincible() || monster.isDying()) {
             return;
         }
-        playerUseCase.events().playSound(SoundId.HIT_MONSTER);
+        monster.emitSound(SoundId.HIT_MONSTER);
         // Before it is pushed: the push turns it round
         monster.struck(hit.impact(), hit.attack());
         if (hit.knockBackPower() > 0) {
@@ -189,7 +208,7 @@ public class PlayerCombatUseCase {
         if (ally.isInvincible() || ally.isDying()) {
             return;
         }
-        playerUseCase.events().playSound(SoundId.HIT_MONSTER);
+        ally.emitSound(SoundId.HIT_MONSTER);
         ally.struck(hit.impact(), hit.attack());
         ally.life().drain(Math.max(1, game.combatRules().damage(hit.attack(), ally.defense())));
         ally.becomeInvincible();
@@ -274,6 +293,15 @@ public class PlayerCombatUseCase {
         }
     }
 
+    /**
+     * A grenade or an explosive round of the player goes off: the trees around fall.
+     *
+     * @param origin what blows up, not null
+     */
+    public void blastTrees(EntityUseCase origin) {
+        treeBlastUseCase.around(origin);
+    }
+
     // A tool that gets hot (the chainsaw) counts the trees it cuts
     private void treeFell() {
         keepTheWood();
@@ -330,9 +358,10 @@ public class PlayerCombatUseCase {
      */
     public void defeat(EntityUseCase monster) {
         monster.startDying();
+        int exp = game.difficultyRules().expAt(monster.exp(), playerUseCase.growth().level());
         playerUseCase.events().showMessage(GameText.KILLED.formatted(monster.name()));
-        playerUseCase.events().showMessage(GameText.EXP_GAINED.formatted(monster.exp()));
-        playerUseCase.growth().gainExp(monster.exp());
+        playerUseCase.events().showMessage(GameText.EXP_GAINED.formatted(exp));
+        playerUseCase.growth().gainExp(exp);
     }
 
     /**

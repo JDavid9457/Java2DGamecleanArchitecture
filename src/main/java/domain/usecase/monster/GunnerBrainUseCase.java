@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.contracts.MonsterBrain;
+import domain.usecase.monster.gateway.MonsterBrain;
 
 /**
  * A guard with a gun: it patrols until it sees the player (in front of it,

@@ -1,6 +1,6 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Intoxication;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;

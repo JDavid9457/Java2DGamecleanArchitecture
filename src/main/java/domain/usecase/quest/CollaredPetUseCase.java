@@ -3,8 +3,8 @@ package domain.usecase.quest;
 import java.util.Objects;
 import java.util.Optional;
 
-import domain.contracts.Surroundings;
-import domain.model.errand.Errand;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.model.errand.gateway.Errand;
 import domain.usecase.animal.PetUseCase;
 
 /** An animal with a collar of VEGA: once she translates, it talks; until then it is like any other. */

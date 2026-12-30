@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
-import domain.contracts.MonsterBrain;
+import domain.usecase.monster.gateway.MonsterBrain;
 import domain.model.geometry.Direction;
 import domain.model.monster.HunterSenses;
 

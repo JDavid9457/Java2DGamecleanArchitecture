@@ -2,7 +2,7 @@ package domain.usecase.animal;
 
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.animal.PetKind;
 import domain.model.geometry.Box;
 import domain.usecase.villager.StrollerUseCase;
@@ -39,7 +39,7 @@ public class PetUseCase extends StrollerUseCase {
     @Override
     public void speak() {
         speech().say(kind.noise().text());
-        events().playSound(kind.sound());
+        emitSound(kind.sound());
         direction = game.player().direction().opposite();
     }
 

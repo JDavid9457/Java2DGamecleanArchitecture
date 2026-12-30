@@ -4,8 +4,9 @@ import java.util.Objects;
 
 import domain.model.game.GameState;
 import domain.model.game.SoundId;
-import domain.model.gateways.AudioPort;
-import domain.model.gateways.GameEvents;
+import domain.model.game.Volume;
+import domain.model.game.gateway.AudioPort;
+import domain.model.game.gateway.GameEvents;
 import domain.usecase.input.UiStateUseCase;
 
 /** Shows the game events on screen (through the UI state) and plays them through the audio port. */
@@ -46,6 +47,11 @@ public class ScreenGameEvents implements GameEvents {
     @Override
     public void playSound(SoundId sound) {
         audio.playSoundEffect(Objects.requireNonNull(sound, "sound"));
+    }
+
+    @Override
+    public void playSoundFrom(SoundId sound, double tiles) {
+        audio.playSoundEffect(Objects.requireNonNull(sound, "sound"), Volume.heardFrom(tiles));
     }
 
     @Override

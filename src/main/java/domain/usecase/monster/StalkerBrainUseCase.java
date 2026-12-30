@@ -3,7 +3,7 @@ package domain.usecase.monster;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
-import domain.contracts.MonsterBrain;
+import domain.usecase.monster.gateway.MonsterBrain;
 import domain.model.geometry.Direction;
 
 /**

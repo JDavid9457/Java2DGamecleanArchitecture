@@ -2,7 +2,7 @@ package domain.usecase.entity;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.geometry.Box;
 import domain.model.geometry.Direction;
 import domain.model.pathfinding.GridPoint;

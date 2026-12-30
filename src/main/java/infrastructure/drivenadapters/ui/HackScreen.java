@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-import domain.contracts.ScreenView;
+import domain.usecase.view.gateway.ScreenView;
 import domain.model.hack.CircuitPuzzle;
 import domain.model.hack.CommandPuzzle;
 import domain.model.hack.ExploitPuzzle;

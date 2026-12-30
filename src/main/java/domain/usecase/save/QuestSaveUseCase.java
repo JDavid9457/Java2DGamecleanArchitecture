@@ -7,7 +7,7 @@ import java.util.stream.Stream;
 import domain.model.quest.QuestLog;
 import domain.model.quest.QuestStep;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 
 /**
  * How far the story has gone, in saved games. Those from before there was one

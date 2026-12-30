@@ -21,5 +21,6 @@ public enum GameState {
     SLOTS,
     HACKING,
     WORKSHOP,
+    CRAFTING,
     CUTSCENE
 }

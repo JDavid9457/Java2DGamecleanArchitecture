@@ -3,9 +3,6 @@ package domain.usecase.monster;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.DeathStyle;
-import domain.contracts.MonsterBrain;
-import domain.contracts.Surroundings;
 import domain.model.entity.EntityType;
 import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Direction;
@@ -13,9 +10,13 @@ import domain.model.geometry.Velocity;
 import domain.model.text.GameText;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.entity.ParticleUseCase;
+import domain.usecase.entity.PlayerUseCase;
 import domain.usecase.entity.SpriteSetUseCase;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.usecase.item.CashUseCase;
 import domain.usecase.item.ItemUseCase;
+import domain.usecase.monster.gateway.DeathStyle;
+import domain.usecase.monster.gateway.MonsterBrain;
 import domain.usecase.world.RefugeUseCase;
 
 /**
@@ -33,6 +34,7 @@ public abstract class MonsterUseCase extends EntityUseCase {
     private MonsterBrain brain;
     private final MonsterSensesUseCase senses;
     private final MonsterStepsUseCase steps;
+    private final ToughnessUseCase toughness = new ToughnessUseCase(this);
     private DeathStyle death = new BlinkDeathUseCase();
 
     /** @throws NullPointerException if brain is null */
@@ -113,6 +115,19 @@ public abstract class MonsterUseCase extends EntityUseCase {
                 }
             }
         }
+    }
+
+    /** One frame; before anything, it is as hard as the level of the player asks for. */
+    @Override
+    public void update() {
+        PlayerUseCase player = game.player();
+        toughness.keepUp(player.growth().difficulty(), player.growth().level());
+        super.update();
+    }
+
+    /** It has been given another life (a robot that changes sides): it grows from that one. */
+    protected final void isAnotherNow() {
+        toughness.forget();
     }
 
     @Override

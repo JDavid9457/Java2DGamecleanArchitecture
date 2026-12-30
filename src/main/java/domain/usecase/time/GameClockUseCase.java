@@ -3,7 +3,7 @@ package domain.usecase.time;
 import java.util.Objects;
 
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.model.time.Daylight;
 import domain.model.time.TimeOfDay;
 import domain.usecase.save.PlayTimeUseCase;

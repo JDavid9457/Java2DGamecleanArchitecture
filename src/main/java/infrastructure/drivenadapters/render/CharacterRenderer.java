@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 
-import domain.contracts.WorldView;
+import domain.usecase.view.gateway.WorldView;
 import domain.model.entity.EntityType;
 import domain.model.game.Sprite;
 import domain.model.geometry.Direction;
@@ -51,8 +51,8 @@ public class CharacterRenderer implements EntityRenderer<EntityUseCase> {
             return;
         }
 
-        int x = camera.toScreenX(entityUseCase.worldX());
-        int y = camera.toScreenY(entityUseCase.worldY());
+        int x = camera.toScreenX(entityUseCase.worldX()) + entityUseCase.shiftX();
+        int y = camera.toScreenY(entityUseCase.worldY()) + entityUseCase.shiftY();
         int head = y - Figure.above(entityUseCase, game.dimensions().tileSize());
 
         if (entityUseCase.type() == EntityType.MONSTER && entityUseCase.isHealthBarVisible()) {

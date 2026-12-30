@@ -1,6 +1,6 @@
 package domain.usecase.trade;
 
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.usecase.FakePorts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

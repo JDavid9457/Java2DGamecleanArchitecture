@@ -12,11 +12,14 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 
-import domain.contracts.ScreenView;
+import domain.model.game.GameMap;
 import domain.model.game.GridSize;
 import domain.model.geometry.Direction;
+import domain.model.map.Region;
+import domain.model.pathfinding.GridPoint;
 import domain.model.text.GameText;
 import domain.model.time.DayPeriod;
 import domain.model.time.TimeOfDay;
@@ -25,6 +28,9 @@ import domain.usecase.entity.EntityUseCase;
 import domain.usecase.item.ItemUseCase;
 import domain.usecase.object.WorldObjectUseCase;
 import domain.usecase.tile.InteractiveTileUseCase;
+import domain.usecase.vehicle.TruckUseCase;
+import domain.usecase.view.gateway.ScreenView;
+
 import infrastructure.drivenadapters.render.SpriteRepository;
 
 /**
@@ -142,6 +148,7 @@ public class WorldMapScreen implements Screen {
         drawMapHeader(g2, frame, map, percent);
         drawTerrain(g2, map, size, area);
         drawDots(g2, map, size, area);
+        drawTruck(g2, size, area);
         drawGoal(g2, map, size, area);
         drawPlayer(g2, size, area);
         drawProgressBar(g2, frame, percent);
@@ -183,6 +190,7 @@ public class WorldMapScreen implements Screen {
                 hash = hash * 31 + person.worldX() * 17 + person.worldY();
             }
         }
+        hash = hash * 31 + TruckUseCase.in(game.world()).map(truck -> truck.worldX() * 17 + truck.worldY()).orElse(0);
         for (EntityUseCase monster : game.world().monstersHere()) {
             if (monster != null && (monster.isOnPlayersSide() || isSeen(map, monster))) {
                 hash = hash * 31 + monster.worldX() * 17 + monster.worldY()
@@ -250,7 +258,7 @@ public class WorldMapScreen implements Screen {
         MapIcons.drawPin(g2, frame.x + PADDING, baselineY - 15, ICON);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, TITLE_FONT));
         g2.setColor(Color.white);
-        g2.drawString(GameText.mapName(map), frame.x + PADDING + ICON + 8, baselineY);
+        g2.drawString(placeName(map), frame.x + PADDING + ICON + 8, baselineY);
 
         String explored = GameText.MAP_EXPLORED.formatted(percent);
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, INFO_FONT));
@@ -261,6 +269,14 @@ public class WorldMapScreen implements Screen {
         g2.setStroke(new BasicStroke(1));
         g2.drawLine(frame.x + PADDING, frame.y + MAP_HEADER_HEIGHT - 8,
                 frame.x + frame.width - PADDING, frame.y + MAP_HEADER_HEIGHT - 8);
+    }
+
+    // Out in the world, the part of it the player is in
+    private String placeName(int map) {
+        int tile = game.dimensions().tileSize();
+        return Optional.of(new GridPoint((game.player().worldX() + tile / 2) / tile,
+                (game.player().worldY() + tile / 2) / tile)).filter(here -> map == GameMap.WORLD.ordinal())
+                .flatMap(Region::at).map(Region::title).map(GameText::text).orElseGet(() -> GameText.mapName(map));
     }
 
     private void drawProgressBar(Graphics2D g2, Rectangle frame, int percent) {
@@ -348,6 +364,14 @@ public class WorldMapScreen implements Screen {
                         monster.isHostile() ? MapColors.ENEMY : MapColors.ANIMAL);
             }
         }
+    }
+
+    // Nobody forgets where they left it: it is there even if the place has not been seen
+    private void drawTruck(Graphics2D g2, GridSize size, Rectangle area) {
+        TruckUseCase.in(game.world()).filter(truck -> !game.player().isDriving())
+                .ifPresent(truck -> MapIcons.drawTruckMarker(g2,
+                        toScreen(size, area, truck.worldX() + game.dimensions().tileSize() / 2, truck.worldY()),
+                        game.truck().isFixed()));
     }
 
     private void drawGoal(Graphics2D g2, int map, GridSize size, Rectangle area) {

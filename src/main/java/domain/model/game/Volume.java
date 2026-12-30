@@ -13,6 +13,11 @@ public record Volume(int level) {
     /** Full volume. */
     public static final int MAX = 10;
 
+    /** Closer than this a sound is heard at its full strength. */
+    public static final double FULL_TILES = 5;
+    /** From this far on, nothing is heard. */
+    public static final double SILENT_TILES = 18;
+
     /** Volume used the first time the game runs. */
     public static final Volume DEFAULT = new Volume(6);
 
@@ -23,6 +28,17 @@ public record Volume(int level) {
         if (level < MIN || level > MAX) {
             throw new IllegalArgumentException("volume must be " + MIN + ".." + MAX + " but was " + level);
         }
+    }
+
+    /**
+     * How loud something is heard from afar: full when it is close, quieter the farther it is, and then nothing.
+     *
+     * @param tiles how far it is, &gt;= 0
+     * @return from {@link #MAX} down to {@link #MIN}
+     */
+    public static Volume heardFrom(double tiles) {
+        double faded = (tiles - FULL_TILES) / (SILENT_TILES - FULL_TILES);
+        return new Volume((int) Math.round(MAX * (1 - Math.clamp(faded, 0.0, 1.0))));
     }
 
     /**

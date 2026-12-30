@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import domain.model.game.SoundId;
 import domain.model.game.Volume;
-import domain.model.gateways.AudioPort;
+import domain.model.game.gateway.AudioPort;
 
 /** Plays the game's .wav files with Java Sound (javax.sound.sampled). */
 public class JavaSoundAudio implements AudioPort {
@@ -89,13 +89,16 @@ public class JavaSoundAudio implements AudioPort {
     }
 
     @Override
-    public void playSoundEffect(SoundId effect) {
+    public void playSoundEffect(SoundId effect, Volume loudness) {
+        if (loudness.isMuted()) {
+            return;
+        }
         String path = pathOf(effect);
         effectsThread.runUnlessBusy(() -> {
             if (effects.isMuted()) {
                 return; // Nothing would be heard: do not even load the file
             }
-            effects.load(path);
+            effects.load(path, loudness);
             effects.play();
         });
     }

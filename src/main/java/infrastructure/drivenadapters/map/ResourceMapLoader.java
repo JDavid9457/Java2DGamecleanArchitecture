@@ -8,7 +8,7 @@ import java.util.Objects;
 import domain.model.exceptions.TechnicalErrorMessage;
 import domain.model.game.GameMap;
 import domain.model.game.Placement;
-import domain.model.gateways.MapLoader;
+import domain.model.map.gateway.MapLoader;
 import infrastructure.drivenadapters.resource.ClasspathResource;
 
 /**

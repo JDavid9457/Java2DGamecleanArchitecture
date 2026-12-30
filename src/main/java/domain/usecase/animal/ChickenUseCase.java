@@ -2,7 +2,7 @@ package domain.usecase.animal;
 
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.ItemId;
 import domain.model.game.Meal;
 import domain.model.game.SoundId;
@@ -54,7 +54,7 @@ public class ChickenUseCase extends ShyAnimalUseCase {
         dropItem(new FoodUseCase(events(), Meal.EGG));
         if (senses().tilesToPlayer() <= HEARD_TILES) {
             makeNoise();
-            events().playSound(SoundId.CLUCK);
+            emitSound(SoundId.CLUCK);
         }
     }
 

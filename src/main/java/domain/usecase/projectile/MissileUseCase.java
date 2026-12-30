@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.pathfinding.GridPoint;
 import domain.model.text.GameText;
@@ -77,10 +77,11 @@ public class MissileUseCase extends ProjectileUseCase {
     private void blowUp() {
         int tile = game.dimensions().tileSize();
         GridPoint here = RefugeUseCase.tileAt(tile, worldX() + tile / 2, worldY() + tile / 2);
+        int blast = game.player().combat().forceNow(BLAST);
         if (ofThePlayer) {
-            ExplosionUseCase.sparingThePlayer(game, this, BLAST);
+            ExplosionUseCase.sparingThePlayer(game, this, blast);
         } else if (!RefugeUseCase.ANY.keepsAway(game.world().currentMap(), here)) {
-            ExplosionUseCase.at(game, this, BLAST);
+            ExplosionUseCase.at(game, this, blast);
         }
     }
 

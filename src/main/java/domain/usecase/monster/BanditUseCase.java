@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
 import domain.model.geometry.Box;
@@ -112,7 +112,7 @@ public class BanditUseCase extends MonsterUseCase {
         }
         playerUseCase.wallet().spend(take);
         stolen = take;
-        events().playSound(SoundId.COIN);
+        emitSound(SoundId.COIN);
         events().showMessage(GameText.MONEY_STOLEN.formatted(take));
         speech().say(GameText.BANDIT_STOLE.text());
     }

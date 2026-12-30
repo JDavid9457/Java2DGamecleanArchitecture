@@ -1,9 +1,11 @@
 package domain.usecase.entity;
 
-import domain.contracts.Surroundings;
+import java.util.function.Predicate;
+
 import domain.model.character.Edge;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
+import domain.usecase.entity.gateway.Surroundings;
 
 /**
  * A blast that hurts the player (their shield can stop it) and every monster
@@ -36,7 +38,7 @@ public class ExplosionUseCase extends AreaEffectUseCase {
      * @param origin what blows up; it is not hurt itself. Not null
      */
     public static void at(Surroundings game, EntityUseCase origin) {
-        at(game, origin, MONSTER_DAMAGE);
+        at(game, origin, game.player().combat().forceNow(MONSTER_DAMAGE));
     }
 
     /**
@@ -48,27 +50,44 @@ public class ExplosionUseCase extends AreaEffectUseCase {
      */
     public static void at(Surroundings game, EntityUseCase origin, int strength) {
         ExplosionUseCase blast = new ExplosionUseCase(game, origin);
-        blast.hurtMonsters(strength);
+        blast.hurtMonsters(strength, victim -> true);
         if (blast.reaches(game.player(), REACH)) {
             game.player().combat().takeHit(blast);
         }
     }
 
     /**
-     * Something of the player's own side blows up: only their enemies are hurt.
+     * Something the player threw or shot blows up: everyone near is hurt at once, and the trees fall.
+     *
+     * @param game     the place, not null
+     * @param origin   what blows up; it is not hurt itself. Not null
+     * @param strength how hard it hits the monsters, &gt;= 0
+     */
+    public static void fellingTrees(Surroundings game, EntityUseCase origin, int strength) {
+        game.player().combat().blastTrees(origin);
+        at(game, origin, strength);
+    }
+
+    /**
+     * Something of the player's own side blows up: only their enemies are hurt, not the animals.
      *
      * @param game     the place, not null
      * @param origin   what blows up, not null
      * @param strength how hard it hits the monsters, &gt;= 0
      */
     public static void sparingThePlayer(Surroundings game, EntityUseCase origin, int strength) {
-        new ExplosionUseCase(game, origin).hurtMonsters(strength);
+        new ExplosionUseCase(game, origin).hurtMonsters(strength, victim -> !victim.isAnimal());
     }
 
-    private void hurtMonsters(int strength) {
-        game.events().playSound(SoundId.EXPLOSION);
-        forEachMonsterWithin(REACH, i -> game.player().combat().damageMonster(i, new PlayerCombatUseCase.Hit(strength,
-                0, impactOn(game.world().monstersHere()[i], Edge.BLAST))));
+    private void hurtMonsters(int strength, Predicate<EntityUseCase> reaches) {
+        emitSound(SoundId.EXPLOSION);
+        forEachMonsterWithin(REACH, i -> {
+            EntityUseCase victim = game.world().monstersHere()[i];
+            if (reaches.test(victim)) {
+                game.player().combat().damageMonster(i, new PlayerCombatUseCase.Hit(strength, 0,
+                        impactOn(victim, Edge.BLAST)));
+            }
+        });
         spreadOut();
         game.world().particles.add(this);
     }

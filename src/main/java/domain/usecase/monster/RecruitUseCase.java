@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.text.StoryText;
 import domain.usecase.item.PistolUseCase;
 

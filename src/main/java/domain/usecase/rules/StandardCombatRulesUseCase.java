@@ -2,7 +2,7 @@ package domain.usecase.rules;
 
 import static domain.model.validation.Preconditions.requireNonNegative;
 
-import domain.model.rules.CombatRules;
+import domain.model.rules.gateway.CombatRules;
 
 /** Combat rules of the game: damage = attack - defense; power = stat x item value. */
 public class StandardCombatRulesUseCase implements CombatRules {

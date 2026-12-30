@@ -2,7 +2,7 @@ package domain.usecase.entity;
 
 import java.util.Objects;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.geometry.Velocity;
 

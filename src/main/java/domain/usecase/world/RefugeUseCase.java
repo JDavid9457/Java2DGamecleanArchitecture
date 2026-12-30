@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.GameMap;
 import domain.model.geometry.Box;
 import domain.model.pathfinding.GridPoint;
@@ -114,7 +114,11 @@ public final class RefugeUseCase {
         if (map != WORLD) {
             return 0;
         }
-        return fences.stream().mapToInt(fence -> depth(fence, tile)).max().orElse(0);
+        int deepest = 0;
+        for (Fence fence : fences) {
+            deepest = Math.max(deepest, depth(fence, tile));
+        }
+        return deepest;
     }
 
     private static int depth(Fence fence, GridPoint tile) {

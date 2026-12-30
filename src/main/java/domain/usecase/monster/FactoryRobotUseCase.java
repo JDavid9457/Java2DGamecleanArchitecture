@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
@@ -61,7 +61,7 @@ public class FactoryRobotUseCase extends AnnouncedRobotUseCase {
     }
 
     private void crash() {
-        events().playSound(SoundId.CLANK);
+        emitSound(SoundId.CLANK);
         burst(DUST);
         holdStill();
         stun(CRASH_FRAMES);

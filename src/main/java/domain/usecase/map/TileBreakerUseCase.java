@@ -9,7 +9,7 @@ import java.util.Objects;
 
 import domain.model.map.TileSpot;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.usecase.map.BreakableTilesUseCase.Breakable;
 
 /**

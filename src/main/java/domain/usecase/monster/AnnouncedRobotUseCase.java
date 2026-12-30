@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.geometry.Direction;
@@ -71,7 +71,7 @@ public abstract class AnnouncedRobotUseCase extends RobotUseCase {
         }
         frame = 0;
         aim = direction();
-        events().playSound(SoundId.BEEP);
+        emitSound(SoundId.BEEP);
         speech().say(warning.text());
         return true;
     }

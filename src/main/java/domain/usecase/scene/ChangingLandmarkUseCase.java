@@ -3,8 +3,8 @@ package domain.usecase.scene;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
-import domain.contracts.Surroundings;
-import domain.model.errand.Errand;
+import domain.usecase.entity.gateway.Surroundings;
+import domain.model.errand.gateway.Errand;
 import domain.model.game.Sprite;
 import domain.model.scene.LandmarkKind;
 

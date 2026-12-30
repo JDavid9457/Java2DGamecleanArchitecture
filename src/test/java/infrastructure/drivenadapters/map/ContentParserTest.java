@@ -47,8 +47,8 @@ class ContentParserTest {
 
         List<Placement> world = maps.placements(GameMap.WORLD);
 
-        assertEquals(18, world.stream().filter(p -> p.name().equals("GREEN_SLIME")).count());
-        assertEquals(12, world.stream().filter(p -> p.kind() == Placement.Kind.TILE).count());
+        assertEquals(12, world.stream().filter(p -> p.name().equals("GREEN_SLIME")).count());
+        assertEquals(16, world.stream().filter(p -> p.kind() == Placement.Kind.TILE).count());
         assertEquals(List.of(new Placement(Placement.Kind.NPC, "MERCHANT", 12, 7)), maps.placements(GameMap.INTERIOR));
     }
 }

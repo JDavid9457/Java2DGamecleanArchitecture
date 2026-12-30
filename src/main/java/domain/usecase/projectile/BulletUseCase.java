@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.character.Edge;
 import domain.model.entity.ParticleStyle;
 import domain.model.text.GameText;
@@ -39,6 +39,11 @@ public class BulletUseCase extends ProjectileUseCase {
     @Override
     protected Edge edge() {
         return Edge.CUTTING;
+    }
+
+    @Override
+    protected boolean isShotWithAGun() {
+        return true;
     }
 
     @Override

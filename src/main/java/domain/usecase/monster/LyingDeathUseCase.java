@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.Objects;
 
-import domain.contracts.DeathStyle;
+import domain.usecase.monster.gateway.DeathStyle;
 import domain.model.game.Sprite;
 import domain.usecase.entity.SpriteSetUseCase;
 

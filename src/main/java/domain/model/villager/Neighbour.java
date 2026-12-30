@@ -3,9 +3,9 @@ package domain.model.villager;
 import domain.model.game.GameMap;
 import domain.model.game.TileLocation;
 import domain.model.text.GameText;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 import domain.model.text.StoryText;
-import domain.model.text.Wording;
+import domain.model.text.gateway.WordingRepository;
 
 /** Who is who in the village and in the fenced town: their name, their pictures, what they say and where they spend the night. */
 public enum Neighbour {
@@ -24,9 +24,12 @@ public enum Neighbour {
     /** The mother of Elena and Nico, always at home. */
     ANA(GameText.ANA, "npc/ana", GameText.ANA_DIALOGUES,
             new TileLocation(GameMap.HOUSE_FAMILY.ordinal(), 2, 4)),
-    /** He mends and makes things in the workshop. */
+    /** He makes gadgets in the workshop, out of what he is brought. */
     BRUNO(GameText.BRUNO, "npc/bruno", GameText.BRUNO_DIALOGUES,
             new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 3, 3)),
+    /** The mechanic who shares the workshop with Bruno: he knows about robots. */
+    EFRAIN(GameText.EFRAIN, "npc/efrain", GameText.EFRAIN_DIALOGUES,
+            new TileLocation(GameMap.HOUSE_WORKSHOP.ordinal(), 2, 5)),
     /** The guard of the gate of the fenced town. */
     SAMUEL(GameText.SAMUEL, "npc/samuel", GameText.SAMUEL_DIALOGUES,
             new TileLocation(GameMap.TOWN_COTTAGE.ordinal(), 3, 4)),
@@ -46,19 +49,19 @@ public enum Neighbour {
     ROGELIO(StoryText.ROGELIO, "npc/rogelio", StoryText.ROGELIO_DIALOGUES,
             new TileLocation(GameMap.ROGELIO_REFUGE.ordinal(), 4, 3));
 
-    private final Wording displayName;
+    private final WordingRepository displayName;
     private final String sprites;
-    private final Wording dialogues;
+    private final WordingRepository dialogues;
     private final TileLocation home;
 
-    Neighbour(Wording displayName, String sprites, Wording dialogues, TileLocation home) {
+    Neighbour(WordingRepository displayName, String sprites, WordingRepository dialogues, TileLocation home) {
         this.displayName = displayName;
         this.sprites = sprites;
         this.dialogues = dialogues;
         this.home = home;
     }
 
-    public Phrase displayName() {
+    public PhraseRepository displayName() {
         return displayName;
     }
 
@@ -68,7 +71,7 @@ public enum Neighbour {
     }
 
     /** @return what they say, one line each time they are spoken to */
-    public Wording dialogues() {
+    public WordingRepository dialogues() {
         return dialogues;
     }
 

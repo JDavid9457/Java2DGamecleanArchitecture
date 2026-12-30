@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.usecase.item.CashUseCase;
 import domain.usecase.item.ItemUseCase;
 

@@ -1,6 +1,6 @@
 package domain.usecase.monster;
 
-import domain.contracts.DeathStyle;
+import domain.usecase.monster.gateway.DeathStyle;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.game.Sprite;
@@ -27,7 +27,7 @@ public class ShutDownDeathUseCase implements DeathStyle {
     public boolean advance(MonsterUseCase dying, int frame) {
         if (frame == 1) {
             dying.speech().say(GameText.ROBOT_SHUTS_DOWN.text());
-            dying.surroundings().events().playSound(SoundId.BLOCK);
+            dying.emitSound(SoundId.BLOCK);
         }
         if (frame <= SPARKLING_FRAMES && frame % SPARKS_EVERY == 1) {
             dying.burst(SPARKS);

@@ -3,7 +3,7 @@ package domain.model.item;
 import domain.model.game.Ammo;
 import domain.model.game.ItemId;
 import domain.model.text.GameText;
-import domain.model.text.Phrase;
+import domain.model.text.gateway.PhraseRepository;
 
 /** What the boxes of shells and of special bullets hold: a new kind is one line here. */
 public enum Rounds {
@@ -25,10 +25,10 @@ public enum Rounds {
     private final ItemId id;
     private final Ammo ammo;
     private final Lot lot;
-    private final Phrase displayName;
-    private final Phrase description;
+    private final PhraseRepository displayName;
+    private final PhraseRepository description;
 
-    Rounds(ItemId id, Ammo ammo, Lot lot, Phrase displayName, Phrase description) {
+    Rounds(ItemId id, Ammo ammo, Lot lot, PhraseRepository displayName, PhraseRepository description) {
         this.id = id;
         this.ammo = ammo;
         this.lot = lot;
@@ -48,11 +48,11 @@ public enum Rounds {
         return lot;
     }
 
-    public Phrase displayName() {
+    public PhraseRepository displayName() {
         return displayName;
     }
 
-    public Phrase description() {
+    public PhraseRepository description() {
         return description;
     }
 }

@@ -52,12 +52,12 @@ class HighLevelDamageTest {
 
     @Test
     void aBulletStillHurts() {
-        assertEquals(1, lifeLostTo(new BulletUseCase(game, 2, 0)));
+        assertEquals(2, lifeLostTo(new BulletUseCase(game, 2, 0)));
     }
 
     @Test
     void aZombieHurtsMoreThanABullet() {
-        assertEquals(2, lifeLostTo(new ZombieUseCase(game)));
+        assertEquals(3, lifeLostTo(new ZombieUseCase(game)));
     }
 
     @Test
@@ -66,7 +66,7 @@ class HighLevelDamageTest {
         new RedPotionUseCase(events).useFromInventory(playerUseCase);
         assertEquals(SIX_HEARTS, playerUseCase.life().current());
         playerUseCase.restoreLifeAndMana();
-        assertEquals(1, lifeLostTo(new BulletUseCase(game, 2, 0)));
+        assertEquals(2, lifeLostTo(new BulletUseCase(game, 2, 0)));
     }
 
     @Test
@@ -74,7 +74,7 @@ class HighLevelDamageTest {
         ZombieUseCase origin = new ZombieUseCase(game);
         origin.moveTo(playerUseCase.worldX(), playerUseCase.worldY());
         ExplosionUseCase.at(game, origin);
-        assertEquals(SIX_HEARTS - 2, playerUseCase.life().current());
+        assertEquals(SIX_HEARTS - 3, playerUseCase.life().current());
     }
 
     @Test

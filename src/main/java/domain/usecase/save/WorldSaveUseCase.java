@@ -5,10 +5,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import domain.contracts.WorldToSave;
+import domain.usecase.save.gateway.WorldToSave;
 import domain.model.game.GameMap;
 import domain.model.save.SaveSection;
-import domain.model.save.Saveable;
+import domain.model.save.gateway.Saveable;
 import domain.usecase.item.ItemBagUseCase;
 import domain.usecase.item.ItemCatalogUseCase;
 import domain.usecase.item.ItemUseCase;
@@ -39,6 +39,10 @@ public class WorldSaveUseCase implements Saveable {
     // How many maps the game had when it was saved, and how many before that was written
     private static final String MAPS = "maps";
     private static final int FIRST_MAPS = 2;
+    // The world grew to the east and to the south; what was there stayed where it was
+    private static final String SIDE = "side";
+    private static final int FIRST_SIDE = 100;
+    private static final int GROWN = 156;
     private static final String OBJECTS = "objects";
     private static final String BROKEN_TILES = "brokenTiles";
     private static final String ITEM_ID = "id";
@@ -67,6 +71,7 @@ public class WorldSaveUseCase implements Saveable {
         out.putInt(LAYOUT, CURRENT_LAYOUT);
         out.putInt(MAP, game.world().currentMap());
         out.putInt(MAPS, GameMap.values().length);
+        out.putInt(SIDE, GROWN);
         out.putSections(OBJECTS, savedObjects());
         out.putSections(BROKEN_TILES, brokenTiles());
     }
@@ -84,7 +89,9 @@ public class WorldSaveUseCase implements Saveable {
         }
         game.world().goToMap(Math.clamp(in.getInt(MAP, 0), 0, WorldUseCase.MAX_MAPS - 1));
         if (in.has(OBJECTS)) {
+            List<ItemUseCase> newLand = beyond(in.getInt(SIDE, FIRST_SIDE));
             restoreObjects(in.getSections(OBJECTS), Math.clamp(in.getInt(MAPS, FIRST_MAPS), 0, WorldUseCase.MAX_MAPS));
+            newLand.forEach(thing -> game.world().addObject(GameMap.WORLD.ordinal(), thing));
         }
         in.getSections(BROKEN_TILES).forEach(this::breakTile);
     }
@@ -129,6 +136,13 @@ public class WorldSaveUseCase implements Saveable {
     private SaveSection place(int map, int worldX, int worldY) {
         int tile = game.dimensions().tileSize();
         return new SaveSection().putInt(MAP, map).putInt(COL, worldX / tile).putInt(ROW, worldY / tile);
+    }
+
+    // What a new game has on the land that did not exist when it was saved
+    private List<ItemUseCase> beyond(int side) {
+        int edge = side * game.dimensions().tileSize();
+        return side >= GROWN ? List.of() : Arrays.stream(game.world().objects[GameMap.WORLD.ordinal()])
+                .filter(thing -> thing != null && (thing.worldX() >= edge || thing.worldY() >= edge)).toList();
     }
 
     // The maps that did not exist when it was saved keep what they have at the start

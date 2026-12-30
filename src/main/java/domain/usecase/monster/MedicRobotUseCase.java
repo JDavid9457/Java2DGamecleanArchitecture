@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.SoundId;
 import domain.model.text.GameText;
@@ -75,7 +75,7 @@ public class MedicRobotUseCase extends RobotUseCase {
         if (framesToHeal == 0 && needed && senses().tilesToPlayer() <= CARE_TILES) {
             framesToHeal = HEAL_EVERY;
             game.player().life().restore(1);
-            events().playSound(SoundId.POWER_UP);
+            emitSound(SoundId.POWER_UP);
             speech().say(GameText.MEDIC_HEALS.text());
             burst(GLOW);
         }

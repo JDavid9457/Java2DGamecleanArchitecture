@@ -14,7 +14,7 @@ import domain.usecase.workshop.WorkshopUseCase;
 
 /**
  * The workshop: up and down choose what to change, left and right the weapon,
- * and Enter does it. Esc or X go back to the inventory. With the mouse:
+ * and Enter does it. Esc or X go back to the inventory, or to the shop. With the mouse:
  * clicking a row does it, and the arrows change the weapon.
  */
 public class WorkshopInputUseCase extends StateInputUseCase {
@@ -39,13 +39,18 @@ public class WorkshopInputUseCase extends StateInputUseCase {
     @Override
     public void handle(GameAction action) {
         switch (action) {
-            case MENU, CHANGE_ROUNDS -> ui.changeState(GameState.CHARACTER);
+            case MENU, CHANGE_ROUNDS -> goBack();
             case CHARACTER -> ui.changeState(GameState.PLAY);
             case LEFT -> turnTo(-1);
             case RIGHT -> turnTo(1);
             case CONFIRM -> chooseRow();
             default -> moveMenuCursor(action, workshopUseCase.rows().size() - 1, true);
         }
+    }
+
+    private void goBack() {
+        ui.changeState(workshopUseCase.isAtTheShop() ? GameState.TRADE : GameState.CHARACTER);
+        ui.selectedOption = 0;
     }
 
     @Override

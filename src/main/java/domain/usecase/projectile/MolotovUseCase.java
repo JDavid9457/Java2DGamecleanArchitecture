@@ -1,6 +1,6 @@
 package domain.usecase.projectile;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.entity.ParticleStyle;
 import domain.model.game.Ammo;
 import domain.model.game.SoundId;
@@ -37,7 +37,7 @@ public class MolotovUseCase extends PouchProjectileUseCase {
     public void update() {
         super.update();
         if (!alive) {
-            events().playSound(SoundId.GLASS);
+            emitSound(SoundId.GLASS);
             FlamesUseCase.at(game, this);
         }
     }

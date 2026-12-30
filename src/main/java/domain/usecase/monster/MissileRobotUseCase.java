@@ -2,7 +2,7 @@ package domain.usecase.monster;
 
 import java.util.List;
 
-import domain.contracts.Surroundings;
+import domain.usecase.entity.gateway.Surroundings;
 import domain.model.game.SoundId;
 import domain.model.item.Rounds;
 import domain.model.text.GameText;
@@ -50,7 +50,7 @@ public class MissileRobotUseCase extends AnnouncedRobotUseCase {
         holdStill();
         if (sinceItBegan % SECOND_FRAMES == 0) {
             fireProjectile(new MissileUseCase(game));
-            events().playSound(SoundId.MISSILE);
+            emitSound(SoundId.MISSILE);
         }
     }
 

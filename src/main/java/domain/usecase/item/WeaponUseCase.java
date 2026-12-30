@@ -2,11 +2,11 @@ package domain.usecase.item;
 
 import java.util.Optional;
 
-import domain.contracts.ItemUser;
+import domain.usecase.item.gateway.ItemUser;
 import domain.model.character.Edge;
 import domain.model.game.Material;
 import domain.model.game.SoundId;
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.model.geometry.Box;
 import domain.model.item.SwingTiming;
 import domain.model.item.WeaponStat;

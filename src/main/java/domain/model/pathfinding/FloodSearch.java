@@ -14,11 +14,11 @@ public class FloodSearch {
 
     private static final int[][] STEPS = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } };
 
-    private final boolean[][] blocked;
+    private final Ground ground;
 
-    /** @param blocked [column][row], true where nobody can walk; not null */
-    public FloodSearch(boolean[][] blocked) {
-        this.blocked = Objects.requireNonNull(blocked, "blocked");
+    /** @param ground where it spreads, not null */
+    public FloodSearch(Ground ground) {
+        this.ground = Objects.requireNonNull(ground, "ground");
     }
 
     /**
@@ -40,16 +40,17 @@ public class FloodSearch {
             for (int[] step : STEPS) {
                 int col = here.col() + step[0];
                 int row = here.row() + step[1];
-                if (isFree(col, row) && cameFrom.putIfAbsent(new GridPoint(col, row), here) == null) {
-                    next.add(new GridPoint(col, row));
+                if (!ground.contains(col, row)) {
+                    continue;
+                }
+                GridPoint beside = new GridPoint(col, row);
+                if (!cameFrom.containsKey(beside) && ground.isFree(col, row)) {
+                    cameFrom.put(beside, here);
+                    next.add(beside);
                 }
             }
         }
         return List.of();
-    }
-
-    private boolean isFree(int col, int row) {
-        return col >= 0 && row >= 0 && col < blocked.length && row < blocked[0].length && !blocked[col][row];
     }
 
     private static List<GridPoint> wayTo(GridPoint goal, Map<GridPoint, GridPoint> cameFrom) {

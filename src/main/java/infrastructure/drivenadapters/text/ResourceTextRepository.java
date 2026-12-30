@@ -8,7 +8,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import domain.model.exceptions.TechnicalErrorMessage;
-import domain.model.gateways.TextRepository;
+import domain.model.text.gateway.TextRepository;
 import domain.model.text.Language;
 import domain.model.text.Phrasebook;
 import infrastructure.drivenadapters.resource.ClasspathResource;

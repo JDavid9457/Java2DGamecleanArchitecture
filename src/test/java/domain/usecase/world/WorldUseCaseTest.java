@@ -8,7 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import domain.model.gateways.GameEvents;
+import domain.model.game.gateway.GameEvents;
 import domain.usecase.FakePorts;
 import domain.usecase.entity.EntityUseCase;
 import domain.usecase.item.ItemUseCase;
